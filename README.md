@@ -79,6 +79,8 @@ Agora pense comigo. Quando você baixa um estúdio e ele roda no seu computador,
 
 Então o que mudou do quarto vídeo para o quinto? Nada ficou mais pesado. Nada custou mais para quem vendeu. Mudou um número.
 
+Se você duvida, instale o PANDORA e peça para a sua IA rodar esse script aqui embaixo, para ver o que acontece e o que ele faz.
+
 <details>
 <summary><b>Quer ver com os seus olhos? Um exemplo curto para rodar no seu PC</b></summary>
 
