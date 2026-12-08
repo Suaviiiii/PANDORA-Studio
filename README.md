@@ -38,6 +38,12 @@ O estúdio local de vídeo virou gratuito. O que você pagava todo mês para ter
 
 As fotos abaixo são do programa rodando.
 
+## Por que este projeto existe
+
+A ideia é tornar acessível o estúdio de vídeo local e parar com preços altos demais. O PANDORA Gratuito é a porta de entrada para criadores de conteúdo dark no YouTube (canais sem rosto): o vídeo é feito no seu computador, sem precisar pagar mensalidade cara.
+
+E também porque o youtuber [Dark Sem Filtro](https://www.youtube.com/@darksemfiltro) me fez a seguinte proposta: se ele me ajudasse no início, eu disponibilizaria o estúdio de graça. Sim, aceitei, e estou aqui cumprindo uma promessa. Eu só não esperava que o escopo disso fosse ficar tão grande...
+
 ## Tá bom, tem um estúdio gratuito. E o que ele faz?
 
 ### 1. Vídeo longo 16:9, da ideia ao arquivo final
@@ -48,6 +54,18 @@ Você descreve o vídeo do seu jeito. O PANDORA pesquisa, escreve o roteiro, nar
 - **Passo a passo:** ele para no roteiro, em cada bloco e antes da montagem, para você conferir.
 - **Sem trava artificial de vídeos por dia.** O limite é o seu computador e a sua conta de IA.
 - **Estimativa antes de produzir:** ele mostra quanto de crédito e de IA o vídeo vai gastar.
+
+#### A prova: um tema aleatório, pedido ao Google
+
+Pedi ao Google: "me dê um tema aleatório para um vídeo de 2 minutos e 25 segundos". Esta foi a sugestão dele:
+
+<div align="center">
+<img src="docs/readme/sugestao-do-google.png" alt="A sugestão do Google: A história secreta por trás dos objetos mais comuns da sua casa, com o roteiro sugerido de 2 minutos e 25 segundos" width="70%">
+</div>
+
+E este é o vídeo que o PANDORA Gratuito fez com ela, usando só a versão gratuita, com 5 estilos e a voz sorteados. É o vídeo de teste, do jeito que saiu: sem auditar, sem verificar e sem modificar nada depois de pronto.
+
+https://github.com/user-attachments/assets/75af9cd2-a7db-4c2e-b329-e418591d6627
 
 ### 2. Roteiro com o seu jeito
 
@@ -216,7 +234,7 @@ O código gratuito fica aberto aqui no GitHub, como está. **Suporte, dúvidas d
 
 ## E ainda tem mais? Tem: o PANDORA Pro
 
-<img src="docs/readme/comparativo-pro.svg" alt="Comparativo entre outros estúdios locais pagos, o PANDORA Gratuito e o PANDORA Pro. O Gratuito já tem vídeo longo sem trava de vídeos por dia, APIs externas se você quiser, alterar um bloco na hora, conversa com a IA, sistema que se adapta a você, Cidade Pandora, código aberto, 18 estilos e 10 vozes. O Pro soma 110 estilos, mais de 500 vozes, Shorts com 14 motores, Cortes, Mímico, atualizações constantes e a comunidade Pro." width="100%">
+<img src="docs/readme/comparativo-pro.svg" alt="Comparativo entre outros estúdios locais pagos, o PANDORA Gratuito e o PANDORA Pro. O Gratuito já tem vídeo longo sem trava de vídeos por dia, APIs externas se você quiser, alterar um bloco na hora, conversa com a IA, sistema que se adapta a você, Cidade Pandora, código aberto, 18 estilos e 10 vozes. O Pro soma 110 estilos, mais de 500 vozes, Shorts com 19 motores, Cortes, Mímico, atualizações constantes e a comunidade Pro." width="100%">
 
 O Pro tem tudo do Gratuito e soma o que vem abaixo.
 
@@ -224,9 +242,9 @@ O Pro tem tudo do Gratuito e soma o que vem abaixo.
 
 Você mostra um vídeo (link ou arquivo) e o Mímico estuda e copia o estilo dele: o motion, a animação, o texto, o ritmo da edição e o jeito do roteiro. Tudo.
 
-<a href="docs/readme/mimico-lado-a-lado-480p.mp4"><img src="docs/readme/mimico-lado-a-lado.jpg" alt="Lado a lado: o vídeo original, a Pandorinha mímica e o vídeo que o PANDORA fez copiando o estilo" width="100%"></a>
+https://github.com/user-attachments/assets/7e02303c-6f71-4a61-8639-118059207139
 
-**[▶ Assistir à comparação lado a lado](docs/readme/mimico-lado-a-lado-480p.mp4):** à esquerda, o vídeo original; no meio, a Pandorinha mímica; à direita, o vídeo que o PANDORA fez copiando o estilo.
+À esquerda, o vídeo original; no meio, a Pandorinha mímica; à direita, o vídeo que o PANDORA fez copiando o estilo.
 
 - **Você escolhe o que imitar.**
 - **Vê o teste pronto** e manda gerar de novo com um ajuste.
@@ -247,56 +265,194 @@ Um estúdio só para Shorts, com biblioteca própria, separada dos vídeos longo
 4. História em blocos 3D
 5. Corte de um vídeo seu, com edição por cima
 
-**Os 14 motores de animação** (o Blocos já roda no Pro; os outros entram nas atualizações):
+### 3. Os 19 motores de animação, em vídeo
 
-1. Blocos
-2. Blocos Complexo
-3. Documentário 3D
-4. Desenho 3D
-5. Animação 3D
-6. Toon
-7. Reconstrução 3D
-8. Pixel art
-9. Explicativo flat
-10. Boneco palito
-11. História de palito
-12. Colagem
-13. Editorial
-14. Documentário técnico
+Cada vídeo abaixo é um teste feito num motor do PANDORA. São 19 motores e 20 vídeos (o Megaprojetos 3D tem dois). O Blocos já roda no Pro; os outros entram nas atualizações.
 
-<img src="pandora/web/vitrine/motores/blocos.jpg" alt="Quadro feito no motor Blocos" width="24%"> <img src="pandora/web/vitrine/motores/documentario-3d.jpg" alt="Quadro feito no motor Documentário 3D" width="24%"> <img src="pandora/web/vitrine/motores/toon.jpg" alt="Quadro feito no motor Toon" width="24%"> <img src="pandora/web/vitrine/motores/pixel.jpg" alt="Quadro feito no motor Pixel art" width="24%">
+<table>
+<tr>
+<td width="25%" align="center" valign="top">
 
-Um quadro de cada motor está em [`pandora/web/vitrine/motores`](pandora/web/vitrine/motores).
+**1. Anatomia 3D**
 
-### 3. Cortes: um vídeo seu vira vários Shorts
+https://github.com/user-attachments/assets/69f5f55e-28a0-48e5-9ce4-7408a5a6af8f
 
-Você manda o vídeo (link ou arquivo), diz o objetivo, quantos cortes quer e a duração de cada um. O PANDORA marca os pontos interessantes e monta cada corte com edição por cima: a pessoa recortada, imagens do assunto, motion, legenda e tarjas. Ele mede a edição por cima de cada corte. [Veja um corte feito no PANDORA](pandora/web/vitrine/exemplo-corte.mp4).
+</td>
+<td width="25%" align="center" valign="top">
 
-### 4. Personagens
+**2. Bonecos 3D**
+
+https://github.com/user-attachments/assets/310a81b2-1e6b-4275-9e6d-d66d04009760
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**3. Infográfico vetorial**
+
+https://github.com/user-attachments/assets/8edb0f3e-798a-4644-a0fb-7aba7af609d7
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**4. Apresentador + mundo real**
+
+https://github.com/user-attachments/assets/7816710b-066c-45ee-a5fe-3bdc219722ec
+
+</td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top">
+
+**5. Bico de pena 2D**
+
+https://github.com/user-attachments/assets/848c30f8-766b-4068-b889-5f464e721974
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**6. Cartoon 2D mudo**
+
+https://github.com/user-attachments/assets/d5566d00-85ec-4dbd-94e4-73bfbb002a4a
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**7. História chibi**
+
+https://github.com/user-attachments/assets/56ad2908-994a-465c-9eec-61675d33d794
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**8. Documentário 3D**
+
+https://github.com/user-attachments/assets/4c5578ba-1819-4d34-8c8d-8f5e0b7409de
+
+</td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top">
+
+**9. Reconstrução 3D**
+
+https://github.com/user-attachments/assets/607364ec-0a37-45be-9e46-3ee24000046d
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**10a. Megaprojetos 3D (túnel)**
+
+https://github.com/user-attachments/assets/c38e34b4-32be-44f9-a47a-e7a4e070e9ba
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**10b. Megaprojetos 3D (peça densa)**
+
+https://github.com/user-attachments/assets/179001f5-0e20-4b89-8a65-46895883d82e
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**11. Pixel art 3D**
+
+https://github.com/user-attachments/assets/b89c1288-7ffc-4391-a0bb-d62a54009ac4
+
+</td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top">
+
+**12. Documentário técnico**
+
+https://github.com/user-attachments/assets/20aa55c5-c234-409e-89f8-dde3ec8c3476
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**13. História de palito**
+
+https://github.com/user-attachments/assets/42e1330b-06a9-4082-a991-975fff5e7591
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**14. Boneco palito**
+
+https://github.com/user-attachments/assets/2c4f78de-e5d8-48a0-94f0-bb25c24f2956
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**15. Explicativo flat**
+
+https://github.com/user-attachments/assets/0db196ae-d725-4fc7-a642-0c1ccf97cc69
+
+</td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top">
+
+**16. Colagem de jornal**
+
+https://github.com/user-attachments/assets/ffe8b976-acb3-42ef-913d-599a107c66ed
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**17. Blocos**
+
+https://github.com/user-attachments/assets/1d208fb7-368a-43ce-89a8-5358f8f2fb56
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**18. Mundo de cubos**
+
+https://github.com/user-attachments/assets/f22a8c7b-28e5-4ee4-99b1-519287c5b05b
+
+</td>
+<td width="25%" align="center" valign="top">
+
+**19. Animais educacionais 3D**
+
+https://github.com/user-attachments/assets/5eba911d-c677-4ea6-a2e5-414b1e86fef5
+
+</td>
+</tr>
+</table>
+
+### 4. Cortes: um vídeo seu vira vários Shorts
+
+Você manda o vídeo (link ou arquivo), diz o objetivo, quantos cortes quer e a duração de cada um. O PANDORA marca os pontos interessantes e monta cada corte com edição por cima: a pessoa recortada, imagens do assunto, motion, legenda e tarjas. Ele mede a edição por cima de cada corte. Veja um corte feito no PANDORA:
+
+https://github.com/user-attachments/assets/bbd25736-de4f-48ee-934e-56928966badc
+
+### 5. Personagens
 
 Uma personagem desenhada explica o assunto olhando para a câmera, com uma expressão por cena. Você importa a sua personagem e escolhe a proporção.
 
 <img src="pandora/web/vitrine/mascote-poses.jpg" alt="Poses da personagem que explica" width="60%">
 
-### 5. Blocos 3D
+### 6. Blocos 3D
 
 História em 3D com elenco de bonecos de blocos, cenários e câmera viva. Faz o vídeo inteiro.
 
 <img src="pandora/web/vitrine/blocos-1.jpg" alt="Cena do Motor de Blocos 3D com bonecos de blocos" width="49%"> <img src="pandora/web/vitrine/blocos-2.jpg" alt="Outra cena do Motor de Blocos 3D" width="49%">
 
-### 6. Documentário 3D
+### 7. Documentário 3D
 
 Fotos e documentos viram papel rasgado num cenário 3D iluminado. Fica com cara de investigação.
 
-### 7. 110 estilos para vídeo longo
+### 8. 110 estilos para vídeo longo
 
 O Gratuito vem com 18. O Pro abre a biblioteca inteira: **110 estilos** para produzir vídeo longo.
 
-### 8. Mais de 500 vozes
+### 9. Mais de 500 vozes
 
 O Gratuito vem com 10. O Pro abre **mais de 500 vozes**, incluindo as Premium.
 
-### 9. O que está chegando no Pro
+### 10. O que está chegando no Pro
 
 - **Rotinas do canal:** você diz os dias e os horários, e o PANDORA cria, narra e agenda os vídeos sozinho.
 - **Turbo:** a Pandora planeja, constrói e confere o vídeo inteiro sozinha e só chama você quando precisa.
@@ -304,7 +460,7 @@ O Gratuito vem com 10. O Pro abre **mais de 500 vozes**, incluindo as Premium.
 - **Análise do canal:** números e ideias do seu canal dentro do PANDORA.
 - **Motores dos Shorts no vídeo longo:** alguns motores dos Shorts serão levados para o vídeo longo, para produzir o vídeo inteiro neles.
 
-### 10. Desenvolvimento constante e comunidade
+### 11. Desenvolvimento constante e comunidade
 
 - **Atualizações constantes:** o programa melhora sem você gastar a cota da sua IA com isso.
 - **Estilos novos sempre.**
@@ -326,7 +482,7 @@ O estúdio você não precisa mais pagar. Ele é seu. Só sobra uma escolha:
 
 ## Tá, e quanto custa o PANDORA Pro?
 
-Mímico, Estúdio de Shorts, Cortes, Personagens, Blocos 3D, 110 estilos, mais de 500 vozes, atualizações constantes e a comunidade. Quanto você pagaria por tudo isso?
+Mímico, Estúdio de Shorts, 19 motores de animação, Cortes, Personagens, Blocos 3D, 110 estilos, mais de 500 vozes, atualizações constantes e a comunidade. Quanto você pagaria por tudo isso?
 
 <img src="docs/readme/preco-pro.svg" alt="Quanto custa o PANDORA Pro? Não é R$ 1.000, nem R$ 500, nem R$ 400, nem R$ 300, nem R$ 100 por mês. É R$ 80 por mês. Você se preocupa em fazer vídeos. Eu me preocupo em manter a ferramenta afiada." width="100%">
 
@@ -504,5 +660,13 @@ Os estilos de motion, as fontes, as bibliotecas e os modelos de terceiros seguem
 O código gratuito fica aberto aqui no GitHub, como está. **Suporte, dúvidas de instalação e de ajuste no seu PC, modificações, atualizações da comunidade e novidades da versão Pro acontecem exclusivamente na Comunidade PANDORA, no Discord.**
 
 <a href="https://discord.gg/uMwFFYG9u"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
+
+</div>
+
+<div align="center">
+
+### Sempre irei trazer novidades. O que é caro vai se tornar acessível aqui, para todos. A barreira de produção vai ser só a sua vontade.
+
+**Suavi, criador do PANDORA**
 
 </div>
