@@ -48,7 +48,7 @@ export default function RotinaCartao({ reduzir }) {
               <output>—</output>
               <button type="button" className="bt bt-fantasma bt-icone bt-pequeno" aria-label="Mais um vídeo" {...off}><Plus className="ico ico-p" /></button>
             </div>
-            <p className="texto-p ro-dica">Até 3 por dia.</p>
+            <p className="texto-p ro-dica">Você escolhe quantos. O limite é o seu computador.</p>
           </div>
           <div>
             <div className="ro-ajuste-cab"><span className="ro-titulo">Tamanho de cada roteiro</span></div>

@@ -55,6 +55,10 @@ export default function Trazer({ aoTrazido }) {
   const trazer = async () => {
     setErro("");
     setResumo(null);
+    if (window.pywebview) {  // a janela própria do PANDORA não tem abas, e esta troca conversa com a aba do Oráculo antigo
+      setErro("Trazer do Oráculo antigo só funciona no navegador. Abra " + location.origin + " no Edge ou no Chrome e clique de novo.");
+      return;
+    }
     setFase("abrindo");
     // a aba abre antes do pedido: aberta depois da espera, o navegador a barraria como janela não pedida
     const aba = window.open("about:blank", "_blank");

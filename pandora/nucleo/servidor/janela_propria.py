@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import os
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -59,6 +60,7 @@ BARRA_JS = r"""
   const fecha = () => { clearTimeout(espera); espera = setTimeout(() => barra.classList.remove('aberta'), 450); };
   zona.addEventListener('mouseenter', abre); barra.addEventListener('mouseenter', abre);
   zona.addEventListener('mouseleave', fecha); barra.addEventListener('mouseleave', fecha);
+  barra.addEventListener('focusin', abre); barra.addEventListener('focusout', fecha);  // pelo teclado (Tab) a faixa também aparece
   barra.addEventListener('mousedown', e => { if (e.button === 0 && window.pywebview) window.pywebview.api.arrastar(); });
   barra.addEventListener('dblclick', () => window.pywebview && window.pywebview.api.maximizar());
   document.body.append(zona, barra);
@@ -123,7 +125,8 @@ def _sair() -> None:
 
 def _ao_fechar():
     """Alt+F4 e o fechar do Windows também mandam para a bandeja; só o menu da bandeja encerra."""
-    if _estado["saindo"]:
+    # 0x2000 = o Windows está desligando ou reiniciando: segurar a janela aqui travaria o desligar do computador
+    if _estado["saindo"] or ctypes.windll.user32.GetSystemMetrics(0x2000):
         _MARCA.unlink(missing_ok=True)
         return True
     fechar()
@@ -143,7 +146,7 @@ def _preparar() -> None:
         forma = _janela.native
         hwnd = _estado["hwnd"] = forma.Handle.ToInt64()
         _MARCA.parent.mkdir(parents=True, exist_ok=True)
-        _MARCA.write_text(str(hwnd), encoding="ascii")
+        _MARCA.write_text(f"{hwnd} {os.getpid()}", encoding="ascii")
         icone = Icon(str(RAIZ / "pandora.ico")) if (RAIZ / "pandora.ico").is_file() else None
         if icone is not None:
             forma.Icon = icone
@@ -178,11 +181,14 @@ def _preparar() -> None:
 def _trazer_a_que_ja_existe() -> bool:
     """Segundo clique no atalho com a janela na bandeja: mostra a mesma, em vez de abrir outra."""
     try:
-        hwnd = int(_MARCA.read_text(encoding="ascii"))
+        hwnd, pid = map(int, _MARCA.read_text(encoding="ascii").split())
     except (OSError, ValueError):
         return False
     u = ctypes.windll.user32
-    if not u.IsWindow(hwnd):
+    dono = ctypes.c_ulong()
+    u.GetWindowThreadProcessId(hwnd, ctypes.byref(dono))
+    # marca que sobrou de uma queda de luz: o mesmo número pode ser hoje a janela de outro programa
+    if not u.IsWindow(hwnd) or dono.value != pid:
         return False
     u.ShowWindow(hwnd, 9 if u.IsIconic(hwnd) else 5)  # restaurar se minimizada; senão só mostrar
     u.SetForegroundWindow(hwnd)
@@ -200,6 +206,7 @@ def abrir(url: str) -> bool:
         return True
     try:
         import webview
+        webview.settings["ALLOW_DOWNLOADS"] = True  # baixar a narração e a legenda: sem isto o clique não fazia nada
         _janela = webview.create_window(TITULO, url, width=1500, height=1080, min_size=(960, 620), frameless=True, easy_drag=False,
                                         background_color="#150d24", text_select=True)
         _janela.expose(minimizar, maximizar, fechar, arrastar)

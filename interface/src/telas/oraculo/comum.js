@@ -6,11 +6,14 @@ import { useAvisar } from "../../casco/avisos.jsx";
 
 // O Oráculo é um programa à parte: o PANDORA só o liga e abre a tela dele; os dados de cada canal ficam lá
 export async function abrirOraculo(avisar) {
-  // a aba abre antes do pedido: aberta depois da espera, o navegador a barraria como janela que ninguém pediu
-  const aba = window.open("about:blank", "_blank");
+  // a aba abre antes do pedido: aberta depois da espera, o navegador a barraria como janela que ninguém pediu.
+  // Na janela própria do PANDORA não existe aba: o endereço vai para o navegador do computador, depois do pedido
+  const propria = !!window.pywebview;
+  const aba = propria ? null : window.open("about:blank", "_blank");
   try {
     const r = await api("/api/oraculo/abrir", {});
     if (!r || !r.url) throw new Error("O Oráculo ligou, mas não mandou o endereço da tela dele. Tente de novo.");
+    if (propria) { window.open(r.url, "_blank"); return; }
     if (!aba) throw new Error("O navegador barrou a aba nova do Oráculo. Libere as janelas deste endereço e tente de novo.");
     aba.location.href = r.url;
   } catch (e) {

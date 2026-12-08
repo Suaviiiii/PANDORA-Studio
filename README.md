@@ -58,7 +58,62 @@ Faça a conta por baixo, com 1 vídeo por dia:
 
 Um exemplo: R$ 100 do estúdio, R$ 300 de API, R$ 120 do Claude e R$ 120 do GPT. São **R$ 640 por mês**, mais de 6 vezes o preço que estava no anúncio.
 
-No PANDORA a conta é outra. O estúdio custa R$ 0. A voz e a legenda rodam na sua placa de vídeo. As APIs são opcionais. E ele já traz a ligação com modelo local (Ollama ou LM Studio), para o texto também sair do seu PC sem pagar nada. Quer um resultado melhor? Aí você usa o ChatGPT, o Antigravity ou o Claude, que é a melhor opção.
+No PANDORA a conta é outra. O estúdio custa R$ 0. A voz e a legenda rodam na sua placa de vídeo. As APIs são opcionais. E ele já traz a ligação com modelo local (Ollama ou LM Studio), para o texto também ser escrito no seu PC, sem pagar nada. Quer um resultado melhor? Aí você usa o ChatGPT, o Antigravity ou o Claude, que é a melhor opção.
+
+## Por que o seu plano tem limite de vídeos por dia?
+
+Plano de 2 vídeos por dia. Plano de 5. Plano "ilimitado". Você já viu essa tabela de preços.
+
+Eu via e achava que fazia sentido: se o plano maior custa mais, é porque ele é mais pesado, tem função nova, dá mais trabalho para quem vende. Você também achava?
+
+Aí eu fui construir o PANDORA e perguntei ao Claude como se programa uma trava dessas. A resposta foi esta:
+
+```python
+LIMITE_POR_DIA = 4
+if feitos_hoje >= LIMITE_POR_DIA: return print("BLOQUEADO. Limite do seu plano atingido. Faça upgrade.")
+```
+
+Duas linhas. Leia de novo, sem pressa.
+
+Agora pense comigo. Quando você baixa um estúdio e ele roda no seu computador, o programa já está inteiro aí dentro. Quem faz o vídeo é a sua placa de vídeo, a sua energia e a sua conta de IA, que você paga à parte. O programa que faz 4 vídeos é o mesmo que faz 40.
+
+Então o que mudou do quarto vídeo para o quinto? Nada ficou mais pesado. Nada custou mais para quem vendeu. Mudou um número.
+
+<details>
+<summary><b>Quer ver com os seus olhos? Um exemplo curto para rodar no seu PC</b></summary>
+
+```python
+feitos_hoje = 0
+
+def exportar_video(n):
+    global feitos_hoje
+    LIMITE_POR_DIA = 4  # a trava
+    if feitos_hoje >= LIMITE_POR_DIA: return print(f"Vídeo {n}: BLOQUEADO. Limite do seu plano atingido. Faça upgrade.")  # a trava
+    feitos_hoje += 1  # aqui o programa faria o vídeo: nada nele depende do limite
+    print(f"Vídeo {n}: pronto.")
+
+for n in range(1, 8):
+    exportar_video(n)
+```
+
+Salve como `trava.py` e rode `python trava.py`. Os vídeos 1 a 4 saem, e do 5º em diante vem o bloqueio.
+
+Agora troque o `4` por `400`, ou apague as duas linhas marcadas, e rode de novo. Os 7 saem. O "plano maior" era isso.
+
+Às vezes a conta fica num servidor de quem vende, para você não conseguir apagar a linha. Continua sendo a mesma conta: quantos vídeos você fez hoje, comparado com um número.
+
+</details>
+
+**E para que serve a trava, então?**
+
+1. **Para vender o plano de cima.** O mesmo programa, com o número trocado, por mais dinheiro.
+2. **Para você produzir menos.** Quem produz menos acha menos defeito, menos problema e menos incômodo. E quem se incomoda menos tem menos vontade de pedir reembolso ou de procurar uma cópia pirata. A trava tira a responsabilidade de cima do programa.
+
+Isto é a minha leitura como consumidor, e não um ataque a ninguém. Eu não tenho como garantir que todo estúdio funciona assim. Um limite faz sentido quando quem vende paga a conta de cada uso: crédito de voz na nuvem, de geração de imagem, de IA. Mas aí o limite é do crédito, e não de quantos vídeos o seu computador faz.
+
+No PANDORA essa trava não existe e nunca vai existir. Eu não considero isso boa prática com quem compra. E você não precisa acreditar em mim: o código está aberto neste repositório, é só procurar.
+
+Se você já pagou mais caro por um número maior, agora você sabe o que comprou.
 
 ## Tá bom, tem um estúdio gratuito. E o que ele faz?
 
@@ -138,10 +193,11 @@ O problema de estúdio local, em geral, é este: você dá o tema e o roteiro, e
 No PANDORA, mesmo que o vídeo montado sozinho não tenha ficado suficiente, você resolve conversando. É só clicar no ícone do PANDORA, o **P** no canto da tela: ele abre o chat integrado.
 
 - **Ele conecta na sua IA:** Claude, GPT, Antigravity ou um modelo local.
-- **Ele segue as instruções internas do PANDORA:** os guias de roteiro, de direção e de estilo. Você pede do seu jeito e o resultado continua no padrão do estúdio.
-- **Ele faz o vídeo nos seus termos:** tem os vídeos, os modelos e os motores, e você diz como quer.
-- **Ou muda só a parte que você apontar:** um bloco, uma cena, a voz, um trecho do roteiro. O resto fica como está.
-- **Ele lê o vídeo antes de responder:** o roteiro, as cenas e o estado da produção. E nada roda sem o seu clique.
+- **Ele lê o vídeo antes de responder:** o roteiro, as cenas e o estado da produção.
+- **Ele segue os guias internos do PANDORA:** você pede do seu jeito e a resposta continua no padrão do estúdio.
+- **Ele mostra o caminho:** diz o que falta, sugere o próximo passo e abre a tela certa ou produz até a etapa que você pedir. Nada roda sem o seu clique.
+- **Quer mudar só uma parte?** Um bloco, uma cena, a voz ou um trecho do roteiro: ele leva você direto ao ponto, e o resto do vídeo fica como está.
+- **Ele aprende o seu gosto:** o que você reclama ou pede vira regra para os próximos vídeos.
 
 ### 6. Um sistema que se adapta a você
 
@@ -165,12 +221,12 @@ O motor de voz (OmniVoice) roda dentro do PANDORA, na sua placa de vídeo.
 - **Clonar uma voz** a partir de uma amostra de 10 a 30 segundos.
 - **Criar uma voz por descrição.**
 - **Enviar a sua narração** pronta.
-- **Voz de fora, se você quiser:** Fish Audio, ElevenLabs ou Google Text-to-Speech, com a sua chave; e o Edge TTS, voz grátis da nuvem, sem chave.
+- **Voz de fora, se você quiser:** Fish Audio, ElevenLabs ou Google Text-to-Speech, com a sua chave.
 - **Estúdio de narração:** texto de até 50.000 caracteres, pausas, velocidade, e refazer só os blocos ruins.
 
 ### 9. Trilha, efeitos sonoros e mixagem
 
-Biblioteca de músicas e efeitos, música de fundo que abaixa quando a voz fala, efeitos no instante da ação e uma prévia da mixagem antes de aplicar. Você também adiciona os seus sons.
+Música de fundo que abaixa quando a voz fala, efeitos no instante da ação e uma prévia da mixagem antes de aplicar. A trilha vem de um acervo livre, baixada a cada vídeo com o crédito do autor, e você também adiciona os seus sons.
 
 ### 10. Conexões: você liga o que quiser, ou nada
 
@@ -178,7 +234,7 @@ APIs externas (serviços de fora) são opcionais. Dá para conectar, com a sua c
 
 - **Bancos de mídia:** Wikimedia Commons, Pexels e Pixabay.
 - **Geração de imagens** pelo navegador, com a extensão que vem no repositório.
-- **IAs por chave:** OpenAI, Gemini, OpenRouter e Groq.
+- **IAs por chave:** OpenAI e OpenRouter para o texto; OpenAI e Gemini para as imagens.
 - **Programas de IA no seu PC:** Claude Code, Codex e outros.
 
 ### 11. Cérebro: você escolhe qual IA faz cada função
@@ -191,7 +247,7 @@ Uma IA para escrever, outra para dirigir, outra para olhar as imagens. Você esc
 
 <img src="docs/readme/cidade-pandora.webp" alt="A Cidade Pandora: cada canal é uma rua e cada etapa do vídeo é uma casa" width="100%">
 
-Está ficando popular montar a sua própria cidade de IA. Você não precisa montar: aqui ela já vem pronta. Cada canal vira uma rua e cada etapa do vídeo uma casa, com o estado real da produção. Clicar numa casa abre o vídeo na etapa daquela casa.
+Está ficando popular montar a sua própria cidade de IA. Você não precisa montar: aqui ela já vem pronta. Cada canal vira uma rua e cada etapa do vídeo uma casa, com o estado real da produção. Clicar numa casa abre a ficha dela, com o atalho para o vídeo que está ali.
 
 ### 13. Oráculo: os seus canais, no seu computador
 
@@ -201,7 +257,7 @@ Carteira de canais, conteúdos, agenda em mês ou lista, briefing de cada canal,
 
 ### 14. Entrega completa
 
-Exportar o vídeo (H.264 ou HEVC), a legenda `.srt`, os créditos, a narração e a miniatura. Dá para gerar o mesmo vídeo em outros idiomas.
+Exportar o vídeo em H.264, a legenda `.srt`, os créditos, a narração e a miniatura. Dá para gerar o mesmo vídeo em inglês e em espanhol.
 
 ### 15. Instalação e ajuste guiados pela sua própria IA
 
@@ -464,7 +520,7 @@ História em 3D com elenco de bonecos de blocos, cenários e câmera viva. Faz o
 
 ### 7. Documentário 3D
 
-Fotos e documentos viram papel rasgado num cenário 3D iluminado. Fica com cara de investigação.
+Fotos e documentos viram papel rasgado num cenário 3D iluminado. Fica com cara de investigação. Este ainda não está ligado: entra nas atualizações do Pro.
 
 ### 8. 110 estilos para vídeo longo
 
