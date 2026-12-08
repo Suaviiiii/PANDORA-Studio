@@ -129,15 +129,19 @@ O vídeo pronto abre numa linha do tempo de verdade, com trilhas de motion, míd
 
 **Caramba, tem isso:**
 
-### 5. Você conversa com a IA sobre o vídeo
+### 5. O chat integrado: o vídeo nos seus termos, ou só a parte que você quer mudar
 
 <img src="docs/readme/tela-conversa.png" alt="A conversa com a Pandora sobre o vídeo: ela lê o roteiro, as cenas e o estado da produção" width="100%">
 
 O problema de estúdio local, em geral, é este: você dá o tema e o roteiro, ele cria, e acabou. Se você viu alguma coisa de que não gostou, não tem como melhorar.
 
-Tem os vídeos, tem os modelos, tem os motores, e a direção da IA não foi suficiente? Ou tem um ajuste que você quer fazer? É só clicar no ícone do PANDORA, o **P** no canto da tela: ele abre a conversa com a IA. Essa conversa está ligada ao seu Claude, GPT ou Antigravity, e é por ali que ela faz as edições e as modificações do jeito que você pede.
+No PANDORA, mesmo que o vídeo montado sozinho não tenha ficado suficiente, você resolve conversando. É só clicar no ícone do PANDORA, o **P** no canto da tela: ele abre o chat integrado.
 
-No PANDORA você conversa com a Pandora sobre aquele vídeo. Ela lê o roteiro, as cenas e o estado da produção, responde, sugere o próximo passo e faz a mudança. Nada roda sem o seu clique.
+- **Ele conecta na sua IA:** Claude, GPT, Antigravity ou um modelo local.
+- **Ele segue as instruções internas do PANDORA:** os guias de roteiro, de direção e de estilo. Você pede do seu jeito e o resultado continua no padrão do estúdio.
+- **Ele faz o vídeo nos seus termos:** tem os vídeos, os modelos e os motores, e você diz como quer.
+- **Ou muda só a parte que você apontar:** um bloco, uma cena, a voz, um trecho do roteiro. O resto fica como está.
+- **Ele lê o vídeo antes de responder:** o roteiro, as cenas e o estado da produção. E nada roda sem o seu clique.
 
 ### 6. Um sistema que se adapta a você
 
