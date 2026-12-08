@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 990" width="1200" height="990" role="img" aria-label="Comparativo: outros estúdios locais pagos, PANDORA Gratuito e PANDORA Pro">
+<rect width="1200" height="990" rx="18" fill="#0d1117"/>
+<rect x="926" y="70" width="268" height="908" rx="14" fill="#1a1230" stroke="#8b5cf6" stroke-width="2"/>
+<text x="600.0" y="44" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#ffffff">O que o PANDORA versão Pro entrega?</text>
+<text x="500.0" y="104" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="#ff9a94">Outros estúdios</text>
+<text x="500.0" y="128" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8b949e">locais pagos, em geral</text>
+<text x="780.0" y="104" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="#7ee787">PANDORA Gratuito</text>
+<text x="780.0" y="128" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8b949e">R$ 0, código aberto</text>
+<text x="1060.0" y="104" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="#c4b5fd">PANDORA Pro</text>
+<text x="1060.0" y="128" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8b949e">tudo do Gratuito e mais</text>
+<line x1="24" y1="150" x2="1176" y2="150" stroke="#21262d"/>
+<text x="32" y="183" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Vídeo longo 16:9</text>
+<rect x="380" y="159" width="240" height="36" rx="10" fill="#1c2230" stroke="#6e7681" stroke-width="1.5"/>
+<text x="500.0" y="183" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#c9d1d9">• Sim</text>
+<rect x="660" y="159" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="183" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<rect x="940" y="159" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="183" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<line x1="24" y1="204" x2="1176" y2="204" stroke="#21262d"/>
+<text x="32" y="237" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Vídeos por dia</text>
+<rect x="380" y="213" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="237" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Trava de 1 a 2</text>
+<rect x="660" y="213" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="237" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sem trava</text>
+<rect x="940" y="213" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="237" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sem trava</text>
+<line x1="24" y1="258" x2="1176" y2="258" stroke="#21262d"/>
+<text x="32" y="291" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">APIs externas</text>
+<rect x="380" y="267" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="291" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Escondidas</text>
+<rect x="660" y="267" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="291" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Conecta se quiser</text>
+<rect x="940" y="267" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="291" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Conecta se quiser</text>
+<line x1="24" y1="312" x2="1176" y2="312" stroke="#21262d"/>
+<text x="32" y="345" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Alterar um bloco na hora</text>
+<rect x="380" y="321" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="345" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="660" y="321" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="345" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<rect x="940" y="321" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="345" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<line x1="24" y1="366" x2="1176" y2="366" stroke="#21262d"/>
+<text x="32" y="399" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Conversar com a IA sobre o vídeo</text>
+<rect x="380" y="375" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="399" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="660" y="375" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="399" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<rect x="940" y="375" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="399" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<line x1="24" y1="420" x2="1176" y2="420" stroke="#21262d"/>
+<text x="32" y="453" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Sistema que se adapta a você</text>
+<rect x="380" y="429" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="453" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="660" y="429" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="453" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<rect x="940" y="429" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="453" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<line x1="24" y1="474" x2="1176" y2="474" stroke="#21262d"/>
+<text x="32" y="507" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Cidade de IA</text>
+<rect x="380" y="483" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="507" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Você monta por fora</text>
+<rect x="660" y="483" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="507" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Cidade Pandora</text>
+<rect x="940" y="483" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="507" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Cidade Pandora</text>
+<line x1="24" y1="528" x2="1176" y2="528" stroke="#21262d"/>
+<text x="32" y="561" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Código</text>
+<rect x="380" y="537" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="561" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Fechado</text>
+<rect x="660" y="537" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="561" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Aberto</text>
+<rect x="940" y="537" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="561" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Privado e atualizado</text>
+<line x1="24" y1="582" x2="1176" y2="582" stroke="#21262d"/>
+<text x="32" y="615" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Estilos para vídeo longo</text>
+<rect x="380" y="591" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="615" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Poucos</text>
+<rect x="660" y="591" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="615" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 18</text>
+<rect x="940" y="591" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="615" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 110</text>
+<line x1="24" y1="636" x2="1176" y2="636" stroke="#21262d"/>
+<text x="32" y="669" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Vozes prontas</text>
+<rect x="380" y="645" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="669" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Poucas</text>
+<rect x="660" y="645" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="669" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 10</text>
+<rect x="940" y="645" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="669" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Mais de 500</text>
+<line x1="24" y1="690" x2="1176" y2="690" stroke="#21262d"/>
+<text x="32" y="723" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Shorts 9:16</text>
+<rect x="380" y="699" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="723" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="660" y="699" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="780.0" y="723" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="940" y="699" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="723" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 14 motores</text>
+<line x1="24" y1="744" x2="1176" y2="744" stroke="#21262d"/>
+<text x="32" y="777" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Cortes</text>
+<rect x="380" y="753" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="777" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="660" y="753" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="780.0" y="777" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="940" y="753" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="777" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<line x1="24" y1="798" x2="1176" y2="798" stroke="#21262d"/>
+<text x="32" y="831" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Mímico: copia o estilo de um vídeo</text>
+<rect x="380" y="807" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="831" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="660" y="807" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="780.0" y="831" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Não</text>
+<rect x="940" y="807" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="831" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Sim</text>
+<line x1="24" y1="852" x2="1176" y2="852" stroke="#21262d"/>
+<text x="32" y="885" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Atualizações</text>
+<rect x="380" y="861" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="500.0" y="885" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Quando vêm</text>
+<rect x="660" y="861" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="885" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 1 por mês</text>
+<rect x="940" y="861" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="885" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Constantes</text>
+<line x1="24" y1="906" x2="1176" y2="906" stroke="#21262d"/>
+<text x="32" y="939" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">Comunidade</text>
+<rect x="380" y="915" width="240" height="36" rx="10" fill="#1c2230" stroke="#6e7681" stroke-width="1.5"/>
+<text x="500.0" y="939" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#c9d1d9">• Varia</text>
+<rect x="660" y="915" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="780.0" y="939" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Discord</text>
+<rect x="940" y="915" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
+<text x="1060.0" y="939" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Comunidade Pro</text>
+</svg>

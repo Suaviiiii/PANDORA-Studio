@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Leia tudo para não perder nada.**
+
 <div align="center">
 
 <img src="pandora/web/icone.png" alt="PANDORA" width="96">
@@ -153,23 +156,7 @@ O produto você não precisa mais pagar. Ele é seu. Só sobra uma escolha:
 
 ## O que o PANDORA versão Pro entrega?
 
-| | Outros estúdios locais pagos | PANDORA Gratuito | PANDORA Pro |
-|---|---|---|---|
-| Vídeo longo 16:9 | sim | **sim** | **sim** |
-| Vídeos por dia | em geral, trava de 1 a 2 | **sem trava artificial** | **sem trava artificial** |
-| APIs externas | em geral, escondidas | você conecta se quiser | você conecta se quiser |
-| Alterar um bloco na hora | em geral, não | **sim** | **sim** |
-| Conversar com a IA sobre o vídeo | em geral, não | **sim** | **sim** |
-| Sistema que se adapta a você | em geral, não | **sim** | **sim** |
-| Cidade de IA | você monta por fora | **Cidade Pandora** | **Cidade Pandora** |
-| Código | fechado | **aberto** | privado, com atualização entregue pronta |
-| Estilos para vídeo longo | poucos | 18 | **110** |
-| Vozes prontas | poucas | 10 | **mais de 500** |
-| Shorts 9:16 | em geral, não | não | **Estúdio de Shorts, com 14 motores** |
-| Cortes | em geral, não | não | **sim** |
-| Mímico (copia o estilo de um vídeo) | não | não | **sim** |
-| Atualizações | quando vêm | cerca de 1 por mês, pelo GitHub | **constantes** |
-| Comunidade | varia | Discord | **comunidade Pro, com acesso pela Whop** |
+<img src="docs/readme/comparativo-pro.svg" alt="Comparativo entre outros estúdios locais pagos, o PANDORA Gratuito e o PANDORA Pro. O Gratuito já tem vídeo longo sem trava de vídeos por dia, APIs externas se você quiser, alterar um bloco na hora, conversa com a IA, sistema que se adapta a você, Cidade Pandora, código aberto, 18 estilos e 10 vozes. O Pro soma 110 estilos, mais de 500 vozes, Shorts com 14 motores, Cortes, Mímico, atualizações constantes e a comunidade Pro." width="100%">
 
 ### As abas que o Pro abre
 
