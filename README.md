@@ -113,19 +113,141 @@ flowchart TD
 
 O mapa dos módulos (e a fronteira com a versão Pro) está em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Com o programa aberto, a versão animada fica em http://127.0.0.1:4330/arquitetura (também em Ajustes > Sobre).
 
-## Por que o Gratuito é livre e por que existe o Pro de R$ 80/mês
+## Você não precisa mais pagar por um estúdio local
 
-> "Hoje você paga por um estúdio — agora não precisa mais fazer isso. Cada um tem o seu e pode modificar à vontade. Só fica uma dúvida para você: o que você prefere? Gastar a cota da sua IA para consertar o programa e adicionar funções novas, ou usar a cota da sua IA para produzir vídeos e ter duas vezes mais chance de monetizar, enquanto eu fico responsável por otimizar o software cada vez mais por uma assinatura pequena de R$ 80/mês? Eu não vou te cobrar R$ 1.000, R$ 500, R$ 300 ou R$ 200 num estúdio que só te entrega vídeo longo e ainda dá vários erros no Google Flow e em outras IAs — isso eu já te entreguei de graça e melhor. O que eu te ofereço agora é conveniência."
+<div align="center">
+
+### Tudo o que um estúdio pago caro entrega, de graça, entregue para você.
+
+</div>
+
+O estúdio local de vídeo virou gratuito. O que você pagava todo mês para ter, agora você baixa, instala e usa. E não é uma versão capada: o que vem aqui de graça já é maior do que o que se vende por aí.
+
+**O que o PANDORA Gratuito já entrega:**
+
+1. **Vídeo longo completo, da ideia ao arquivo final:** pesquisa, roteiro, narração, direção, motion, legenda, trilha e miniatura.
+2. **Nenhuma trava artificial de vídeos por dia.** O limite é o seu computador e a sua conta de IA.
+3. **APIs externas (serviços de fora) só se você quiser.** Dá para conectar a sua voz por API, o seu gerador de imagens e a sua IA, ou não conectar nada.
+4. **Pipeline (a linha de produção do vídeo) em blocos, que você altera na hora.** Viu algo errado num bloco? Você mexe só nele, na hora que quiser, sem refazer o vídeo inteiro.
+5. **IA integrada para conversar sobre o vídeo.** Em estúdio local, o normal é você dar o tema e o roteiro, ele criar, e acabou: se você não gostou de alguma coisa, não tem como melhorar. Aqui você conversa com a Pandora e pede a mudança.
+6. **Um sistema que se adapta a você.** "Eu quero esse estilo", "eu quero aquilo": o PANDORA guarda as suas dicas e vai melhorando a cada vídeo, do seu jeito.
+7. **Cidade Pandora.** Está ficando popular montar a sua própria cidade de IA. Você não precisa montar: aqui ela já vem pronta, com cada canal numa rua e cada etapa do vídeo numa casa.
+8. **Oráculo:** canais, agenda, notas e logins guardados só no seu computador.
+9. **Código aberto:** você lê, estuda e modifica à vontade.
+
+## A dúvida que sobra: no que você quer gastar?
+
+O produto você não precisa mais pagar. Ele é seu. Só sobra uma escolha:
+
+| | O que você gasta | O que acontece |
+|---|---|---|
+| **Pagar pelo produto** | mensalidade recorrente de um estúdio | você paga todo mês por algo que agora é gratuito |
+| **Cuidar do programa sozinho** | a cota da sua IA | você conserta, otimiza e cria função nova por conta própria |
+| **Pagar pela conveniência** | a assinatura do PANDORA Pro | eu cuido do programa e a sua IA fica inteira para produzir |
+
+> **Se você gasta 50% da cota da sua IA para otimizar o programa, são 50% a menos de vídeos e 50% a menos de chance de monetizar o seu canal.**
+
+> "Hoje você paga por um estúdio. Agora não precisa mais: cada um tem o seu e pode modificar à vontade. O que eu te ofereço no Pro não é o estúdio, porque esse eu já te entreguei de graça. É conveniência: você usa a sua IA para produzir vídeo e eu fico responsável por deixar o programa cada vez melhor."
 >
-> — Suavi, criador do PANDORA
+> **Suavi, criador do PANDORA**
+
+## O que o PANDORA versão Pro entrega?
+
+| | Outros estúdios locais pagos | PANDORA Gratuito | PANDORA Pro |
+|---|---|---|---|
+| Vídeo longo 16:9 | sim | **sim** | **sim** |
+| Vídeos por dia | em geral, trava de 1 a 2 | **sem trava artificial** | **sem trava artificial** |
+| APIs externas | em geral, escondidas | você conecta se quiser | você conecta se quiser |
+| Alterar um bloco na hora | em geral, não | **sim** | **sim** |
+| Conversar com a IA sobre o vídeo | em geral, não | **sim** | **sim** |
+| Sistema que se adapta a você | em geral, não | **sim** | **sim** |
+| Cidade de IA | você monta por fora | **Cidade Pandora** | **Cidade Pandora** |
+| Código | fechado | **aberto** | privado, com atualização entregue pronta |
+| Estilos para vídeo longo | poucos | 18 | **110** |
+| Vozes prontas | poucas | 10 | **mais de 500** |
+| Shorts 9:16 | em geral, não | não | **Estúdio de Shorts, com 14 motores** |
+| Cortes | em geral, não | não | **sim** |
+| Mímico (copia o estilo de um vídeo) | não | não | **sim** |
+| Atualizações | quando vêm | cerca de 1 por mês, pelo GitHub | **constantes** |
+| Comunidade | varia | Discord | **comunidade Pro, com acesso pela Whop** |
+
+### As abas que o Pro abre
+
+1. **Mímico:** copia o estilo de um vídeo.
+2. **Estúdio de Shorts:** vídeos 9:16 feitos do zero.
+3. **Biblioteca de Shorts:** os motores e os estilos dos Shorts.
+4. **Cortes:** um vídeo seu vira vários Shorts.
+5. **Personagens:** uma personagem desenhada explica o assunto.
+6. **Blocos 3D:** história com bonecos de blocos.
+7. **Documentário 3D:** fotos e documentos num cenário 3D.
+8. **Rotinas do canal:** vídeos criados e agendados sozinhos.
+9. **Turbo:** a Pandora planeja, constrói e confere o vídeo inteiro sozinha.
+10. **Criar estilo:** você traz um estilo novo de animação.
+11. **Análise do canal:** números e ideias do seu canal.
 
 <img src="docs/readme/vitrine-pro.png" alt="A tela dos Shorts na versão gratuita: uma apresentação da versão Pro, sem o código dela" width="100%">
 
+### Função premium: Mímico
+
+Você mostra um vídeo e o Mímico copia o estilo dele: o motion, a animação, o texto, o ritmo da edição e o jeito do roteiro. Tudo.
+
+<a href="pandora/web/vitrine/copia-de-estilo.mp4"><img src="docs/readme/mimico-lado-a-lado.jpg" alt="Lado a lado: o vídeo original, a Pandorinha mímica e o vídeo que o PANDORA fez copiando o estilo" width="100%"></a>
+
+**[▶ Assistir à comparação lado a lado](pandora/web/vitrine/copia-de-estilo.mp4):** à esquerda, o vídeo original; no meio, a Pandorinha mímica; à direita, o vídeo que o PANDORA fez copiando o estilo.
+
+### Estúdio de Shorts: as formas e os motores
+
+**As formas de Short:**
+
+1. Notícia
+2. Curiosidade
+3. Personagem que explica
+4. História em blocos 3D
+5. Corte de um vídeo seu, com edição por cima ([veja um corte feito no PANDORA](pandora/web/vitrine/exemplo-corte.mp4))
+
+**Os 14 motores de animação** (o Blocos já roda no Pro; os outros entram nas atualizações):
+
+1. Blocos
+2. Blocos Complexo
+3. Documentário 3D
+4. Desenho 3D
+5. Animação 3D
+6. Toon
+7. Reconstrução 3D
+8. Pixel art
+9. Explicativo flat
+10. Boneco palito
+11. História de palito
+12. Colagem
+13. Editorial
+14. Documentário técnico
+
+<img src="pandora/web/vitrine/motores/blocos.jpg" alt="Quadro feito no motor Blocos" width="24%"> <img src="pandora/web/vitrine/motores/documentario-3d.jpg" alt="Quadro feito no motor Documentário 3D" width="24%"> <img src="pandora/web/vitrine/motores/toon.jpg" alt="Quadro feito no motor Toon" width="24%"> <img src="pandora/web/vitrine/motores/pixel.jpg" alt="Quadro feito no motor Pixel art" width="24%">
+
+Um quadro de cada motor está em [`pandora/web/vitrine/motores`](pandora/web/vitrine/motores). Os créditos estão no [`LICENCAS.md`](LICENCAS.md).
+
+### 110 estilos para vídeo longo e mais de 500 vozes
+
+O Gratuito vem com 18 estilos de motion e 10 vozes. O Pro abre a biblioteca inteira: **110 estilos para produzir vídeo longo** e **mais de 500 vozes** para narrar.
+
+### Desenvolvimento constante
+
+- **Atualizações constantes:** o programa melhora sem você gastar a cota da sua IA com isso.
+- **Estilos novos nos Shorts toda semana.**
+- **Motores dos Shorts no vídeo longo:** alguns motores dos Shorts serão levados depois para o vídeo longo, para produzir o vídeo inteiro neles.
+- **Comunidade Pro**, com acesso pela Whop.
+
+<div align="center">
+
+### O estúdio é seu, de graça. O Pro é para quem prefere produzir em vez de consertar.
+
+<a href="https://discord.gg/uMwFFYG9u"><img src="https://img.shields.io/badge/Conhecer%20o%20PANDORA%20Pro%20na%20Comunidade-7C3AED?style=for-the-badge&logo=discord&logoColor=white" alt="Conhecer o PANDORA Pro na Comunidade PANDORA"></a>
+
+</div>
+
 ### O que não está aqui
 
-Shorts, cortes, Mímico, a conta por assinatura e os motores extras fazem parte da versão paga. O código deles não está neste repositório: não é uma tela trancada, os arquivos não vêm. As telas dessas funções mostram só uma apresentação e o botão para a página da versão Pro.
-
-Para ver o que elas fazem: o [Mímico copiando o estilo de um vídeo](pandora/web/vitrine/copia-de-estilo.mp4), [um Short de corte feito no PANDORA](pandora/web/vitrine/exemplo-corte.mp4) e [um quadro feito em cada motor da versão Pro](pandora/web/vitrine/motores). Os créditos estão no [`LICENCAS.md`](LICENCAS.md).
+O código das funções do Pro não está neste repositório: não é uma tela trancada, os arquivos não vêm. As telas dessas funções mostram só uma apresentação e o botão para a página da versão Pro.
 
 ### Como conferir que é outro código (e não uma tela trancada)
 
