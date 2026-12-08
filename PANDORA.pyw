@@ -67,4 +67,9 @@ if not ligado():
 if not e_o_pandora():
     avisar("O estúdio não ligou" + (" (a porta 4330 está com outro programa)" if ligado() else "") +
            ".\nVeja o motivo em cache\\logs\\servidor.log.")
-abrir_janela("http://127.0.0.1:4330/")  # a raiz leva à interface nova (/nova), como o ABRIR_ESTUDIO.bat; a /chat era a de antes
+URL = "http://127.0.0.1:4330/"  # a raiz leva à interface nova (/nova), como o ABRIR_ESTUDIO.bat; a /chat era a de antes
+from pandora.nucleo.servidor import janela_propria  # noqa: E402
+
+# janela própria, sem a barra do navegador; sem o pacote ou o WebView2 (ou com PANDORA_JANELA_ANTIGA=1) abre a de antes
+if os.environ.get("PANDORA_JANELA_ANTIGA") or not janela_propria.abrir(URL):
+    abrir_janela(URL)

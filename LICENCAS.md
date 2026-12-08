@@ -65,6 +65,7 @@ As 10 vozes prontas (`pacotes/vozes-prontas.zip`) são amostras do conjunto de g
 | PyTorch + torchvision + torchaudio (CUDA 12.8 na NVIDIA; ROCm 7.2.1 na AMD) | BSD-3-Clause | download.pytorch.org · repo.radeon.com |
 | FFmpeg 7.1 (build gyan.dev, dentro do imageio-ffmpeg; tem NVENC e AMF) | GPL-3.0 (programa separado, só executado) | pypi.org/project/imageio-ffmpeg |
 | Node.js 22 LTS | MIT | nodejs.org |
+| pywebview 6.2.1 (janela própria do PANDORA, sem a barra do navegador; usa o WebView2 que já vem no Windows) com pythonnet 3.2.1, clr_loader, proxy_tools e bottle | BSD-3-Clause (pywebview) e MIT (os demais) | pypi.org/project/pywebview |
 | puppeteer-core (motor HTML) | Apache-2.0 | npmjs.com/package/puppeteer-core |
 | playwright-core 1.65.1 (guia o navegador que a pessoa já tem no PC, para gerar no Flow e no ChatGPT) | Apache-2.0 | github.com/microsoft/playwright · npmjs.com/package/playwright-core |
 | Chrome sem janela do Playwright 1.65.1 (chromium-headless-shell): baixado pelo instalador, grava os estilos de motion | BSD-3-Clause (Chromium) + Apache-2.0 (Playwright) | playwright.azureedge.net |

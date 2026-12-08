@@ -75,7 +75,7 @@ export default function Conversa({ caminho, fila, config, ir }) {
         <header className="conversa-cab">
           <div className="conversa-cab-linha">
             <span className="conversa-avatar">
-              <img src={AVATAR} alt="Pandorinha" />
+              <img src={AVATAR} alt="PANDORA" />
               <span className={pensando ? "ponto lilas" : "ponto"} />
             </span>
             <div className="conversa-titulo">

@@ -119,6 +119,8 @@ O vídeo pronto abre numa linha do tempo de verdade, com trilhas de motion, míd
 
 O problema de estúdio local, em geral, é este: você dá o tema e o roteiro, ele cria, e acabou. Se você viu alguma coisa de que não gostou, não tem como melhorar.
 
+Tem os vídeos, tem os modelos, tem os motores, e a direção da IA não foi suficiente? Ou tem um ajuste que você quer fazer? É só clicar no ícone do PANDORA, o **P** no canto da tela: ele abre a conversa com a IA. Essa conversa está ligada ao seu Claude, GPT ou Antigravity, e é por ali que ela faz as edições e as modificações do jeito que você pede.
+
 No PANDORA você conversa com a Pandora sobre aquele vídeo. Ela lê o roteiro, as cenas e o estado da produção, responde, sugere o próximo passo e faz a mudança. Nada roda sem o seu clique.
 
 ### 6. Um sistema que se adapta a você

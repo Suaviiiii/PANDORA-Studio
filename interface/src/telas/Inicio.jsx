@@ -188,7 +188,7 @@ export default function Inicio({ fila, config }) {
 
       <section className="pedido" aria-label="Novo pedido">
         <div className="pandorinha">
-          <img src={AVATAR} alt="Pandorinha" onError={e => { e.currentTarget.style.display = "none"; }} />
+          <img src={AVATAR} alt="PANDORA" onError={e => { e.currentTarget.style.display = "none"; }} />
           <p className="balao">{balao}</p>
         </div>
 
