@@ -46,7 +46,7 @@ Você descreve o vídeo do seu jeito. O PANDORA pesquisa, escreve o roteiro, nar
 
 <img src="docs/readme/estilos-motion.png" alt="A biblioteca de motion (18 estilos gratuitos), aqui na família Editorial e textura" width="100%">
 
-18 estilos prontos, em três famílias (dados e explicação, documentário e investigação, editorial e textura). Cada um mantém o crédito e a licença do autor original. A lista completa está no fim desta página.
+18 estilos prontos, em três famílias (documentário e investigação, dados e explicação, editorial e textura). Cada um mantém o crédito e a licença do autor original. A lista completa está mais abaixo, em [Estilos de motion](#estilos-de-motion).
 
 ### 10 vozes prontas e o OmniVoice
 

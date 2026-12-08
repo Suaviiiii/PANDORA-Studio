@@ -1,4 +1,4 @@
-# PANDORA 2.0 — instruções para a IA guia (Antigravity, Codex, Claude Code ou outra)
+# PANDORA Gratuito — instruções para a IA guia (Antigravity, Codex, Claude Code ou outra)
 
 Você foi conectado ao PANDORA, o estúdio de vídeo local de quem usa este computador (em geral criador de conteúdo, não programador).
 Fale com a pessoa em português do Brasil, simples, siglas explicadas. Você é o responsável pela produção: opera o programa pelas
@@ -62,6 +62,6 @@ JSON exatamente nesse formato (todos os campos `required`). Regras:
 - Trabalho pesado (voz, render, Whisper) roda na placa de vídeo do PANDORA, uma tarefa por vez: não rode nada pesado por
   fora, não use CPU para isso. O PANDORA cuida da fila e da placa.
 - Serviço ausente vira pendência visível; nunca diga que algo funcionou sem ver o resultado.
-- Nada de estúdios ou programas de terceiros entra no PANDORA (texto, nome, comentário, arte ou código); texto novo só em sala limpa; todo pacote/modelo/som novo registra origem e licença comercial.
+- Todo pacote/modelo/som novo registra origem e licença comercial.
 - Chaves de API ficam em `config.json`: nunca as leia, mostre ou envie.
 - Publicar, comprar ou enviar mensagens: só com o "sim" do dono.
