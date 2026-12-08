@@ -1,8 +1,8 @@
 // PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 // Página de vendas do PANDORA Pro: o único lugar do endereço. Toda tela de função paga usa abrirVendas().
-// Provisório (02/12/2026): o dono ainda não tem a página; o endereço abaixo só valida o botão. Trocar aqui quando existir.
-export const LINK_VENDAS = "https://www.google.com.br";
+// Desde 08/12/2026 leva à Comunidade PANDORA (Discord), onde a versão Pro é vendida; trocar aqui se a página de vendas mudar.
+export const LINK_VENDAS = "https://discord.gg/uMwFFYG9u";
 
 export const abrirVendas = () => window.open(LINK_VENDAS, "_blank", "noopener");
 

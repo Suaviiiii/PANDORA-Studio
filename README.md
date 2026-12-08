@@ -145,7 +145,7 @@ O motor de voz (OmniVoice) roda dentro do PANDORA, na sua placa de vídeo.
 - **Clonar uma voz** a partir de uma amostra de 10 a 30 segundos.
 - **Criar uma voz por descrição.**
 - **Enviar a sua narração** pronta.
-- **Voz por API, se você quiser:** Fish Audio ou ElevenLabs, com a sua chave.
+- **Voz de fora, se você quiser:** Fish Audio, ElevenLabs ou Google Text-to-Speech, com a sua chave; e o Edge TTS, voz grátis da nuvem, sem chave.
 - **Estúdio de narração:** texto de até 50.000 caracteres, pausas, velocidade, e refazer só os blocos ruins.
 
 ### 9. Trilha, efeitos sonoros e mixagem
@@ -232,7 +232,7 @@ O mapa dos módulos (e a fronteira com a versão Pro) está em [`docs/ARQUITETUR
 
 </div>
 
-O código gratuito fica aberto aqui no GitHub, como está. **Suporte, dúvidas de instalação e de ajuste no seu PC, modificações, atualizações da comunidade e novidades da versão Pro acontecem exclusivamente na Comunidade PANDORA, no Discord.**
+O código gratuito fica aberto aqui no GitHub e recebe as atualizações por aqui, em média uma vez por mês. **Suporte, dúvidas de instalação e de ajuste no seu PC, modificações, atualizações da comunidade e novidades da versão Pro acontecem exclusivamente na Comunidade PANDORA, no Discord.**
 
 ## E ainda tem mais? Tem: o PANDORA Pro
 
@@ -659,7 +659,7 @@ Os estilos de motion, as fontes, as bibliotecas e os modelos de terceiros seguem
 
 <div align="center">
 
-O código gratuito fica aberto aqui no GitHub, como está. **Suporte, dúvidas de instalação e de ajuste no seu PC, modificações, atualizações da comunidade e novidades da versão Pro acontecem exclusivamente na Comunidade PANDORA, no Discord.**
+O código gratuito fica aberto aqui no GitHub e recebe as atualizações por aqui, em média uma vez por mês. **Suporte, dúvidas de instalação e de ajuste no seu PC, modificações, atualizações da comunidade e novidades da versão Pro acontecem exclusivamente na Comunidade PANDORA, no Discord.**
 
 <a href="https://discord.gg/uMwFFYG9u"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
 
