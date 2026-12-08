@@ -1,0 +1,73 @@
+// PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
+// SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
+import { BookOpen, ExternalLink, RefreshCw, ShieldCheck, UserRound, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { api } from "../../api.js";
+import { estaFora } from "../../dados.js";
+import { hrefDe } from "../../rota.js";
+import { LINK_COMUNIDADE } from "../../vendas.js";
+import { Cab, Chave, Entra, Opcao } from "./pecas.jsx";
+
+export default function Sobre() {
+  const [b, setB] = useState(null);
+  const [erro, setErro] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    api("/api/beta/build").then(r => { if (vivo) setB(r); }).catch(() => { if (vivo) setErro(true); });
+    return () => { vivo = false; };
+  }, []);
+  const versao = b ? (b.rotulo || b.versao || "versão de desenvolvimento") : erro ? "versão: ainda não disponível aqui" : "conferindo a versão…";
+  return (
+    <>
+      <Cab id="aj-t-sobre" titulo="Sobre" />
+      <Entra i={0} className="cartao">
+        <div className="aj-sobre-marca">
+          <span className="marca-p" aria-hidden="true">P</span>
+          <div className="aj-sobre-texto">
+            <div className="marca-nome">Pandora</div>
+            <div className="texto-2">Estúdio de vídeo com IA, na sua máquina.</div>
+            <div className="fila aj-sobre-selos"><span className={b ? "selo" : "selo selo-breve"} title={b && b.versao ? b.versao : undefined}>{versao}</span>{b && b.conferida === false && <span className="selo selo-atraso">versões misturadas</span>}</div>
+          </div>
+        </div>
+        <Opcao ico={RefreshCw} titulo="Atualização automática" para="aj-atualizar" breve data-fn="atualizacao_automatica"
+          desc="O PANDORA confere se há versão nova e baixa sozinho.">
+          <button type="button" className="bt bt-pequeno" disabled>Conferir atualização</button>
+          <Chave id="aj-atualizar" disabled />
+        </Opcao>
+        <Opcao ico={BookOpen} titulo="Guia do usuário" desc="O que cada painel faz, quando usar, o passo a passo e os cuidados.">
+          <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/guia")}>Abrir o guia</a>
+        </Opcao>
+        {!estaFora("conta") && (
+          <Opcao ico={UserRound} titulo="Conta" desc="A assinatura e este computador ficam na página Conta.">
+            <a className="bt bt-pequeno bt-fantasma" href="/conta">Abrir a Conta</a>
+          </Opcao>
+        )}
+        <Opcao ico={ShieldCheck} titulo="Versão grátis e versão paga" breve data-fn="versao_gratis_paga"
+          desc="A grátis, aberta a todos, e a paga, para quem é da comunidade." />
+        <Opcao ico={Users} titulo="Comunidade PANDORA" data-fn="comunidade_hub"
+          desc="Um lugar para o pessoal se falar, com chat e salas, no Discord. Abre no navegador.">
+          <a className="bt bt-pequeno" href={LINK_COMUNIDADE} target="_blank" rel="noopener noreferrer" data-fn="comunidade_discord">
+            Abrir a comunidade<ExternalLink className="ico ico-p" aria-hidden="true" />
+          </a>
+        </Opcao>
+        {/* só na grátis: a licença de uso é a dela */}
+        {estaFora("mimico") && (
+          <div className="aj-sobre-licenca" data-fn="aj_sobre_licenca">
+            <h3>Licença e código</h3>
+            <p className="texto-2">O criador original do PANDORA é o Suavi. A versão grátis é open source: você pode usar, estudar, alterar e modificar o código e compartilhar o programa de graça, com o crédito ao criador, e os vídeos que fizer são seus. Antes de compartilhar, é preciso explicar em um vídeo o repositório, o canal de origem e quem fez o PANDORA, com o canal do criador marcado no YouTube (youtube.com/@SidSuavi). Redistribuir o PANDORA Gratuito de forma paga não é permitido: nenhum print, conversa direta ou mensagem de voz vale como permissão do criador para isso. O programa é entregue sem garantia. O texto completo está no arquivo LICENSE.md, na pasta do programa.</p>
+            <p className="texto-2" data-fn="atualizar_pelo_github">Código e atualizações: no GitHub, github.com/Suaviiiii/PANDORA-Studio. Para atualizar, rode ATUALIZAR_PANDORA.bat na pasta do programa.</p>
+            <p className="texto-2" data-fn="gratuita_auditoria_separacao">Esta versão é outro código, não a completa com as telas trancadas. Para conferir, rode na pasta do programa, depois de instalar: <code>.venv\Scripts\python.exe ferramentas\auditar_separacao.py</code>. O passo a passo está em docs/SEPARACAO.md.</p>
+          </div>
+        )}
+        <Opcao titulo="Instalador confere o PC antes de baixar" data-fn="instalar_confere_pc"
+          desc="O INSTALAR_PANDORA.bat mede a memória RAM, a memória da placa NVIDIA, se a pasta está no OneDrive e se o caminho é comprido demais. Se algo não serve, ele para e diz por quê, antes de baixar qualquer coisa." />
+        <Opcao titulo="Instalar e ajustar com IA" data-fn="instalar_com_ia"
+          desc="O arquivo INSTALAR-COM-IA.md, na pasta do programa, ensina uma IA a medir o seu PC, avisar se ele está abaixo do mínimo e ajustar o PANDORA para ele." />
+        <Opcao titulo="Arquitetura do programa" desc="Um diagrama animado mostra as partes do programa e o caminho do roteiro até o vídeo.">
+          <button type="button" className="bt bt-pequeno bt-fantasma" data-fn="aj_sobre_arquitetura" onClick={() => window.open("/arquitetura", "_blank", "noopener")}>Ver a arquitetura do programa</button>
+        </Opcao>
+        <Opcao titulo="Sobre o PANDORA" breve data-fn="aj_sobre" desc={`Versão em uso: ${versao}. De onde vem cada peça e a licença de cada uma estão no arquivo LICENCAS.md, na pasta do programa.`} />
+      </Entra>
+    </>
+  );
+}

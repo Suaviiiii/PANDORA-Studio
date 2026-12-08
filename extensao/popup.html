@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PANDORA Hub</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topo">
+    <img class="mark" src="icons/icon-128.png" alt="" width="30" height="30">
+    <div class="marca">
+      <b>PANDORA HUB</b>
+      <span id="statusLine">pronta</span>
+    </div>
+    <button id="opts" class="elo" type="button" title="Editar os seletores do site">⚙</button>
+  </header>
+
+  <div class="miolo">
+    <section class="carta" id="pandoraCard">
+      <div class="fila-cab">
+        <span>PANDORA</span>
+        <span id="pandoraStatus">desligado</span>
+      </div>
+      <div class="chips">
+        <label class="chip" title="Pega os pedidos de imagem e vídeo do PANDORA, gera no site e devolve, um por vez"><input type="checkbox" id="atenderPandora"><span>Atender o PANDORA</span></label>
+      </div>
+      <div class="duo" style="margin-top:6px">
+        <label class="campo">
+          <span>Site dos pedidos</span>
+          <select id="pandoraSite"></select>
+        </label>
+        <label class="campo">
+          <span>Cenas do projeto</span>
+          <select id="pandoraProjeto"><option value="">só a fila da produção</option></select>
+        </label>
+      </div>
+      <div class="duo" id="codigoBox" style="margin-top:6px" hidden>
+        <label class="campo">
+          <span>Código do PANDORA <i>cole o que copiou lá, já leva a porta</i></span>
+          <input type="text" id="pandoraCodigo" placeholder="xxxx-xxxx-xxxx-xxxx@4330">
+        </label>
+        <div class="campo">
+          <span>&nbsp;</span>
+          <button id="salvarCodigo" class="bt" type="button">Salvar o código</button>
+        </div>
+      </div>
+      <p class="feedback err">Gerar em massa pode ir contra as regras do site e travar a sua conta. A cada 30 entregas seguidas a fila para e espera o seu Iniciar.</p>
+    </section>
+
+    <section class="carta">
+      <div class="duo">
+        <label class="campo">
+          <span>Site</span>
+          <select id="site"></select>
+        </label>
+        <div class="campo">
+          <span>Acesso</span>
+          <div class="mini-row">
+            <button id="openSite" class="bt" type="button" title="Abrir site em nova aba">Abrir</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="carta" id="siteControlsCard">
+      <div class="fila-cab">
+        <span id="siteControlsTitle">Opções do site</span>
+        <button id="applyNow" class="link-bt" type="button" title="Clicar essas opções agora na aba aberta do site">aplicar na aba ↗</button>
+      </div>
+      <p id="ajudaPandora" class="feedback" hidden>Com Atender o PANDORA ligado, estas opções seguem o que está na tela Geração de IA do PANDORA.</p>
+      <div id="siteControls" class="site-ctrls"></div>
+      <p id="applyFeedback" class="feedback" hidden></p>
+    </section>
+
+    <section class="carta">
+      <label class="campo">
+        <span>Prompts <i>um por linha</i></span>
+        <textarea id="prompts" rows="3" placeholder="cole seus prompts aqui (um por linha)…"></textarea>
+      </label>
+      <div class="duo" style="margin-top:6px">
+        <label class="campo">
+          <span>Pasta em Downloads</span>
+          <input type="text" id="folder" placeholder="PANDORA Hub" value="PANDORA Hub">
+        </label>
+        <div class="campo">
+          <span>&nbsp;</span>
+          <button id="add" class="bt" type="button">Adicionar à fila</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="carta">
+      <div class="duo">
+        <label class="campo">
+          <span>espera mín (s)</span>
+          <input type="number" id="delayMin" min="15" max="600" value="30">
+        </label>
+        <label class="campo">
+          <span>espera máx (s)</span>
+          <input type="number" id="delayMax" min="15" max="900" value="45">
+        </label>
+      </div>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" id="autoDownload"><span>Baixar</span></label>
+        <label class="chip" title="Digita e clica pelo depurador do navegador (necessário no Flow, no Dreamina e no Meta AI)"><input type="checkbox" id="useDebugger"><span>Clique real</span></label>
+        <label class="chip"><input type="checkbox" id="newChat"><span>Nova conversa</span></label>
+      </div>
+      <label class="chip" id="cienteBox" hidden><input type="checkbox" id="cienteCurto"><span>Estou ciente: esperas curtas podem fazer o site bloquear a minha conta</span></label>
+    </section>
+
+    <div id="pauseBanner" class="aviso-banner" hidden></div>
+
+    <div class="controles">
+      <button id="start" class="enviar-largo" type="button">Iniciar</button>
+      <button id="stop" class="bt" type="button">Parar</button>
+      <button id="clear" class="bt" type="button">Limpar</button>
+    </div>
+
+    <section class="carta fila-carta">
+      <div class="fila-cab">
+        <span>Fila</span>
+        <span id="counts">0</span>
+      </div>
+      <ul id="queue" class="qlist"></ul>
+    </section>
+  </div>
+
+  <footer class="rodape">
+    <span id="settingsInfo"></span>
+    <span id="versao">pandora hub</span>
+  </footer>
+
+  <script src="adapters.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

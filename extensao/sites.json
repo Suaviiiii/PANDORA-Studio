@@ -1,0 +1,560 @@
+[
+  {
+    "id": "flow",
+    "nome": "Google Flow",
+    "modo": "media",
+    "controles": [
+      {
+        "key": "mediaType",
+        "label": "Saída",
+        "opcoes": [
+          {
+            "valor": "image",
+            "rotulo": "Imagem"
+          },
+          {
+            "valor": "video",
+            "rotulo": "Vídeo"
+          }
+        ],
+        "padrao": "image"
+      },
+      {
+        "key": "count",
+        "label": "Qtd",
+        "opcoes": [
+          {
+            "valor": "1",
+            "rotulo": "1"
+          },
+          {
+            "valor": "2",
+            "rotulo": "2"
+          },
+          {
+            "valor": "3",
+            "rotulo": "3"
+          },
+          {
+            "valor": "4",
+            "rotulo": "4"
+          }
+        ],
+        "padrao": "1"
+      },
+      {
+        "key": "aspect",
+        "label": "Proporção",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "16:9",
+            "rotulo": "16:9"
+          },
+          {
+            "valor": "9:16",
+            "rotulo": "9:16"
+          },
+          {
+            "valor": "1:1",
+            "rotulo": "1:1"
+          }
+        ],
+        "padrao": "16:9"
+      },
+      {
+        "key": "resolution",
+        "label": "Resolução",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "720p",
+            "rotulo": "720p"
+          },
+          {
+            "valor": "1080p",
+            "rotulo": "1080p"
+          },
+          {
+            "valor": "4k",
+            "rotulo": "4K"
+          }
+        ],
+        "padrao": ""
+      },
+      {
+        "key": "model",
+        "label": "Modelo",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Padrão do site"
+          },
+          {
+            "valor": "Nano Banana",
+            "rotulo": "Nano Banana (imagem)"
+          },
+          {
+            "valor": "Imagen 4",
+            "rotulo": "Imagen 4"
+          },
+          {
+            "valor": "Veo 3.1 - Fast",
+            "rotulo": "Veo 3.1 Fast (vídeo)"
+          },
+          {
+            "valor": "Veo 3.1 - Quality",
+            "rotulo": "Veo 3.1 Quality (vídeo)"
+          },
+          {
+            "valor": "Veo 2",
+            "rotulo": "Veo 2"
+          }
+        ],
+        "padrao": ""
+      }
+    ]
+  },
+  {
+    "id": "dreamina",
+    "nome": "Seedance / Dreamina",
+    "modo": "media",
+    "controles": [
+      {
+        "key": "mediaType",
+        "label": "Saída",
+        "opcoes": [
+          {
+            "valor": "video",
+            "rotulo": "Vídeo (Seedance)"
+          },
+          {
+            "valor": "image",
+            "rotulo": "Imagem (Seedream)"
+          }
+        ],
+        "padrao": "video"
+      },
+      {
+        "key": "count",
+        "label": "Qtd",
+        "opcoes": [
+          {
+            "valor": "1",
+            "rotulo": "1"
+          },
+          {
+            "valor": "2",
+            "rotulo": "2"
+          },
+          {
+            "valor": "3",
+            "rotulo": "3"
+          },
+          {
+            "valor": "4",
+            "rotulo": "4"
+          }
+        ],
+        "padrao": "1"
+      },
+      {
+        "key": "aspect",
+        "label": "Proporção",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "16:9",
+            "rotulo": "16:9"
+          },
+          {
+            "valor": "9:16",
+            "rotulo": "9:16"
+          },
+          {
+            "valor": "1:1",
+            "rotulo": "1:1"
+          },
+          {
+            "valor": "4:3",
+            "rotulo": "4:3"
+          },
+          {
+            "valor": "3:4",
+            "rotulo": "3:4"
+          },
+          {
+            "valor": "21:9",
+            "rotulo": "21:9"
+          }
+        ],
+        "padrao": "16:9"
+      },
+      {
+        "key": "resolution",
+        "label": "Resolução",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "720p",
+            "rotulo": "720p"
+          },
+          {
+            "valor": "1080p",
+            "rotulo": "1080p"
+          },
+          {
+            "valor": "4k",
+            "rotulo": "4K"
+          }
+        ],
+        "padrao": ""
+      },
+      {
+        "key": "duration",
+        "label": "Duração",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "5s",
+            "rotulo": "5s"
+          },
+          {
+            "valor": "10s",
+            "rotulo": "10s"
+          }
+        ],
+        "padrao": ""
+      },
+      {
+        "key": "model",
+        "label": "Modelo",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Padrão do site"
+          },
+          {
+            "valor": "Seedance 1.0 Pro",
+            "rotulo": "Seedance 1.0 Pro"
+          },
+          {
+            "valor": "Seedance 1.0 Lite",
+            "rotulo": "Seedance 1.0 Lite"
+          },
+          {
+            "valor": "Seedream 3.0",
+            "rotulo": "Seedream 3.0"
+          },
+          {
+            "valor": "Seedream 4.0",
+            "rotulo": "Seedream 4.0"
+          }
+        ],
+        "padrao": ""
+      }
+    ]
+  },
+  {
+    "id": "meta",
+    "nome": "Meta AI",
+    "modo": "media",
+    "controles": [
+      {
+        "key": "mediaType",
+        "label": "Saída",
+        "opcoes": [
+          {
+            "valor": "image",
+            "rotulo": "Imagem"
+          },
+          {
+            "valor": "video",
+            "rotulo": "Animar / Vídeo"
+          },
+          {
+            "valor": "text",
+            "rotulo": "Chat (texto)"
+          }
+        ],
+        "padrao": "image"
+      },
+      {
+        "key": "count",
+        "label": "Qtd",
+        "opcoes": [
+          {
+            "valor": "1",
+            "rotulo": "1"
+          },
+          {
+            "valor": "2",
+            "rotulo": "2"
+          },
+          {
+            "valor": "3",
+            "rotulo": "3"
+          },
+          {
+            "valor": "4",
+            "rotulo": "4"
+          }
+        ],
+        "padrao": "4"
+      },
+      {
+        "key": "aspect",
+        "label": "Proporção",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "16:9",
+            "rotulo": "16:9"
+          },
+          {
+            "valor": "9:16",
+            "rotulo": "9:16"
+          },
+          {
+            "valor": "1:1",
+            "rotulo": "1:1"
+          }
+        ],
+        "padrao": "16:9"
+      }
+    ]
+  },
+  {
+    "id": "chatgpt",
+    "nome": "ChatGPT",
+    "modo": "text",
+    "controles": [
+      {
+        "key": "mediaType",
+        "label": "Saída",
+        "opcoes": [
+          {
+            "valor": "text",
+            "rotulo": "Texto"
+          },
+          {
+            "valor": "image",
+            "rotulo": "Imagem"
+          }
+        ],
+        "padrao": "text"
+      },
+      {
+        "key": "aspect",
+        "label": "Proporção (img)",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Auto"
+          },
+          {
+            "valor": "16:9",
+            "rotulo": "16:9"
+          },
+          {
+            "valor": "9:16",
+            "rotulo": "9:16"
+          },
+          {
+            "valor": "1:1",
+            "rotulo": "1:1"
+          }
+        ],
+        "padrao": ""
+      },
+      {
+        "key": "count",
+        "label": "Qtd",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "1",
+            "rotulo": "1"
+          },
+          {
+            "valor": "2",
+            "rotulo": "2"
+          },
+          {
+            "valor": "3",
+            "rotulo": "3"
+          },
+          {
+            "valor": "4",
+            "rotulo": "4"
+          }
+        ],
+        "padrao": ""
+      }
+    ]
+  },
+  {
+    "id": "gemini",
+    "nome": "Gemini",
+    "modo": "text",
+    "controles": [
+      {
+        "key": "mediaType",
+        "label": "Saída",
+        "opcoes": [
+          {
+            "valor": "text",
+            "rotulo": "Texto"
+          },
+          {
+            "valor": "image",
+            "rotulo": "Imagem"
+          },
+          {
+            "valor": "video",
+            "rotulo": "Vídeo (Veo)"
+          }
+        ],
+        "padrao": "text"
+      },
+      {
+        "key": "aspect",
+        "label": "Proporção",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Auto"
+          },
+          {
+            "valor": "16:9",
+            "rotulo": "16:9"
+          },
+          {
+            "valor": "9:16",
+            "rotulo": "9:16"
+          },
+          {
+            "valor": "1:1",
+            "rotulo": "1:1"
+          }
+        ],
+        "padrao": ""
+      }
+    ]
+  },
+  {
+    "id": "grok",
+    "nome": "Grok",
+    "modo": "text",
+    "controles": [
+      {
+        "key": "mediaType",
+        "label": "Saída",
+        "opcoes": [
+          {
+            "valor": "text",
+            "rotulo": "Texto"
+          },
+          {
+            "valor": "image",
+            "rotulo": "Imagem"
+          }
+        ],
+        "padrao": "text"
+      },
+      {
+        "key": "count",
+        "label": "Qtd",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "1",
+            "rotulo": "1"
+          },
+          {
+            "valor": "2",
+            "rotulo": "2"
+          },
+          {
+            "valor": "4",
+            "rotulo": "4"
+          }
+        ],
+        "padrao": ""
+      }
+    ]
+  },
+  {
+    "id": "qwen",
+    "nome": "Qwen",
+    "modo": "text",
+    "controles": [
+      {
+        "key": "mediaType",
+        "label": "Saída",
+        "opcoes": [
+          {
+            "valor": "text",
+            "rotulo": "Texto"
+          },
+          {
+            "valor": "image",
+            "rotulo": "Imagem"
+          },
+          {
+            "valor": "video",
+            "rotulo": "Vídeo"
+          }
+        ],
+        "padrao": "text"
+      },
+      {
+        "key": "aspect",
+        "label": "Proporção",
+        "opcoes": [
+          {
+            "valor": "",
+            "rotulo": "Site"
+          },
+          {
+            "valor": "16:9",
+            "rotulo": "16:9"
+          },
+          {
+            "valor": "9:16",
+            "rotulo": "9:16"
+          },
+          {
+            "valor": "1:1",
+            "rotulo": "1:1"
+          }
+        ],
+        "padrao": ""
+      }
+    ]
+  }
+]

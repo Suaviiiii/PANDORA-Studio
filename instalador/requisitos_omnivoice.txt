@@ -1,0 +1,20 @@
+# Python da voz (runtime/venv_omnivoice). O PyTorch fica no Python base.
+omnivoice==0.2.1
+transformers==5.19.0
+tokenizers==0.23.3
+accelerate==1.15.0
+safetensors==0.8.0
+fastapi==0.143.0
+uvicorn==0.54.0
+pydantic==2.14.0
+gradio==6.30.0
+httpx==0.28.1
+requests==2.34.2
+librosa==1.0.0
+scipy==1.18.1
+numpy==2.5.3
+soundfile==0.14.0
+pyloudnorm==0.2.0
+psutil==7.2.2
+num2words==0.5.14
+imageio-ffmpeg==0.6.0

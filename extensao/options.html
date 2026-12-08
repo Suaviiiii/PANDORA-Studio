@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>PANDORA Hub — seletores</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    html, body {
+      width: auto; max-height: none; height: auto;
+      display: block; max-width: 780px; margin: 0 auto; padding: 26px 22px 46px;
+    }
+    body { min-height: 100vh; }
+
+    .cabeca { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .cabeca img { width: 38px; height: 38px; border-radius: 10px; }
+    .cabeca b {
+      font: 600 15px var(--serifa); letter-spacing: .16em; display: block;
+    }
+    .cabeca span { font-size: 10px; color: var(--texto3); letter-spacing: .05em; }
+
+    .carta { padding: 14px 16px; border-radius: 16px; margin-bottom: 12px; }
+
+    textarea {
+      min-height: 340px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+
+    .linha { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+    .empurra { flex: 1; }
+
+    #msg { font-size: 11px; letter-spacing: .04em; }
+    #msg.ok { color: var(--ambar2); }
+    #msg.err { color: var(--erro); }
+
+    .ajuda { font-size: 11px; color: var(--texto3); line-height: 1.6; margin: 14px 2px 0; }
+    .ajuda code {
+      background: #120c1a; border: 1px solid var(--linha);
+      padding: 1px 5px; border-radius: 5px; font-size: 10.5px; color: var(--roxo2);
+    }
+    .ajuda b { color: var(--texto2); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="cabeca">
+    <img src="icons/icon-128.png" alt="">
+    <div>
+      <b>PANDORA HUB</b>
+      <span>seletores por site</span>
+    </div>
+  </div>
+
+  <section class="carta">
+    <div class="duo">
+      <label class="campo">
+        <span>Site</span>
+        <select id="site"></select>
+      </label>
+      <div class="campo">
+        <span>Abrir</span>
+        <button id="abrir" class="bt" type="button">Abrir site</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="carta">
+    <label class="campo">
+      <span>Configuração do site</span>
+      <textarea id="json" spellcheck="false"></textarea>
+    </label>
+    <div class="linha">
+      <button id="salvar" class="enviar-largo" type="button" style="flex:0 0 auto; padding:0 18px">Salvar</button>
+      <button id="reset" class="bt" type="button">Restaurar padrão</button>
+      <span class="empurra"></span>
+      <span id="msg"></span>
+    </div>
+  </section>
+
+  <p class="ajuda">
+    <b>input</b> campo de prompt · <b>send</b> botão enviar · <b>busy</b> indicador de geração ·
+    <b>result</b> resposta · <b>mode</b> <code>text</code> ou <code>media</code>.<br>
+    Lista vazia <code>[]</code> = heurística automática. Os seletores tentam na ordem e valem só para o site escolhido.<br>
+    Só estes cinco campos são lidos. As opções do site (proporção, modelo...) ficam no painel da extensão e no PANDORA.
+  </p>
+
+  <p class="ajuda">
+    <b>Permissão de depurador:</b> para digitar e clicar de verdade no Flow, o navegador mostra a faixa
+    "está depurando este navegador". Ela só age no Flow, no Dreamina e no Meta AI. Dá para desligar em
+    <b>Clique real</b> no popup, mas aí a geração em lote deixa de funcionar.
+  </p>
+
+  <script src="adapters.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

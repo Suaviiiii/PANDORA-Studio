@@ -1,0 +1,3767 @@
+{
+ "total": 627,
+ "vozes": [
+  {
+   "nome": "Alexander",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Amala (Freundliche Dialogstimme)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Andreas",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Anna (Calma & Relaxante)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Annika",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Charlotte",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Christian",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Christoph",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Clara",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Conrad (Prägnanter Bariton & Autorität)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Daniel",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Dirk",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Elena",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Emma",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Felix",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Florian",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Florian (Sprecher für Reportagen & Tech)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Franziska",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Friedrich",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Greta",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hannah (Sedutora & Aveludada)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Heinrich",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hildegard",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ida",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ingrid (Österreichische Erzählerin)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Jan",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jan (Schweizer Gelassenheit)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Johanna",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Julia",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jürgen",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Katharina (Autoridade & Firme)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Katja (Klare Medien- & Nachrichtensprecherin)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Katrin",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Killian (Urbaner Podcaster)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Klaus (Autoridade & Comando)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Laura",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lea",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lena",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Leon",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Luisa",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lukas (Conversacional Jovem)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Marie (Empática & Acolhedora)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Markus",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Matthias",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maximilian (Sedutor & Aveludado)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Melanie",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mia (Rápida & Urbana)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Moritz",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Niklas",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Paul",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Paula",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Rainer",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sabine (Séria & Corporativa)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sabrina",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sebastian",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Seraphina (Warmherzige Hörbucherzählerin)",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sonja",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sophie",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Stefan (Conversacional Adulto)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sybille",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Theresa",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tim (Jovem & Despojado)",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Tobias",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Wanda",
+   "idioma": "de",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Wolfgang",
+   "idioma": "de",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alexander",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alice",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Amber",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Anderson",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Andrew (FM Radio Host & Deep Baritone)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Aria (Expressive American Host)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Arthur (Maduro & Experiente)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Audrey",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ava (Broadcast Anchor & Commercial)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Beatriz",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Benjamin",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Brian (Corporate Documentary & Warm Male)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Brooke",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Carolina",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Chloe (Conversacional Jovem)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Christopher (Grave Profundo / Deep Bass)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Claire",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Clara (Canadian Storyteller)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Cole",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Damien (Sedutor & Aveludado)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "David",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Dean",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Diana",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Edward",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Eleanor (Séria & Corporativa)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Emma",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Emma (Friendly Conversational & Modern)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Ethan",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Eva",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Fiona",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Flávia",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "George",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gordon",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Grace",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Guy (Casual American Adult)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Gwendolyn",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hannah",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Harper",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Harrison",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ian",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "James",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jenny (Professional E-Learning)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Jonathan",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Julian",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Larissa",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Leah",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Liam (Canadian Tech Host)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Liam (Conversacional Jovem)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Lily (Empática & Acolhedora)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Luana",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Lucy",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maisie (British Youth & Energy)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Marcus",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maxwell",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maya",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Miles",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Morgan",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Naomi",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Natasha (Australian Natural Female)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Nathan",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Oliver",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Patrick",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Penelope",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Rachel",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ruby",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Samantha",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Scarlett",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sean",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Simon",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sonia (British Polished Narrator)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sophie",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Stella",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tatiana",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Thomas (British Documentary Authority)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Trevor",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tyler (Jovem & Despojado)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Vanessa",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Victor",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Victoria (Autoridade & Firme)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Vitória",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "William (Australian Charismatic Male)",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Zachary",
+   "idioma": "en",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Zoe (Rápida & Urbana)",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Zuleica",
+   "idioma": "en",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Adriana",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Adrián",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alba",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alejandro (Sedutor & Aveludado)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Alicia",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alvaro (Locutor Comercial de Radio)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Andrea",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Beatriz",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Breno",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Camila",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Carla",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Carlos (Grave Profundo / Deep Bass)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Carmen (Conversacional Adulta)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Catalina (Narradora Chilena)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Celia",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Clara",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Dalia (Conversacional & Podcast Latino)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "David",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Diego (Enérgico & Motivador)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Débora",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Elena (Séria & Corporativa)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Elena (Voz Cálida & Cercana)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Elvira (Narradora Literaria & Documental)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Emilio",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Enrique",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Fernando (Sério & Investigativo)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Gabriel (Calmo & Reflexivo)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Gonzalo",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Heitor",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Henrique",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Hugo",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Inés",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Irene",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Isabel (Empática & Acolhedora)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Iván",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Javier",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jimena",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Joaquín",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jorge",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jorge (Locutor Mexicano Dinámico)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Laura",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lorenzo (Locutor Chileno Dinámico)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Lucas (Jovem & Despojado)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Lucía (Conversacional Jovem)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Manuel",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marcelo (Voz Profunda Boliviana)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Marcos",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marina",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mario",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marta",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mateo (Conversacional Jovem)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Natalia (Enérgica & Vibrante)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Nicolás",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Pablo",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Patrícia",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Paula",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Paz (Calma & Relaxante)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Raquel",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Raúl",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Rocío",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Rubén",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sara",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sergio",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sofia (Didáctica & Escolar)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sofía",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Teresa",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tomas (Barítono Rioplatense)",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Valentina",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Valentina-Lucía",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Valeria",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Victoria",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ximena (Presentadora & Noticias)",
+   "idioma": "es",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Álvaro",
+   "idioma": "es",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Adrien",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alexandre",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alice",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Amélie",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Antoine",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Arnaud",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Audrey",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Bastien",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Camille",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Charline (Voix Belge Douce)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Charlotte",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Chloé (Conversacional Jovem)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Claire",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Clément",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Céline",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Damien",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Delphine",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Denise (Voix Institutionnelle & Claire)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Eloise (Jeune Voix Parisienne)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Emma",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Florence",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Florian",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gabriel",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gerard (Voix Belge Conviviale)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Guillaume",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Henri (Bariton Noble & Narrateur Classique)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Hugo",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hélène",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Inès",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jean (Voix Québécoise Authentique)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Julien (Conversacional Adulto)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Juliette",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Justine",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Laurent",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Louis (Autoridade & Comando)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Lucas (Conversacional Jovem)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Lucie",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Léa",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Manon",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Margaux",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marine",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marion",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Matthieu",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maxime",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Nicolas",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Pauline",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Pierre (Sério & Investigativo)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Remy (Voix Radiophonique & Présentateur)",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Romain",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Romane",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sarah",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sofia",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Sophie (Empática & Acolhedora)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sylvie (Formatrice Canadienne)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sébastien",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Thomas",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Valérie (Autoridade & Firme)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Vincent",
+   "idioma": "fr",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Vivienne (Élégante & Chaleureuse)",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Élodie",
+   "idioma": "fr",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alberto",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alessandro",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alessia",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alice (Rápida & Urbana)",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Andrea (Calmo & Reflexivo)",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Beatrice",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Camilla",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Caterina",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Cesare",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Chiara",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Cinzia",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Claudio",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Daniele",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Davide",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Diego (Voce Calda & Narratore Documentari)",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Domenico",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Elena (Empática & Acolhedora)",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Elisa",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Elsa (Giornalista & Voce Commerciale)",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Emanuele",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Fabio",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Federica",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Federico",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Filippo",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Francesca",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gabriele",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gianluca",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Giorgia (Enérgica & Vibrante)",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Giulia",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ilaria",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Isabella (Dolce & Espressiva)",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Leonardo",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lorenzo",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lucia",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marco",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marta",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Martina",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Massimo",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Matteo",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Paola",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Riccardo",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Roberta",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Roberto",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sara",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Serena",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Silvia",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Simona",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Simone",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Stefano",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Valentina",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Vincenzo",
+   "idioma": "it",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Vittoria (Autoridade & Firme)",
+   "idioma": "it",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Akari",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Aoi (Conversacional Jovem)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Asuka",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ayame",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Chiharu",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Chiyo",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Daiki (Conversacional Jovem)",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Eiji",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Emi",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Goro",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hana",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Haruka (Conversacional Adulta)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Hayato",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hiroshi",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hiyori",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Honoka",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Kanon",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Kaori (Grave & Encorpada)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Kasumi",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Kazuki (Calmo & Reflexivo)",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Kazuya",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Keisuke",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Keita (落ち着いた男性ナレーター)",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Kenji (Conversacional Adulto)",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Koharu",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Kota",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Kotone",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mai",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Masashi",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Minori",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mio",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Momoka",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Nanami (Empática & Acolhedora)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Nanami (明るく親しみやすい女性アナウンサー)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Naoki",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Rei",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ren",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Riko",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Rin",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ryotaro",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ryu",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sakura (Calma & Relaxante)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Satoshi",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sayaka",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Shin",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Shiori",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Shizuka (Séria & Corporativa)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Shota (Enérgico & Motivador)",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sora",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sosuke",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Suzuka",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Takeshi",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Takumi",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tatsuya",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Yuka (Sedutora & Aveludada)",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Yuki",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Yuto",
+   "idioma": "ja",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Yuzuki",
+   "idioma": "ja",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Arne",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Astrid (Autoridade & Firme)",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Bjørn",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Einar (Calmo & Reflexivo)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Eirik",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Emilie",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Espen",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Finn (Erfaren og klar fortellerstemme)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Fredrik",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Freja",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Geir",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gunnar",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Haakon",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Harald (Maduro & Experiente)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Henrik (Conversacional Jovem)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Ida",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ingrid",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jonas (Jovem & Despojado)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Knut",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Kristian (Sério & Investigativo)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Lars",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Live",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Magnus (Sedutor & Aveludado)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Mikkel",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Morten",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Nora",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Oddvar",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Olav",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Pernille (Varm og innbydende nordisk stemme)",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Roar",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sander",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sigurd",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Silje",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Simen",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Svein",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sverre",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Thea",
+   "idioma": "no",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tobias",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Torbjørn (Grave Profundo / Deep Bass)",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Torstein",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Trygve",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Vegard",
+   "idioma": "no",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Adam",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Aleksander",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alicja",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Amelia",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Anna",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Antoni",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Bartosz",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Damian",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Filip",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Franciszek",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Hanna",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jakub",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Jan",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Julia",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Kacper",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Krzysztof",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maja",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marcin",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maria",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mateusz",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Michał",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mikołaj",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Paweł",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Piotr",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Stanisław",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Szymon",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tomasz",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Wojciech",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Zofia",
+   "idioma": "pl",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Łukasz",
+   "idioma": "pl",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alexandre",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Aline",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Amanda",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Andrew (Rádio FM Noturno & Deep Baritone)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Antonio (Locutor Comercial & Notícias)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Antônio (Maduro & Experiente)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Arthur",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Aurora",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Beatriz (Conversacional Jovem)",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Bianca",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Brian (Executivo & Liderança Corporativa)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Bruna",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Bruno (Jovem & Despojado)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Caetano",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Caio",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Camila",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Carolina",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Cauê",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Cecília",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Clara (Calma & Relaxante)",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Danilo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Duarte (Locutor Europeu Clássico)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Débora",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Elisa",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Eloá",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Emanuel",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Emma (Doce & Educacional Infantojuvenil)",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Enzo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Estela",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Felipe",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Fernanda",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Fernando",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Florian (Jovem & Tecnológico)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Fábio",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gabriel",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gabriela",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Gael",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Giovani",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Giulia",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Gustavo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Helena",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Henrique",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Humberto",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Isabela",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Isadora",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Isaque",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Joana",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Jéssica",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Júlia",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Kauã",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Kléber",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Leonardo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Letícia",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lucas",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Luísa",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lívia",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Marcelo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Mariana",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Mariana (Conversacional Adulta)",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Maurício",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Murilo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Márcio",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Nathan",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Natália",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Nayara",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Nicolas",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Nicole",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Olívia",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Otávio",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Paloma",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Patrícia",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Plínio",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Priscila",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Quitéria",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Renan",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Renata",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Renato",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ricardo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Roberto (Sério & Investigativo)",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Rodrigo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Ronaldo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Samuel",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Selena",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Seraphina (Calma & Meditação Guiada)",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Silvio",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Sofia",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Sérgio",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Talita",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Tatiana",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Tereza",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Thalita (Conversacional & Podcast Moderno)",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Théo",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Tiago",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Tomás",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Ulisses",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Valéria",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Valéria (Autoridade & Firme)",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Vanessa",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Vinícius",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Wagner",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Wesley",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Xavier",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Yago",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Ágatha",
+   "idioma": "pt",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Ícaro",
+   "idioma": "pt",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Alexey",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Alina",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Anastasia",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Andrey",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Anna",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Anton",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Artyom (Conversacional Jovem)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Boris",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Bruna",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Bruno",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "premium"
+  },
+  {
+   "nome": "Daria (Conversacional Jovem)",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Denis (Enérgico & Motivador)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Dmitry (Sedutor & Aveludado)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Dmitry (Глубокий дикторский баритон)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Dmitry-Artyom",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Dmitry-Ivan",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Dmitry-Sergey",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ekaterina",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Elena (Conversacional Adulta)",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Evgenia",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Gennady",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Igor (Grave Profundo / Deep Bass)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Ilya",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Irina",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ivan (Calmo & Reflexivo)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Kirill",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Konstantin",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Ksenia",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Leonid",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Lyudmila",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maria",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Marina",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Matvey",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Maxim",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Mikhail (Autoridade & Comando)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Natalia",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Nikita (Jovem & Despojado)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Nikolay",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Oleg",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Olga",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Pavel",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Polina (Enérgica & Vibrante)",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Roman (Sério & Investigativo)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Sergey (Conversacional Adulto)",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Stanislav",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Svetlana",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Svetlana (Выразительный и ясный голос)",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Tatiana (Empática & Acolhedora)",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Timur",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Vadim",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Valery",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Victoria (Autoridade & Firme)",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "estudio"
+  },
+  {
+   "nome": "Viktor",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Vladimir",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Yaroslav",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Yulia",
+   "idioma": "ru",
+   "genero": "feminino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Yury",
+   "idioma": "ru",
+   "genero": "masculino",
+   "grupo": "fleurs"
+  },
+  {
+   "nome": "Isadora",
+   "idioma": "tr",
+   "genero": "feminino",
+   "grupo": "premium"
+  }
+ ]
+}

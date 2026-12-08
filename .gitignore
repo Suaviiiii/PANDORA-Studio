@@ -1,0 +1,29 @@
+# dados e chaves de quem usa o programa: nunca vão para o repositório
+# (com a barra na frente vale só para a raiz: interface/src/telas/vozes e .../projetos são código e entram)
+/config.json
+/projetos/
+/cache/
+/vozes/
+/biblioteca_audio/
+/runtime/
+/.venv/
+/pessoal/
+/Logs/
+/oraculo_dados/
+/reinado_dados/
+/biblioteca/
+/conversas/
+/memoria_canal/
+motion_pacotes/*/_teste/
+motion_pacotes/*/variacoes_uso.json
+__pycache__/
+*.pyc
+node_modules/
+# GSAP: componente separado, com licença própria. Ver licencas/GSAP.md
+motion_pacotes/_vendor/*.min.js
+# chaves e registros que alguém pode criar na pasta: nunca vão num envio (o .env.production da interface não tem segredo)
+.env
+.env.*
+!interface/.env.production
+*.log
+Senha*

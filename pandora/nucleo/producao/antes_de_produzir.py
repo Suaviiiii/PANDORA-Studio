@@ -1,0 +1,66 @@
+# PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
+# SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
+"""Conferência antes de produzir (achados 2.7, 2.8, 2.9 e 1.3 do teste da Beta 2, 22/11): o que vai faltar no vídeo,
+uma linha por item. Aparece na pergunta "Produzir?" da tela (P.navegador em pandora/web/estudio/app.js, pelo campo
+antes_de_produzir do projeto) e no ver_projeto da IA guia. Só lê arquivos e o config: sem rede, sem IA, sem placa.
+"Tema com pouco material livre" fica de fora: medir pede buscar nos bancos, e rodadas seguidas bloqueiam os bancos."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from ..config import cfg
+
+
+def guias_faltando() -> list[str]:
+    """Guias da direção, do juiz e do plano de motion que não estão nem no pacote (guias/) nem na pasta de fora."""
+    from . import direcao, ritmo
+    from .. import midia
+    faltam = [nome for _f, nome, arq, _q in direcao.GUIAS.values() if not Path(arq).is_file()]
+    faltam += [f"juiz de mídia ({g})" for g, arq in midia.julgamento.GUIAS_JUIZ.items() if not Path(arq).is_file()]
+    return faltam + [ritmo.GUIAS[i][1] for i in ritmo.GUIAS if not ritmo.arquivo_guia(i).is_file()]
+
+
+def sem_musica(entrada: dict) -> Path | None:
+    """A pasta de músicas sem nenhuma faixa; None se há trilha ou se a música está desligada no projeto."""
+    from .montagem import EXT_MUSICA, pasta_musicas
+    if (entrada.get("musica_cfg") or {}).get("ligada") is False:
+        return None
+    c = Path(entrada.get("musica") or pasta_musicas())
+    if c.is_file() or (c.is_dir() and any(f.suffix.lower() in EXT_MUSICA for f in c.rglob("*"))):
+        return None
+    return c
+
+
+def sem_login_nas_imagens() -> bool:
+    """No automático, o ChatGPT do navegador do PANDORA sem login: fora os poucos planos importantes que vão à extensão,
+    as imagens geradas caem no Pollinations (sem o gerador local, desde 04/12, é a maioria, mesmo com a extensão aberta).
+    shortcut: 'sem login' = perfil do navegador nunca aberto ou marca de falha das últimas horas; login nunca testado
+    num perfil já aberto só aparece depois da 1ª produção (testar de verdade abriria o navegador)."""
+    from .. import midia
+    if (cfg().get("imagem_ia") or "auto") != "auto":
+        return False
+    return "chatgpt" in midia.geracao.sem_login_recente() or not (midia.geracao.NAVEGADOR_IA / "perfil").exists()
+
+
+def avisos(entrada: dict) -> list[str]:
+    out = []
+    faltam = guias_faltando()
+    if faltam:
+        out.append(f"{len(faltam)} guia(s) da direção não estão nesta instalação ({', '.join(faltam[:3])}"
+                   f"{'…' if len(faltam) > 3 else ''}): a direção roda sem eles e o vídeo sai com menos motion. "
+                   "Reinstale o PANDORA para trazer a pasta guias.")
+    if entrada.get("modo") in ("cortes", "recorte"):  # o vídeo é o seu: sem música da biblioteca nem busca de material
+        return out
+    pasta = sem_musica(entrada)
+    if pasta:
+        out.append(f"Sem música de fundo: o vídeo sai sem trilha (sem a pasta, o PANDORA ainda tenta baixar uma faixa livre "
+                   f"na hora). Ponha músicas em {pasta}\\<clima>, com o crédito de cada faixa no creditos.json.")
+    if (entrada.get("busca") or {}).get("origem") != "gerada":
+        faltam_ch = [n for n, k in (("Pexels", "pexels_chave"), ("Pixabay", "pixabay_chave")) if not cfg().get(k)]
+        if faltam_ch:
+            out.append(f"Sem a chave grátis do {' e do '.join(faltam_ch)}, a busca de vídeo real fica fraca e o vídeo sai "
+                       "com muita imagem de IA. Pegue a chave em Conexões.")
+    if sem_login_nas_imagens():
+        out.append("ChatGPT sem login no navegador do PANDORA: as imagens que não vão para a extensão saem do Pollinations "
+                   "(mais lento e pior). Entre no ChatGPT em Conexões; é opcional.")
+    return out

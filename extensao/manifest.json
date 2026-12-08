@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "PANDORA Hub",
+  "short_name": "PANDORA Hub",
+  "version": "0.7.3",
+  "description": "Gera as imagens e vídeos do PANDORA dentro do site (Flow, Seedance/Dreamina, Meta AI, ChatGPT, Gemini, Grok, Qwen), com as opções de cada site, e devolve o resultado para a produção ou para a cena certa. Também tem a sua própria fila de prompts, salva em Downloads. Para sozinha (e pausa a fila no PANDORA) em verificação de robô, atividade incomum ou aviso de limite.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "debugger",
+    "tabs",
+    "scripting",
+    "downloads"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://flow.google.com/*",
+    "https://labs.google/*",
+    "https://*.googleusercontent.com/*",
+    "https://dreamina.capcut.com/*",
+    "https://www.meta.ai/*",
+    "https://meta.ai/*",
+    "https://chatgpt.com/*",
+    "https://gemini.google.com/*",
+    "https://grok.com/*",
+    "https://chat.qwen.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://labs.google/*",
+        "https://flow.google.com/*",
+        "https://www.meta.ai/*",
+        "https://meta.ai/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://dreamina.capcut.com/*",
+        "https://chat.qwen.ai/*"
+      ],
+      "js": [
+        "adapters.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "PANDORA Hub",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
