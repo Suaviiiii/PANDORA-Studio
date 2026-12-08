@@ -27,7 +27,7 @@
 <line x1="24" y1="258" x2="1176" y2="258" stroke="#21262d"/>
 <text x="32" y="291" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#e6edf3">APIs externas</text>
 <rect x="380" y="267" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
-<text x="500.0" y="291" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Escondidas</text>
+<text text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#ff9a94"><tspan x="500.0" y="282">✕ APIs pagas,</tspan><tspan x="500.0" y="298">boa parte obrigatória</tspan></text>
 <rect x="660" y="267" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
 <text x="780.0" y="291" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ Conecta se quiser</text>
 <rect x="940" y="267" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
