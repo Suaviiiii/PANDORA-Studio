@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="Quanto custa o PANDORA Pro? R$ 80 por mês">
+<defs><radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#2a1848"/><stop offset="1" stop-color="#120a20"/></radialGradient></defs>
+<rect width="1200" height="640" rx="22" fill="url(#g)" stroke="#3b2a5c" stroke-width="2"/>
+<text x="600.0" y="78" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="44" fill="#f0b955">Tá, e quanto custa o PANDORA Pro?</text>
+<text x="600.0" y="122" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#b9a8d8">Mímico · Shorts · Cortes · Personagens · Blocos 3D · 110 estilos · mais de 500 vozes · atualizações constantes</text>
+<rect x="81.0" y="170" width="190" height="70" rx="12" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="176.0" y="215" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="#ff9a94" text-decoration="line-through">R$ 1.000</text>
+<line x1="103.0" y1="206" x2="249.0" y2="206" stroke="#f85149" stroke-width="3"/>
+<rect x="293.0" y="170" width="190" height="70" rx="12" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="388.0" y="215" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="#ff9a94" text-decoration="line-through">R$ 500</text>
+<line x1="315.0" y1="206" x2="461.0" y2="206" stroke="#f85149" stroke-width="3"/>
+<rect x="505.0" y="170" width="190" height="70" rx="12" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="600.0" y="215" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="#ff9a94" text-decoration="line-through">R$ 400</text>
+<line x1="527.0" y1="206" x2="673.0" y2="206" stroke="#f85149" stroke-width="3"/>
+<rect x="717.0" y="170" width="190" height="70" rx="12" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="812.0" y="215" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="#ff9a94" text-decoration="line-through">R$ 300</text>
+<line x1="739.0" y1="206" x2="885.0" y2="206" stroke="#f85149" stroke-width="3"/>
+<rect x="929.0" y="170" width="190" height="70" rx="12" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
+<text x="1024.0" y="215" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="#ff9a94" text-decoration="line-through">R$ 100</text>
+<line x1="951.0" y1="206" x2="1097.0" y2="206" stroke="#f85149" stroke-width="3"/>
+<text x="600.0" y="272" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#8f80ad">por mês: não é nada disso</text>
+<rect x="350.0" y="300" width="500" height="170" rx="20" fill="#0f2e1c" stroke="#3fb950" stroke-width="2.5"/>
+<text x="600.0" y="412" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="108" font-weight="800" fill="#7ee787">R$ 80</text>
+<text x="600.0" y="452" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="600" fill="#c9f5d2">por mês, com todas as funções pagas</text>
+<text x="600.0" y="536" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="30" fill="#f0b955">Você se preocupa em fazer vídeos.</text>
+<text x="600.0" y="578" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="30" fill="#f0b955">Eu me preocupo em manter a ferramenta afiada.</text>
+<text x="600.0" y="616" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#8f80ad">Suavi, criador do PANDORA</text>
+</svg>
