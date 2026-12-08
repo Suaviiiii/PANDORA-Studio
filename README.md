@@ -44,6 +44,22 @@ A ideia é tornar acessível o estúdio de vídeo local e parar com preços alto
 
 E também porque o youtuber [Dark Sem Filtro](https://www.youtube.com/@darksemfiltro) me fez a seguinte proposta: se ele me ajudasse no início, eu disponibilizaria o estúdio de graça. Sim, aceitei, e estou aqui cumprindo uma promessa. Eu só não esperava que o escopo disso fosse ficar tão grande...
 
+## A matemática te engana
+
+Quando você compra um estúdio pago, você não paga só o estúdio. Em letras pequenas vem o resto: "suas APIs são pagas à parte, fora a IA".
+
+Faça a conta por baixo, com 1 vídeo por dia:
+
+1. **O estúdio:** R$ 100 por mês. É o preço que aparece.
+2. **As APIs:** de US$ 1 a US$ 5 por vídeo. Parece pouco. Em 30 dias são US$ 30 a US$ 150, algo como R$ 150 a R$ 750.
+3. **A IA:** a assinatura do Claude ou do GPT, cerca de R$ 120 cada.
+
+<img src="docs/readme/conta-do-mes.svg" alt="A conta de 1 vídeo por dia em 1 mês. Estúdio pago: R$ 100 de mensalidade, R$ 150 a 750 de APIs e R$ 120 a 240 de conta de IA, total de R$ 370 a 1.090. PANDORA Gratuito: estúdio R$ 0, APIs opcionais R$ 0 e conta de IA de R$ 0 a 120." width="100%">
+
+Um exemplo: R$ 100 do estúdio, R$ 300 de API, R$ 120 do Claude e R$ 120 do GPT. São **R$ 640 por mês**, mais de 6 vezes o preço que estava no anúncio.
+
+No PANDORA a conta é outra. O estúdio custa R$ 0. A voz e a legenda rodam na sua placa de vídeo. As APIs são opcionais. E ele já traz a ligação com modelo local (Ollama ou LM Studio), para o texto também sair do seu PC sem pagar nada. Quer um resultado melhor? Aí você usa o ChatGPT, o Antigravity ou o Claude, que é a melhor opção.
+
 ## Tá bom, tem um estúdio gratuito. E o que ele faz?
 
 ### 1. Vídeo longo 16:9, da ideia ao arquivo final

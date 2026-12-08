@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="A conta do mês: estúdio pago e PANDORA Gratuito">
+<defs><radialGradient id="g" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#2a1848"/><stop offset="1" stop-color="#120a20"/></radialGradient></defs>
+<rect width="1200" height="640" rx="22" fill="url(#g)" stroke="#3b2a5c" stroke-width="2"/>
+<text x="600.0" y="68" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="44" fill="#f0b955">A matemática te engana</text>
+<text x="600.0" y="106" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#b9a8d8">A conta de 1 vídeo por dia, em 1 mês (com o dólar perto de R$ 5)</text>
+<rect x="40" y="136" width="540" height="470" rx="18" fill="#2a1014" stroke="#f85149" stroke-width="2"/>
+<text x="68" y="182" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="#ff9a94">✕ Estúdio pago</text>
+<text x="68" y="208" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#a99cc4">o preço do anúncio é só uma parte da conta</text>
+<text x="68" y="262" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#ffffff">Mensalidade do estúdio</text>
+<text x="68" y="284" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#a99cc4">o preço que aparece</text>
+<text x="552" y="270" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#ff9a94">R$ 100</text>
+<line x1="68" y1="300" x2="552" y2="300" stroke="#ffffff" stroke-opacity=".10"/>
+<text x="68" y="332" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#ffffff">APIs pagas à parte</text>
+<text x="68" y="354" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#a99cc4">US$ 1 a 5 por vídeo, 30 vídeos</text>
+<text x="552" y="340" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#ff9a94">R$ 150 a 750</text>
+<line x1="68" y1="370" x2="552" y2="370" stroke="#ffffff" stroke-opacity=".10"/>
+<text x="68" y="402" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#ffffff">Conta da IA</text>
+<text x="68" y="424" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#a99cc4">1 ou 2 assinaturas, cerca de R$ 120 cada</text>
+<text x="552" y="410" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#ff9a94">R$ 120 a 240</text>
+<line x1="68" y1="440" x2="552" y2="440" stroke="#ffffff" stroke-opacity=".10"/>
+<text x="68" y="492" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="#ffffff">Total do mês</text>
+<text x="552" y="498" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" font-weight="800" fill="#ff9a94">R$ 370 a 1.090</text>
+<text x="68" y="538" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#ff9a94">De 3 a 10 vezes o preço que estava no anúncio.</text>
+<rect x="620" y="136" width="540" height="470" rx="18" fill="#0f2e1c" stroke="#3fb950" stroke-width="2"/>
+<text x="648" y="182" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" font-weight="700" fill="#7ee787">✓ PANDORA Gratuito</text>
+<text x="648" y="208" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#a99cc4">o que roda no seu PC não gera conta</text>
+<text x="648" y="262" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#ffffff">Estúdio</text>
+<text x="648" y="284" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#a99cc4">código aberto, sem mensalidade</text>
+<text x="1132" y="270" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#7ee787">R$ 0</text>
+<line x1="648" y1="300" x2="1132" y2="300" stroke="#ffffff" stroke-opacity=".10"/>
+<text x="648" y="332" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#ffffff">APIs</text>
+<text x="648" y="354" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#a99cc4">opcionais: voz e legenda rodam na sua placa</text>
+<text x="1132" y="340" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#7ee787">R$ 0</text>
+<line x1="648" y1="370" x2="1132" y2="370" stroke="#ffffff" stroke-opacity=".10"/>
+<text x="648" y="402" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#ffffff">Conta da IA</text>
+<text x="648" y="424" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#a99cc4">modelo local, ou a assinatura que você já tem</text>
+<text x="1132" y="410" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#7ee787">R$ 0 a 120</text>
+<line x1="648" y1="440" x2="1132" y2="440" stroke="#ffffff" stroke-opacity=".10"/>
+<text x="648" y="492" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="#ffffff">Total do mês</text>
+<text x="1132" y="498" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" font-weight="800" fill="#7ee787">R$ 0 a 120</text>
+<text x="648" y="538" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#7ee787">Quer resultado melhor? Aí você escolhe pagar uma IA.</text>
+</svg>
