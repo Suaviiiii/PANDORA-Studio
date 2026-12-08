@@ -197,7 +197,6 @@ No PANDORA, mesmo que o vídeo montado sozinho não tenha ficado suficiente, voc
 - **Ele segue os guias internos do PANDORA:** você pede do seu jeito e a resposta continua no padrão do estúdio.
 - **Ele mostra o caminho:** diz o que falta, sugere o próximo passo e abre a tela certa ou produz até a etapa que você pedir. Nada roda sem o seu clique.
 - **Quer mudar só uma parte?** Um bloco, uma cena, a voz ou um trecho do roteiro: ele leva você direto ao ponto, e o resto do vídeo fica como está.
-- **Ele aprende o seu gosto:** o que você reclama ou pede vira regra para os próximos vídeos.
 
 ### 6. Um sistema que se adapta a você
 
