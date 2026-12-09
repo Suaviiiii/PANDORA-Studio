@@ -158,7 +158,8 @@ AREAS = {"roteiro": "escrita", "direcao": "direcao", "cortes": "direcao", "minia
          "idiomas": "escrita", "entrega": "escrita", "capricho": "direcao", "personagem": "direcao", "revisor_visual": "visao",
          "conferencia_midia": "visao",
          "mapa_obra": "direcao"}  # 18/11: os objetos e os rótulos do mapa da obra (vídeo de arte) passaram a pedir IA
-ETAPA_AREA = {"direcao.motion_html": "motion", "direcao.motion_receita": "motion", "direcao.motion_nova": "motion"}
+ETAPA_AREA = {"direcao.motion_html": "motion", "direcao.motion_receita": "motion", "direcao.motion_nova": "motion",
+              "direcao.animado": "motion"}  # vídeo 100% animado: as cenas são código, escritas pela IA do Motion
 # chaves modelo_<x> de antes da tela 29: continuam valendo quando a função ainda não tem lista própria (ia_<função>)
 ANTIGAS = {"escrita": "roteiro", "direcao": "direcao", "motion": "direcao", "visao": "avaliacao"}
 # "claude" = o modelo padrão do Claude em Configurar APIs; "agente" = IA guia pelo MCP (hoje o caminho do Antigravity)

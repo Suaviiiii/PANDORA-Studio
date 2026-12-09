@@ -31,7 +31,7 @@ O programa só lê. Ele sai com código 1 se achar qualquer coisa. Com `--json` 
 
 | # | Conferência | O que ela faz | O que prova |
 |---|---|---|---|
-| 1 | Nenhum arquivo de função paga na pasta | Procura, um por um, os arquivos e pastas das funções da versão Pro (lista `PAGOS` no começo de `ferramentas/auditar_separacao.py`) e confere que as pastas `pandora/estudios`, `pandora/nucleo/shorts` e `pandora/nucleo/mimico` só têm o que é do vídeo longo | O código pago não veio |
+| 1 | Nenhum arquivo de função paga na pasta | Procura, um por um, os arquivos e pastas das funções da versão Pro (lista `PAGOS` no começo de `ferramentas/auditar_separacao.py`) e confere que as pastas `pandora/estudios`, `pandora/nucleo/shorts` e `pandora/nucleo/mimico` só têm o que é do vídeo longo e que `motores` só tem o História de palito | O código pago não veio |
 | 2 | Nenhum import aponta para arquivo que não veio | Lê todos os arquivos Python de `pandora/` e confere que cada `import` do próprio programa aponta para um arquivo que existe | Nenhuma parte do programa depende, de forma fixa, de módulo pago |
 | 3 | A interface montada não traz tela paga | Procura, na interface já montada (`pandora/web/nova`), os endereços que só as telas pagas chamam | As telas pagas não foram só escondidas: não estão no pacote |
 | 4 | As chaves de corte estão no lugar | Confere `beta_cortes.json` (lista `fora`) e `interface/.env.production` | A configuração de fábrica é a da versão gratuita |

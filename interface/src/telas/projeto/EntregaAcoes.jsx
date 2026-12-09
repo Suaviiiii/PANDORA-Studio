@@ -23,7 +23,7 @@ export default function EntregaAcoes({ p, id, exp, atualizar, ir }) {
   useEffect(() => { setX(opcoesDe({ exportacao: JSON.parse(salvo) })); }, [salvo]);
   const [ocupado, setOcupado] = useState("");
   const [janela, setJanela] = useState(false);
-  const temVideo = !!p.video, rodando = p.estado === "rodando", legOn = legendaLigada(e);
+  const temVideo = !!p.video, rodando = p.estado === "rodando", legOn = legendaLigada(e), animado = !!e.animado;
   const d = exp.dados || {}, t = d.tarefa, u = d.ultima, exportando = !!(t && t.estado === "rodando");
   const travado = !temVideo ? SEM_VIDEO : rodando ? "Produzindo agora" : "";
   // versão sem o Estúdio de Shorts: os atalhos para ele somem, como na tela atual (so-shorts)
@@ -69,7 +69,7 @@ export default function EntregaAcoes({ p, id, exp, atualizar, ir }) {
 
       <div className="en-tambem" role="group" aria-label="Também exportar" data-fn="en_exportar">
         <span className="rotulo">Também exportar</span>
-        {EXTRAS.map(([k, n]) => {
+        {EXTRAS.filter(([k]) => !(animado && (k === "srt" || k === "miniaturas"))).map(([k, n]) => {
           const off = k === "miniaturas" && e.miniatura === false, lig = !!x[k] && !off;
           return (
             <button key={k} type="button" className={"chip en-chip-opcao" + (lig ? " ativo" : "")} aria-pressed={lig} disabled={off}
@@ -86,13 +86,13 @@ export default function EntregaAcoes({ p, id, exp, atualizar, ir }) {
       </p>
       {exp.erro && !exp.dados && <ErroCarga texto={`Não deu para ler a exportação: ${exp.erro}`} aoTentar={exp.recarregar} />}
 
-      <div className="en-acoes-linha">
+      {!animado && <div className="en-acoes-linha">
         <button type="button" className="en-chave-bt" aria-pressed={legOn} aria-label="Ligar ou desligar as legendas" onClick={aoLegenda}
           disabled={ocupado === "legenda"} data-fn="pr_legendas">
           <span className={"en-chave" + (legOn ? " ligada" : "")} aria-hidden="true" />Legendas
         </button>
         <span className="texto-p">{legOn ? (st(p, "legenda") === "ok" ? "gravadas no vídeo" : "ligadas") : "desligadas"} · vale a partir da próxima montagem</span>
-      </div>
+      </div>}
 
       {!semShorts && (
         <p className="texto-p">
@@ -133,7 +133,7 @@ export default function EntregaAcoes({ p, id, exp, atualizar, ir }) {
                 <Check className="ico" />{ocupado === "fechar" ? "Fechando…" : "Aprovado e fechar projeto"}
               </button>
             </>}>
-            <p className="texto-2">Fica só a exportação completa: o .mp4, a miniatura e os extras da exportação. O resto é apagado.</p>
+            <p className="texto-2">Fica só a exportação completa: o .mp4, a miniatura e os extras da exportação. O resto é apagado.{animado ? " As cenas animadas e a voz também: para mudar o vídeo depois, será preciso produzir de novo." : ""}</p>
           </Janela>
         )}
       </AnimatePresence>

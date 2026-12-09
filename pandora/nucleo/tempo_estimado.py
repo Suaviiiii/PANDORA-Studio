@@ -21,7 +21,8 @@ from .util import RAIZ, ler_json
 # s por (1 + min de vídeo), mediana dos projetos desta máquina em 10/11 (RX 7600); só vale até haver histórico próprio
 PADRAO = {  # miniatura: segundos fixos (não cresce com o vídeo; 1 capa desde 14/11, eram 3 em 100 s); cenas_claude: Claude PANDORA, 3 blocos de 12 s em paralelo
     "longo": {"roteiro": 46, "voz": 104, "tempos": 16, "direcao": 11, "cenas_claude": 0, "midia": 184, "legenda": 1,
-              "render_cenas": 23, "montagem": 6, "miniatura": 40},
+              "render_cenas": 23, "montagem": 6, "miniatura": 40,
+              "animado": 150},  # medido em 09/12: 286 s para 55 s de vídeo (a IA escreve, conserta e olha os quadros: ~4 min por minuto)
     "short": {"roteiro": 83, "voz": 119, "tempos": 16, "direcao": 11, "cenas_claude": 570, "midia": 159, "legenda": 1,
               "render_cenas": 30, "montagem": 6, "miniatura": 40, "plano_personagem": 26, "render_personagem": 40},
 }

@@ -77,7 +77,7 @@
 <rect x="380" y="591" width="240" height="36" rx="10" fill="#3a1215" stroke="#f85149" stroke-width="1.5"/>
 <text x="500.0" y="615" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#ff9a94">✕ Poucos</text>
 <rect x="660" y="591" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
-<text x="780.0" y="615" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 18</text>
+<text x="780.0" y="615" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 19</text>
 <rect x="940" y="591" width="240" height="36" rx="10" fill="#0f2e1c" stroke="#3fb950" stroke-width="1.5"/>
 <text x="1060.0" y="615" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#7ee787">✓ 110</text>
 <line x1="24" y1="636" x2="1176" y2="636" stroke="#21262d"/>

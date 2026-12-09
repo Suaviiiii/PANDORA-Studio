@@ -35,13 +35,14 @@ ETAPAS = {"roteiro": etapa_roteiro, "voz": etapa_voz, "tempos": etapa_tempos, "d
           "midia": etapa_midia_conferida, "render_cenas": etapa_render, "legenda": etapa_legenda,
           "montagem": etapa_montagem, "miniatura": etapa_miniatura,
           "mapa_obra": etapa_mapa_obra,
+          "animado": _so_com("producao.animado", "etapa_animado"),  # vídeo 100% animado: só carrega quando o projeto usa
           # funções que não vêm em toda versão: o módulo só é carregado quando a etapa roda (pandora/nucleo/opcionais.py)
           **{n: _so_com(m, f) for n, (m, f) in getattr(modulo("etapas_pagas"), "ETAPAS", {}).items()}}
 
 # avisos que pedem um olhar humano antes de montar (os demais são só informativos)
 PENDENCIAS = {"ROTEIRO_PENDENCIA", "IA_REPROVADA", "TEMPOS_FRACOS", "VOZLAB_DESLIGADO", "VOZLAB_SEM_PERFIL",
               "JUIZ_INDISPONIVEL", "BANCO_INDISPONIVEL", "REVISOR_VISUAL_FALHOU", "REVISOR_VISUAL_PENDENTE",
-              "REVISOR_VISUAL_SEM_RESPOSTA", "VOZ_OUVIR"}
+              "REVISOR_VISUAL_SEM_RESPOSTA", "VOZ_OUVIR", "ANIMADO_PENDENTE", "ANIMADO_AJUSTES", "ANIMADO_SEM_SOM"}
 
 
 def _parar_para_revisao(p: Projeto) -> bool:

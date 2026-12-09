@@ -21,6 +21,7 @@ MAPA = {  # prefixo do nome da etapa → guia (o prefixo mais longo vale)
     "roteiro.figuras": "figuras-obra.md",  # análise de pintura: trecho → região do mapa da obra + cartão
     "roteiro": "roteiro.md",
     "direcao.motion": "motion.md",
+    "direcao.animado": "animado.md",  # vídeo 100% animado: as cenas do motor de animação (producao/animado.py)
     "direcao": "direcao.md", "capricho": "direcao.md", "efeitos_sonoros": "direcao.md",
     "midia": "juiz-midia.md",
     "revisor_visual": "revisor-visual.md",

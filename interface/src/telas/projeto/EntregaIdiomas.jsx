@@ -12,7 +12,7 @@ const OUTROS = ["francês", "italiano", "alemão", "japonês"];
 
 export default function EntregaIdiomas({ p, id, atualizar }) {
   const avisar = useAvisar();
-  const prontos = p.idiomas_prontos || [], rodando = p.estado === "rodando", temVideo = !!p.video;
+  const prontos = p.idiomas_prontos || [], rodando = p.estado === "rodando", temVideo = !!p.video, animado = !!(p.entrada || {}).animado;
   const custo = "Usa a IA para traduzir, a voz e a placa de vídeo." + avisoNavegador(p);
   const gerar = async (k, n) => {
     try { await gerarIdioma(id, k); avisar(`Gerando a versão em ${n}: acompanhe na Fila.`); atualizar(); }
@@ -53,8 +53,8 @@ export default function EntregaIdiomas({ p, id, atualizar }) {
                   </>
                 ) : (
                   <Confirmar classe="bt bt-pequeno" icone={<RefreshCw className="ico ico-p" />} rotulo={`Gerar em ${n}`}
-                    sim={`Sim, gerar em ${n} (IA, voz e placa)`} desligado={!temVideo || rodando}
-                    titulo={!temVideo ? "Monte o vídeo primeiro (Produção)" : rodando ? "Espere a etapa atual terminar" : custo} aoSim={() => gerar(k, n)} />
+                    sim={`Sim, gerar em ${n} (IA, voz e placa)`} desligado={!temVideo || rodando || animado}
+                    titulo={animado ? "O vídeo 100% animado ainda não sai em outros idiomas" : !temVideo ? "Monte o vídeo primeiro (Produção)" : rodando ? "Espere a etapa atual terminar" : custo} aoSim={() => gerar(k, n)} />
                 )}
               </div>
             </motion.li>

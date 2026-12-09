@@ -70,7 +70,7 @@ export function RevisaoVisual({ id, p, b, k, decidir, ocupado, aoRefazer }) {
 export default function PdBloco({ id, p, B, k, aoSel, player, ocupado, aoAprovar, aoRefazer, aoCorrigir, aoPlanos }) {
   const reduzir = useReducedMotionConfig();
   const [midia, setMidia] = useState(true);
-  const rod = p.estado === "rodando", montada = st(p, "montagem") === "ok";
+  const rod = p.estado === "rodando", montada = st(p, "montagem") === "ok", anim = !!(p.entrada || {}).animado;
   const bs = comBlocos(B) ? B.blocos : null;
   const linha = hrefDe("/p/" + U(id) + "/linha");
   let cab, corpo;
@@ -113,8 +113,12 @@ export default function PdBloco({ id, p, B, k, aoSel, player, ocupado, aoAprovar
     );
   } else {
     const rot = rod ? "Agora" : p.estado === "falhou" ? "Parou" : p.estado === "pronto" ? "Pronto" : "Esperando você";
-    cab = <div><span className="rotulo">{rot}</span><h2 className="titulo-secao">{rod ? cap(ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento" : "Produção inteira"}</h2></div>;
-    corpo = (
+    cab = <div><span className="rotulo">{rot}</span><h2 className="titulo-secao">{rod ? cap(ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento" : anim ? "Vídeo 100% animado" : "Produção inteira"}</h2></div>;
+    corpo = anim ? (
+      <div className="pd-insp">
+        <p className="texto-p">A IA escreve as cenas em código, um trecho da narração por vez, e o programa confere cada trecho. Depois o vídeo inteiro é gravado na placa de vídeo. Aqui não há blocos nem cenas para aprovar.</p>
+      </div>
+    ) : (
       <div className="pd-insp">
         <p className="texto-p">Aprovar bloco a bloco: {SEM_BLOCOS.toLowerCase()}.</p>
         <div className="fila pd-decide">
@@ -132,7 +136,7 @@ export default function PdBloco({ id, p, B, k, aoSel, player, ocupado, aoAprovar
       <div className="pd-cab">{cab}</div>
       {player}
       {corpo}
-      <div className="pd-midia">
+      {!anim && <div className="pd-midia">
         <button type="button" className="pd-dobra-bt" aria-expanded={midia} aria-controls="pd-midia-corpo" onClick={() => setMidia(!midia)}>
           <Search className="ico ico-p" />Mídia das cenas e busca<ChevronDown className="ico ico-p pd-seta" />
         </button>
@@ -159,7 +163,7 @@ export default function PdBloco({ id, p, B, k, aoSel, player, ocupado, aoAprovar
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </div>}
     </section>
   );
 }

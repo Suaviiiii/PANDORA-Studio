@@ -5,7 +5,7 @@ import { Check, Film, X } from "lucide-react";
 import { hrefDe } from "../../rota.js";
 import { U } from "../../projeto.js";
 import { CASCATA, ITEM, seg } from "./comum.js";
-import { NOME_PROD, PROD, andamento, etapaDe } from "./dadosProducao.js";
+import { NOME_PROD, PROD, andamento, etapaDe, prodDe } from "./dadosProducao.js";
 import { Chave } from "./PdPecas.jsx";
 
 const ESTADO = { ok: "feito", falhou: "falhou", rodando: "agora" };
@@ -14,23 +14,24 @@ const LINHA = { ok: "feita", falhou: "falhou", rodando: "rodando" };
 export default function PdEtapas({ id, p, B, legOn, ocupado, aoLegenda }) {
   const reduzir = useReducedMotionConfig();
   const { txt, frac } = andamento(p, B);
-  const feitas = PROD.filter(e => etapaDe(p, e).status === "ok").length;
+  const lista = prodDe(p), anim = lista !== PROD;
+  const feitas = lista.filter(e => etapaDe(p, e).status === "ok").length;
   return (
     <section className="cartao compacto" aria-label="Etapas da produção">
       <div className="cartao-cab">
         <span className="rotulo">Etapas</span>
-        <span className="texto-p">{feitas} de {PROD.length}</span>
+        <span className="texto-p">{feitas} de {lista.length}</span>
       </div>
       <motion.ol className="pd-etapas" variants={CASCATA} initial={reduzir ? false : "hidden"} animate="show">
-        <motion.li variants={ITEM} className="pd-etapa esperando">
+        {!anim && <motion.li variants={ITEM} className="pd-etapa esperando">
           <span className="pd-estado espera" />
           <span className="pd-etapa-nome">Garimpo da mídia</span>
           <span className="selo selo-breve">em breve</span>
           <button type="button" className="pd-breve pd-etapa-sub" disabled aria-disabled="true" data-fn="pr_busca_antes_montagem">
             Busca primeiro, montagem depois: o garimpo do vídeo inteiro roda antes, sem a placa
           </button>
-        </motion.li>
-        {PROD.map(e => {
+        </motion.li>}
+        {lista.map(e => {
           const x = etapaDe(p, e), s = x.status;
           return (
             <motion.li key={e} variants={ITEM} className={"pd-etapa " + (LINHA[s] || "esperando")} aria-current={s === "rodando" ? "step" : undefined}>
@@ -54,8 +55,8 @@ export default function PdEtapas({ id, p, B, legOn, ocupado, aoLegenda }) {
       <div className="pd-etapas-pe">
         <p role="status" aria-live="polite">{txt}</p>
         <div className="progresso"><span style={{ "--p": (frac * 100).toFixed(1) + "%" }} /></div>
-        <a className="bt bt-pequeno" href={hrefDe("/p/" + U(id) + "/linha")} data-fn="pr_linha_atalho"
-          title="Editar o vídeo à mão ou pela IA nas trilhas (cortar, mover, aparar, apagar pela fala)"><Film className="ico ico-p" />Abrir a linha do tempo</a>
+        {!anim && <a className="bt bt-pequeno" href={hrefDe("/p/" + U(id) + "/linha")} data-fn="pr_linha_atalho"
+          title="Editar o vídeo à mão ou pela IA nas trilhas (cortar, mover, aparar, apagar pela fala)"><Film className="ico ico-p" />Abrir a linha do tempo</a>}
       </div>
     </section>
   );

@@ -41,7 +41,8 @@ PAGOS = (
 # pastas em que só pode existir o que está na lista (o resto seria função nova da versão Pro que escapou)
 SO_ISTO = {"pandora/estudios": {"__init__.py", "longo", "voz"},  # gavetas: o servidor liga toda pasta que achar aqui
            "pandora/nucleo/shorts": {"__init__.py", "idiomas.py"},  # idiomas.py é a tradução do vídeo longo
-           "pandora/nucleo/mimico": {"__init__.py"}}
+           "pandora/nucleo/mimico": {"__init__.py"},
+           "motores": {"palito-historia"}}  # vídeo 100% animado: só o História de palito; os outros motores são da versão Pro
 # textos que só as telas pagas e a interface de antes carregam: não podem estar na interface já montada
 NA_TELA = ('"/api/shorts', '"/api/conta', '"/api/licenca', "/chat#")
 FORA = ["shorts", "cortes", "mimico", "conta"]

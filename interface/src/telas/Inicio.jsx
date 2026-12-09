@@ -15,7 +15,7 @@ const TONS = ["tom-ambar", "tom-noite", "tom-coral", "tom-roxo"];
 const ETAPA_NOME = { plano_personagem: "personagem", cenas_claude: "cenas", render_personagem: "render", idiomas: "idiomas", trechos: "trechos",
   analise: "análise", plano: "plano das cenas", render_recorte: "render", lado_a_lado: "comparação", motor_pessoal: "animação", blocos3d: "animação 3D (Blocos)",
   roteiro: "roteiro", voz: "voz", tempos: "tempos", direcao: "direção", midia: "mídia", legenda: "legenda", render_cenas: "render",
-  montagem: "montagem", miniatura: "miniatura", fonte: "vídeo", transcricao: "transcrição", momentos: "cortes", render_cortes: "cortes" };
+  montagem: "montagem", miniatura: "miniatura", fonte: "vídeo", transcricao: "transcrição", momentos: "cortes", render_cortes: "cortes", animado: "animação" };
 // a mesma régua de abrir-pedido em app.js: pedido que fala de Shorts ou cortes vai para os Shorts, sem IA
 const CURTO = /\b(shorts?|corte|cortes|tiktok|reels?|vertical|curiosidade|educa\w*|podcast)\b/i;
 const fmt = n => Number(n || 0).toLocaleString("pt-BR");
@@ -31,7 +31,7 @@ function destino(p) {
   const n = encodeURIComponent(p.nome);
   if (p.modo === "cortes" || p.modo === "recorte") return hrefDe(`/p/${n}/cortes`);
   if (ehShort(p)) return hrefDe(`/p/${n}/curiosidades`);
-  const producao = ["direcao", "midia", "legenda", "render_cenas", "montagem", "tempos", "plano_personagem", "render_personagem"].includes(p.falta)
+  const producao = ["direcao", "midia", "legenda", "render_cenas", "montagem", "tempos", "animado", "plano_personagem", "render_personagem"].includes(p.falta)
     || (p.estado === "rodando" && p.ultima_ok && p.ultima_ok !== "roteiro");
   const et = p.estado === "pronto" ? "entrega" : producao ? "producao" : p.falta === "voz" || p.ultima_ok === "roteiro" ? "voz" : p.chars ? "roteiro" : "ideia";
   return hrefDe(`/p/${n}/${et}`);
@@ -139,7 +139,8 @@ export default function Inicio({ fila, config }) {
   // versão sem Shorts (GET /api/beta/cortes): o pedido vira sempre vídeo longo, como na tela atual
   useEffect(() => { api("/api/beta/cortes").then(r => setFora((r.fora || []).includes("shorts"))).catch(() => {}); }, []);
 
-  const formato = fora ? "longo" : forcado || (CURTO.test(texto) ? "short" : "longo");
+  // "animado" (vídeo 100% animado, 16:9) vem em toda versão: só vale quando a pessoa escolhe a aba
+  const formato = forcado === "animado" ? "animado" : fora ? "longo" : forcado || (CURTO.test(texto) ? "short" : "longo");
   const selo = config.dados && config.dados.inteligencia && config.dados.inteligencia.selo;
   const cont = ((fila.dados && fila.dados.projetos) || []).filter(p => p.estado !== "pronto" && !p.arquivado)
     .sort((a, b) => (b.atualizado || "").localeCompare(a.atualizado || "")).slice(0, 5);
@@ -152,6 +153,11 @@ export default function Inicio({ fila, config }) {
   const enviar = async () => {
     const t = texto.trim();
     if (enviando) return;
+    if (formato === "animado") {  // abre a tela dos estilos animados, com o pedido (se houver) já no lugar
+      try { sessionStorage.setItem("pandora_pedido", t); } catch { /* sem sessionStorage a tela abre com o tema vazio */ }
+      abrirAtual("/novo/animado");
+      return;
+    }
     if (!t) {
       if (caixa.current) caixa.current.focus();
       setErro(fora ? "Escreva o pedido do vídeo antes de enviar." : "Escreva o pedido ou escolha Vídeo longo ou Shorts.");
@@ -178,7 +184,8 @@ export default function Inicio({ fila, config }) {
     }
   };
 
-  const balao = formato === "short" ? "Pedido de Shorts: eu abro o Estúdio de Shorts com o seu texto."
+  const balao = formato === "animado" ? "Vídeo 100% animado: você escolhe o estilo e eu desenho o vídeo inteiro por código."
+    : formato === "short" ? "Pedido de Shorts: eu abro o Estúdio de Shorts com o seu texto."
     : auto ? "Eu pesquiso, escrevo, narro e monto. As pendências aparecem no fim, sem travar nada."
     : "Vou pesquisar, escrever e te mostro o roteiro antes de narrar.";
 
@@ -198,6 +205,10 @@ export default function Inicio({ fila, config }) {
               <div className="abas aba-desliza" role="tablist" aria-label="Formato do pedido">
                 <button type="button" role="tab" aria-selected={formato === "longo"} className={formato === "longo" ? "aba ativo" : "aba"} onClick={() => setForcado("longo")}>
                   Vídeo longo{formato === "longo" && <motion.span className="aba-risco" layoutId="inicio-aba" transition={{ duration: 0.35, ease: CURVA }} />}
+                </button>
+                <button type="button" role="tab" aria-selected={formato === "animado"} className={formato === "animado" ? "aba ativo" : "aba"} onClick={() => setForcado("animado")}
+                  title="16:9 · o vídeo inteiro desenhado por código, no estilo que você escolher" data-fn="longo_video_100_animado">
+                  Vídeo 100% animado{formato === "animado" && <motion.span className="aba-risco" layoutId="inicio-aba" transition={{ duration: 0.35, ease: CURVA }} />}
                 </button>
                 <button type="button" role="tab" aria-selected={formato === "short"} className={formato === "short" ? "aba ativo" : "aba"} onClick={() => setForcado("short")}
                   disabled={fora} title={fora ? "Os Shorts não estão nesta versão." : "Pedido que fala de Shorts ou cortes já vem para cá sozinho"} data-fn="inicio_pedido_shorts">
@@ -251,7 +262,8 @@ export default function Inicio({ fila, config }) {
         </div>
 
         {erro ? <p className="dica dica-erro" role="alert"><Info className="ico ico-p" />{erro}</p>
-          : <p className="dica"><Info className="ico ico-p" />{enviando ? "Criando o vídeo…" : formato === "short" ? "Enviar abre o Estúdio de Shorts com o seu pedido." : "Enviar cria o vídeo e abre a Ideia dele, para você conferir antes de produzir."}</p>}
+          : <p className="dica"><Info className="ico ico-p" />{enviando ? "Criando o vídeo…" : formato === "animado" ? "Enviar abre os estilos de vídeo animado, com o seu pedido."
+            : formato === "short" ? "Enviar abre o Estúdio de Shorts com o seu pedido." : "Enviar cria o vídeo e abre a Ideia dele, para você conferir antes de produzir."}</p>}
       </section>
 
       <motion.nav className="portas-inicio" aria-label="Ou comece por um formato" {...CASCATA}>

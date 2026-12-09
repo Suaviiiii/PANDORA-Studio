@@ -1,6 +1,7 @@
 // PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-import { useProjeto } from "../../projeto.js";
+import { U, useProjeto } from "../../projeto.js";
+import { hrefDe } from "../../rota.js";
 import Projeto from "../../casco/Projeto.jsx";
 import { PainelConversa } from "../conversa/ConversaProjeto.jsx";
 import Editor from "./Editor.jsx";
@@ -23,6 +24,14 @@ export default function Linha({ params, fila, config, ir }) {
           </div>
         ) : <p className="texto-p" role="status">Abrindo o projeto…</p>}
       </div>
+    );
+  }
+  if ((p.entrada || {}).animado) {  // gravado direto das cenas em código: não há trilhas para editar
+    return (
+      <Projeto p={p} id={id} etapa="linha" recarregar={recarregar}>
+        <p className="texto-p">O vídeo 100% animado não tem linha do tempo: ele é gravado direto das cenas em código.{" "}
+          <a className="link-p" href={hrefDe("/p/" + U(id) + "/entrega")}>Ver o vídeo na Entrega</a></p>
+      </Projeto>
     );
   }
   const aoMudarProducao = () => { recarregar(); if (fila && fila.recarregar) fila.recarregar(); };

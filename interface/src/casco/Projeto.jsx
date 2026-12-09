@@ -13,7 +13,10 @@ const lerFaixa = etapa => { try { return localStorage.getItem("pandora.faixa." +
 const PONTO = { rodando: "ponto", falhou: "ponto atraso" };
 
 // trilha das etapas; sem projeto (antes de criar) vira só texto, com a Ideia marcada
-export function Trilha({ p, id, etapa }) {
+// vídeo 100% animado: o motor desenha tudo, então Motion e Material não existem na trilha
+const SO_COM_MIDIA = ["motion", "material"];
+export function Trilha({ p, id, etapa, animado }) {
+  const semMidia = animado || !!(p && p.entrada && p.entrada.animado);
   const nomes = useNomesEstilo(!!p);
   const reduzir = useReducedMotionConfig();
   const lista = useRef(null);
@@ -26,7 +29,7 @@ export function Trilha({ p, id, etapa }) {
   return (
     <LayoutGroup id="trilha-etapas">
       <ol className="etapas" aria-label="Etapas do vídeo" ref={lista} data-fn="etapas_longo">
-        {ETAPAS.map(([k, n], i) => {
+        {ETAPAS.filter(([k]) => !(semMidia && SO_COM_MIDIA.includes(k))).map(([k, n], i) => {
           const ativo = k === atual, ok = !!feito[k];
           const cls = "etapa" + (ativo ? " ativo" : "") + (ok ? " feito" : "");
           const dica = [n, sub[k], ativo ? "você está aqui" : ok ? "feito" : ""].filter(Boolean).join(" · ");
@@ -88,7 +91,9 @@ function AvisosProjeto({ p }) {
             {extra.map((x, i) => <div key={i} className="proj-aviso"><Info className="ico ico-p" /><p>{x}</p></div>)}
             {p.usa_navegador && (
               <div className="proj-aviso"><Info className="ico ico-p" />
-                <p>O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador (a codificação segue na placa). A Pandora avisa antes de produzir.</p>
+                {(p.entrada || {}).animado
+                  ? <p>O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo. Só a lógica das cenas usa um pouco do processador.</p>
+                  : <p>O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador (a codificação segue na placa). A Pandora avisa antes de produzir.</p>}
               </div>
             )}
           </div>
@@ -126,8 +131,8 @@ export default function Projeto({ p, id, etapa, children, recarregar }) {
         </div>
         <nav className="proj-abas" aria-label="Deste vídeo" data-fn="pr_abas_projeto">
           <span className="rotulo">Deste vídeo</span>
-          <a className="chip" href={hrefDe("/p/" + U(id) + "/linha")} aria-current={etapa === "linha" ? "page" : undefined}>
-            <Film className="ico ico-p" />Linha do tempo</a>
+          {!e.animado && <a className="chip" href={hrefDe("/p/" + U(id) + "/linha")} aria-current={etapa === "linha" ? "page" : undefined}>
+            <Film className="ico ico-p" />Linha do tempo</a>}
           <a className="chip" href={hrefDe("/p/" + U(id) + "/conversa")} aria-current={etapa === "conversa" ? "page" : undefined} data-fn="pr_aba_conversa">
             <MessageCircle className="ico ico-p" />Conversa sobre este vídeo</a>
         </nav>
@@ -152,7 +157,7 @@ export default function Projeto({ p, id, etapa, children, recarregar }) {
         </AnimatePresence>
 
         <div>
-          <span className="rotulo">Vídeo longo · {ROTULO_ETAPA[etapa] || "Projeto"}</span>
+          <span className="rotulo">{e.animado ? "Vídeo 100% animado" : "Vídeo longo"} · {ROTULO_ETAPA[etapa] || "Projeto"}</span>
           <div className="titulo-linha">
             <h1 className="titulo-cursivo">{e.titulo || "Novo vídeo"}</h1>
             <button type="button" className="bt bt-fantasma bt-icone bt-pequeno" aria-label="Renomear o projeto" title="Renomear o projeto"

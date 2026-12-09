@@ -176,6 +176,8 @@ def usa_navegador(entrada: dict) -> bool:
     """O estilo de motion do projeto roda no motor HTML: o navegador desenha e a captura dos quadros usa parte do
     processador (regra do PANDORA: avisar antes). Cópia própria conta pela origem."""
     from . import pacotes
+    if entrada.get("animado"):  # vídeo 100% animado: o navegador desenha o vídeo inteiro
+        return True
     m, base = entrada.get("motion") or {}, {c["id"]: c.get("base") for c in copias()}
     return any(pacotes.existe(base.get(i) or i) for i in {m.get("estilo"), *(m.get("estilos") or [])} if i)
 

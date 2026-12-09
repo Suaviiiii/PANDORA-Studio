@@ -7,7 +7,9 @@ import { frase, seg } from "./comum.js";
 
 // as etapas da produção, na ordem da tela atual
 export const PROD = ["voz", "tempos", "direcao", "midia", "legenda", "render_cenas", "montagem"];
-export const NOME_PROD = { voz: "Voz", tempos: "Tempos", direcao: "Direção", midia: "Mídia", legenda: "Legenda", render_cenas: "Render das cenas", montagem: "Montagem" };
+export const NOME_PROD = { voz: "Voz", tempos: "Tempos", direcao: "Direção", midia: "Mídia", legenda: "Legenda", render_cenas: "Render das cenas", montagem: "Montagem", animado: "Animação" };
+// vídeo 100% animado: sem direção, mídia, legenda, render nem montagem
+export const prodDe = p => (((p && p.entrada) || {}).animado ? ["voz", "tempos", "animado"] : PROD);
 export const DESDE = [["voz", "Voz (narra de novo, outra semente)"], ["tempos", "Tempos das palavras"], ["direcao", "Direção (cenas e motion)"],
   ["midia", "Mídia (materiais das cenas)"], ["legenda", "Legenda"], ["render_cenas", "Render das cenas"], ["montagem", "Só a montagem"]];
 export const SEM_BLOCOS = "Chega com a produção em blocos ao vivo";
@@ -57,9 +59,9 @@ export function andamento(p, B) {
     const o = k == null ? "" : bs[k].estado === "pronto" ? "esperando você" : bs[k].estado === "produzindo" ? "produzindo" : "parou";
     return { txt: `${k == null ? `${bs.length} blocos` : `Bloco ${k + 1} de ${bs.length} ${o}`} · ${seg(feito)} de ~${seg(T)} montados`, frac: T ? feito / T : 0 };
   }
-  const ok = PROD.filter(e => st(p, e) === "ok").length;
-  let txt = `${B && B.modo && !B.ligado ? "Este projeto produz inteiro (Shorts, narração importada ou já narrado inteiro) · " : ""}${ok} de ${PROD.length} etapas · ${frase(p)}`;
-  let frac = ok / PROD.length;
+  const lista = prodDe(p), ok = lista.filter(e => st(p, e) === "ok").length;
+  let txt = `${B && B.modo && !B.ligado && lista === PROD ? "Este projeto produz inteiro (Shorts, narração importada ou já narrado inteiro) · " : ""}${ok} de ${lista.length} etapas · ${frase(p)}`;
+  let frac = ok / lista.length;
   const T = p.tempo;  // tempo estimado neste PC: a barra anda pelo tempo, não por etapa
   if (T && T.total_s) {
     frac = T.feito_s / T.total_s;
@@ -72,10 +74,12 @@ export function andamento(p, B) {
 export const pendBloco = (p, k) => ((((p.revisao || []).find(x => x.pendencias) || {}).pendencias) || [])
   .filter(a => /^REVISOR_VISUAL/.test(a.codigo) && (/^bloco (\d+)[:,]/.exec(a.mensagem || "") || [])[1] === String(k + 1));
 
-export const navegador = p => (p && p.usa_navegador ? " O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador." : "");
+export const navegador = p => (!(p && p.usa_navegador) ? "" : (p.entrada || {}).animado ? " O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo."
+  : " O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador.");
 
 export function situacaoPrevia(p, B, b, pronta) {
   const e = p.entrada || {};
+  if (e.animado) return ["r", "O vídeo 100% animado é feito inteiro: não tem prévia de 10 s."];
   if (!B || !B.ligado) return ["r", e.formato === "9:16" ? "Shorts saem inteiros (até 60 s): a prévia é do vídeo longo." : "Este projeto produz inteiro (narração importada ou já narrado inteiro): não tem prévia."];
   if (!b) return ["", "Ainda não começou. Gere a prévia na etapa Voz."];
   if (b.decisao) return ["ok", "Prévia aprovada: o resto do vídeo segue sozinho."];
@@ -88,6 +92,7 @@ export function situacaoPrevia(p, B, b, pronta) {
 export const lerEfeitos = id => api(`/api/audio/${U(id)}/estado`).then(a => (a && a.eventos) || []).catch(() => []);
 export const lerMinis = id => api(`/api/linha/${U(id)}/miniaturas`).then(r => (r && r.cenas) || {}).catch(() => ({}));
 export const retomar = id => api(`/api/projetos/${U(id)}/retomar`, {});
+export const refazerAnimado = id => api(`/api/animado/${U(id)}/refazer`, {});
 // parada para revisão antes da montagem: com "ate" a pausa não vale de novo (o retomar sozinho parava outra vez, sem fim)
 export const montarVideo = id => api(`/api/projetos/${U(id)}/etapa`, { ate: "miniatura" });
 export const pausar = id => api(`/api/projetos/${U(id)}/cancelar`, {});

@@ -75,12 +75,18 @@ CAMPOS["mapa_obra"] = ("obra",)
 ARTEFATOS["mapa_obra"] = ("obra/mapa.json",)
 CAMPOS["render_cenas"] = CAMPOS["render_cenas"] + ("figura_texto",)  # balão que desliza ou máquina de escrever
 
+# vídeo 100% animado (09/12/2026): o motor de animação desenha o vídeo inteiro (pandora/nucleo/producao/animado.py);
+# não tem busca de mídia, cenas nem montagem
+ORDEM_ANIMADO = ["roteiro", "voz", "tempos", "animado"]
+CAMPOS["animado"] = ("animado", "musica", "volume_musica_db", "musica_cfg")
+ARTEFATOS["animado"] = ("saida/video_final.mp4",)
+
 
 # etapas e campos das funções que não vêm em toda versão (pandora/nucleo/etapas_pagas.py); sem o arquivo, só o vídeo longo
 _PAGAS = modulo("etapas_pagas")
 for _etapa, _campos in (_PAGAS.CAMPOS if _PAGAS else {}).items():
     CAMPOS[_etapa] = CAMPOS.get(_etapa, ()) + _campos
-TODAS = list(dict.fromkeys(ORDEM_OBRA + (_PAGAS.TODAS if _PAGAS else [])))  # toda etapa que um projeto desta versão pode ter
+TODAS = list(dict.fromkeys(ORDEM_OBRA + ORDEM_ANIMADO + (_PAGAS.TODAS if _PAGAS else [])))  # toda etapa que um projeto desta versão pode ter
 
 
 def so_o_que_a_versao_faz(entrada: dict) -> None:
@@ -92,6 +98,8 @@ def so_o_que_a_versao_faz(entrada: dict) -> None:
 
 
 def ordem_de(entrada: dict) -> list[str]:
+    if entrada.get("animado") and entrada.get("formato", "16:9") == "16:9":
+        return ORDEM_ANIMADO
     paga = _PAGAS.ordem_de(entrada) if _PAGAS else None
     return paga or (ORDEM_OBRA if entrada.get("obra") else ORDEM)
 
@@ -199,6 +207,9 @@ class Projeto:
         if etapa == "motor_pessoal":  # a versão do motor pessoal também: mudar o código dele refaz a etapa
             from .opcionais import versao_do_motor
             partes.append(versao_do_motor(self.entrada.get("motor_pessoal")))
+        if etapa == "animado":  # trocar o motor de animação (ou a ficha dele) refaz o vídeo
+            from .producao.animado import versao
+            partes.append(versao(self.entrada.get("animado")))
         depende = None if todas else DEPENDE.get(etapa)
         for nome in ordem[: ordem.index(etapa)]:
             e = self.m["etapas"].get(nome)

@@ -188,6 +188,8 @@ def _revisao(m: dict, pasta: Path, d: dict) -> list[dict]:
         ("Equilíbrio do áudio", ok("voz"), 0 if d.get("voz") and abs((d["voz"].get("lufs") or -14) + 14) <= 1.5 else 1, "volume fora de -14 LUFS"),
         ("Arquivo final", ok("montagem") or bool(d.get("video")), sum(1 for v in (rel.get("criterios") or {}).values() if not v), "critério reprovado"),
     ]
+    if (m.get("entrada") or {}).get("animado"):  # vídeo 100% animado: sem direção, mídia nem legenda para conferir
+        itens = itens[3:]
     out = [{"item": n, "estado": ("a_verificar" if not pronto else "atencao" if q else "ok"), "detalhe": f"{q} {txt}" if pronto and q else ""}
            for n, pronto, q, txt in itens]
     out.append({"pendencias": [a for a in m.get("avisos", []) if a["codigo"] in PENDENCIAS]})
@@ -216,6 +218,12 @@ _TRAVA_INICIAR = threading.Lock()
 def _etapas_validas(pasta: Path) -> list[str]:
     """Etapas que a tela pode pedir: as comuns e as do próprio projeto."""
     return ORDEM + ordem_de((ler_json(pasta / "projeto.json", {}) or {}).get("entrada") or {})
+
+
+def _etapa_do_projeto(pasta: Path, etapa):
+    """Vídeo 100% animado: etapa do vídeo comum que ele não tem (mídia, montagem, miniatura...) vale a dele, que é a última."""
+    e = (ler_json(pasta / "projeto.json", {}) or {}).get("entrada") or {}
+    return "animado" if etapa and e.get("animado") and etapa in ORDEM and etapa not in ordem_de(e) else etapa
 
 
 def _iniciar(nome: str, *extra: str, comando: str = "retomar") -> None:
@@ -636,6 +644,8 @@ def _novo(d: dict) -> str:
     from ..producao.ritmo import validar as _ritmo
     entrada["ritmo"] = _ritmo({"motion_pct": 20, "modo": "sobre", "cada_s": 10.0, "dur_s": 2.0})[0]
     entrada.update(_campos(d))
+    if d.get("animado") and not entrada.get("animado"):  # sem isto nasceria um vídeo longo comum, com busca de mídia
+        raise ValueError("O vídeo 100% animado não está disponível nesta instalação.")
     if entrada["formato"] != "9:16" and "ritmo" not in d:  # vídeo longo: painel de montagem com a mesma regra do canal
         from ..producao.mistura import ritmo_da_regra  # decisão de 04/11: montagem mais calma nos longos (ritmo lento, abertura 30 s)
         entrada["ritmo"] = ritmo_da_regra({"formato": entrada["formato"]})
@@ -1797,7 +1807,7 @@ _ROTAS_POST_CRU = [
 
 # POST com JSON: fn(h, partes, dados)
 def _post_retomar(h, partes, dados):
-    forcar = dados.get("forcar")
+    forcar = _etapa_do_projeto(h._projeto(partes[2]), dados.get("forcar"))
     if forcar and forcar not in _etapas_validas(h._projeto(partes[2])):
         return h._erro("etapa inválida")
     _iniciar(partes[2], *(["--forcar", forcar] if forcar else []))
@@ -1806,8 +1816,8 @@ def _post_retomar(h, partes, dados):
 
 def _post_etapa(h, partes, dados):
     validas = _etapas_validas(h._projeto(partes[2]))
-    ate = dados.get("ate")
-    forcar = dados.get("forcar") or ate  # refazer desde esta etapa e seguir até "ate" (Narrar de novo no automático)
+    ate = _etapa_do_projeto(h._projeto(partes[2]), dados.get("ate"))
+    forcar = _etapa_do_projeto(h._projeto(partes[2]), dados.get("forcar")) or ate  # refazer desde esta etapa e seguir até "ate" (Narrar de novo no automático)
     if ate not in validas or forcar not in validas:
         return h._erro("etapa inválida")
     _iniciar(partes[2], "--ate", ate, *(["--forcar", forcar] if dados.get("refazer") else []))
@@ -1831,6 +1841,8 @@ def _post_motion_previa(h, partes, dados):
 
 def _post_miniatura(h, partes, dados):
     pasta = h._projeto(partes[2])
+    if ((ler_json(pasta / "projeto.json", {}) or {}).get("entrada") or {}).get("animado"):
+        return h._erro("O vídeo 100% animado ainda não tem miniatura.")
     _configurar(pasta, {"miniatura_cfg": dados.get("miniatura_cfg") or {}})
     _iniciar(partes[2], "--so", "miniatura")
     h._json({"ok": True})

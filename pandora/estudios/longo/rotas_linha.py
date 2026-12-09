@@ -107,6 +107,8 @@ def POST(partes, dados, h):
         return None
     pasta = h._projeto(partes[2])
     p, acao = Projeto(pasta), partes[3]
+    if p.entrada.get("animado"):  # nada aqui chega ao vídeo: ele é gravado das cenas em código
+        raise ValueError("O vídeo 100% animado não tem linha do tempo.")
     if acao == "op" and len(partes) == 4:
         return linha.aplicar(p, str(dados.get("op")), dict(dados.get("args") or {}), origem="ia" if dados.get("origem") == "ia" else "mao")
     if acao in ("desfazer", "refazer") and len(partes) == 4:

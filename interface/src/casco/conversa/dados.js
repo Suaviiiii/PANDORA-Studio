@@ -13,7 +13,7 @@ export const ETAPA_NOME = {
   plano_personagem: "personagem", cenas_claude: "cenas", render_personagem: "render", idiomas: "idiomas", trechos: "trechos",
   analise: "análise", plano: "plano das cenas", render_recorte: "render", lado_a_lado: "comparação", motor_pessoal: "animação",
   blocos3d: "animação 3D (Blocos)", roteiro: "roteiro", voz: "voz", tempos: "tempos", direcao: "direção", midia: "mídia",
-  legenda: "legenda", render_cenas: "render", montagem: "montagem", miniatura: "miniatura", fonte: "vídeo",
+  legenda: "legenda", render_cenas: "render", montagem: "montagem", miniatura: "miniatura", animado: "animação", fonte: "vídeo",
   transcricao: "transcrição", momentos: "cortes", render_cortes: "cortes",
 };
 const PASSO = ["roteiro", "voz", "producao", "producao", "producao", "entrega", "entrega"];
@@ -66,7 +66,7 @@ export function inicioDe(p) {
   const n = "/p/" + U(p.nome);
   if (p.modo === "cortes" || p.modo === "recorte") return n + "/cortes";
   if (ehShort(p)) return n + "/curiosidades";
-  const producao = ["direcao", "midia", "legenda", "render_cenas", "montagem", "tempos", "plano_personagem", "render_personagem"].includes(p.falta)
+  const producao = ["direcao", "midia", "legenda", "render_cenas", "montagem", "tempos", "animado", "plano_personagem", "render_personagem"].includes(p.falta)
     || (p.estado === "rodando" && p.ultima_ok && p.ultima_ok !== "roteiro");
   const et = p.estado === "pronto" ? "entrega" : producao ? "producao"
     : p.falta === "voz" ? "voz" : p.ultima_ok === "roteiro" ? "voz" : p.chars ? "roteiro" : "ideia";

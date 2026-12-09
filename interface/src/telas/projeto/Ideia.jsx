@@ -82,7 +82,7 @@ export default function Ideia({ params, config, fila }) {
     ["Canal", e.canal || "nenhum"], ["Referências", e.sem_referencias ? "Sem referências" : n ? `${n} de 3` : "Nenhuma ainda"],
     ["Tamanho", e.chars_alvo ? `${fmt(e.chars_alvo)} caracteres` : "ainda não escolhido"],
     ["Duração", e.chars_alvo ? `~${minutos(e.chars_alvo, p)} min (estimativa)` : "—"], ["Estrutura", estruturaDe(e)],
-    ["Estilo", estilo ? nomes[estilo] || "escolhido" : "ainda não escolhido"], ["Capa", e.texto_capa ? `“${e.texto_capa}”` : "a IA escolhe"],
+    ["Estilo", e.animado ? "Vídeo 100% animado" : estilo ? nomes[estilo] || "escolhido" : "ainda não escolhido"], ["Capa", e.texto_capa ? `“${e.texto_capa}”` : "a IA escolhe"],
     ["Cérebro", cerebro || "ainda não disponível"]];
 
   return (

@@ -187,6 +187,21 @@ select.campo option { background: #1e142c; color: var(--texto); }
 .escolha .ico { width: 14px; height: 14px; stroke-width: 2.2; }
 .opcao.ativo .escolha { background: var(--lilas); border-color: var(--lilas); color: #2a0f4d; box-shadow: 0 0 10px rgba(203, 163, 255, .5); }
 
+/* vídeo 100% animado: o cartão de cada estilo, com a prévia em cima */
+.animado-estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--e2); min-width: 0; }
+.animado-estilo {
+  position: relative; display: flex; flex-direction: column; gap: var(--e2); min-width: 0; padding: var(--e2);
+  border-radius: var(--r-medio); border: 1px solid var(--borda); background: var(--vidro-escuro); text-align: left; color: var(--texto);
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.animado-estilo:hover { border-color: var(--borda-ativa); }
+.animado-estilo:disabled { cursor: not-allowed; opacity: .6; }
+.animado-estilo.ativo { border-color: var(--borda-ativa); background: linear-gradient(180deg, rgba(124, 62, 200, .28), rgba(92, 42, 153, .14)); box-shadow: 0 0 20px rgba(124, 77, 189, .2), var(--brilho-topo); }
+.animado-estilo video, .animado-estilo img, .animado-sem-previa { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: #0b0810; }
+.animado-sem-previa { display: grid; place-items: center; font-size: 12px; color: var(--texto-3); }
+.animado-estilo .escolha { position: absolute; top: 20px; right: 20px; background: rgba(11, 8, 16, .6); }
+.animado-estilo.ativo .escolha { background: var(--lilas); border-color: var(--lilas); color: #2a0f4d; box-shadow: 0 0 10px rgba(203, 163, 255, .5); }
+
 /* segmentos que quebram linha, com a pílula que desliza */
 .seg-quebra > * { height: auto; min-height: 32px; padding: 6px 10px; white-space: normal; text-align: center; line-height: 1.3; }
 .segmentos > button:disabled { opacity: .45; cursor: not-allowed; }

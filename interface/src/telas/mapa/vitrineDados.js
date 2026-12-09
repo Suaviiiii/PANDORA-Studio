@@ -10,14 +10,15 @@ const BLOCOS = [
 ];
 const MASCOTE = { src: "/vitrine/mascote-poses.jpg", alt: "Poses da Pandorinha, a personagem que explica", legenda: "Personagem que explica: poses da Pandorinha" };
 const RECONSTRUCAO = { src: "/vitrine/reconstrucao-3d.jpg", alt: "Vídeo inteiro animado em 3D pela reconstrução", legenda: "Reconstrução 3D: o vídeo inteiro animado" };
-// um quadro nosso feito em cada motor, com o nome dele carimbado no canto (ferramentas/demos_vitrine.py); só o Blocos já roda na versão Pro
+// um quadro nosso feito em cada motor, com o nome dele carimbado no canto (ferramentas/demos_vitrine.py); só o Blocos já roda na versão Pro.
+// jaTem: true = já roda no Pro; texto = onde ele já roda (o História de palito vem na versão grátis, em "Vídeo 100% animado")
 const MOTOR = (arquivo, nome, jaTem) => ({ src: `/vitrine/motores/${arquivo}.jpg`, alt: `Quadro feito no motor ${nome}`,
-  legenda: `${nome}: quadro feito neste motor${jaTem ? "" : " · em breve na versão Pro"}` });
+  legenda: `${nome}: quadro feito neste motor${jaTem === true ? "" : jaTem ? " · " + jaTem : " · em breve na versão Pro"}` });
 const MOTORES_BLOCOS = [MOTOR("blocos", "Blocos", true), MOTOR("blocos-complexo", "Blocos Complexo")];
 const MOTORES = [MOTOR("documentario-3d", "Documentário 3D"), ...MOTORES_BLOCOS, MOTOR("desenho-3d", "Desenho 3D"),
   MOTOR("animacao-3d", "Animação 3D"), MOTOR("toon", "Toon"), MOTOR("reconstrucao-3d", "Reconstrução 3D"),
   MOTOR("pixel", "Pixel art"), MOTOR("flat", "Explicativo flat"), MOTOR("palito", "Boneco palito"),
-  MOTOR("palito-historia", "História de palito"), MOTOR("colagem", "Colagem"), MOTOR("editorial", "Editorial"),
+  MOTOR("palito-historia", "História de palito", "já vem nesta versão, em Vídeo 100% animado"), MOTOR("colagem", "Colagem"), MOTOR("editorial", "Editorial"),
   MOTOR("documentario-tecnico", "Documentário técnico")];
 
 const longa = id => PAGOS.find(p => p.id === id);

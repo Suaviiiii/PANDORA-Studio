@@ -2,13 +2,15 @@
 
 Estas peças que vão no repositório são de outros autores, sob a licença MIT (a origem de cada uma está em
 `LICENCAS.md`): os estilos `lemo.*` (lemo-opuscar), `mg15.*` (mg-styles-15) e `herk.vox-explainer` (herk-edit-kit),
-opentype.js, simplex-noise e, dentro da interface montada (`pandora/web/nova`), React, React DOM e Motion. O
-lucide-react (ícones) é ISC, de texto equivalente. Os avisos de copyright de cada projeto de origem:
+opentype.js, simplex-noise, o three.js (dentro do motor História de palito, em `motores/palito-historia/motor/vendor`) e,
+dentro da interface montada (`pandora/web/nova`), React, React DOM e Motion. O lucide-react (ícones) é ISC, de texto
+equivalente. Os avisos de copyright de cada projeto de origem:
 
 - React, React DOM e scheduler: Copyright (c) Meta Platforms, Inc. and affiliates.
 - Motion (motion, motion-dom, motion-utils): Copyright (c) 2024 Motion B.V. (motion.dev); framer-motion: Copyright (c) 2018 Framer B.V.
 - lucide-react (ISC): Copyright (c) Lucide Icons and Contributors; partes do Feather: Copyright (c) 2013-present Cole Bemis.
 - simplex-noise: Copyright (c) 2024 Jonas Wagner.
+- three.js: Copyright (c) 2010-2026 three.js authors.
 - lemo-opuscar (estilos `lemo.*`): Copyright (c) 2026 LemoLab.
 - opentype.js (com o tiny-inflate dentro): os autores do opentype.js (github.com/opentypejs/opentype.js) e do tiny-inflate
   (github.com/foliojs/tiny-inflate).

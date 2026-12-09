@@ -44,7 +44,7 @@ def sem_login_nas_imagens() -> bool:
 
 def avisos(entrada: dict) -> list[str]:
     out = []
-    faltam = guias_faltando()
+    faltam = [] if entrada.get("animado") else guias_faltando()  # o vídeo animado não passa pela direção
     if faltam:
         out.append(f"{len(faltam)} guia(s) da direção não estão nesta instalação ({', '.join(faltam[:3])}"
                    f"{'…' if len(faltam) > 3 else ''}): a direção roda sem eles e o vídeo sai com menos motion. "
@@ -55,6 +55,8 @@ def avisos(entrada: dict) -> list[str]:
     if pasta:
         out.append(f"Sem música de fundo: o vídeo sai sem trilha (sem a pasta, o PANDORA ainda tenta baixar uma faixa livre "
                    f"na hora). Ponha músicas em {pasta}\\<clima>, com o crédito de cada faixa no creditos.json.")
+    if entrada.get("animado"):  # vídeo 100% animado: não busca vídeo nem gera imagem
+        return out
     if (entrada.get("busca") or {}).get("origem") != "gerada":
         faltam_ch = [n for n, k in (("Pexels", "pexels_chave"), ("Pixabay", "pixabay_chave")) if not cfg().get(k)]
         if faltam_ch:

@@ -130,9 +130,9 @@ function Miolo({ p, id, ir, recarregar }) {
       </div>
 
       <footer className="pp-rodape">
-        <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/p/" + U(id) + "/motion")}>
+        {!e.animado && <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/p/" + U(id) + "/motion")}>
           <Palette className="ico ico-p" />Recomendar o estilo pela referência (na etapa Motion)
-        </a>
+        </a>}
         <a className="bt bt-principal" href={hrefDe("/p/" + U(id) + "/tamanho")}>Seguir para o Tamanho<ArrowRight className="ico ico-p" /></a>
       </footer>
 

@@ -52,7 +52,8 @@ def narrado_inteiro(p) -> bool:
 def ligado(p, ate: str | None = None) -> bool:
     e = p.entrada
     # Shorts e narração importada seguem inteiros (o áudio pronto não se divide pelo texto)
-    return (modo(p) in MODOS and e.get("formato") != "9:16" and e.get("modo") not in ("cortes", "recorte")
+    # vídeo 100% animado: o motor desenha o vídeo inteiro de uma vez, não há blocos de mídia para aprovar
+    return (modo(p) in MODOS and e.get("formato") != "9:16" and e.get("modo") not in ("cortes", "recorte") and not e.get("animado")
             and not e.get("audio_importado") and ate in (None, "montagem", "miniatura") and not narrado_inteiro(p))
 
 

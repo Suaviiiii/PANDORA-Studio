@@ -51,7 +51,7 @@ export default function Entrega({ params, fila, ir }) {
       <div className="en-grade">
         <div className="en-coluna">
           <EntregaPlayer p={p} id={id} marcas={marcas} />
-          {p.video && (
+          {p.video && !(p.entrada || {}).animado && (
             // a edição precisa de largura (conversa, vídeo e linha do tempo): botão grande para a tela dela
             <a className="bt bt-principal en-editar" href={hrefDe("/p/" + U(id) + "/linha")} data-fn="en_linha_do_tempo"
               title="Abre a tela de edição: a conversa com a Pandora à esquerda, o vídeo à direita e a linha do tempo embaixo">

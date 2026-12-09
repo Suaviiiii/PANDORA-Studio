@@ -45,8 +45,8 @@ export default function EntregaRevisao({ p, id, atualizar, aoMarcas, aoConta }) 
             <RefreshCw className="ico ico-p" />{rev.carregando ? "Lendo os apontamentos…" : "Ler os apontamentos"}
           </button>
           <Confirmar data-fn="pr_conferir" classe="bt bt-pequeno" icone={<Search className="ico ico-p" />} rotulo="Conferir o vídeo agora"
-            sim="Sim, conferir (placa de vídeo e IA)" desligado={!p.video}
-            titulo={p.video ? "Confere o vídeo com medidas e com a IA. Usa a placa de vídeo e a IA nos trechos em dúvida." : "Monte o vídeo primeiro"} aoSim={aoConferir} />
+            sim="Sim, conferir (placa de vídeo e IA)" desligado={!p.video || !!(p.entrada || {}).animado}
+            titulo={(p.entrada || {}).animado ? "A conferência por cena não vale para o vídeo 100% animado" : p.video ? "Confere o vídeo com medidas e com a IA. Usa a placa de vídeo e a IA nos trechos em dúvida." : "Monte o vídeo primeiro"} aoSim={aoConferir} />
         </div>
       </div>
 

@@ -16,7 +16,7 @@ export const legendaLigada = e => ((e || {}).legenda || "palavra") !== "nenhuma"
 // os mesmos padrões da exportação da tela atual, por cima o que o projeto gravou
 export const opcoesDe = e => ({ qualidade: "recomendada", codec: "h264", srt: true, creditos: true, wav: false, preservar: true, miniaturas: true, ...((e || {}).exportacao || {}) });
 export const recodifica = x => !(x.qualidade === "recomendada" && x.codec === "h264");
-export const avisoNavegador = p => (p && p.usa_navegador ? " O estilo de motion usa o navegador: um pouco do processador." : "");
+export const avisoNavegador = p => (!(p && p.usa_navegador) ? "" : (p.entrada || {}).animado ? " O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo." : " O estilo de motion usa o navegador: um pouco do processador.");
 export function trechoDaCena(p, n) {
   const c = (p.cenas || []).find(x => x.n === n);
   return c ? { ini: c.ini, fim: c.fim, texto: `${seg(c.ini)} – ${seg(c.fim)}` } : null;

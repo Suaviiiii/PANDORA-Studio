@@ -15,7 +15,7 @@ export default function PdLado({ id, p, ocupado, aoConferir, aoAuto }) {
   const reduzir = useReducedMotionConfig();
   const rev = (p.revisao || []).filter(r => r.item);
   const pend = ((p.revisao || []).find(r => r.pendencias) || {}).pendencias || [];
-  const auto = !!p.automatico;
+  const auto = !!p.automatico, anim = !!(p.entrada || {}).animado;
   return (
     <div className="pd-lado">
       <section className="cartao compacto" aria-label="Revisão automática" data-fn="pr_revisao_auto">
@@ -39,8 +39,8 @@ export default function PdLado({ id, p, ocupado, aoConferir, aoAuto }) {
         ) : <p className="texto-p">Aparece depois das etapas.</p>}
         {pend.length > 0 && <p className="texto-p pd-at">{pend.length} pendência(s) para conferir: {pend.slice(0, 3).map(a => a.mensagem).join(" · ")}</p>}
         <div className="pd-cartao-pe">
-          <DoisToques className="bt bt-pequeno" data-fn="pr_conferir" title={p.video ? "Confere o vídeo com medidas e com a IA" : "Monte o vídeo primeiro"}
-            disabled={!p.video || ocupado === "conferir"} sim="Sim, conferir" aviso="Usa a placa de vídeo e a IA nos trechos em dúvida." aoConfirmar={aoConferir}>
+          <DoisToques className="bt bt-pequeno" data-fn="pr_conferir" title={anim ? "A conferência por cena não vale para o vídeo 100% animado" : p.video ? "Confere o vídeo com medidas e com a IA" : "Monte o vídeo primeiro"}
+            disabled={anim || !p.video || ocupado === "conferir"} sim="Sim, conferir" aviso="Usa a placa de vídeo e a IA nos trechos em dúvida." aoConfirmar={aoConferir}>
             <Check className="ico ico-p" />Conferir o vídeo agora
           </DoisToques>
           <button type="button" className="pd-breve" disabled aria-disabled="true" data-fn="prod_conferencia_automatica">
@@ -64,7 +64,7 @@ export default function PdLado({ id, p, ocupado, aoConferir, aoAuto }) {
             ))}
           </div>
         </LayoutGroup>
-        <p className="texto-p pd-dica" aria-live="polite">{auto ? "A Pandora segue sozinha até o fim." : "Você aprova cada bloco antes de seguir."}</p>
+        <p className="texto-p pd-dica" aria-live="polite">{auto ? "A Pandora segue sozinha até o fim." : anim ? "Para no roteiro; depois da voz, a animação segue sozinha." : "Você aprova cada bloco antes de seguir."}</p>
         <div className="pd-opcao-linha">
           <div><strong>Como seguir após a revisão</strong><span>Escolhido na etapa Ideia</span></div>
           <a className="texto-p" href={hrefDe("/p/" + U(id) + "/ideia")} data-fn="pr_modo_apos_revisao">mudar o modo</a>

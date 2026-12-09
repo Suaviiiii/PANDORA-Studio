@@ -52,7 +52,7 @@ function Animacao({ ir }) {
       <div className="vazio">
         <span className="vazio-ico"><Layers className="ico" /></span>
         <h3>Estilos de animação: só na versão Pro</h3>
-        <p>São os motores de animação 3D do Estúdio de Shorts, que fazem parte da versão Pro. Os estilos de motion desta versão estão todos na aba Biblioteca de motion.</p>
+        <p>São os motores de animação 3D do Estúdio de Shorts, que fazem parte da versão Pro. Um deles, o História de palito, já vem nesta versão: no Início, escolha “Vídeo 100% animado”. Os estilos de motion desta versão estão todos na aba Biblioteca de motion.</p>
         <button type="button" className="bt bt-principal" onClick={ir}>Ver a Biblioteca de motion</button>
         <span className="chip em-breve" aria-disabled="true" data-fn="es_3d_educativo_lowpoly">3D educativo <span className="selo selo-breve">em breve</span></span>
       </div>

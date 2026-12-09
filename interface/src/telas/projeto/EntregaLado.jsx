@@ -32,9 +32,10 @@ export default function EntregaLado({ p, id }) {
   const qual = QUAL[x.qualidade] || String(x.qualidade || "");
   const coreo = ((sd && sd.coreografias) || []).map(c => `${c.nome} ×${c.vezes}`).join(" · ");
   const over = ((sd && sd.overlays) || []).map(o => `${o.tipo} ${o.animacao} ×${o.vezes}`).join(" · ");
+  const animado = !!(p.entrada || {}).animado;  // sem miniatura, sorteio de variações nem imagens do Flow
   return (
     <>
-      <EntregaMiniatura id={id} />
+      {!animado && <EntregaMiniatura id={id} />}
       <EntregaPublicar p={p} />
 
       <Dobra icone={Video} titulo="Qualidade e codec" resumo={`${qual} · ${codec}`} data-fn="en_qualidade_codec">
@@ -57,7 +58,7 @@ export default function EntregaLado({ p, id }) {
         </div>
       </Dobra>
 
-      <Dobra icone={Dices} titulo="Variações deste vídeo" resumo="O que o sorteio escolheu" data-fn="en_variacoes">
+      {!animado && <Dobra icone={Dices} titulo="Variações deste vídeo" resumo="O que o sorteio escolheu" data-fn="en_variacoes">
         {s.erro && !sd ? <ErroCarga texto="Sem sorteio registrado para este vídeo." aoTentar={s.recarregar} />
           : !sd ? <p className="texto-p" role="status">conferindo o que foi sorteado…</p>
           : sd.variacoes ? (
@@ -71,9 +72,9 @@ export default function EntregaLado({ p, id }) {
               )}
             </>
           ) : <p className="texto-p">Este vídeo foi feito antes das coreografias (ou ainda não foi renderizado).</p>}
-      </Dobra>
+      </Dobra>}
 
-      <EntregaFlow p={p} id={id} />
+      {!animado && <EntregaFlow p={p} id={id} />}
     </>
   );
 }

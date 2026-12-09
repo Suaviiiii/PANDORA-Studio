@@ -35,6 +35,7 @@ O código próprio do PANDORA nesta pasta segue a licença do `LICENSE.md`. Cada
 ## Dentro do programa
 
 - Motor de voz `omnivoice_motor/` (código k2-fsa/OmniVoice): Apache-2.0, texto em `omnivoice_motor/LICENSE`.
+- Motor de animação História de palito (`motores/palito-historia/motor/`), do Vídeo 100% animado: código do dono dos motores, incluído nesta versão com a autorização dele. Dentro dele: three.js r170 (MIT, texto em `motores/palito-historia/motor/vendor/LICENSE-three.txt`) e as fontes Open Sans, Kalam, JetBrains Mono, Inter e Oswald (SIL OFL 1.1, avisos e texto em `motores/palito-historia/motor/fonts/FONTS-LICENSE.txt`).
 - Interface montada (`pandora/web/nova`): React e React DOM (MIT), Motion (MIT), lucide-react (ISC).
 - Fontes da interface e do Oráculo: Pinyon Script e Plus Jakarta Sans, licença SIL OFL 1.1 (texto em `OFL-*.txt` ao lado de cada fonte).
 - Desenho interativo do pipeline (`docs/pipeline-geral.html`): página gerada com o Archify 3.3.4 (github.com/tt-a1i/archify; Copyright (c) 2026 tt-a1i, Copyright (c) 2025 Cocoon AI), licença Apache-2.0 (`licencas/Apache-2.0.txt`). O visualizador dele vai dentro do arquivo, com os avisos das peças que usa (entre elas a fonte JetBrains Mono, SIL OFL 1.1). O texto e o desenho do pipeline são do PANDORA.
@@ -51,7 +52,8 @@ Estes arquivos só mostram as funções da versão Pro. Não estão sob a licen�
 - `copia-de-estilo.mp4` e `copia-de-estilo-cenas.jpg` (Mímico): à esquerda, um trecho de um vídeo do YouTube (o nome do canal foi coberto), mostrado como a referência do estilo copiado. O vídeo feito pelo PANDORA usa trechos curtos de "Bloodborne - Walkthrough Part 1: Central Yharnam" (FightinCowboy) e "Bloodborne Alpha Test Title Screen" (Prodigious), do YouTube, e a trilha "Morning", de Kevin MacLeod (incompetech.com), licença Creative Commons Atribuição 4.0.
 - `exemplo-corte.mp4` (Cortes): Short de corte feito no PANDORA a partir de uma fala de Richard Rasmussen; a fala e a imagem são do vídeo original.
 - `mascote-poses.jpg`: poses da Pandorinha, a personagem do PANDORA. `blocos-1.jpg`, `blocos-2.jpg` (Blocos 3D) e `reconstrucao-3d.jpg` (Reconstrução 3D): quadros nossos feitos nos motores da versão Pro, com a mesma ressalva do item abaixo.
-- `motores/` (Biblioteca de Shorts, Blocos 3D, Documentário 3D): um quadro nosso feito em cada motor da versão Pro, cena do PANDORA renderizada na placa; os motores, personagens, cenários e peças das cenas são do dono dos motores, usados com a autorização dele. Só a imagem está aqui: o código dos motores não vem.
+- `motores/palito-historia.mp4`: trecho de um vídeo nosso feito no História de palito, o motor do Vídeo 100% animado que vem nesta versão.
+- `motores/` (Biblioteca de Shorts, Blocos 3D, Documentário 3D): um quadro nosso feito em cada motor da versão Pro, cena do PANDORA renderizada na placa; os motores, personagens, cenários e peças das cenas são do dono dos motores, usados com a autorização dele. Só a imagem está aqui: o código dos motores não vem, com exceção do História de palito (`motores/palito-historia/`, ver "Dentro do programa").
 
 ## Músicas dos vídeos de demonstração da página
 

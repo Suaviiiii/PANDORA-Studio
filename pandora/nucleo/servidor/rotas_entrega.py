@@ -241,6 +241,8 @@ def POST(partes, dados, h):
         from .web import _pid_vivo
         if _pid_vivo(pasta):  # a produção grava o mesmo projeto: conferir só com ela parada
             raise ValueError("O projeto está produzindo agora; confira quando terminar.")
+        if ((ler_json(pasta / "projeto.json", {}) or {}).get("entrada") or {}).get("animado"):
+            raise ValueError("A conferência por cena não vale para o vídeo 100% animado.")
         if not (pasta / "direcao" / "cenas.json").exists():
             raise ValueError("Ainda não há cenas para conferir: gere a direção visual e as cenas primeiro.")
         return _tarefa(nome, "revisao", _revisar, pasta, bool(dados.get("ia", True)), bool(dados.get("qc")))

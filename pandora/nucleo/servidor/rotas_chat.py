@@ -117,7 +117,9 @@ def _estado(pasta: Path) -> str:
             f"última etapa pronta: {r['ultima_ok'] or 'nenhuma'} | falta: {r['falta'] or 'nada'}"
             + (f" | falhou em {r['falhou_em']}: {r['erro']}" if r["falhou_em"] else "")
             + (f" | roteiro: {rot.get('caracteres')} caracteres" if rot.get("caracteres") else "")
-            + (f" | avisos: {' / '.join(avisos)}" if avisos else ""))
+            + (f" | avisos: {' / '.join(avisos)}" if avisos else "")
+            + (" | vídeo 100% animado: as etapas são roteiro, voz, tempos e animado (sem direção, mídia, montagem, legenda nem miniatura)"
+               if e.get("animado") else ""))
 
 
 ANEXO_MAX = 30_000  # caracteres de um anexo que vão na pergunta (regra 3: só quando você anexa)

@@ -9,7 +9,7 @@ import { configurar, U, useProjeto } from "../../projeto.js";
 import { hrefDe } from "../../rota.js";
 import { estaFora } from "../../dados.js";
 import { aprovado, aprovarBloco, aprovarStoryboard, arq, blocoParaVer, comBlocos, lerEfeitos, lerMinis, ligarAuto, navegador, pausar,
-  montarVideo, reprovarBloco, retomar, revisar, selInicial, st, total, useBlocos } from "./dadosProducao.js";
+  montarVideo, refazerAnimado, reprovarBloco, retomar, revisar, selInicial, st, total, useBlocos } from "./dadosProducao.js";
 import PdEtapas from "./PdEtapas.jsx";
 import RoteiroCapricho from "./RoteiroCapricho.jsx";
 import PdBloco from "./PdBloco.jsx";
@@ -54,7 +54,8 @@ export default function Producao({ params, query, fila }) {
   if (!p) return <SemProjeto erro={erro} aoTentar={recarregar} />;
 
   const e = p.entrada || {}, cenas = p.cenas || [];
-  const rod = p.estado === "rodando", montada = st(p, "montagem") === "ok";
+  const rod = p.estado === "rodando", montada = st(p, "montagem") === "ok", anim = !!e.animado;
+  const refaz = anim && !!p.video;  // vídeo animado pronto: o botão refaz as cenas e grava de novo
   const parada = !rod && !montada && st(p, "render_cenas") === "ok";  // parou para revisão antes da montagem: o botão monta
   const sb = st(p, "direcao") === "ok" && !(p.aprovacoes || {}).storyboard;
   const T = total(p, B), legOn = (e.legenda || "palavra") !== "nenhuma";
@@ -64,8 +65,8 @@ export default function Producao({ params, query, fila }) {
   const cabInicial = bs ? bs.filter(aprovado).reduce((a, x) => Math.max(a, x._ini + x._dur), 0) : 0;
   const capa = cenas.find(c => c.arquivo && /\.(jpe?g|png|webp)$/i.test(c.arquivo));
   const pl = b && b.video && b.estado === "pronto" ? { src: arq(id, b.video), tag: `bloco ${k + 1} · prévia`, ofs: b._ini, soBloco: true }
-    : p.video ? { src: arq(id, p.video_arquivo || "saida/video_final.mp4"), tag: "montado" }
-    : { capa: capa && arq(id, capa.arquivo), tag: "ainda sem vídeo", msg: bs ? "A prévia aparece quando o bloco ficar pronto." : "O vídeo aparece aqui quando a montagem terminar." };
+    : p.video ? { src: arq(id, p.video_arquivo || "saida/video_final.mp4"), tag: anim ? "animado" : "montado" }
+    : { capa: capa && arq(id, capa.arquivo), tag: "ainda sem vídeo", msg: bs ? "A prévia aparece quando o bloco ficar pronto." : anim ? "O vídeo aparece aqui quando a animação terminar." : "O vídeo aparece aqui quando a montagem terminar." };
   const ofs = pl.ofs || 0;
 
   const irPara = t => {
@@ -91,8 +92,9 @@ export default function Producao({ params, query, fila }) {
   };
   const acaoPausar = () => fazer("pausar", async () => { const r = await pausar(id); avisar(r.ok ? "Produção pausada." : "Nada rodando para pausar."); });
   const acaoRetomar = () => fazer("retomar", async () => {
-    const montar = janela && janela.montar;
-    await (montar ? montarVideo(id) : retomar(id)); setJanela(null); avisar(montar ? "Montagem começou." : "Produção retomada.");
+    const montar = janela && janela.montar, refazer = janela && janela.refazer;
+    await (refazer ? refazerAnimado(id) : montar ? montarVideo(id) : retomar(id)); setJanela(null);
+    avisar(refazer ? "A animação vai ser refeita." : montar ? "Montagem começou." : "Produção retomada.");
   });
   const acaoStoryboard = () => fazer("storyboard", async () => { await aprovarStoryboard(id); avisar("Storyboard aprovado."); });
   const acaoAprovar = avancar => fazer("aprovar", async () => {
@@ -144,26 +146,28 @@ export default function Producao({ params, query, fila }) {
           {!rod && (
             <button type="button" className={sb ? "bt" : "bt bt-principal"} data-fn="pr_pausar" disabled={!podeRetomar || ocupado === "retomar"}
               title={podeRetomar ? "Na Produção, Retomar refaz só as cenas trocadas" : "Narre o roteiro primeiro (etapa Voz)"}
-              onClick={() => setJanela(parada ? { tipo: "retomar", montar: true, titulo: "Montar o vídeo?" } : { tipo: "retomar" })}>
-              <Play className="ico ico-p" />{montada ? "Montar de novo" : parada ? "Montar o vídeo" : "Continuar a produção"}</button>
+              onClick={() => setJanela(refaz ? { tipo: "retomar", refazer: true, titulo: "Fazer a animação de novo?",
+                texto: "A IA escreve as cenas de novo e o vídeo é gravado outra vez na placa de vídeo. O vídeo de agora fica guardado na pasta saida/versoes." }
+                : parada ? { tipo: "retomar", montar: true, titulo: "Montar o vídeo?" } : { tipo: "retomar" })}>
+              <Play className="ico ico-p" />{refaz ? "Fazer a animação de novo" : montada ? "Montar de novo" : parada ? "Montar o vídeo" : "Continuar a produção"}</button>
           )}
           {verK >= 0 && verK !== k && <button type="button" className="bt" onClick={() => setSel(verK)}>Ver o bloco {verK + 1}</button>}
-          <button type="button" className="bt" data-fn="pr_trocar_cena" disabled={!cenas.length || rod}
+          {!anim && <button type="button" className="bt" data-fn="pr_trocar_cena" disabled={!cenas.length || rod}
             title={!cenas.length ? "Ainda não há cenas (direção visual)" : rod ? "Espere a etapa atual terminar" : "Mande uma imagem ou um vídeo seu para uma cena"}
-            onClick={() => abrirTroca(null)}><Upload className="ico ico-p" />Trocar uma cena</button>
-          <a className="bt bt-fantasma" href={hrefDe("/p/" + U(id) + "/previa")}><Eye className="ico ico-p" />Ver a prévia de 10 s</a>
+            onClick={() => abrirTroca(null)}><Upload className="ico ico-p" />Trocar uma cena</button>}
+          {!anim && <a className="bt bt-fantasma" href={hrefDe("/p/" + U(id) + "/previa")}><Eye className="ico ico-p" />Ver a prévia de 10 s</a>}
           <MenuMais ariaLabel="Mais ações da produção">
             <ItemMenu data-fn="pr_criar_video_completo" Icone={Play} titulo="Produzir tudo" nota="Criar vídeo completo: roda as etapas que faltam"
               disabled={rod || !podeRetomar} onClick={() => setJanela({ tipo: "retomar", titulo: "Produzir tudo?", texto: "Criar vídeo completo: roda as etapas que faltam, respeitando como seguir após a revisão." })} />
-            <ItemMenu data-fn="pr_corrigir_bloco" Icone={Layers} titulo="Corrigir um bloco" nota="Depois da montagem: corrige uma cena apontada pela revisão"
-              disabled={!montada || rod} onClick={() => setJanela({ tipo: "corrigir", titulo: "Corrigir um bloco" })} />
-            <ItemMenu data-fn="pr_linha_atalho" Icone={Film} titulo="Abrir a linha do tempo" nota="aparece depois da voz e da direção" href={hrefDe("/p/" + U(id) + "/linha")} />
-            {e.obra ? (
+            {!anim && <ItemMenu data-fn="pr_corrigir_bloco" Icone={Layers} titulo="Corrigir um bloco" nota="Depois da montagem: corrige uma cena apontada pela revisão"
+              disabled={!montada || rod} onClick={() => setJanela({ tipo: "corrigir", titulo: "Corrigir um bloco" })} />}
+            {!anim && <ItemMenu data-fn="pr_linha_atalho" Icone={Film} titulo="Abrir a linha do tempo" nota="aparece depois da voz e da direção" href={hrefDe("/p/" + U(id) + "/linha")} />}
+            {anim ? null : e.obra ? (
               <ItemMenu data-fn="pr_mapa" Icone={Mapa} titulo="Conferir mapa" nota="Opcional: ver as regiões do quadro, corrigir um nome, apagar ou desenhar uma caixa"
                 href={"/web/mapa.html?p=" + U(id)} target="_blank" rel="noopener noreferrer" />
             ) : <ItemMenu data-fn="pr_mapa" Icone={Mapa} titulo="Conferir mapa" nota="Só em vídeos com mapa de regiões do quadro" disabled />}
-            <ItemMenu data-fn="pr_flow_prompts" Icone={Copy} titulo="Copiar prompts para o Flow" nota="Fica na Entrega, em Imagens do Flow" href={hrefDe("/p/" + U(id) + "/entrega")} />
-            <ItemMenu data-fn="pr_estimar_creditos" Icone={Coins} titulo="Estimar créditos e tokens" nota="Em Cenas e materiais" href={hrefDe("/p/" + U(id) + "/cenas")} />
+            {!anim && <ItemMenu data-fn="pr_flow_prompts" Icone={Copy} titulo="Copiar prompts para o Flow" nota="Fica na Entrega, em Imagens do Flow" href={hrefDe("/p/" + U(id) + "/entrega")} />}
+            {!anim && <ItemMenu data-fn="pr_estimar_creditos" Icone={Coins} titulo="Estimar créditos e tokens" nota="Em Cenas e materiais" href={hrefDe("/p/" + U(id) + "/cenas")} />}
             <hr />
             <ItemMenu Icone={Zap} titulo="Modo turbo de produção" nota={estaFora("turbo") ? "Vai chegar na versão Pro" : "Planeja, constrói e confere tudo de uma vez"} breve />
             <ItemMenu data-fn="auto_licoes_da_producao" Icone={Sparkles} titulo="Lições deste vídeo" nota="No fim, o que foi trocado vira regra" breve />
@@ -173,7 +177,7 @@ export default function Producao({ params, query, fila }) {
         </div>
 
         {/* o capricho da produção (Rápido / Padrão / Claude PANDORA), como a tela anterior mostra aqui */}
-        <RoteiroCapricho id={id} desligado={rod} />
+        {!anim && <RoteiroCapricho id={id} desligado={rod} />}
 
         <div className="pd-grade">
           <PdEtapas id={id} p={p} B={B} legOn={legOn} ocupado={ocupado} aoLegenda={acaoLegenda} />
@@ -183,8 +187,8 @@ export default function Producao({ params, query, fila }) {
           <PdLado id={id} p={p} ocupado={ocupado} aoConferir={acaoConferir} aoAuto={acaoAuto} />
         </div>
 
-        <PdLinha id={id} p={p} B={B} T={T} k={k} minis={minis} efeitos={efeitos} cabeca={agora ?? cabInicial}
-          aoBloco={setSel} aoCena={abrirTroca} aoIr={irPara} />
+        {!anim && <PdLinha id={id} p={p} B={B} T={T} k={k} minis={minis} efeitos={efeitos} cabeca={agora ?? cabInicial}
+          aoBloco={setSel} aoCena={abrirTroca} aoIr={irPara} />}
       </div>
 
       <AnimatePresence>

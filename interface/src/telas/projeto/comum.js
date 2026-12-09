@@ -54,7 +54,7 @@ export function estruturaDe(e) {
 export const ETAPA_NOME = { plano_personagem: "personagem", cenas_claude: "cenas", render_personagem: "render", idiomas: "idiomas", trechos: "trechos",
   analise: "análise", plano: "plano das cenas", render_recorte: "render", lado_a_lado: "comparação", motor_pessoal: "animação", blocos3d: "animação 3D (Blocos)",
   roteiro: "roteiro", voz: "voz", tempos: "tempos", direcao: "direção", midia: "mídia", legenda: "legenda", render_cenas: "render",
-  montagem: "montagem", miniatura: "miniatura", fonte: "vídeo", transcricao: "transcrição", momentos: "cortes", render_cortes: "cortes" };
+  montagem: "montagem", miniatura: "miniatura", fonte: "vídeo", transcricao: "transcrição", momentos: "cortes", render_cortes: "cortes", animado: "animação" };
 export const frase = p => p.estado === "rodando" ? (ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento"
   : p.estado === "falhou" ? "parou em " + (ETAPA_NOME[p.falhou_em] || "uma etapa")
   : p.estado === "pronto" ? "pronto" + (p.minutos ? ` · ${seg(Math.round(p.minutos * 60))}` : "")
@@ -67,8 +67,8 @@ export const loginDoErro = t => !t || !RE_LOGIN.test(t) ? null : /codex/i.test(t
 export function feitoDe(p) {
   const e = p.entrada || {}, m = e.motion || {};
   return { ideia: !!e.titulo, referencia: refsCheias(e).length > 0, tamanho: !!e.chars_alvo, motion: !!(m.estilo || (m.estilos || []).length),
-    material: etapaOk(p, "direcao"), roteiro: roteiroLiberado(p), voz: etapaOk(p, "voz"), producao: etapaOk(p, "montagem"),
-    entrega: p.estado === "pronto" && etapaOk(p, "miniatura") };
+    material: etapaOk(p, "direcao"), roteiro: roteiroLiberado(p), voz: etapaOk(p, "voz"), producao: etapaOk(p, "montagem") || etapaOk(p, "animado"),
+    entrega: p.estado === "pronto" && (etapaOk(p, "miniatura") || !!e.animado) };  // o vídeo 100% animado não tem a etapa da capa
 }
 // estilo principal e quantos revezam com ele (antes o resumo mostrava só o principal, 02/12)
 const nomeMotion = (m, nomes) => (nomes[m.estilo] || "escolhido") + ((m.estilos || []).length > 1 ? ` + ${m.estilos.length - 1}` : "");

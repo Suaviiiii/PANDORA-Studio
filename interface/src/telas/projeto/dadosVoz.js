@@ -19,7 +19,8 @@ export const PROVEDOR = { vozlab_omnivoice: "OmniVoice na placa", fish_audio: "F
 export const blocosDe = texto => String(texto || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
 export const inicial = n => ((String(n || "").match(/[\p{L}\p{N}]/u) || ["?"])[0]).toUpperCase();
 export const amostraDe = id => `/api/vozlab/profiles/${U(id)}/sample-audio`;
-export const avisoNavegador = p => p.usa_navegador ? " O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador." : "";
+export const avisoNavegador = p => !p.usa_navegador ? "" : (p.entrada || {}).animado ? " O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo."
+  : " O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador.";
 const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const minutos = (c, p) => Math.max(1, Math.round((c || 0) / ((p && p.cpm) || 900)));
 
@@ -63,7 +64,7 @@ export function situacao(p, bib, padrao) {
   const motivo = rodando ? "Espere a etapa atual terminar" : !rt ? "Ainda não há roteiro" : !aprov ? "Aprove o roteiro primeiro" : !escolhida ? "Escolha uma voz acima" : "";
   const cfg = e.voz_cfg || {};
   const persona = motor === "vozlab" && !!cfg.idioma_voz && !!(cfg.revisao || {}).voz_com_sotaque;
-  const resumo = rt ? ` · ${blocosDe(rt).length} blocos · ~${minutos(rt.length, p)} min de áudio ${edge || motor !== "vozlab" ? "pela internet" : "na placa de vídeo"}` : "";
+  const resumo = rt ? ` · ${(p.entrada || {}).animado ? "" : blocosDe(rt).length + " blocos · "}~${minutos(rt.length, p)} min de áudio ${edge || motor !== "vozlab" ? "pela internet" : "na placa de vídeo"}` : "";
   return { e, motor, rt, aprov, rodando, edge, nome, pode, podeImportar, motivo, persona, resumo };
 }
 

@@ -236,11 +236,13 @@ No PANDORA, mesmo que o vídeo montado sozinho não tenha ficado suficiente, voc
 
 **E tem mais:**
 
-### 7. 18 estilos de motion
+### 7. 19 estilos: 18 de motion e 1 de vídeo 100% animado
 
 <img src="docs/readme/estilos-motion.png" alt="A biblioteca de motion (18 estilos gratuitos), aqui na família Editorial e textura" width="100%">
 
 18 estilos prontos, em três famílias (documentário e investigação, dados e explicação, editorial e textura). O PANDORA recomenda 3 estilos para o seu vídeo, ou você escolhe na biblioteca. A lista completa está em [Estilos de motion](#estilos-de-motion).
+
+O 19º é o **História de palito**, em **Vídeo 100% animado**: o vídeo longo inteiro desenhado por código, com bonecos de palito. A IA escreve as cenas e o PANDORA grava o vídeo na sua placa de vídeo. Precisa do Claude Code, que é a IA que consegue gravar os arquivos das cenas. Nesta primeira versão ele sai sem legenda e sem miniatura. O vídeo de teste dele é o número 13 da lista dos motores, mais abaixo.
 
 ### 8. 10 vozes prontas, clonagem e voz por descrição
 
@@ -343,7 +345,7 @@ O código gratuito fica aberto aqui no GitHub e recebe as atualizações por aqu
 
 ## E ainda tem mais? Tem: o PANDORA Pro
 
-<img src="docs/readme/comparativo-pro.svg" alt="Comparativo entre outros estúdios locais pagos, o PANDORA Gratuito e o PANDORA Pro. O Gratuito já tem vídeo longo sem trava de vídeos por dia, APIs externas se você quiser, alterar um bloco na hora, conversa com a IA, sistema que se adapta a você, Cidade Pandora, código aberto, 18 estilos e 10 vozes. O Pro soma 110 estilos, mais de 500 vozes, Shorts com 19 motores, Cortes, Mímico, atualizações constantes e a comunidade Pro." width="100%">
+<img src="docs/readme/comparativo-pro.svg" alt="Comparativo entre outros estúdios locais pagos, o PANDORA Gratuito e o PANDORA Pro. O Gratuito já tem vídeo longo sem trava de vídeos por dia, APIs externas se você quiser, alterar um bloco na hora, conversa com a IA, sistema que se adapta a você, Cidade Pandora, código aberto, 19 estilos e 10 vozes. O Pro soma 110 estilos, mais de 500 vozes, Shorts com 19 motores, Cortes, Mímico, atualizações constantes e a comunidade Pro." width="100%">
 
 O Pro tem tudo do Gratuito e soma o que vem abaixo.
 
@@ -388,7 +390,7 @@ Um estúdio só para Shorts, com biblioteca própria, separada dos vídeos longo
 
 ### 3. Os 19 motores de animação, em vídeo
 
-Cada vídeo abaixo é um teste feito num motor do PANDORA. São 19 motores e 20 vídeos (o Megaprojetos 3D tem dois). O Blocos já roda no Pro; os outros entram nas atualizações.
+Cada vídeo abaixo é um teste feito num motor do PANDORA. São 19 motores e 20 vídeos (o Megaprojetos 3D tem dois). O Blocos já roda no Pro e o História de palito já vem no Gratuito, em Vídeo 100% animado; os outros entram nas atualizações.
 
 <table>
 <tr>
@@ -491,7 +493,7 @@ https://github.com/user-attachments/assets/20aa55c5-c234-409e-89f8-dde3ec8c3476
 </td>
 <td width="25%" align="center" valign="top">
 
-**13. História de palito**
+**13. História de palito** (já vem no Gratuito)
 
 https://github.com/user-attachments/assets/42e1330b-06a9-4082-a991-975fff5e7591
 
@@ -567,7 +569,7 @@ Fotos e documentos viram papel rasgado num cenário 3D iluminado. Fica com cara 
 
 ### 8. 110 estilos para vídeo longo
 
-O Gratuito vem com 18. O Pro abre a biblioteca inteira: **110 estilos** para produzir vídeo longo.
+O Gratuito vem com 19. O Pro abre a biblioteca inteira: **110 estilos** para produzir vídeo longo.
 
 ### 9. Mais de 500 vozes
 
@@ -579,7 +581,7 @@ O Gratuito vem com 10. O Pro abre **mais de 500 vozes**, incluindo as Premium.
 - **Turbo:** a Pandora planeja, constrói e confere o vídeo inteiro sozinha e só chama você quando precisa.
 - **Criar estilo:** você traz um estilo novo de animação.
 - **Análise do canal:** números e ideias do seu canal dentro do PANDORA.
-- **Motores dos Shorts no vídeo longo:** alguns motores dos Shorts serão levados para o vídeo longo, para produzir o vídeo inteiro neles.
+- **Motores dos Shorts no vídeo longo:** alguns motores dos Shorts serão levados para o vídeo longo, para produzir o vídeo inteiro neles. O primeiro, o História de palito, já vem no Gratuito.
 
 ### 11. Desenvolvimento constante e comunidade
 
@@ -657,7 +659,7 @@ O PANDORA **não foi testado numa grande variedade de computadores**. Por isso e
 | Pasta | fora do OneDrive, com caminho curto (ex.: `C:\PANDORA`) |
 | IA de texto | um assistente de IA no PC, com a sua conta (ex.: Claude Code ou Codex): escreve roteiro e direção |
 
-Todo o trabalho pesado roda na **placa de vídeo**. Sem placa compatível o PANDORA não roda: ele nunca joga o trabalho pesado no processador. Duas partes ficam no processador: a captura dos quadros dos estilos de motion, feita por um navegador sem janela, e o desenho do mapa da Cidade (de 10 segundos a cerca de 1 minuto, em 2 núcleos).
+Todo o trabalho pesado roda na **placa de vídeo**. Sem placa compatível o PANDORA não roda: ele nunca joga o trabalho pesado no processador. Duas partes ficam no processador: a captura dos quadros dos estilos de motion, feita por um navegador sem janela, e o desenho do mapa da Cidade (de 10 segundos a cerca de 1 minuto, em 2 núcleos). No Vídeo 100% animado o navegador desenha e codifica o vídeo na placa de vídeo; só a lógica das cenas usa um pouco do processador.
 
 ### Três perfis de computador
 
@@ -756,6 +758,10 @@ Cada estilo mantém o crédito e a licença do autor original (MIT ou Apache-2.0
 - Creme com grão (`hyperframes.warm-grain`)
 - Colagem e recortes (`mg15.06-collage`)
 - Aurora e Glassmorfismo (`mg15.12-aurora-glass`)
+
+**Vídeo 100% animado**
+
+- História de palito (`motores/palito-historia`): o vídeo inteiro desenhado por código. O motor é do dono dos motores e vem nesta versão com a autorização dele (ver [`LICENCAS.md`](LICENCAS.md)).
 
 ## Montar a interface a partir do código
 
