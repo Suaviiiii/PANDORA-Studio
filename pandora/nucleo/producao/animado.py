@@ -174,9 +174,11 @@ HARD RULES (the studio checks the file after you finish and sends back what fail
 - Hard cuts by default; trans only 'dissolve' (time or place jump), 'flash' (impact), 'whiteout' (reset), 'black' (end
   of an act). Camera: only the kinds in the catalog; close-ups and inserts stay still; never shake or roll.
 - Faces stay readable: no pill, label or HUD over a face; one element per corner; text stays at least 1.5 s.
-- Sets and props come with built-in English texts (shop names, the bank, a billboard, a phone's 'calling...'). No word
-  in another language than the narration's may stay on screen: whenever a set or prop shows text, pass your own text
-  through its options (catalog.md: names {{ ... }}, billboard, name, sub, statusText, labels) or turn that text off.
+- Sets and props come with built-in English texts (shop names, the bank, a billboard, a phone's 'calling...', the date
+  on a phone's lock screen, a calendar's weekday letters). No word in another language than the narration's may stay on
+  screen: whenever a set or prop shows text, pass your own text through its options (catalog.md: names {{ ... }},
+  billboard, name, sub, statusText, labels; phone lock / notify: date, time; calendar: weekdays = 7 letters, Monday
+  first) or turn that text off.
 - Sound: S.sfx(type, time) on visible events only, about one every 3 s. The studio has these types and no others:
   {", ".join(SONS)}. (There is no sound_design.md: this list replaces it.)
 - Forbidden: S.stamp and any red stamp / verdict plaque, real brand names, real people's names, Math.random, Date,

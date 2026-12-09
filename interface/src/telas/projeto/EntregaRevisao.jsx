@@ -80,7 +80,9 @@ export default function EntregaRevisao({ p, id, atualizar, aoMarcas, aoConta }) 
       )}
       {rev.erro && !d ? <ErroCarga texto={`Não deu para ler os apontamentos: ${rev.erro}`} aoTentar={rev.recarregar} />
         : !d ? <p className="texto-p" role="status">Carregando os apontamentos da revisão…</p>
-        : !d.achados ? <p className="texto-p">A revisão automática ainda não rodou para este vídeo. Use “Conferir o vídeo agora”.</p>
+        : !d.achados ? <p className="texto-p">{(p.entrada || {}).animado
+          ? "O vídeo 100% animado é conferido enquanto é feito: a IA olha um quadro de cada plano, e o que ela não conseguiu confirmar aparece acima, nas pendências."
+          : "A revisão automática ainda não rodou para este vídeo. Use “Conferir o vídeo agora”."}</p>
         : !achados.length ? <p className="texto-p">A revisão automática não apontou nada que dê para corrigir sozinho. Para trocar o material, use “Trocar uma cena” na Produção.</p>
         : (
           <div data-fn="pr_revisao_auto">
@@ -134,12 +136,12 @@ export default function EntregaRevisao({ p, id, atualizar, aoMarcas, aoConta }) 
         </p>
       )}
 
-      <p className="texto-p en-nota-aba">
+      {!(p.entrada || {}).animado && <p className="texto-p en-nota-aba">
         Corrigir um bloco: depois da montagem, corrige só a cena apontada pela revisão.{" "}
         <a href={hrefDe("/p/" + U(id) + "/producao")} data-fn="pr_refazer_trecho" title="Com blocos, refaz um bloco desde a etapa escolhida; também troca uma cena">
           Refazer um trecho na Produção
         </a>
-      </p>
+      </p>}
     </>
   );
 }
