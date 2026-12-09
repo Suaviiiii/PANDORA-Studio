@@ -272,7 +272,7 @@ APIs externas (serviços de fora) são opcionais. Dá para conectar, com a sua c
 
 Uma IA para escrever, outra para dirigir, outra para olhar as imagens. Você escolhe a principal e a reserva de cada função, ou deixa tudo numa só.
 
-**Cacete, tem mais isso ainda:**
+**Tem mais isso ainda:**
 
 ### 12. Cidade Pandora
 

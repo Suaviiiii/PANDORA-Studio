@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { Castle, Eye, House, Layers, LifeBuoy, ListTodo, Mic, PanelLeftClose, PanelLeftOpen, Search, Sparkles,SlidersHorizontal, Video, Zap } from "lucide-react";
+import { Castle, Copy, Eye, House, Layers, LifeBuoy, ListTodo, Mic, PanelLeftClose, PanelLeftOpen, Search, Sparkles,SlidersHorizontal, Video, Zap } from "lucide-react";
 import { api } from "../api.js";
-import { useFora } from "../dados.js";
+import { estaFora, foraRespondeu, useFora } from "../dados.js";
 import PainelListas from "./PainelListas.jsx";
 import { hrefDe } from "../rota.js";
 import { lerNavegador } from "../telas/fila/dados.js";
@@ -102,6 +102,9 @@ export default function Painel({ fila, config, rota, movimento }) {
   const shorts = rota.startsWith("/shorts");
   const semShorts = useFora().includes("shorts");
   const semTurbo = useFora().includes("turbo");
+  // o Mímico só entra no menu da versão que tem o Mímico, e só depois de o servidor responder de verdade: na gratuita o
+  // item nunca pisca nem aparece quando a pergunta falha (o useFora acima redesenha o painel quando a resposta chega)
+  const temMimico = foraRespondeu() && !estaFora("mimico");
   const em = (...ps) => ps.some(x => rota === x || rota.startsWith(x + "/"));
   const item = (...ps) => ({ className: em(...ps) ? "menu-item ativo" : "menu-item", "aria-current": em(...ps) ? "page" : undefined });
 
@@ -195,6 +198,13 @@ export default function Painel({ fila, config, rota, movimento }) {
           <span className="menu-item turbo em-breve" aria-disabled="true">
             <Zap className="ico" />Turbo<span className="selo selo-breve">em breve</span>
           </span>
+        )}
+        {/* abaixo do Turbo: é o lugar que ele marcou na foto do menu (08/12) */}
+        {temMimico && (
+          <motion.a {...HOVER} href={hrefDe("/mimico")} {...item("/mimico")} title="Mímico: copiar o estilo de um vídeo" data-fn="barra_mimico">
+            <Mov><Copy className="ico" /></Mov>Mímico
+            {f && (f.mimico || []).length > 0 && <span className="ponto lilas" role="img" aria-label="trabalhando agora" title="O Mímico está trabalhando agora" style={{ marginLeft: "auto" }} />}
+          </motion.a>
         )}
       </nav>
 

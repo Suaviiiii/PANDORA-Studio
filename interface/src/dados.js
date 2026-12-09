@@ -51,3 +51,6 @@ export function useFora() {
   return fora;
 }
 export const estaFora = k => !!k && (document.documentElement.dataset.fora || "").split(" ").includes(k);
+// a resposta chegou de verdade (se a pergunta falha, o data-fora não é gravado): item de função paga só entra no menu
+// depois disso, para a versão grátis nunca mostrar um por falha de rede
+export const foraRespondeu = () => document.documentElement.dataset.fora !== undefined;
