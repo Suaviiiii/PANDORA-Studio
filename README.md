@@ -117,6 +117,36 @@ No PANDORA essa trava não existe e nunca vai existir. Eu não considero isso bo
 
 Se você já pagou mais caro por um número maior, agora você sabe o que comprou.
 
+## Quanto custa fazer um estúdio desses?
+
+Eu já vi esta explicação em mais de um vídeo no YouTube: "eu gastei R$ 30 mil, R$ 50 mil para fazer este programa, por isso ele custa R$ 400 por mês".
+
+Parece justo. Quem gastou quer o dinheiro de volta, e isso é normal em qualquer negócio.
+
+Então faça a conta por alto, sem imposto nem taxa, com o valor maior:
+
+```
+R$ 50.000 ÷ R$ 400 = 125
+```
+
+São 125 mensalidades. Com 125 clientes, o programa está pago no primeiro mês. Com 25 clientes, em cinco meses.
+
+E no mês seguinte? O gasto de fazer aconteceu uma vez. A mensalidade vem todo mês. Depois que o programa se pagou, o que continua é o custo de manter. É esse que a mensalidade paga, e não os R$ 50 mil.
+
+Agora a minha parte. Eu fiz o PANDORA com o Claude, e gastei cerca de R$ 1.000 de IA para chegar até aqui, fora o meu tempo. Esse número você não tem como conferir. O que foi feito com ele, tem: o código está aberto neste repositório.
+
+A conta vale para mim também:
+
+```
+R$ 1.000 ÷ R$ 80 = 12,5
+```
+
+Com 13 assinantes do Pro, a minha conta de IA está paga. Por isso eu não digo que o Pro custa R$ 80 porque o PANDORA custou caro para fazer. Não custou. O Pro paga o que se repete todo mês: manter a ferramenta, atualizar e fazer estilo novo.
+
+Eu não sei quanto cada um gastou para fazer, nem quanto gasta para manter. Manter um programa dá trabalho de verdade em qualquer lugar. Mas a pergunta certa para qualquer mensalidade, a minha também, é esta: o que ela paga hoje?
+
+Agora multiplique a sua mensalidade pelos meses que você já pagou.
+
 ## Tá bom, tem um estúdio gratuito. E o que ele faz?
 
 ### 1. Vídeo longo 16:9, da ideia ao arquivo final
@@ -319,16 +349,28 @@ O Pro tem tudo do Gratuito e soma o que vem abaixo.
 
 ### 1. Mímico: copia o estilo de um vídeo
 
-Você mostra um vídeo (link ou arquivo) e o Mímico estuda e copia o estilo dele: o motion, a animação, o texto, o ritmo da edição e o jeito do roteiro. Tudo.
+Para mim, esta é a função mais poderosa do PANDORA hoje. Você mostra um vídeo (link, arquivo ou caminho no seu PC) e o Mímico estuda e copia o estilo dele: o motion, a animação, o texto, o ritmo da edição e o jeito do roteiro. Tudo.
 
 https://github.com/user-attachments/assets/7e02303c-6f71-4a61-8639-118059207139
 
 À esquerda, o vídeo original; no meio, a Pandorinha mímica; à direita, o vídeo que o PANDORA fez copiando o estilo.
 
-- **Você escolhe o que imitar.**
+**O que ele mede no vídeo:**
+
+- **O ritmo (pacing):** de quanto em quanto tempo vem um corte, quantos cortes por minuto e que transição liga uma cena à outra.
+- **O motion:** como o texto entra e sai da tela, quadro a quadro, e o movimento da câmera em cada cena (zoom, panorâmica, giro, tremor).
+- **O texto na tela:** quando aparece, quanto tempo fica, quantas palavras e em que posição.
+- **A cor:** a paleta, o contraste, a saturação, a vinheta e o grão.
+- **O roteiro:** ele ouve até 10 minutos da narração e escreve um guia do jeito de escrever daquele canal. Como abre, como avança, onde vira, como fecha, o tamanho das frases, como cita dados e o ritmo da fala.
+
+Ele copia o jeito, e não o conteúdo. Logos, imagens, personagens e fontes do vídeo original não entram, e o guia de escrita não repete as frases de ninguém.
+
+- **Você escolhe o que imitar:** o vídeo, a escrita ou os dois.
 - **Vê o teste pronto** e manda gerar de novo com um ajuste.
-- **Aprovou?** O estilo vai para a sua Biblioteca de Motion e fica disponível em todo vídeo.
-- **Copiar do canal, 1:1:** dentro de um vídeo novo, o Mímico copia as quatro partes de uma vez.
+- **Aprovou?** O estilo vai para a sua Biblioteca de Motion e fica disponível em todo vídeo. Ele fica salvo no seu computador, na pasta do PANDORA. É seu, e vira um padrão da sua biblioteca.
+- **Copiar do canal, 1:1:** dentro de um vídeo novo, o Mímico copia as quatro partes de uma vez (Roteiro, Motion, Ritmo e Texto na tela), ou só as que você marcar. O que ficar sem marca segue o padrão do PANDORA.
+
+O estudo usa a sua placa de vídeo, leva de 30 a 60 minutos e mede os primeiros minutos do vídeo, que é onde o estilo aparece.
 
 ### 2. Estúdio de Shorts: vídeos 9:16 feitos do zero
 
