@@ -139,12 +139,14 @@ button.status-placa:hover { border-color: var(--borda-ativa); }
 .chip.em-breve .selo { height: 18px; padding: 0 6px; font-size: 10px; }
 
 /* portas de formato logo abaixo da caixa */
-.portas-inicio { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e2); margin-top: var(--e4); min-width: 0; }
-.porta-inicio { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--texto); }
+/* cinco portas sem buraco: em cima os dois 16:9 (meia largura cada), embaixo as outras três */
+.portas-inicio { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e2); margin-top: var(--e4); min-width: 0; }
+.porta-inicio { grid-column: span 2; display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--texto); }
+.porta-inicio:nth-child(-n+2) { grid-column: span 3; }
 .porta-inicio .ico { color: var(--lilas); }
 .porta-inicio strong { font-weight: 600; }
 .porta-inicio .selo { align-self: flex-start; }
-@container (max-width: 760px) { .portas-inicio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 760px) { .porta-inicio { grid-column: span 3; } .porta-inicio:last-child { grid-column: 1 / -1; } }
 
 /* continuar de onde parei */
 .continuar { margin-top: var(--e6); min-width: 0; }

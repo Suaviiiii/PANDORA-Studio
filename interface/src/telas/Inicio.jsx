@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { AlignLeft, ArrowUp, ChevronDown, Clapperboard, ExternalLink, Film, Info, Play, Plus, Scissors, Smartphone, Sparkles, Video } from "lucide-react";
+import { AlignLeft, ArrowUp, ChevronDown, Clapperboard, ExternalLink, Film, Info, Play, Plus, Scissors, Shapes, Smartphone, Sparkles, Video } from "lucide-react";
 import { api } from "../api.js";
 import { abrirAtual, hrefDe } from "../rota.js";
 import AVATAR from "../estilo/marca/pandorinha-avatar.png";
@@ -269,6 +269,9 @@ export default function Inicio({ fila, config }) {
       <motion.nav className="portas-inicio" aria-label="Ou comece por um formato" {...CASCATA}>
         <motion.a {...ITEM} {...SOBE} className="cartao compacto interativo porta-inicio" href={hrefDe("/novo/longo")} title="Vídeo longo" data-fn="inicio_porta_longo">
           <Video className="ico" /><strong>Vídeo longo</strong><span className="texto-p">16:9 · documentário, ensaio, história</span>
+        </motion.a>
+        <motion.a {...ITEM} {...SOBE} className="cartao compacto interativo porta-inicio" href={hrefDe("/novo/animado")} title="Vídeo 100% animado: escolha o estilo e conte a ideia" data-fn="inicio_porta_animado">
+          <Shapes className="ico" /><strong>Vídeo 100% animado</strong><span className="texto-p">16:9 · o vídeo inteiro desenhado por código</span>
         </motion.a>
         {/* versão sem Shorts e Cortes: a porta continua viva e abre a vitrine da função (App.jsx troca a tela pela vitrine) */}
         <motion.a {...ITEM} {...SOBE} className="cartao compacto interativo porta-inicio"

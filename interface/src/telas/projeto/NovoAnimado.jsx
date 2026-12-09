@@ -102,7 +102,7 @@ export default function NovoAnimado({ fila, ir }) {
                       {e.video ? (
                         <video src={e.video} poster={e.imagem || undefined} muted loop playsInline preload="none" aria-label={`Prévia do estilo ${e.nome}`}
                           onMouseEnter={ev => { const p = ev.currentTarget.play(); if (p && p.catch) p.catch(() => {}); }}
-                          onMouseLeave={ev => { ev.currentTarget.pause(); }}
+                          onMouseLeave={ev => { ev.currentTarget.pause(); ev.currentTarget.load(); }}  // load() devolve a imagem parada; só pausar deixava o cartão preso num quadro qualquer
                           onError={ev => { ev.currentTarget.removeAttribute("src"); }} />
                       ) : e.imagem ? <img src={e.imagem} alt={`Prévia do estilo ${e.nome}`} /> : <span className="animado-sem-previa">sem prévia</span>}
                       <span className="opcao-texto"><strong>{e.nome}</strong><span>{e.descricao}</span></span>
