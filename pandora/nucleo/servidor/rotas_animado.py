@@ -17,6 +17,9 @@ def campos(d: dict, out: dict) -> None:
             raise ValueError("Estilo de vídeo animado não encontrado nesta instalação.")
         if d["animado"] and d.get("formato", "16:9") != "16:9":
             raise ValueError("O vídeo 100% animado é só 16:9.")
+        if d["animado"] and not animado.instalado():  # 09/12: sem isto a falta só aparecia depois do roteiro e da voz
+            raise ValueError("O motor do navegador não está instalado nesta pasta (falta motor_html\\node_modules). "
+                             "Rode o INSTALAR_PANDORA.bat de novo: ele instala o motor e confere no fim.")
         out["animado"] = d["animado"] or None
 
 

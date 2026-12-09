@@ -30,7 +30,8 @@ export default function RoteiroSem({ p, id, ocupado, aoEscrever, aoColar, aoMudo
         <div><dt>Tema</dt><dd>{e.titulo || "—"}</dd></div>
         <div><dt>Tamanho</dt><dd>~{fmt(e.chars_alvo || 0)} caracteres · ~{minutos(e.chars_alvo, p)} min</dd></div>
         <div><dt>Referências</dt><dd>{n || "nenhuma"}</dd></div>
-        <div><dt>Motion</dt><dd>{estilo ? nomes[estilo] || estilo : "—"}</dd></div>
+        {e.animado ? <div><dt>Estilo</dt><dd>Vídeo 100% animado</dd></div>
+          : <div><dt>Motion</dt><dd>{estilo ? nomes[estilo] || estilo : "—"}</dd></div>}
       </dl>
       {falhou && <p className="rt-erro" role="alert">Parou ao escrever: {p.erro || "erro sem detalhe"}</p>}
       <div className="fila">

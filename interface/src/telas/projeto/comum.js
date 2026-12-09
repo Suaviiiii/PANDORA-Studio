@@ -84,8 +84,8 @@ export function resumoFeito(p, atual, nomes) {
   const e = p.entrada || {}, t = (e.ritmo || {}).tipos, n = refsCheias(e).length;
   const itens = { ideia: e.titulo && ["Ideia", e.titulo.slice(0, 40)], referencia: n && ["Referência", `${n}`],
     tamanho: e.chars_alvo && ["Tamanho", `~${minutos(e.chars_alvo, p)} min`],
-    motion: (e.motion || {}).estilo && ["Motion", nomeMotion(e.motion, nomes)],
-    material: t && ["Material", MAT.filter(([k]) => t[k]).map(([k, nome]) => `${t[k]}% ${nome.toLowerCase()}`).join(" · ") || "—"],
+    motion: !e.animado && (e.motion || {}).estilo && ["Motion", nomeMotion(e.motion, nomes)],  // o vídeo animado não tem motion nem busca de mídia
+    material: !e.animado && t && ["Material", MAT.filter(([k]) => t[k]).map(([k, nome]) => `${t[k]}% ${nome.toLowerCase()}`).join(" · ") || "—"],
     roteiro: roteiroLiberado(p) && ["Roteiro", p.roteiro ? `${fmt(p.roteiro.caracteres || 0)} car.` : ""] };
   const i = ORDEM_PLANO.indexOf(atual);
   return (i < 0 ? ORDEM_PLANO : ORDEM_PLANO.slice(0, i)).filter(k => itens[k]).map(k => itens[k]);

@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 from .. import llm
-from ..motion.motor_html import chrome, node
+from ..motion.motor_html import _falha, chrome, node
 from ..util import FPS, PROGRAMA, TravaGPU, gravar_json, info_video, ler_json, log, rodar_gpu, run_ffmpeg, sha, sha_arquivo
 
 MOTORES = PROGRAMA / "motores"
@@ -57,6 +57,11 @@ def existe(mid) -> bool:
     return bool(mid) and any(e["id"] == mid for e in estilos())  # só o nome de uma pasta de motores/, nunca um caminho
 
 
+def instalado() -> bool:
+    """O instalador põe o motor do navegador em motor_html/node_modules; sem ele a página do motor não abre."""
+    return (PROGRAMA / "motor_html" / "node_modules" / "puppeteer-core").is_dir()
+
+
 def versao(mid) -> str:
     """Entra no hash da etapa: trocar o motor ou atualizar a ficha dele refaz o vídeo."""
     f = MOTORES / str(mid) / "motor.json"
@@ -79,7 +84,7 @@ def _ponte(proj: Path, *args: str, timeout: int = 900) -> dict:
     except ValueError:
         d = None
     if not isinstance(d, dict) or not d or (pr.returncode and not d.get("falhou")):  # node caiu sem resposta: nunca é sucesso
-        d = {"falhou": (err or out or "")[-600:] or f"o node saiu com o código {pr.returncode}"}
+        d = {"falhou": _falha(err or out) or f"o node saiu com o código {pr.returncode}"}  # diz o pacote que falta e o conserto
     if d.get("falhou"):
         raise RuntimeError(f"página do motor ({args[0]}): {d['falhou']}")
     return d
