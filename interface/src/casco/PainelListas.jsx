@@ -32,7 +32,7 @@ function destino(p) {
 // o Procurar tudo mora no casco (casco/Procurar.jsx) e abre por este evento ou por Ctrl K
 const procurar = ev => { ev.preventDefault(); window.dispatchEvent(new Event("pandora:procurar")); };
 
-export default function PainelListas({ fila }) {
+export default function PainelListas({ fila, temMimico }) {
   const [pastas, setPastas] = useState(null);
   const [criando, setCriando] = useState(false);
   const [nome, setNome] = useState("");
@@ -137,7 +137,8 @@ export default function PainelListas({ fila }) {
           <li><a href={hrefDe("/oraculo")} title="Oráculo: canais, conteúdos, agenda, notas e logins" data-fn="oraculo_botao_no_pandora"><Eye className="ico ico-p" />Oráculo</a></li>
           <li><a href={hrefDe("/cidade")} title="Cidade Pandora: as ruas, as casas e o que cada moradora faz agora" data-fn="barra_atalhos_telas"><Castle className="ico ico-p" />Cidade</a></li>
           <li><a href={hrefDe("/cerebro")} data-fn="barra_atalhos_telas"><Sparkles className="ico ico-p" />Cérebro</a></li>
-          <li><a href={hrefDe("/mimico")} data-fn="barra_atalhos_telas"><Copy className="ico ico-p" />Mímico</a></li>
+          {/* sem Mímico no menu da gratuita (palavra dele, 08/12): lá ele só existe como vídeo de demonstração, na vitrine */}
+          {temMimico && <li><a href={hrefDe("/mimico")} data-fn="barra_atalhos_telas"><Copy className="ico ico-p" />Mímico</a></li>}
           <li><a href="#/conexoes" title="Conexões e APIs" data-fn="barra_atalhos_telas"><Plug className="ico ico-p" />Conexões</a></li>
           <li><a href={hrefDe("/inteligencia")} data-fn="barra_atalhos_telas"><Sparkles className="ico ico-p" />Inteligência</a></li>
           <li><a href={hrefDe("/navegador")} data-fn="barra_atalhos_telas"><Globe className="ico ico-p" />Geração no navegador</a></li>

@@ -224,7 +224,7 @@ export default function Painel({ fila, config, rota, movimento }) {
         </AnimatePresence>
       </div>
 
-      {inteiro && <PainelListas fila={fila} />}
+      {inteiro && <PainelListas fila={fila} temMimico={temMimico} />}
 
       <div className="painel-pe">
         <motion.a {...HOVER} href={hrefDe("/fila")} {...item("/fila")} title="Fila e pendências" data-fn="barra_fila">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Info, Layers, Palette, RotateCcw, Sparkles } from "lucide-react";
 import { hrefDe } from "../../rota.js";
+import { useFora } from "../../dados.js";
 import { U, configurar, useProjeto } from "../../projeto.js";
 import { useAvisar } from "../../casco/avisos.jsx";
 import { CASCATA, refsCheias, refsDe } from "./comum.js";
@@ -25,6 +26,7 @@ export default function Referencia({ params, ir }) {
 }
 
 function Miolo({ p, id, ir, recarregar }) {
+  const semMimico = useFora().includes("mimico");
   const avisar = useAvisar();
   const [ocupado, rodar] = useAcao(avisar);
   const [janela, setJanela] = useState(null);
@@ -114,9 +116,12 @@ function Miolo({ p, id, ir, recarregar }) {
             <button type="button" className="bt bt-pequeno bt-fantasma" disabled aria-disabled="true">
               <Sparkles className="ico ico-p" />Sugerir tom com IA sem referência<span className="selo selo-breve">em breve</span>
             </button>
-            <button type="button" className="bt bt-pequeno bt-fantasma" disabled aria-disabled="true">
-              <Layers className="ico ico-p" />Usar um estudo do Mímico<span className="selo selo-breve">em breve</span>
-            </button>
+            {/* na versão sem o Mímico o botão some: lá "em breve" seria promessa que não se cumpre */}
+            {!semMimico && (
+              <button type="button" className="bt bt-pequeno bt-fantasma" disabled aria-disabled="true">
+                <Layers className="ico ico-p" />Usar um estudo do Mímico<span className="selo selo-breve">em breve</span>
+              </button>
+            )}
           </nav>
           <p className="texto-p pp-nota-pe">Ela usa o jeito das referências, nunca o texto delas. Sem referências, o roteiro sai só do briefing e das escolhas do plano; os anexos ficam guardados.</p>
         </section>
