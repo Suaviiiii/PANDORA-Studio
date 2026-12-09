@@ -53,6 +53,12 @@ Estes arquivos só mostram as funções da versão Pro. Não estão sob a licen�
 - `mascote-poses.jpg`: poses da Pandorinha, a personagem do PANDORA. `blocos-1.jpg`, `blocos-2.jpg` (Blocos 3D) e `reconstrucao-3d.jpg` (Reconstrução 3D): quadros nossos feitos nos motores da versão Pro, com a mesma ressalva do item abaixo.
 - `motores/` (Biblioteca de Shorts, Blocos 3D, Documentário 3D): um quadro nosso feito em cada motor da versão Pro, cena do PANDORA renderizada na placa; os motores, personagens, cenários e peças das cenas são do dono dos motores, usados com a autorização dele. Só a imagem está aqui: o código dos motores não vem.
 
+## Músicas dos vídeos de demonstração da página
+
+Os vídeos da página (`README.md`) ficam anexados a ela no GitHub, fora desta pasta.
+
+- Vídeo 19 dos motores (Animais educacionais 3D): trilha "Carefree", de Kevin MacLeod (incompetech.com), licença Creative Commons Atribuição 4.0.
+
 ## Vozes
 
 As 10 vozes prontas (`pacotes/vozes-prontas.zip`) são amostras do conjunto de gravações FLEURS, do Google (Conneau et al., 2022, huggingface.co/datasets/google/fleurs), licença Creative Commons Atribuição 4.0 (CC BY 4.0): o crédito é este. Voz clonada ou importada por você é de sua responsabilidade.

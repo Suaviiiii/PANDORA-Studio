@@ -366,11 +366,11 @@ https://github.com/user-attachments/assets/7e02303c-6f71-4a61-8639-118059207139
 Ele copia o jeito, e não o conteúdo. Logos, imagens, personagens e fontes do vídeo original não entram, e o guia de escrita não repete as frases de ninguém.
 
 - **Você escolhe o que imitar:** o vídeo, a escrita ou os dois.
-- **Vê o teste pronto** e manda gerar de novo com um ajuste.
+- **Vê o teste pronto** (no vídeo em pé) e manda gerar de novo com um ajuste.
 - **Aprovou?** O estilo vai para a sua Biblioteca de Motion e fica disponível em todo vídeo. Ele fica salvo no seu computador, na pasta do PANDORA. É seu, e vira um padrão da sua biblioteca.
 - **Copiar do canal, 1:1:** dentro de um vídeo novo, o Mímico copia as quatro partes de uma vez (Roteiro, Motion, Ritmo e Texto na tela), ou só as que você marcar. O que ficar sem marca segue o padrão do PANDORA.
 
-O estudo usa a sua placa de vídeo, leva de 30 a 60 minutos e mede os primeiros minutos do vídeo, que é onde o estilo aparece.
+O estudo usa a sua placa de vídeo e leva de 10 minutos a 1 hora ou mais, conforme o vídeo. Do vídeo deitado ele mede os 3 primeiros minutos, que é onde o estilo aparece. Do vídeo em pé ele mede até 3 minutos e ainda gera um vídeo de teste, para você comparar com o original.
 
 ### 2. Estúdio de Shorts: vídeos 9:16 feitos do zero
 
