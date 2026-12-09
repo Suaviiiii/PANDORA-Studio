@@ -14,7 +14,7 @@ Agora você produz quantos vídeos quiser direto no seu PC — limitado apenas p
 <a href="#privacidade"><img src="https://img.shields.io/badge/100%25-Local-7C3AED?style=for-the-badge" alt="100% local"></a>
 <a href="#licença"><img src="https://img.shields.io/badge/Open%20Source-uso%20gratuito-16A34A?style=for-the-badge" alt="Open source, uso gratuito"></a>
 <br>
-<a href="https://discord.gg/uMwFFYG9u"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
+<a href="https://discord.gg/EaK8H367v3"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
 
 <img src="docs/readme/hero-estudio.png" alt="A tela inicial do PANDORA: você descreve o vídeo e ele pesquisa, escreve, narra e monta" width="100%">
 
@@ -22,7 +22,7 @@ Agora você produz quantos vídeos quiser direto no seu PC — limitado apenas p
 
 Estúdio local que transforma uma ideia em vídeo longo (16:9) pronto: pesquisa, roteiro, narração, direção, motion e montagem. O programa roda no seu computador; o texto (roteiro e direção) é escrito pela IA da sua conta.
 
-Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-08. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
+Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-09. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
 
 **Quer instalar já?** Vá para [Como instalar e abrir, em 3 passos](#como-instalar-e-abrir-em-3-passos). Mas leia a página antes: tem muita coisa aqui dentro que você não espera de um programa gratuito.
 
@@ -335,7 +335,7 @@ O mapa dos módulos (e a fronteira com a versão Pro) está em [`docs/ARQUITETUR
 
 ## Tudo isso acima custa R$ 0.
 
-<a href="https://discord.gg/uMwFFYG9u"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
+<a href="https://discord.gg/EaK8H367v3"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
 
 </div>
 
@@ -623,7 +623,7 @@ Mímico, Estúdio de Shorts, 19 motores de animação, Cortes, Personagens, Bloc
 
 <div align="center">
 
-<a href="https://discord.gg/uMwFFYG9u"><img src="https://img.shields.io/badge/Quero%20o%20PANDORA%20Pro%20por%20R%24%2080%2Fm%C3%AAs-7C3AED?style=for-the-badge&logo=discord&logoColor=white" alt="Quero o PANDORA Pro por R$ 80 por mês: entrar na Comunidade PANDORA"></a>
+<a href="https://discord.gg/EaK8H367v3"><img src="https://img.shields.io/badge/Quero%20o%20PANDORA%20Pro%20por%20R%24%2080%2Fm%C3%AAs-7C3AED?style=for-the-badge&logo=discord&logoColor=white" alt="Quero o PANDORA Pro por R$ 80 por mês: entrar na Comunidade PANDORA"></a>
 
 </div>
 
@@ -693,7 +693,7 @@ A lista completa, com a licença e a fonte de cada item, está em [`LICENCAS.md`
 
 ## Suporte
 
-O suporte é na Comunidade PANDORA, no Discord: [discord.gg/uMwFFYG9u](https://discord.gg/uMwFFYG9u). Com o programa aberto, o mesmo endereço está em Ajustes > Sobre, no botão **Abrir a comunidade**. Antes de pedir ajuda, vale deixar a sua IA rodar o diagnóstico: o `INSTALAR-COM-IA.md` ensina o caminho e os consertos dos problemas conhecidos.
+O suporte é na Comunidade PANDORA, no Discord: [discord.gg/EaK8H367v3](https://discord.gg/EaK8H367v3). Com o programa aberto, o mesmo endereço está em Ajustes > Sobre, no botão **Abrir a comunidade**. Antes de pedir ajuda, vale deixar a sua IA rodar o diagnóstico: o `INSTALAR-COM-IA.md` ensina o caminho e os consertos dos problemas conhecidos.
 
 ## Extensão do navegador (opcional)
 
@@ -780,7 +780,7 @@ Os estilos de motion, as fontes, as bibliotecas e os modelos de terceiros seguem
 
 O código gratuito fica aberto aqui no GitHub e recebe as atualizações por aqui, em média uma vez por mês. **Suporte, dúvidas de instalação e de ajuste no seu PC, modificações, atualizações da comunidade e novidades da versão Pro acontecem exclusivamente na Comunidade PANDORA, no Discord.**
 
-<a href="https://discord.gg/uMwFFYG9u"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
+<a href="https://discord.gg/EaK8H367v3"><img src="https://img.shields.io/badge/Entrar%20na%20Comunidade%20PANDORA-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar na Comunidade PANDORA no Discord"></a>
 
 </div>
 
