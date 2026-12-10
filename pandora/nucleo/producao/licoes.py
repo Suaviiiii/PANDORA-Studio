@@ -20,7 +20,9 @@ from collections import Counter
 from ..util import RAIZ, gravar_json, ler_json, log
 
 ARQ = RAIZ / "biblioteca" / "licoes" / "midia_recusada.json"
-DA_IMAGEM = ("marca", "pessoa", "qualidade")  # defeito da própria imagem: não serve em cena nenhuma
+# defeito da própria imagem: não serve em cena nenhuma. "qualidade" saiu (10/12): ela inclui "não é foto do presente",
+# que depende da cena, e a tapeçaria e as pinturas certas da batalha de 1066 sumiram de todo vídeo seguinte
+DA_IMAGEM = ("marca", "pessoa")
 REPETE = 3   # trocas pelo mesmo problema que fazem o vídeo virar lição
 _TRAVA = threading.Lock()
 
@@ -62,7 +64,8 @@ def recusados(lugar=None, canal=None) -> set[str]:
     if _LIDO[0] != quando:
         _LIDO[:] = [quando, ler_json(ARQ, {}) or {}]
     d = (_LIDO[1].get("canais") or {}).get(_canal(canal)) or {}
-    return set(d.get("global") or {}) | (set((d.get("lugares") or {}).get(_plano(lugar)) or {}) if lugar else set())
+    glob = {k for k, v in (d.get("global") or {}).items() if str((v or {}).get("motivo", "")).split(":")[0] in DA_IMAGEM}  # sem as antigas de qualidade
+    return glob | (set((d.get("lugares") or {}).get(_plano(lugar)) or {}) if lugar else set())
 
 
 def da_conferencia(p, vereditos: dict) -> str | None:
