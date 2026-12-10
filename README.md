@@ -734,7 +734,7 @@ As 10 vozes prontas vêm dentro do repositório, em `pacotes/vozes-prontas.zip`,
 
 A versão gratuita se atualiza por aqui, pelo GitHub (em média uma vez por mês). Projetos, vozes, configuração e programas instalados nunca vão para o repositório, então atualizar não mexe neles.
 
-- **Baixou com `git clone`:** clique duas vezes em `ATUALIZAR_PANDORA.bat`.
+- **Baixou com `git clone`:** clique em **Buscar atualização**, na barra da esquerda do PANDORA, ou duas vezes em `ATUALIZAR_PANDORA.bat`.
 - **Baixou o ZIP:** baixe o ZIP novo, abra e copie o conteúdo da pasta de dentro dele por cima da sua pasta do PANDORA, aceitando substituir os arquivos.
 
 Depois, rode `INSTALAR_PANDORA.bat` de novo: ele só baixa o que a versão nova pedir e confere o resto.

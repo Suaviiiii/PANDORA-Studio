@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { Castle, Copy, Eye, House, Layers, LifeBuoy, ListTodo, Mic, PanelLeftClose, PanelLeftOpen, Search, Sparkles,SlidersHorizontal, Video, Zap } from "lucide-react";
+import { Castle, Copy, Eye, House, Layers, LifeBuoy, ListTodo, Mic, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Sparkles,SlidersHorizontal, Video, Zap } from "lucide-react";
 import { api } from "../api.js";
 import { estaFora, foraRespondeu, useFora } from "../dados.js";
 import PainelListas from "./PainelListas.jsx";
@@ -105,6 +105,15 @@ export default function Painel({ fila, config, rota, movimento }) {
   // o Mímico só entra no menu da versão que tem o Mímico, e só depois de o servidor responder de verdade: na gratuita o
   // item nunca pisca nem aparece quando a pergunta falha (o useFora acima redesenha o painel quando a resposta chega)
   const temMimico = foraRespondeu() && !estaFora("mimico");
+  // só a grátis se atualiza pelo GitHub (o mesmo sinal da tela Sobre); a paga atualiza pelo pacote dela
+  const gratis = foraRespondeu() && estaFora("mimico");
+  const [atualizacao, setAtualizacao] = useState("");
+  const buscando = atualizacao === "Buscando no GitHub…";
+  const buscarAtualizacao = () => {
+    setJeito("inteiro");  // a resposta só aparece com a barra aberta; sem guardar: ao recarregar volta o jeito escolhido
+    setAtualizacao("Buscando no GitHub…");
+    api("/api/atualizacao/buscar", {}).then(r => setAtualizacao(r.msg), e => setAtualizacao(`Não consegui buscar: ${e.message}`));
+  };
   const em = (...ps) => ps.some(x => rota === x || rota.startsWith(x + "/"));
   const item = (...ps) => ({ className: em(...ps) ? "menu-item ativo" : "menu-item", "aria-current": em(...ps) ? "page" : undefined });
 
@@ -233,6 +242,13 @@ export default function Painel({ fila, config, rota, movimento }) {
         <motion.a {...HOVER} href={hrefDe("/guia")} {...item("/guia")} title="Ajuda" data-fn="barra_ajuda">
           <Mov><LifeBuoy className="ico" /></Mov>Ajuda
         </motion.a>
+        {gratis && (
+          <motion.button {...HOVER} type="button" className="menu-item" onClick={buscarAtualizacao} disabled={buscando}
+            title={atualizacao || "Buscar atualização: confere o GitHub e, se houver versão nova, atualiza"} data-fn="buscar_atualizacao_gratis">
+            <Mov><RefreshCw className="ico" /></Mov>Buscar atualização
+          </motion.button>
+        )}
+        {gratis && atualizacao && <p className="texto-2 so-inteiro painel-aviso" role="status">{atualizacao}</p>}
         <motion.a {...HOVER} href={hrefDe("/ajustes")} {...item("/ajustes")} title="Ajustes" data-fn="barra_ajustes">
           <Mov><SlidersHorizontal className="ico" /></Mov>Ajustes
         </motion.a>

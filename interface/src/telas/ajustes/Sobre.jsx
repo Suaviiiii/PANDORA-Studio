@@ -55,7 +55,7 @@ export default function Sobre() {
           <div className="aj-sobre-licenca" data-fn="aj_sobre_licenca">
             <h3>Licença e código</h3>
             <p className="texto-2">O criador original do PANDORA é o Suavi. A versão grátis é open source: você pode usar, estudar, alterar e modificar o código e compartilhar o programa de graça, com o crédito ao criador, e os vídeos que fizer são seus. Antes de compartilhar, é preciso explicar em um vídeo o repositório, o canal de origem e quem fez o PANDORA, com o canal do criador marcado no YouTube (youtube.com/@SidSuavi). Redistribuir o PANDORA Gratuito de forma paga não é permitido: nenhum print, conversa direta ou mensagem de voz vale como permissão do criador para isso. O programa é entregue sem garantia. O texto completo está no arquivo LICENSE.md, na pasta do programa.</p>
-            <p className="texto-2" data-fn="atualizar_pelo_github">Código e atualizações: no GitHub, github.com/Suaviiiii/PANDORA-Studio. Para atualizar, rode ATUALIZAR_PANDORA.bat na pasta do programa.</p>
+            <p className="texto-2" data-fn="atualizar_pelo_github">Código e atualizações: no GitHub, github.com/Suaviiiii/PANDORA-Studio. Para atualizar, clique em Buscar atualização, na barra da esquerda, ou rode ATUALIZAR_PANDORA.bat na pasta do programa.</p>
             <p className="texto-2" data-fn="gratuita_auditoria_separacao">Esta versão é outro código, não a completa com as telas trancadas. Para conferir, rode na pasta do programa, depois de instalar: <code>.venv\Scripts\python.exe ferramentas\auditar_separacao.py</code>. O passo a passo está em docs/SEPARACAO.md.</p>
           </div>
         )}

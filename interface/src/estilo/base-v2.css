@@ -249,6 +249,7 @@ body.painel-inteiro .so-compacto { display: none !important; }
 
 /* pé do painel */
 .painel-pe { display: flex; flex-direction: column; gap: 2px; padding-top: var(--e1); border-top: 1px solid var(--borda); }
+.painel-aviso { margin: 0; padding: 2px var(--e2) var(--e1); font-size: 12px; line-height: 1.4; }
 body.painel-inteiro .painel-pe { margin-top: auto; }
 
 /* seções que abrem e fecham (só no painel inteiro) */
