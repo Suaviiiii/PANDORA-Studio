@@ -319,7 +319,11 @@ def cena(cena: dict, pasta: Path, w: int, h: int, feitos: set | None = None) -> 
     # o parêntese também separa: "<País> (<regiões>), <data>" deixava o país sem achar e o nome solto de um rio inglês
     # caiu numa rua dos EUA (10/12)
     lugar = next((x.strip() for x in re.split(r"[,;()]", str(cena.get("epoca") or "")) if x.strip() and not any(ch.isdigit() for ch in x)), "")
-    consultas = [consulta] + ([f"{nome}, {lugar}"] if lugar and lugar.lower() not in consulta.lower() else [])
+    # antes, a busca da própria cena que leva o nome ("River Derwent Yorkshire"): "Rio Derwent, Inglaterra" caía no rio
+    # de outro condado, a 140 km da batalha; o certo era o 2.º da lista do geocodificador (10/12)
+    marca = (re.findall(r"\w{4,}", nome.lower()) or [""])[-1]
+    proprias = [str(b) for b in cena.get("busca") or [] if marca and marca in str(b).lower() and not any(ch.isdigit() for ch in str(b))]
+    consultas = proprias + [consulta] + ([f"{nome}, {lugar}"] if lugar and lugar.lower() not in consulta.lower() else [])
     if not lugar and consulta != nome:
         consultas.append(nome)
     try:

@@ -720,7 +720,11 @@ def _herdar_evitar(cenas: list[dict], p) -> None:
     # placas, objetos e documentos (placa da UNESCO em francês e uma rua da Ásia num vídeo sobre outro país). Se um
     # quarto ou mais dos planos de mídia tem a marca, o vídeo é de lugar e TODO plano de mídia a leva, em 1.º lugar
     com_lugar = sum(any(LUGAR_EVITAR in str(x).lower() for x in c.get("evitar") or []) for c in midia)
-    if com_lugar >= max(2, cheios / 4) or sum(bool(c.get("lugar")) for c in midia) >= max(2, len(midia) / 4):
+    # vídeo de HISTÓRIA: metade ou mais dos planos de mídia são de época sem filmagem ('antigo'). A foto de hoje do lugar
+    # não mostra o fato, e o lugar citado é detalhe da fala: num vídeo sobre 1066, 14 fotos saíram do pub, da praça e da
+    # igreja de hoje da vila, e a busca de cada cena (tapeçaria, pintura da batalha) nem rodou (10/12)
+    historia = bool(midia) and sum(c.get("assunto") == "antigo" for c in midia) * 2 >= len(midia)
+    if not historia and (com_lugar >= max(2, cheios / 4) or sum(bool(c.get("lugar")) for c in midia) >= max(2, len(midia) / 4)):
         for c in midia:
             if c.get("evitar") and not any(LUGAR_EVITAR in str(x).lower() for x in c["evitar"]):
                 c["evitar"] = [LUGAR_EVITAR] + list(c["evitar"])
@@ -728,6 +732,8 @@ def _herdar_evitar(cenas: list[dict], p) -> None:
         for c in cenas:
             if c.get("lugar"):
                 c["lugar"] = None
+            if historia and c.get("evitar"):  # sem a marca do lugar: o barco viking e a tapeçaria são de "outro país"
+                c["evitar"] = [x for x in c["evitar"] if LUGAR_EVITAR not in str(x).lower()]
     if not vazios:
         return
     conta = Counter(str(x).strip().lower() for c in midia for x in (c.get("evitar") or []) if str(x).strip())
