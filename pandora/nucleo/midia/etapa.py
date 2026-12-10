@@ -369,11 +369,11 @@ def _reserva_final(cena: dict, pasta, p, res: dict) -> dict:
         res.update(tipo="motion", meio="motion", motion={"modelo": "palavra_chave", "texto": r["texto"]})
         return res
     if r.get("tipo") == "mapa" and r.get("texto"):  # o lugar que o Diretor nomeou vale como lugar da própria cena
-        cena = {**cena, "lugar": r["texto"], "lugar_herdado": None, "item": None}
+        cena = {**cena, "lugar": r["texto"], "lugar_herdado": None, "item": None, "lugar_dito": None}
     # cartão só do lugar que a própria cena nomeia: o herdado do trecho saiu errado no gêmeo de 25/11 (cartão de um
     # lugar numa fala de outro); nesses casos fica a frase da fala
     if cena.get("lugar") and not cena.get("lugar_herdado") and not reuso._cartao_perto(cena):
-        mapa = {"modelo": "local", "texto": cena.get("item") or cena["lugar"], "rotulo": geografia._rotulo_do_lugar(cena, p)}
+        mapa = {"modelo": "local", "texto": cena.get("item") or cena.get("lugar_dito") or cena["lugar"], "rotulo": geografia._rotulo_do_lugar(cena, p)}
         with _TRAVA_USADOS:
             primeiro = cena["lugar"] not in geografia._MAPAS
             geografia._MAPAS.add(cena["lugar"])
@@ -774,7 +774,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
                     return res
             else:
                 # na cena de um estabelecimento o cartão leva o nome dele (18/11: o nome do país na fala de uma província)
-                mapa = {"modelo": "local", "texto": cena.get("item") or cena["lugar"], "rotulo": geografia._rotulo_do_lugar(cena, p)}
+                mapa = {"modelo": "local", "texto": cena.get("item") or cena.get("lugar_dito") or cena["lugar"], "rotulo": geografia._rotulo_do_lugar(cena, p)}
                 with _TRAVA_USADOS:
                     primeiro = cena["lugar"] not in geografia._MAPAS
                     geografia._MAPAS.add(cena["lugar"])
@@ -897,7 +897,11 @@ def quebrar_texto_seguido(cenas: list[dict], resultados: dict, p) -> int:
     reais = [(c, resultados[c["n"]]) for c in cenas if (resultados.get(c["n"]) or {}).get("meio") in ("foto", "video")
              and resultados[c["n"]].get("tipo") == "estoque" and resultados[c["n"]].get("arquivo")]
     usos = Counter(chave(m) for _, m in reais)  # as repetições de rodadas anteriores também contam
-    reais = [(c, m) for c, m in reais if not m.get("texto_por_cima")]
+    # o mergulho de satélite não serve de base: traz o nome do lugar dele gravado e tem o tamanho da cena dele (repetido
+    # noutra, voltava ao mapa-múndi no fim e punha "Hastings" sob a fala de Stamford Bridge, 10/12)
+    reais = [(c, m) for c, m in reais if not m.get("texto_por_cima") and not str((m.get("fonte") or {}).get("id", "")).startswith("gibs")]
+    # nem a foto de outro lugar na fala de um lugar; a cena que herdou a região aceita qualquer lugar dela
+    outro_lugar = lambda c, c2: bool(c.get("lugar") and c.get("lugar_herdado") != "regiao" and c2.get("lugar") and c2["lugar"] != c["lugar"])  # noqa: E731
     arq = p.caminho("direcao", "sobreposicoes.json")
     sobre = ler_json(arq, []) or []
     com_texto, antes, feitas, sobrou, seguido = {o.get("cena") for o in sobre}, len(sobre), 0, 0, 0.0
@@ -905,7 +909,7 @@ def quebrar_texto_seguido(cenas: list[dict], resultados: dict, p) -> int:
         res = resultados.get(c["n"]) or {}
         if res.get("meio") == "motion" and res.get("tipo_pedido") != "motion" and seguido + float(c.get("dur") or 0) > teto:
             longe = [(c2, m) for c2, m in reais if abs(c2["ini"] - c["ini"]) >= julgamento.VISTO_S and usos[chave(m)] < reuso.USOS_MAX
-                     and chave(m) not in (c.get("recusados") or [])]
+                     and chave(m) not in (c.get("recusados") or []) and not outro_lugar(c, c2)]
             base = min(longe, key=lambda x: (not c.get("lugar") or x[0].get("lugar") != c["lugar"], x[1]["meio"] != "foto",
                                              abs(x[0]["ini"] - c["ini"])), default=None)
             if base:

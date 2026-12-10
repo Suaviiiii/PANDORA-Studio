@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -315,7 +316,9 @@ def cena(cena: dict, pasta: Path, w: int, h: int, feitos: set | None = None) -> 
     consulta = f"{nome}, {detalhe}" if detalhe and not any(ch.isdigit() for ch in detalhe) else nome
     # o lugar do vídeo (1.º trecho sem número de "época e lugar", ex. "País, década de 2020"): em 13/11 um nome
     # solto levou o mergulho para outra ilha. Com o lugar do vídeo conhecido, o nome solto não é mais tentado
-    lugar = next((x.strip() for x in str(cena.get("epoca") or "").split(",") if x.strip() and not any(ch.isdigit() for ch in x)), "")
+    # o parêntese também separa: "<País> (<regiões>), <data>" deixava o país sem achar e o nome solto de um rio inglês
+    # caiu numa rua dos EUA (10/12)
+    lugar = next((x.strip() for x in re.split(r"[,;()]", str(cena.get("epoca") or "")) if x.strip() and not any(ch.isdigit() for ch in x)), "")
     consultas = [consulta] + ([f"{nome}, {lugar}"] if lugar and lugar.lower() not in consulta.lower() else [])
     if not lugar and consulta != nome:
         consultas.append(nome)
@@ -324,6 +327,8 @@ def cena(cena: dict, pasta: Path, w: int, h: int, feitos: set | None = None) -> 
         # o ponto já desempatado na região do vídeo (midia._ponto): "<povoado>, <região>" caía no povoado errado
         # ponto em outro país que o do vídeo não vale: "Costa de <lugar>" sozinho caía em outro país
         pais = (ponto_do_lugar(lugar) or {}).get("pais") if lugar and not cena.get("ponto") else None
+        if lugar and not pais:  # sem o país para conferir, só vale a busca que leva o lugar do vídeo junto
+            consultas = [q for q in consultas if lugar.lower() in q.lower()]
         g = cena.get("ponto") or next(((p["lat"], p["lon"]) for p in map(ponto_do_lugar, consultas)
                                        if p and not (pais and p.get("pais") and p["pais"] != pais)), None)
     except requests.RequestException as e:  # vira aviso SATELITE_FALHOU (antes só no registro)

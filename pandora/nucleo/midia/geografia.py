@@ -473,6 +473,10 @@ def herdar_lugar(cenas: list[dict], principais: list[str] | tuple = ()) -> int:
         if c.get("lugar") and not largo:
             atual = abre.get(c["n"], atual)
         elif c.get("tipo") == "estoque":
+            if c.get("lugar") and not atual and pais(c) and _REGIOES.get(c["lugar"]) == regiao:
+                # o país que é a própria região ("Inglaterra" -> "England" do geocodificador): a tarja do mapa fica com o
+                # nome do roteiro, no idioma do vídeo (10/12)
+                c.setdefault("lugar_dito", c["lugar"])
             c["lugar"], c["lugar_herdado"] = atual or regiao, "trecho" if atual else "regiao"
             n += 1
     return n

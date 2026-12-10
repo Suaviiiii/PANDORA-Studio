@@ -163,6 +163,8 @@ def _gerar_pollinations(texto: str, destino, semente: int, retrato: bool = False
         raise RuntimeError(f"gerador da internet fora nesta mídia ({POLLI_FALHAS} imagens seguidas falharam)")
     with _FILA_IA:
         for n in range(2):  # antes 5 × 180 s, numa fila só: até 18 min por imagem que falha
+            time.sleep(max(0.0, _POLLI_PROXIMO[0] - time.time()))  # o ritmo do serviço (antes 5 pedidos em 1 min, todos 402)
+            _POLLI_PROXIMO[0] = time.time() + POLLI_INTERVALO_S
             try:
                 r = requests.get(url, headers=julgamento.UA, timeout=180)
                 if r.ok and r.headers.get("content-type", "").startswith("image/"):
@@ -176,17 +178,18 @@ def _gerar_pollinations(texto: str, destino, semente: int, retrato: bool = False
                         img.save(destino, quality=93)
                         _POLLI[0] = 0
                         return {"provedor": "pollinations", "prompt": texto, "semente": semente,
-                                "largura": img.width, "altura": img.height, "licenca": "gerada por IA (Pollinations/Flux)"}
+                                "largura": img.width, "altura": img.height,
+                                "licenca": f"gerada por IA (Pollinations/{r.headers.get('x-model-used') or 'flux'})"}
                 ultimo = f"HTTP {r.status_code}"
             except Exception as e:
                 ultimo = str(e)[:150]
-            if n == 0:
-                time.sleep(8)
     _POLLI[0] += 1  # a falha também conta: 2 seguidas desligam o gerador da internet no resto da mídia
     raise RuntimeError(f"gerador de imagem falhou: {ultimo}")
 
 
 POLLI_FALHAS = 2
+POLLI_INTERVALO_S = 46.0  # sem chave o serviço aceita 1 imagem a cada 45 s por IP; mais rápido, 402 "FREE_LIMIT" (10/12)
+_POLLI_PROXIMO = [0.0]    # quando o gerador da internet aceita o próximo pedido
 _POLLI = [0]  # imagens seguidas que falharam no gerador da internet (zera a cada mídia e a cada acerto)
 
 

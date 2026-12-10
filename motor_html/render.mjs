@@ -16,6 +16,13 @@ import { criarPerfil, apagarNoFim } from "./perfil.mjs";
 
 const job = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const FPS = job.fps || 30;
+// relógio próprio (render/renderAt): o modelo lê a duração injetada como a de projeto dele, e a cena mais curta que ela
+// era cortada no meio em vez de acelerar ("28 set" parava em 27, 10/12). A cena de conteúdo recebe no mínimo os 5 s de
+// projeto dos modelos (DUR = P.dur || 5); a mais longa, a moldura, a transição e a demonstração seguem com a duração dela
+const DUR_PROJETO = 5;
+const relogioProprio = html => {
+  try { return /[\\/]cenas[\\/][^\\/]+\.html$/i.test(html) && !/__timelines|gsap/.test(fs.readFileSync(html, "utf8")); } catch { return false; }
+};
 // codificador da placa escolhido em pandora/util.py (AMF na AMD, NVENC na NVIDIA); trabalho antigo sem ele: AMF
 const CODIFICADOR = job.codificador || ["-c:v", "h264_amf", "-quality", "quality", "-rc", "vbr_peak"];
 
@@ -459,7 +466,8 @@ for (const c of job.cenas) {
   const w = c.largura || 1920, h = c.altura || 1080;
   await pagina.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
   // dados do PANDORA (textos do roteiro, paleta, duração, formato) chegam antes de qualquer script da cena
-  const dados = { ...(c.dados || {}), largura: w, altura: h, dur: c.quadros / FPS, fps: FPS, alpha: !!(c.alpha || (c.dados && c.dados.alpha)) };
+  const durDado = c.acelerar === false ? c.quadros / FPS : Math.max(c.quadros / FPS, relogioProprio(c.html) ? DUR_PROJETO : 0);
+  const dados = { ...(c.dados || {}), largura: w, altura: h, dur: durDado, fps: FPS, alpha: !!(c.alpha || (c.dados && c.dados.alpha)) };
   const injecao = await pagina.evaluateOnNewDocument(`window.PANDORA = ${JSON.stringify(dados)};`);
   if (c.conferir) await pagina.evaluateOnNewDocument(() => {  // validador: anota o tamanho real do texto desenhado em canvas 2D
     window.__pandoraCanvas = [];

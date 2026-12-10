@@ -172,17 +172,26 @@ try {
         Passo 3 "PyTorch para $Placa (o maior download: ~2,7 GB na NVIDIA, ~2 GB na AMD)"
         if ($Placa -eq "nvidia") {
             $cu = if ($Antiga) { "cu126" } else { "cu128" }  # mesmas versões; só a variante CUDA muda
+            $sufixo = $cu
             $base = "https://download.pytorch.org/whl/$cu"
             $rodas = @("torch-2.9.1%2B$cu-cp312-cp312-win_amd64.whl", "torchvision-0.24.1%2B$cu-cp312-cp312-win_amd64.whl",
                        "torchaudio-2.9.1%2B$cu-cp312-cp312-win_amd64.whl")
         } else {
             $base = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1"
+            $sufixo = "rocm7.2.1"
             $rodas = @("rocm_sdk_core-7.2.1-py3-none-win_amd64.whl", "rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl",
                        "rocm-7.2.1.tar.gz", "torch-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl",
                        "torchvision-0.24.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl", "torchaudio-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl")
         }
-        $arqs = $rodas | ForEach-Object { Baixar "$base/$_" ($_ -replace "%2B", "+") }
-        Rodar $PyBase (@("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check") + $arqs)
+        # rodar de novo (depois de atualizar) não baixa o que já está instalado: o passo 9 apaga os arquivos baixados,
+        # e sem esta conferência os ~2 GB vinham outra vez
+        $tem = & $PyBase -c "import importlib.util as u, importlib.metadata as m; print(' '.join(m.version(p) if u.find_spec(p) else '-' for p in ('torch', 'torchvision', 'torchaudio')))"
+        if ("$tem".Trim() -eq "2.9.1+$sufixo 0.24.1+$sufixo 2.9.1+$sufixo") {
+            Write-Host "  ✓ o PyTorch desta placa já está instalado nesta pasta: nada a baixar"
+        } else {
+            $arqs = $rodas | ForEach-Object { Baixar "$base/$_" ($_ -replace "%2B", "+") }
+            Rodar $PyBase (@("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check") + $arqs)
+        }
 
         # ------------------------------------------------------------ 4. ambientes do PANDORA
         Passo 4 "Ambientes do PANDORA (interface, placa e voz)"
@@ -211,6 +220,7 @@ try {
         $env:Path = "$Node;$env:Path"
         $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $RT "ms-playwright"
         $env:npm_config_cache = Join-Path $Down "npm_cache"  # o cache do npm fica na pasta que o passo 9 apaga, não no perfil do Windows
+        $env:npm_config_update_notifier = "false"  # sem o aviso em inglês de "nova versão do npm"
         Push-Location (Join-Path $Raiz "motor_html")
         try {
             Rodar (Join-Path $Node "npm.cmd") @("ci", "--no-audit", "--no-fund")
