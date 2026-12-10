@@ -49,6 +49,11 @@ def _chave(m: dict) -> str:
     return f"{f.get('provedor')}:{f.get('id')}" if f.get("id") else sha(str(m.get("arquivo")))[:12]
 
 
+# a regra vai na linha da cena e não no guia (guia no teto de tamanho): pintura e tapeçaria da época são o material do
+# fato de antes da filmagem; "não é foto do presente" recusava a morte do rei na tapeçaria, na cena da morte dele (10/12)
+EPOCA = (": pintura, gravura, tapeçaria, iluminura ou mapa antigo DESSE fato (ou do povo, armas e navios da época) é o "
+         "material certo, com o letreiro da própria obra; o museu onde ela está não é outro lugar. Obra de OUTRO fato ou "
+         "época é errado (assunto); foto de hoje do lugar do fato é generico, de outro lugar é errado")
 GERADA = ("IMAGEM GERADA do tipo do lugar (não há foto real dele): não prova o lugar e não precisa; recuse só paisagem "
           "que não existe na região, ponto turístico inventado ou texto na imagem")
 # a foto certa só tinha marca d'água e o Flow fez uma imagem nova similar (midia._versao_flow; guia marca-dagua.md)
@@ -123,6 +128,9 @@ def julgar(p, folha: Path, grupo: list[tuple[dict, dict]], cenas: list[dict], ti
         return (cenas[i].get("fala") or "")[:160] if 0 <= i < len(cenas) else "(nada)"
     linhas = "\n".join(
         f"- c{c['n']} ({m.get('meio', '?')}) lugar pedido: {c.get('lugar') or 'nenhum'} · frase: \"{(c.get('fala') or '')[:220]}\" "
+        # a obra da época (tapeçaria, pintura) é o material certo do fato de antes da filmagem: sem esta marca a conferência
+        # recusava como "não é foto do presente" (vídeo de 1066, 10/12)
+        f"{(' · cena de época sem filmagem (' + str(c.get('epoca') or '')[:80] + ')' + EPOCA) if c.get('assunto') == 'antigo' else ''} "
         f"[antes: \"{fala(idx[c['n']] - 1)}\" · depois: \"{fala(idx[c['n']] + 1)}\"] · origem: {_nome_da_fonte(m) or 'sem dados'}"
         for c, m in grupo)
     # a narração corrida do trecho (com as cenas de motion, que não estão na folha): é ela que diz de que lugar se fala.

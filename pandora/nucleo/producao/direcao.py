@@ -731,6 +731,8 @@ def _herdar_evitar(cenas: list[dict], p) -> None:
     else:  # "material do lugar" (campo 'lugar') só vale em vídeo de lugar: fora dele o lugar citado é detalhe da fala
         for c in cenas:
             if c.get("lugar"):
+                if historia:  # onde a fala se passa: a imagem que volta noutra cena vem do mesmo lugar da história
+                    c["lugar_da_fala"] = c["lugar"]
                 c["lugar"] = None
             if historia and c.get("evitar"):  # sem a marca do lugar: o barco viking e a tapeçaria são de "outro país"
                 c["evitar"] = [x for x in c["evitar"] if LUGAR_EVITAR not in str(x).lower()]

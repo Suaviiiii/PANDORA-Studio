@@ -900,8 +900,10 @@ def quebrar_texto_seguido(cenas: list[dict], resultados: dict, p) -> int:
     # o mergulho de satélite não serve de base: traz o nome do lugar dele gravado e tem o tamanho da cena dele (repetido
     # noutra, voltava ao mapa-múndi no fim e punha "Hastings" sob a fala de Stamford Bridge, 10/12)
     reais = [(c, m) for c, m in reais if not m.get("texto_por_cima") and not str((m.get("fonte") or {}).get("id", "")).startswith("gibs")]
-    # nem a foto de outro lugar na fala de um lugar; a cena que herdou a região aceita qualquer lugar dela
-    outro_lugar = lambda c, c2: bool(c.get("lugar") and c.get("lugar_herdado") != "regiao" and c2.get("lugar") and c2["lugar"] != c["lugar"])  # noqa: E731
+    # nem a foto de outro lugar na fala de um lugar; a cena que herdou a região aceita qualquer lugar dela. No vídeo de
+    # história, o lugar da fala diz de que fato é a imagem: a morte do rei em Hastings voltou sob "os ingleses vencem" (10/12)
+    outro_lugar = lambda c, c2: (bool(c.get("lugar") and c.get("lugar_herdado") != "regiao" and c2.get("lugar") and c2["lugar"] != c["lugar"])  # noqa: E731
+                                 or bool(c.get("lugar_da_fala") and c2.get("lugar_da_fala") != c["lugar_da_fala"]))
     arq = p.caminho("direcao", "sobreposicoes.json")
     sobre = ler_json(arq, []) or []
     com_texto, antes, feitas, sobrou, seguido = {o.get("cena") for o in sobre}, len(sobre), 0, 0, 0.0

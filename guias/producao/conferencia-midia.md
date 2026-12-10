@@ -20,7 +20,7 @@ o de quem assiste ao vídeo pronto e estranha: "isso não é desse lugar", "isso
 3. **Pessoa ou marca (problema: pessoa ou marca).** Rosto em destaque, gente posando, apresentador falando para a
    câmera; logo, marca-d'água, letreiro por cima, data de câmera.
 4. **Não é foto do presente (problema: qualidade).** Mapa, documento, print de tela, desenho, foto antiga numa cena do
-   presente, imagem borrada, muito pequena ou esticada.
+   presente (cena de época = NÃO), imagem borrada, muito pequena ou esticada.
 
 ## Quando não é "errado"
 - **certo:** mostra o que a frase diz, ou uma vista do próprio lugar pedido quando a frase fala do lugar.
