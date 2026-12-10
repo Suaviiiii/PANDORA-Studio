@@ -98,11 +98,15 @@ _MINIS: dict[str, str] = {}  # miniatura já baixada nesta mídia: endereço -> 
 _SEGUNDA = [False]           # 2ª chance em andamento: a busca por cena espera a vez na Wikimedia em vez de pular
 
 
+PAGINA_DO_PROJETO = "https://github.com/Suaviiiii/PANDORA-Studio"  # quem pede, quando o dono não pôs o contato dele
+
+
 def _ua_wiki() -> dict:
-    """Com 'wikimedia_contato' no config.json (e-mail ou página, escolha do dono do PANDORA) o pedido vai identificado,
-    como a Wikimedia pede, e o limite dela sobe de 10 para 200 buscas por minuto. Sem ele vai o cabeçalho comum."""
+    """Com 'wikimedia_contato' no config.json (e-mail ou página, escolha do dono do PANDORA) o pedido vai com o contato
+    dele e a busca sobe de 10 para 200 por minuto. Sem ele vai a página pública do projeto: sem identificação nenhuma a
+    Wikimedia recusou as 30 imagens do acervo de um vídeo de teste (10/12; a página com a palavra do Suavi)."""
     contato = str(cfg().get("wikimedia_contato") or "").strip()
-    return {"User-Agent": f"PANDORA/2.0 ({contato})"} if contato else julgamento.UA
+    return {"User-Agent": f"PANDORA/2.0 ({contato or PAGINA_DO_PROJETO})"}
 
 
 # Endereços que vêm da TELA (escolha manual, juiz sob demanda): só https, só do domínio do banco escolhido e só para

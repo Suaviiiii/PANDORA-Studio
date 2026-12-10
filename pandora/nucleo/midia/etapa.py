@@ -1127,7 +1127,7 @@ def _etapa_midia(p) -> str:
                 f"cena deixada(s) para depois, para respeitar o limite dela; {voltaram} plano(s) da reserva buscaram de novo e "
                 f"{salvos} saíram dela."
                 + ("" if str(cfg().get("wikimedia_contato") or "").strip() else
-                   " Sem identificação ela aceita 10 buscas por minuto; com um contato no pedido (wikimedia_contato), 200."))
+                   " Sem o contato do seu canal (tela Conexões) o PANDORA busca nela 10 vezes por minuto; com ele, 200."))
     geracao.avisar_trocas(p)
     if _MARCA_FLOW["tentou"]:
         p.aviso("MARCA_VERSAO_FLOW", f"{_MARCA_FLOW['trocou']} cena(s) com a foto certa só com marca d'água ficaram com uma "
