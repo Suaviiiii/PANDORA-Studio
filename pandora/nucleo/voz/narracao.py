@@ -592,6 +592,9 @@ def _voz_vozlab(e, fala, bruto) -> dict:
     if not usa_omni and not _vozlab_aberto():
         raise RuntimeError("VOZLAB_DESLIGADO: o motor 'voicebox' roda no VozLab, que não respondeu. Abra o VozLab.exe "
                            "ou escolha o OmniVoice interno e produza de novo.")
+    if precisa_perfil and not perfil:  # instalação sem voz padrão: a primeira da biblioteca vira a padrão (nunca troca uma escolhida)
+        from .omnivoice.vozes import garantir_padrao
+        perfil = garantir_padrao()
     if precisa_perfil and not perfil:
         raise RuntimeError("VOZLAB_SEM_PERFIL: nenhuma voz escolhida. Escolha uma voz na tela de Voz e produza de novo.")
     with TravaGPU(f"narração {motor_vozlab}"):  # o OmniVoice também ocupa a GPU

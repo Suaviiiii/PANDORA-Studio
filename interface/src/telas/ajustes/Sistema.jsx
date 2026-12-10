@@ -15,8 +15,9 @@ export default function Sistema() {
   const pecas = [
     [MemoryStick, "Memória", m ? `${num(m.ram_gb)} GB` : sem, ""],
     [CircuitBoard, "Placa de vídeo", m ? m.placa_nome || "nenhuma placa AMD ou NVIDIA" : sem, m ? `${gbDaPlaca(m)} na placa` : ""],
-    [Cpu, "Processador", "ainda não disponível", ""],
-    [HardDrive, "Disco", "ainda não disponível", ""],
+    [Cpu, "Processador", m ? m.processador_nome || "não identificado" : sem, m && m.fisicos && m.logicos ? `${m.fisicos} núcleos, ${m.logicos} threads` : ""],
+    [HardDrive, "Disco", m && m.disco_livre_gb != null ? `${num(m.disco_livre_gb)} GB livres` : m ? "não identificado" : sem,
+      m && m.disco_total_gb != null ? `de ${num(m.disco_total_gb)} GB, na pasta dos dados` : ""],
   ];
   const fila = hrefDe("/fila");
   const avisar = useAvisar();
@@ -51,7 +52,7 @@ export default function Sistema() {
           <span className="rotulo">Perfil da máquina</span>
           <button type="button" className="bt bt-pequeno bt-fantasma" onClick={medir} disabled={medindo} data-fn="si_perfil_da_maquina"><RefreshCw className="ico ico-p" aria-hidden="true" />{medindo ? "Medindo…" : "Medir de novo"}</button>
         </div>
-        <div className="aj-perfil">
+        <div className="aj-perfil" data-fn="si_processador_e_disco">
           {pecas.map(([Ico, rot, valor, meta], n) => (
             <Entra key={rot} i={n} className="aj-peca">
               <Ico className="ico" aria-hidden="true" />
@@ -68,6 +69,10 @@ export default function Sistema() {
         <span className="rotulo">Pegar leve neste PC</span>
         <p className="aj-opcao-desc">O PANDORA mede este computador, recomenda com o porquê e só grava quando você aperta o botão.</p>
         <PegarLeve perfil={perfil} />
+        <Opcao ico={Mic} titulo="PC no limite? Narre pela API do Google" data-fn="voz_api_para_pc_no_limite"
+          desc="Se a sua placa não roda o motor de voz, ou roda apertada, a narração pode vir do Google Text-to-Speech: 1 milhão de caracteres por mês sem pagar nas vozes mais naturais, com a sua chave e o faturamento ativado no Google Cloud. Fish Audio e ElevenLabs também conectam. Só a narração sai da placa: a legenda e a gravação do vídeo continuam nela.">
+          <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/conexoes")}>Abrir Conexões</a>
+        </Opcao>
       </Entra>
 
       <Entra i={2} className="cartao">

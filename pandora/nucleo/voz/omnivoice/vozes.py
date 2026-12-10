@@ -16,7 +16,8 @@ import sqlite3
 import threading
 from pathlib import Path
 
-from ...util import PROGRAMA, RAIZ, gravar_json, ler_json, log
+from ...config import cfg
+from ...util import PROGRAMA, RAIZ, gravar_json, ler_json, log, trava_arquivo
 
 VOZES_DIR = RAIZ / "vozes"
 BIBLIOTECA = VOZES_DIR / "biblioteca.json"
@@ -341,4 +342,26 @@ def importar_prontas() -> int:
             if v["id"] in ids and not v.get("genero") and generos.get(v.get("name")):
                 v["genero"] = generos[v["name"]]
         gravar_json(BIBLIOTECA, todas)
+    garantir_padrao()
     return n
+
+
+CONFIG = RAIZ / "config.json"
+
+
+def garantir_padrao() -> str | None:
+    """Sem nenhuma voz escolhida, a primeira da biblioteca (a que a tela Vozes lista primeiro) vira a padrão.
+    Quem já tem voz escolhida não muda. Devolve o id da voz padrão, ou None se não há voz nenhuma."""
+    if cfg().get("vozlab_perfil"):
+        return cfg()["vozlab_perfil"]
+    todas = _todas()
+    if not todas:
+        return None
+    with trava_arquivo(CONFIG):  # ler-alterar-gravar sob trava, como o resto do projeto grava o config.json
+        atual = ler_json(CONFIG, {}) or {}
+        if not atual.get("vozlab_perfil"):
+            atual["vozlab_perfil"] = todas[0]["id"]
+            gravar_json(CONFIG, atual)
+            log(f"  voz padrão definida (nenhuma estava escolhida): {todas[0].get('name')}")
+    cfg.cache_clear()
+    return atual["vozlab_perfil"]

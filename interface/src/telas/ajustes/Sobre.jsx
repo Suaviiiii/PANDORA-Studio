@@ -61,8 +61,12 @@ export default function Sobre() {
         )}
         <Opcao titulo="Instalador confere o PC antes de baixar" data-fn="instalar_confere_pc"
           desc="O INSTALAR_PANDORA.bat mede a memória RAM, a memória da placa NVIDIA, se a pasta está no OneDrive e se o caminho é comprido demais. Se algo não serve, ele para e diz por quê, antes de baixar qualquer coisa." />
+        <Opcao titulo="Duas instalações no mesmo PC" data-fn="abrir_em_outra_porta"
+          desc="Se a porta 4330 já estiver com outra instalação do PANDORA (ou outro programa), esta abre na porta livre seguinte, mostra o endereço na tela e deixa a outra como está." />
+        <Opcao titulo="O que o PC precisa ter antes" data-fn="instalar_dependencias_md"
+          desc="O arquivo DEPENDENCIAS.md, na pasta do programa, lista o que precisa existir no computador antes de instalar (placa de vídeo, driver, um programa de IA), o que o instalador baixa sozinho e como conseguir o que faltar." />
         <Opcao titulo="Instalar e ajustar com IA" data-fn="instalar_com_ia"
-          desc="O arquivo INSTALAR-COM-IA.md, na pasta do programa, ensina uma IA a medir o seu PC, avisar se ele está abaixo do mínimo e ajustar o PANDORA para ele." />
+          desc={<>O arquivo INSTALAR-COM-IA.md, na pasta do programa, ensina uma IA a criar a <span data-fn="instalar_ia_cria_pasta">pasta própria do PANDORA</span>, medir o seu PC, avisar se ele está abaixo do mínimo e ajustar o PANDORA para ele.</>} />
         <Opcao titulo="Arquitetura do programa" desc="Um diagrama animado mostra as partes do programa e o caminho do roteiro até o vídeo.">
           <button type="button" className="bt bt-pequeno bt-fantasma" data-fn="aj_sobre_arquitetura" onClick={() => window.open("/arquitetura", "_blank", "noopener")}>Ver a arquitetura do programa</button>
         </Opcao>

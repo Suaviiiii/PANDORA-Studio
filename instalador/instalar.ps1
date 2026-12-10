@@ -1,5 +1,5 @@
 ﻿# Instalador da PANDORA (Windows 10/11). Baixa tudo das fontes oficiais para dentro da pasta do PANDORA
-# (nada no sistema, nada no registro): Python, PyTorch da placa, FFmpeg com NVENC e AMF, Node, navegador sem janela e
+# (só o atalho da área de trabalho fica fora da pasta; nada no registro): Python, PyTorch da placa, FFmpeg com NVENC e AMF, Node, navegador sem janela e
 # modelos. Pode rodar de novo: o que já está pronto é pulado e um download que caiu continua de onde parou.
 # Downloads e instalação de pacotes usam o processador (inevitável); nada pesado roda aqui.
 # Uso: INSTALAR_PANDORA.bat   (teste: -Placa nvidia|amd força a placa; -SoConferir só confere uma instalação pronta)
@@ -25,6 +25,11 @@ function Passo([string]$n, [string]$txt) { Write-Host ""; Write-Host "[$n/9] $tx
 function Parar([string]$txt) { Write-Host ""; Write-Host "✗ $txt" -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1 }
 # o que a pessoa pode aceitar: sem IA, para antes de baixar; com -Placa (a IA já mediu e tem o "sim" dela), só avisa
 function Barrar([string]$txt) { if ($forcada) { Write-Host "  ⚠ $txt" -ForegroundColor Yellow } else { Parar "$txt Nada foi baixado." } }
+function Pasta-Do-Atalho([string]$lnk) {  # pasta de trabalho de um atalho ("" se não existe ou está vazia)
+    if (-not (Test-Path -LiteralPath $lnk)) { return "" }
+    try { return ([string](New-Object -ComObject WScript.Shell).CreateShortcut($lnk).WorkingDirectory).TrimEnd("\") }
+    catch { return "" }  # atalho ilegível conta como de outra instalação: fica como está
+}
 function Rodar([string]$exe, [string[]]$argumentos) {
     & $exe @argumentos
     if ($LASTEXITCODE) { throw "falhou ($LASTEXITCODE): $exe $($argumentos -join ' ')" }
@@ -51,7 +56,7 @@ function Baixar([string]$url, [string]$nome) {
     $arq = Join-Path $Down $nome
     if (-not (Test-Path $arq)) {
         Write-Host "  baixando $nome…"
-        & curl.exe -L --fail --retry 5 --retry-delay 5 -C - -o "$arq.parcial" $url  # -C -: continua download que caiu
+        & curl.exe -L --fail --retry 5 --retry-delay 5 -C - --progress-bar -o "$arq.parcial" $url  # -C -: continua download que caiu
         if ($LASTEXITCODE) { throw "download falhou: $url" }
         $esperado = $Resumo[$nome]
         if (-not $esperado) { throw "sem resumo conferido para $nome (B20): atualize a lista `$Resumo do instalador" }
@@ -117,11 +122,23 @@ try {
                 if ($q) { $VramMB = [math]::Max($VramMB, [int]([double]$q / 1MB)) }
             }
         Write-Host "  ✓ AMD (ROCm + AMF), $VramMB MB de memória na placa"
+        $env:ROCM_SDK_TARGET_FAMILY = "custom"  # única família do ROCm no Windows: evita o aviso "offload-arch" a cada import do torch
     }
     Write-Host "  O que já existe no seu PC:"
     Mostrar-Existente
     $livre = [math]::Round((Get-PSDrive ($Raiz.Substring(0, 1))).Free / 1GB, 1)
     if (-not $SoConferir -and $livre -lt 25) { Parar "Só $("{0:N1}" -f $livre) GB livres no disco $($Raiz.Substring(0, 1)):. A instalação precisa de uns 25 GB (mais o espaço dos vídeos)." }
+    # atalho da área de trabalho: o PANDORA.lnk de outra instalação não é tocado (nome alternativo); -SoConferir só procura o que existe
+    $Mesa = [Environment]::GetFolderPath("Desktop")
+    $PastaAtual = $Raiz.TrimEnd("\")
+    $NomeAtalho = "PANDORA"
+    $PastaAntiga = Pasta-Do-Atalho (Join-Path $Mesa "PANDORA.lnk")
+    if ($SoConferir) {
+        $NomeAtalho = $null
+        foreach ($l in @(Get-ChildItem -LiteralPath $Mesa -Filter "PANDORA*.lnk" -ErrorAction SilentlyContinue)) { if (-not $NomeAtalho -and (Pasta-Do-Atalho $l.FullName) -ieq $PastaAtual) { $NomeAtalho = $l.BaseName } }
+    } elseif ((Test-Path -LiteralPath (Join-Path $Mesa "PANDORA.lnk")) -and $PastaAntiga -ine $PastaAtual) {
+        $NomeAtalho = "PANDORA ($((Split-Path $PastaAtual -Leaf) -replace '[\\/:*?"<>|]', ''))"  # o nome da pasta diz qual instalação o atalho abre
+    }
     if (-not $SoConferir) {  # memória e pasta, pelas regras do catálogo (as mesmas do diagnosticar.ps1)
         $Medida = @{ ram_gb = (Medir-RamGB); pasta = @{ onedrive = (Testar-OneDrive $Raiz); tamanho = $Raiz.Length }
                      windows = @{ caminhos_longos = (Testar-CaminhosLongos) } }
@@ -146,9 +163,10 @@ try {
             Rodar "tar.exe" @("-xf", $pkg, "-C", $tmp)
             Move-Item (Join-Path $tmp "tools") (Join-Path $RT "python312")
             Remove-Item $tmp -Recurse -Force
-            Rodar $PyBase @("-m", "ensurepip", "--upgrade")
+            & $PyBase -m ensurepip --upgrade | Out-Null  # a saída do ensurepip só confunde; o erro continua parando
+            if ($LASTEXITCODE) { throw "falhou ($LASTEXITCODE): ensurepip" }
         }
-        Rodar $PyBase @("-m", "pip", "install", "--quiet", "--no-warn-script-location", "--upgrade", "pip")
+        Rodar $PyBase @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--disable-pip-version-check", "--no-warn-script-location", "--upgrade", "pip")
 
         # ------------------------------------------------------------ 3. PyTorch da placa, um só no Python base
         Passo 3 "PyTorch para $Placa (o maior download: ~2,7 GB na NVIDIA, ~2 GB na AMD)"
@@ -168,13 +186,17 @@ try {
 
         # ------------------------------------------------------------ 4. ambientes do PANDORA
         Passo 4 "Ambientes do PANDORA (interface, placa e voz)"
+        Write-Host "  instalando o ambiente principal (interface e ferramentas)…"
         $null = Garantir-Venv $PyBase (Join-Path $Raiz ".venv")  # F05: sem pip é consertado ou recriado
         Rodar $PyMain @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "-r", (Join-Path $Raiz "requirements.txt"))
-        foreach ($v in @(@{py = $PyGpu; dir = "venv_gpu"; req = "requisitos_gpu.txt"}, @{py = $PyVoz; dir = "venv_omnivoice"; req = "requisitos_omnivoice.txt"})) {
+        foreach ($v in @(@{py = $PyGpu; dir = "venv_gpu"; req = "requisitos_gpu.txt"; msg = "instalando o ambiente da placa de vídeo (legenda, rostos e texto nas imagens)…"},
+                         @{py = $PyVoz; dir = "venv_omnivoice"; req = "requisitos_omnivoice.txt"; msg = "instalando o ambiente da voz (é o mais demorado: pode levar vários minutos e não está travado)…"})) {
+            Write-Host "  $($v.msg)"
             # --system-site-packages: os dois enxergam o PyTorch do Python base (economiza ~5 GB)
             $null = Garantir-Venv $PyBase (Join-Path $RT $v.dir) -Sistema
             Rodar $v.py @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "-r", (Join-Path $PSScriptRoot $v.req))
         }
+        Write-Host "  instalando o detector de rostos…"
         Rodar $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "facenet-pytorch==2.6.0")
         # detecção de cabeças na placa (DirectML: AMD e NVIDIA); pasta própria para não brigar com outro ONNX Runtime
         Rodar $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "--upgrade", "--target", (Join-Path $RT "ort_dml"), "onnxruntime-directml==1.24.4")
@@ -188,9 +210,13 @@ try {
         }
         $env:Path = "$Node;$env:Path"
         $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $RT "ms-playwright"
+        $env:npm_config_cache = Join-Path $Down "npm_cache"  # o cache do npm fica na pasta que o passo 9 apaga, não no perfil do Windows
         Push-Location (Join-Path $Raiz "motor_html")
-        try { Rodar (Join-Path $Node "npm.cmd") @("ci", "--no-audit", "--no-fund") } finally { Pop-Location }
-        Rodar (Join-Path $Node "npx.cmd") @("-y", "playwright@1.65.1", "install", "chromium-headless-shell")
+        try {
+            Rodar (Join-Path $Node "npm.cmd") @("ci", "--no-audit", "--no-fund")
+            # o playwright-core que o npm ci acabou de pôr já sabe baixar o navegador (mesma versão do package.json)
+            Rodar (Join-Path $Node "node.exe") @("node_modules\playwright-core\cli.js", "install", "chromium-headless-shell")
+        } finally { Pop-Location }
         # GSAP: os estilos de motion animam com ele (na gratuita, todos). Tem licença própria (licencas/GSAP.md) e por isso não vem no
         # repositório público: sai do pacote oficial do npm, na versão que os estilos usam; o npm confere a assinatura
         # do registro (integrity). A versão paga já traz os arquivos e pula este trecho.
@@ -221,8 +247,13 @@ try {
             catch { Write-Host "  ⚠ As vozes prontas não entraram ($($_.Exception.Message)). Depois, na tela Voz: Importar pacote .zip com pacotes\vozes-prontas.zip." -ForegroundColor Yellow }
             finally { Pop-Location }
         }
-        $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "PANDORA.lnk"))
+        if ($NomeAtalho -ne "PANDORA") {
+            $onde = if ($PastaAntiga) { $PastaAntiga } else { "pasta não informada" }
+            Write-Host "  ⚠ Já existe um atalho PANDORA que abre outra instalação ($onde). Ele ficou como estava. O atalho desta instalação se chama '$NomeAtalho'." -ForegroundColor Yellow
+        }
+        $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $Mesa "$NomeAtalho.lnk"))
         $atalho.TargetPath = Join-Path $Raiz "ABRIR_ESTUDIO.bat"
+        $atalho.Arguments = ""  # um atalho regravado por cima não pode manter os argumentos de outra instalação
         $atalho.WorkingDirectory = $Raiz
         $atalho.IconLocation = Join-Path $Raiz "pandora.ico"
         $atalho.Save()
@@ -239,7 +270,8 @@ try {
     }
     $t = "import torch,sys; ok=torch.cuda.is_available(); print('  PyTorch', torch.__version__, '·', torch.cuda.get_device_name(0) if ok else 'SEM PLACA'); sys.exit(0 if ok else 3)"
     Rodar $PyGpu @("-c", "import transformers, easyocr, facenet_pytorch, cv2; $t")
-    Rodar $PyVoz @("-c", "import omnivoice, fastapi, uvicorn, transformers; $t")
+    # o pydub, dentro do omnivoice, avisa que não acha o ffmpeg do PATH; ele só mexe em áudio na memória, então só essa frase é calada
+    Rodar $PyVoz @("-W", "ignore:Couldn't find ffmpeg or avconv:RuntimeWarning", "-c", "import omnivoice, fastapi, uvicorn, transformers; $t")
     $enc = if ($Placa -eq "nvidia") { "h264_nvenc" } else { "h264_amf" }
     $ff = (& $PyMain -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())").Trim()
     if (-not ((& $ff -hide_banner -encoders) -match $enc)) { throw "o FFmpeg não tem o codificador $enc" }
@@ -258,10 +290,14 @@ try {
 
     # ---------------------------------------------------------------- 9. limpeza
     Passo 9 "Limpando os arquivos baixados"
-    if (-not $SoConferir) { Remove-Item $Down -Recurse -Force -ErrorAction SilentlyContinue }
+    if (-not $SoConferir) {
+        Remove-Item $Down -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item (Join-Path $RT "modelos\xet") -Recurse -Force -ErrorAction SilentlyContinue  # cache de download do Hugging Face
+    }
     $gb = [math]::Round(((Get-ChildItem $Raiz -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1GB, 1)
     Write-Host ""
-    Write-Host "✓ PANDORA instalada ($gb GB). Abra pelo atalho 'PANDORA' na área de trabalho." -ForegroundColor Green
+    $abrir = if ($NomeAtalho) { "Abra pelo atalho '$NomeAtalho' na área de trabalho." } else { "Abra por ABRIR_ESTUDIO.bat, nesta pasta." }
+    Write-Host "✓ PANDORA instalada ($gb GB). $abrir" -ForegroundColor Green
     Write-Host "  Depois de abrir, veja a placa em Ajustes > Sistema e confira a sua IA em Cérebro (Validar todas)."
     Stop-Transcript | Out-Null
     exit 0

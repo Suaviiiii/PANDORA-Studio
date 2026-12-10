@@ -36,12 +36,12 @@ function Mostrar-Existente {
     $achou = $false
     foreach ($c in @(Get-Command python.exe, py.exe -All -ErrorAction SilentlyContinue)) {
         if ($c.Source -match "\\WindowsApps\\") { continue }  # atalho da Loja: abriria a Loja em vez de rodar
-        $v = (& $c.Source -c "import torch; print(torch.__version__)" 2>$null | Select-Object -First 1)
+        $v = (& $c.Source -c "import importlib.util as u, importlib.metadata as m; print(m.version('torch') if u.find_spec('torch') else '')" 2>$null | Select-Object -First 1)
         if ($LASTEXITCODE -eq 0 -and $v) {
             Write-Host "  · PyTorch $v já está no seu Python ($($c.Source))." -ForegroundColor Yellow
             $achou = $true
         }
-        $o = (& $c.Source -c "import omnivoice; print('ok')" 2>$null | Select-Object -First 1)
+        $o = (& $c.Source -c "import importlib.util as u; print('ok' if u.find_spec('omnivoice') else '')" 2>$null | Select-Object -First 1)
         if ($LASTEXITCODE -eq 0 -and $o) {
             Write-Host "  · OmniVoice já está no seu Python ($($c.Source))." -ForegroundColor Yellow
             $achou = $true

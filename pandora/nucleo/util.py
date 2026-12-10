@@ -899,7 +899,8 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
             if int(time.time() - t0) % 60 < 5:  # os programas de fora voltam a crescer: alivia de novo a cada minuto
                 aliviar_ram()
     if ram_curta(precisa):
-        log(f"  RAM perto do limite ao abrir {script}: outros programas estão ocupando a memória (feche o que puder)")
+        from .frase_ram import frase_ram
+        log(frase_ram(script))
 
 
 def _rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int = 6,

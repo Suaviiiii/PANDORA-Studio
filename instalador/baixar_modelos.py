@@ -20,6 +20,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 MODELOS = RAIZ / "runtime" / "modelos"
 os.environ["HF_HUB_CACHE"] = str(MODELOS / "hub")
+os.environ["HF_HOME"] = str(MODELOS)  # o cache de download (xet) cai aqui, não no perfil do Windows; o instalador apaga no fim
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 PESOS = ["*.json", "*.safetensors", "*.txt", "*.model", "*.jinja", "*.tiktoken"]  # sem cópias .bin/.msgpack/.h5 repetidas

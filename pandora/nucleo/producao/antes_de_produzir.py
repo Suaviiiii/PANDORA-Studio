@@ -53,8 +53,13 @@ def avisos(entrada: dict) -> list[str]:
         return out
     pasta = sem_musica(entrada)
     if pasta:
-        out.append(f"Sem música de fundo: o vídeo sai sem trilha (sem a pasta, o PANDORA ainda tenta baixar uma faixa livre "
-                   f"na hora). Ponha músicas em {pasta}\\<clima>, com o crédito de cada faixa no creditos.json.")
+        from .montagem import clima_da_busca
+        if clima_da_busca(entrada, pasta):  # a produção baixa a faixa (a fonte e a licença estão em musica_online.py)
+            out.append("Sem músicas na biblioteca ainda: na produção o PANDORA baixa uma faixa livre (Kevin MacLeod, licença CC BY 4.0) "
+                       "e põe o crédito em saida/creditos.txt. Precisa de internet; sem rede o vídeo sai só com a voz.")
+        else:
+            out.append(f"Sem música de fundo: o vídeo sai sem trilha. Ponha músicas em {pasta}\\<clima>, "
+                       "com o crédito de cada faixa no creditos.json.")
     if entrada.get("animado"):  # vídeo 100% animado: não busca vídeo nem gera imagem
         return out
     if (entrada.get("busca") or {}).get("origem") != "gerada":

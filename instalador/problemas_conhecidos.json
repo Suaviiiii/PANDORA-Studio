@@ -97,7 +97,7 @@
       "id": "disco_pouco_instalar",
       "gravidade": "bloqueia",
       "sintoma": "Pouco espaço no disco para instalar (menos de 25 GB livres).",
-      "causa": "A instalação baixa ~11 GB e ocupa ~25 GB, mais o espaço dos vídeos.",
+      "causa": "A instalação baixa ~10 GB e ocupa ~15 GB (pede 25 GB livres), mais o espaço dos vídeos.",
       "correcao": "Libere espaço nesse disco ou descompacte o PANDORA numa pasta de outro disco com mais espaço.",
       "acao_da_ia": "Mostre o espaço livre de cada disco (Get-PSDrive -PSProvider FileSystem). Não apague nada da pessoa.",
       "precisa_permissao": false,

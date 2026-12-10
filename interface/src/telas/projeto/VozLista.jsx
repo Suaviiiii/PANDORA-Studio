@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { motion } from "motion/react";
 import { Check, Pause, Play, Search } from "lucide-react";
+import { useState } from "react";
 import { hrefDe } from "../../rota.js";
 import { CASCATA, ITEM } from "./comum.js";
 import { amostraDe, inicial, ordenarVozes } from "./dadosVoz.js";
@@ -29,7 +30,9 @@ function LinhaVoz({ nome, meta, url, on, tocando, aoOuvir, ocupado, chave, aoUsa
 // biblioteca local de vozes com amostra (motores da placa e Fish Audio)
 export function ListaBiblioteca({ e, bib, busca, aoBusca, aoRecarregar, tocando, aoOuvir, ocupado, aoUsar }) {
   const vozes = bib ? bib.vozes : [], favs = bib ? bib.favs : [];
-  const { lista, escolhida, fora } = ordenarVozes(e, vozes, favs, busca);
+  const [todas, setTodas] = useState(false);
+  const { lista, total, escolhida, fora } = ordenarVozes(e, vozes, favs, busca, todas);
+  const verTodas = !busca.trim() && (todas || total > lista.length);
   return (
     <div className="voz-lista">
       <div className="busca">
@@ -51,6 +54,11 @@ export function ListaBiblioteca({ e, bib, busca, aoBusca, aoRecarregar, tocando,
             meta={`${favs.includes(v.id) ? "★ favorita · " : ""}${v.language || ""}${v.description ? " · " + String(v.description).slice(0, 60) : ""}`} />
         ))}
       </motion.ul>
+      {verTodas && (
+        <button type="button" className="bt bt-pequeno bt-fantasma" data-fn="voz_projeto_ver_todas" onClick={() => setTodas(!todas)}>
+          {todas ? "Ver menos" : `Ver todas as ${total} vozes`}
+        </button>
+      )}
       {!bib && <p className="voz-nota" role="status">carregando as vozes…</p>}
       {bib && !bib.erro && !lista.length && (
         <p className="voz-nota">{busca.trim() ? "Nenhuma voz com esse nome. Tente outra palavra." : "Nenhuma voz com amostra na biblioteca ainda. Clone uma voz nova logo abaixo."}</p>

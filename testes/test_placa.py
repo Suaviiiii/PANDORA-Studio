@@ -100,7 +100,7 @@ class TestDownloads(unittest.TestCase):
         import importlib.util
         spec = importlib.util.spec_from_file_location("baixar_modelos", util.PROGRAMA / "instalador" / "baixar_modelos.py")
         m = importlib.util.module_from_spec(spec)
-        with mock.patch.dict(os.environ):  # o módulo grava HF_HUB_CACHE ao carregar
+        with mock.patch.dict(os.environ):  # o módulo grava HF_HUB_CACHE e HF_HOME ao carregar
             spec.loader.exec_module(m)
         return m
 

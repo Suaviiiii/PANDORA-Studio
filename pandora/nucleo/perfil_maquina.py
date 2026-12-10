@@ -30,20 +30,33 @@ def piso_de_memoria(repo: str) -> int:
     return int(1.2 * 2**30) if pequeno else 3 * 2**30
 
 
+def _nome_do_processador() -> str | None:
+    """O nome do processador no registro do Windows; None se não der para ler."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0", 0,
+                            winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as k:
+            return str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip() or None
+    except (ImportError, OSError):
+        return None
+
+
 def medir() -> dict:
-    """RAM, núcleos, placa (fabricante, nome, VRAM total) e disco livre na pasta do programa."""
+    """RAM, processador (nome e núcleos), placa (fabricante, nome, VRAM total) e disco (livre e total) da pasta dos dados."""
     import psutil
     from . import util
     nomes = util._placas_windows()
     fab = util.escolher_placa(nomes)
     cand = [n for n in nomes if re.search("nvidia" if fab == "nvidia" else "amd|radeon", n, re.I)] if fab else []
     util.vram_livre_mb()  # lê o total pelo registro do driver (o Win32_VideoController para em 4 GB)
+    disco = shutil.disk_usage(RAIZ)
     return {"ram_gb": round(psutil.virtual_memory().total / 2**30, 1),
+            "processador_nome": _nome_do_processador(),
             "fisicos": psutil.cpu_count(logical=False), "logicos": psutil.cpu_count(),
             "placa_fabricante": fab, "placa_nome": next((n for n in cand if re.search(r"RX|RTX|GTX", n)), cand[0] if cand else None),
             "placas_windows": list(nomes),
             "vram_mb": round(util._VRAM_TOTAL[0]) if util._VRAM_TOTAL else None,
-            "disco_livre_gb": round(shutil.disk_usage(RAIZ).free / 2**30, 1)}
+            "disco_livre_gb": round(disco.free / 2**30, 1), "disco_total_gb": round(disco.total / 2**30, 1)}
 
 
 def recomendar(medida: dict) -> dict:

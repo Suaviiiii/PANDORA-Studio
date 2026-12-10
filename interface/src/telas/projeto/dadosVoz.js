@@ -40,7 +40,7 @@ export const carregarGoogle = () => api("/api/voz/google/vozes");
 export const CONTA = { elevenlabs: ["voz_eleven", "ElevenLabs"], google_tts: ["voz_google", "Google"] };
 
 // busca sem acento por nome, descrição, idioma e gênero; sem busca, a escolhida, as favoritas e o idioma do projeto vêm primeiro
-export function ordenarVozes(e, vozes, favs, busca) {
+export function ordenarVozes(e, vozes, favs, busca, todas) {
   const q = semAcento(busca), escolhida = e.voz === "edge" ? null : vozAtual(e);
   const lingua = /portugu/i.test(e.idioma || "Português") ? "pt" : semAcento(e.idioma).slice(0, 2);
   const daLingua = v => semAcento(v.language).startsWith(lingua) || (/portugu/.test(semAcento(v.description)) && lingua === "pt");
@@ -48,8 +48,9 @@ export function ordenarVozes(e, vozes, favs, busca) {
   const acha = v => { const t = semAcento(`${v.name} ${v.alias || ""} ${v.description || ""} ${v.language || ""}`); return palavras.every(w => t.includes(w)); };
   const ordem = q ? [...vozes.filter(v => acha(v) && daLingua(v)), ...vozes.filter(acha)]
     : [...vozes.filter(v => v.id === escolhida), ...vozes.filter(v => favs.includes(v.id)), ...vozes.filter(daLingua), ...vozes];
-  const lista = [...new Map(ordem.map(v => [v.id, v])).values()].slice(0, q ? 20 : 6);
-  return { lista, escolhida, fora: !!escolhida && !vozes.some(v => v.id === escolhida) };
+  const unicas = [...new Map(ordem.map(v => [v.id, v])).values()];
+  const lista = todas && !q ? unicas : unicas.slice(0, q ? 20 : 6);
+  return { lista, total: unicas.length, escolhida, fora: !!escolhida && !vozes.some(v => v.id === escolhida) };
 }
 
 // o que a tela mostra e deixa fazer, com o motivo quando não deixa

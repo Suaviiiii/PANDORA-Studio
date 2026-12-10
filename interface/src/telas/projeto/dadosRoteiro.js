@@ -9,7 +9,9 @@ export const blocosDe = texto => String(texto || "").split(/\n\s*\n/).map(x => x
 export const juntar = blocos => blocos.map(b => String(b || "").trim()).filter(Boolean).join("\n\n");
 
 // usa IA: a etapa roteiro entra na fila (mesma chamada de longo-escrever)
-export const escreverRoteiro = (id, refazer) => api(`/api/projetos/${U(id)}/etapa`, { ate: "roteiro", refazer: !!refazer });
+// 100% automático, na primeira escrita: o pedido segue até o vídeo; "Escrever de novo" para no roteiro
+export const escreverRoteiro = (id, refazer, automatico) =>
+  api(`/api/projetos/${U(id)}/etapa`, { ate: automatico && !refazer ? "miniatura" : "roteiro", refazer: !!refazer });
 // gravar o texto já aprova o roteiro (mesma rota de longo-rt-salvar e longo-aprovar)
 export const salvarRoteiro = (id, texto) => api(`/api/projetos/${U(id)}/roteiro`, { texto });
 

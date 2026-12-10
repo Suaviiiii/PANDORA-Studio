@@ -12,12 +12,22 @@ instala, ajusta os números do programa para a sua máquina e confere o resultad
 | Memória da placa | 4 GB | Menos de 4 GB: **não instala**. As imagens geradas vêm sempre de serviços de fora, em qualquer placa. Menos de 6 GB: a legenda passa para o modelo pequeno. De 6 a 7,5 GB: funciona; o programa só avisa para usar a legenda no modelo pequeno e preferir vídeos mais curtos. |
 | Programa da placa NVIDIA (driver) | 551.76 ou mais novo | A IA pede para **você** atualizar e espera. Ela não instala driver sozinha. |
 | Memória RAM | 16 GB (com 13 GB grava, mas no limite) | Menos de 13 GB: o vídeo não grava. A IA avisa e pergunta se você quer instalar mesmo assim. |
-| Disco livre | 25 GB para instalar, mais 10 GB para os vídeos | Menos de 25 GB: **a instalação para** até você liberar espaço. |
+| Disco livre | 25 GB livres para instalar (a instalação ocupa cerca de 15 GB), mais 10 GB para os vídeos | Menos de 25 GB: **a instalação para** até você liberar espaço. |
 | Windows | 10 ou 11, de 64 bits | Windows de 32 bits ou muito antigo: **não instala**. |
 | Onde fica a pasta | Fora do OneDrive, com caminho curto (ex.: `C:\PANDORA`) | A IA pede para mover a pasta antes de instalar. |
 
 Todo o trabalho pesado roda na **placa de vídeo**. O PANDORA nunca usa o processador como plano B: sem placa
 compatível ele para e avisa.
+
+> **PC abaixo ou no limite do mínimo? Você ainda pode tentar a voz pela API gratuita do Google.**
+> A narração pode vir do Google Text-to-Speech em vez do motor de voz da sua placa: **1 milhão de caracteres por mês
+> sem pagar** nas vozes mais naturais (Chirp 3 HD e Neural2) e **4 milhões** nas vozes padrão (WaveNet e Standard).
+> Você cria a chave (um código que liga o PANDORA à sua conta do Google) em
+> https://console.cloud.google.com/apis/credentials e cola em **Conexões > Vozes por API > Google
+> Text-to-Speech**; no vídeo, na etapa **Voz**, escolha **Google · API**. O Google pede uma conta do Google Cloud com o
+> faturamento ativado (cartão) e cobra sozinho o que passar da cota do mês. Fish Audio e ElevenLabs também conectam,
+> com a sua chave. A voz por API tira da placa **só a narração**: a legenda e a gravação do vídeo continuam nela, então
+> a tabela acima continua valendo para instalar.
 
 ### Três perfis de computador
 
@@ -41,12 +51,24 @@ PC** (Ajustes > Sistema) faz a mesma conta depois de instalado.
 
 ## 2. Como usar
 
+O que o computador precisa ter, e o que o instalador baixa sozinho, está em `DEPENDENCIAS.md`.
+
+**Ainda não baixou nada?** Use um assistente de IA que tenha acesso ao seu computador (por exemplo, o Claude Code) e
+cole este pedido. Ele cria a pasta própria, baixa o PANDORA nela e instala:
+
+> Crie uma pasta nova e vazia para o PANDORA (me diga qual disco você escolheu e espere o meu "sim"). Baixe nela o
+> repositório https://github.com/Suaviiiii/PANDORA-Studio, leia de lá o `INSTALAR-COM-IA.md` e o `DEPENDENCIAS.md` e instale o PANDORA seguindo a parte
+> "Para a IA". Antes de instalar, meça o meu PC e me diga em português simples se ele dá conta.
+
+**Já baixou o PANDORA?**
+
 1. Descompacte ou baixe o PANDORA numa pasta fora do OneDrive.
 2. Abra o seu assistente de IA **nessa pasta**. No Claude Code: abra o programa, escolha a pasta do PANDORA e comece
    uma conversa.
 3. Copie um dos pedidos abaixo e cole na conversa.
-4. Responda "sim" ou "não" quando a IA perguntar. Ela pergunta antes de baixar, antes de mudar qualquer coisa e
-   sempre que o seu computador ficar abaixo do mínimo.
+
+Nos dois caminhos, responda "sim" ou "não" quando a IA perguntar. Ela pergunta antes de baixar, antes de mudar qualquer
+coisa e sempre que o seu computador ficar abaixo do mínimo.
 
 ### Pedidos prontos (copie e cole)
 
@@ -71,7 +93,7 @@ PC** (Ajustes > Sistema) faz a mesma conta depois de instalado.
 |---|---|---|
 | 1. Medir | Lê a placa, a memória, o disco e o Windows. Não muda nada. | Menos de 1 minuto |
 | 2. Avisar | Compara com o mínimo da tabela acima e conta o que achou. Se algo bloqueia, para aqui. | Na hora |
-| 3. Instalar | Baixa cerca de 11 GB das fontes oficiais e monta o programa. | De 20 minutos a 1 hora |
+| 3. Instalar | Baixa cerca de 10 GB das fontes oficiais e monta o programa. | De 10 minutos a 1 hora, conforme a internet |
 | 4. Ajustar | Calcula os limites certos para a sua máquina (quanta memória usar, qual modelo de legenda) e grava só o que muda. | Menos de 1 minuto |
 | 5. Conferir | Testa a placa, a voz e a gravação do vídeo. Só diz que deu certo depois de ver o resultado. | 1 a 2 minutos |
 
@@ -94,8 +116,9 @@ arquivo), no PowerShell.
 
 Leia, antes de qualquer comando:
 
-1. `instalador/GUIA-DA-IA.md`: a medida da máquina e o ajuste dos limites para ela.
-2. `instalador/problemas_conhecidos.json`: os únicos consertos permitidos.
+1. `DEPENDENCIAS.md`: o que o computador precisa ter, o que o instalador baixa e como conferir cada item só lendo.
+2. `instalador/GUIA-DA-IA.md`: a medida da máquina e o ajuste dos limites para ela.
+3. `instalador/problemas_conhecidos.json`: os únicos consertos permitidos.
 
 Regras que não mudam:
 
@@ -117,6 +140,28 @@ Regras que não mudam:
 10. O instalador demora mais de 2 minutos: rode em segundo plano, acompanhe pelo `runtime\instalar.log` (são 9
     passos) e nunca rode dois ao mesmo tempo. Não rode o `.bat` (ele espera uma tecla no fim).
 
+**Passo 0 — Criar a pasta própria do PANDORA.** Só quando a pasta onde você está **não tem** `INSTALAR_PANDORA.bat`
+(a pessoa ainda não baixou o PANDORA). Se tiver, pule para o Passo 1. Antes de a pasta existir não há registro (regra 5):
+conte à pessoa, em palavras, o que vai fazer.
+
+1. Leia o `DEPENDENCIAS.md` e confira o que ele pede, só lendo.
+2. Liste os discos e o espaço livre (só leitura):
+   `Get-PSDrive -PSProvider FileSystem | Select-Object Name, @{n='LivreGB';e={[math]::Round($_.Free / 1GB, 1)}}`
+3. Proponha `<disco>:\PANDORA` no disco com mais espaço livre, desde que tenha **35 GB livres ou mais** (25 para
+   instalar e 10 para os vídeos); se só existir o disco `C:`, proponha `C:\PANDORA`. Nenhum disco com 35 GB: não
+   crie nada, diga quanto falta e o que liberar. A pasta tem de ser **nova e vazia** (se já existir com arquivos,
+   proponha outro nome; não apague nada), de **caminho curto**, **fora do OneDrive**, de Arquivos de Programas, da Área
+   de Trabalho e de Downloads. Nome simples, sem acento nem espaço: é recomendação, o instalador não exige.
+4. Mostre à pessoa o caminho escolhido e o endereço de onde vai baixar (`https://github.com/Suaviiiii/PANDORA-Studio`), e **espere o "sim"**.
+5. Com o "sim", crie a pasta e baixe o PANDORA nela. Se o Git já estiver instalado (`Get-Command git`), use
+   `git clone https://github.com/Suaviiiii/PANDORA-Studio.git <pasta>` (a pasta ganha a atualização de um clique). Se não, baixe o ZIP
+   (`curl.exe -L -o PANDORA.zip https://github.com/Suaviiiii/PANDORA-Studio/archive/HEAD.zip`, dentro da pasta nova) e abra com `tar -xf PANDORA.zip`: o ZIP
+   traz uma pasta por dentro, então **mova o conteúdo dela para a pasta nova** e apague só o ZIP e a pasta vazia que
+   sobrou. Não instale o Git sem o "sim" da pessoa (regra 3). Confira que `INSTALAR_PANDORA.bat` está direto na pasta
+   nova.
+6. **Nunca mova a pasta depois de instalada:** os ambientes guardam o caminho e deixam de abrir. Entre na pasta e siga
+   os passos 1 a 6.
+
 Os seis passos (o `instalador/GUIA-DA-IA.md` cita estes números):
 
 **Passo 1 — Medir.** `powershell -NoProfile -ExecutionPolicy Bypass -File instalador\diagnosticar.ps1` (só lê, menos
@@ -128,7 +173,7 @@ poucas linhas: placa, memória da placa, memória RAM, disco livre e os problema
 enquanto não resolver. `aviso`: só conte. Depois de cada conserto, rode o Passo 1 de novo.
 
 **Passo 3 — Escolher o caminho** pelo `caminho` do JSON: `parar` (vá para o Passo 6), `instalar` (avise antes: baixa
-uns 11 GB, leva de 20 min a 1 h, usa o processador só para baixar e instalar pacotes) ou `conferir` (já instalado:
+uns 10 GB, leva de 10 min a 1 h conforme a internet, usa o processador só para baixar e instalar pacotes) ou `conferir` (já instalado:
 use `-SoConferir`, que não baixa nada).
 
 **Passo 4 — Instalar**, em segundo plano, com a placa que o diagnóstico indicou (o `caminho.comando` já vem pronto):
@@ -144,13 +189,29 @@ Quando o computador não bate o mínimo:
 
 | O diagnóstico diz | O que você faz |
 |---|---|
-| `bloqueia` (sem placa compatível, placa com menos de 4 GB, disco com menos de 25 GB, Windows de 32 bits) | Não instale. Explique o motivo em uma ou duas frases e diga o que a pessoa precisa trocar ou liberar. |
+| `bloqueia` (sem placa compatível, placa com menos de 4 GB, disco com menos de 25 GB, Windows de 32 bits) | Não instale. Explique o motivo em uma ou duas frases e diga o que a pessoa precisa trocar ou liberar. A voz por API não destrava estes casos (a legenda e a gravação do vídeo continuam na placa): não a ofereça como saída. |
+| Placa de 4 a 8 GB, memória RAM de 13 a 16 GB, placa AMD RX 7000 ou 9000 que não é a RX 7600, ou a voz local não liga na conferência | Além do que as linhas abaixo mandam, conte a alternativa da **voz por API** (quadro logo depois desta tabela). É a pessoa que decide, cria a chave e cola. |
 | `aviso` de placa fora do mínimo | Explique o risco e só continue com o "sim" da pessoa. |
-| Memória RAM abaixo de 13 GB (`limite_ram_pct = None`) | Diga que o vídeo não vai gravar nesta máquina e que o recomendado é 16 GB. Não existe ajuste que resolva e não proponha rodar no processador. |
+| Memória RAM abaixo de 13 GB (`limite_ram_pct = None`) | Diga que o vídeo não vai gravar nesta máquina e que o recomendado é 16 GB. Não existe ajuste que resolva, a voz por API também não resolve, e não proponha rodar no processador. |
 | Memória RAM de 13 a 16 GB | Avise para fechar o navegador e outros programas enquanto o vídeo grava. Para a memória RAM a recomendação não grava nada (veja a tabela de adaptação, logo abaixo). |
 | Placa com menos de 6 GB | Aplique a recomendação (ela grava o modelo de legenda pequeno) e avise que vídeos longos demoram mais. |
 | Placa de 6 a 7,5 GB | A recomendação não grava nada, só avisa: conte o aviso (usar a legenda no modelo pequeno e preferir vídeos mais curtos). |
 | `atrapalha` (pasta no OneDrive, caminho comprido, variável de ambiente no lugar errado) | Faça o que o catálogo manda em `acao_da_ia`, pedindo o "sim" quando `precisa_permissao` for verdadeiro. |
+
+**Voz por API: a alternativa para o PC no limite.** O PANDORA também narra pelo Google Text-to-Speech, pela Fish
+Audio ou pela ElevenLabs, com a chave da pessoa. Conte isso nos casos da tabela acima, com estas informações:
+
+- **Google:** 1 milhão de caracteres por mês sem pagar nas vozes Chirp 3 HD e Neural2, 4 milhões nas WaveNet e
+  Standard (tabela oficial lida em 09/12/2026; mande a pessoa conferir em
+  https://cloud.google.com/text-to-speech/pricing). Um roteiro de 10 minutos tem cerca de 9 mil caracteres. Exige conta
+  do Google Cloud com o faturamento ativado (cartão); o que passar da cota é cobrado na conta dela.
+- **Onde:** depois de instalado, **Conexões > Vozes por API > Google Text-to-Speech** (a janela traz os botões para
+  ativar o faturamento, ativar a API e criar a chave, e o Salvar; o Testar fica no cartão, depois de salvar). No vídeo: etapa **Voz > Quem narra > Google ·
+  API**.
+- **O que muda:** só a narração sai da placa. A legenda, as imagens e a gravação do vídeo continuam nela, e o
+  instalador baixa tudo do mesmo jeito (o motor de voz local fica instalado, sem uso).
+- **Você, IA, não cria a conta, não ativa o faturamento, não cola nem lê a chave** (regras 3 e 4). Explique o caminho e
+  deixe a pessoa fazer.
 
 **Como adaptar o PANDORA a este computador (vale para qualquer IA).** O ajuste é pequeno de propósito. Tudo o que
 existe está nesta tabela; os comandos estão em `instalador/GUIA-DA-IA.md`.
@@ -166,7 +227,7 @@ existe está nesta tabela; os comandos estão em `instalador/GUIA-DA-IA.md`.
 | Placa NVIDIA | O instalador mede o codificador de vídeo sozinho (`gpu otimizar`) | Nada: confira no Passo 5. |
 
 O que **não existe**, então não proponha: rodar qualquer etapa no processador; trocar o motor de voz, de legenda ou de
-vídeo por outro programa; baixar modelo que o instalador não baixa; mexer em `nucleos_cpu`, `limite_cpu_pct` ou
+vídeo por outro programa (a voz por API do quadro acima existe: essa você pode contar); baixar modelo que o instalador não baixa; mexer em `nucleos_cpu`, `limite_cpu_pct` ou
 `max_paralelo_midia`; prometer tempo por vídeo. Se a pessoa pedir algo assim, explique que o PANDORA não tem esse
 ajuste e deixe anotado no diagnóstico. No fim, conte em poucas linhas: em qual dos três perfis o computador caiu, o
 que foi gravado (antes e depois) e o que ela precisa fazer (fechar programas, preferir vídeos curtos).
@@ -179,6 +240,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File instalador\diagnosticar.ps1 
 ```
 
 Sai um `.zip` na área de trabalho (relatório e registros, sem chaves nem senhas). Mostre o caminho: é ele que a
-pessoa usa para pedir ajuda. Instalou? Diga para abrir pelo atalho **PANDORA** na área de trabalho: depois de abrir,
+pessoa usa para pedir ajuda. Instalou? Diga para abrir pelo atalho **PANDORA** na área de trabalho (se já existia um atalho PANDORA de outra
+instalação, o desta leva o nome da pasta entre parênteses, como **PANDORA (PANDORA-Studio)**: o instalador diz o nome no fim). Depois de abrir,
 a pessoa vê a placa em Ajustes > Sistema e confere a IA em Cérebro (botão Validar todas); os vídeos ficam na pasta
 `projetos` do PANDORA.

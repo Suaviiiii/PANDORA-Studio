@@ -82,7 +82,12 @@
     "aj_suporte": "em_breve",
     "gratuita_auditoria_separacao": "feito",
     "instalar_com_ia": "feito",
-    "instalar_confere_pc": "feito"
+    "instalar_confere_pc": "feito",
+    "si_processador_e_disco": "feito",
+    "instalar_dependencias_md": "feito",
+    "instalar_ia_cria_pasta": "feito",
+    "abrir_em_outra_porta": "feito",
+    "voz_api_para_pc_no_limite": "feito"
    }
   },
   "aprendeu": {
@@ -1053,7 +1058,8 @@
     "nv_voz_persona_sotaque": "feito",
     "nv_voz_enviar_audio": "feito",
     "vz_voz_escolhida": "feito",
-    "vz_clonar": "ponte"
+    "vz_clonar": "ponte",
+    "voz_projeto_ver_todas": "feito"
    }
   },
   "projetos": {

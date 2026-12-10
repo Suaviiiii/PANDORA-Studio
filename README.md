@@ -654,8 +654,8 @@ O PANDORA **não foi testado numa grande variedade de computadores**. Por isso e
 | Sistema | Windows 10 ou 11, 64 bits |
 | Placa de vídeo | NVIDIA GTX 1050 Ti com 4 GB ou melhor (driver 551.76 ou mais novo) ou AMD Radeon RX 7000/9000 |
 | Memória | no mínimo 4 GB na placa de vídeo (VRAM) e 16 GB de RAM; veja os três perfis, logo abaixo |
-| Disco livre | 25 GB para instalar e mais 10 GB para os vídeos (de preferência num SSD) |
-| Internet | para baixar cerca de 11 GB na instalação |
+| Disco livre | 25 GB livres para instalar (a instalação ocupa cerca de 15 GB) e mais 10 GB para os vídeos (de preferência num SSD) |
+| Internet | para baixar cerca de 10 GB na instalação |
 | Pasta | fora do OneDrive, com caminho curto (ex.: `C:\PANDORA`) |
 | IA de texto | um assistente de IA no PC, com a sua conta (ex.: Claude Code ou Codex): escreve roteiro e direção |
 
@@ -674,13 +674,24 @@ Placa de 6 GB fica entre o mínimo e o recomendado: funciona sem ajuste; o progr
 
 O ajuste não acontece sozinho na instalação. **Com a sua IA:** o `INSTALAR-COM-IA.md` ensina qualquer assistente (Claude Code, Codex ou outro) a medir o computador, dizer em qual perfil ele cai e ajustar o PANDORA para ele, mexendo só no que o programa permite. **Sem IA:** depois de instalar, use o botão **Pegar leve neste PC**, em Ajustes > Sistema.
 
+> [!IMPORTANT]
+> **Seu PC está abaixo ou no limite do mínimo? Você ainda pode tentar a voz pela API gratuita do Google.**
+>
+> A narração é feita por um motor de voz que roda na sua placa de vídeo. Se a sua placa não roda esse motor, ou roda apertada, a voz pode vir do **Google Text-to-Speech**, um serviço do Google na internet. Você cria a sua chave (um código que liga o PANDORA à sua conta do Google) e tem **1 milhão de caracteres por mês sem pagar** nas vozes mais naturais (Chirp 3 HD e Neural2), ou **4 milhões** nas vozes padrão (WaveNet e Standard). Um roteiro de 10 minutos tem cerca de 9 mil caracteres. O Google pede o faturamento ativado (um cartão cadastrado na conta do Google Cloud) e cobra sozinho o que passar da cota do mês: confira a [tabela de preços](https://cloud.google.com/text-to-speech/pricing).
+>
+> 1. **No Google Cloud:** [ative o faturamento](https://console.cloud.google.com/billing), [ative o serviço Text-to-Speech](https://console.cloud.google.com/apis/library/texttospeech.googleapis.com) e [crie a chave de API](https://console.cloud.google.com/apis/credentials).
+> 2. **No PANDORA:** abra **Conexões**, vá em **Vozes por API**, abra **Google Text-to-Speech**, cole a chave e salve. Depois clique em **Testar**, no mesmo cartão.
+> 3. **No vídeo:** na etapa **Voz**, em **Quem narra**, escolha **Google · API** e a voz.
+>
+> **O que ela não resolve:** a voz por API tira da placa **só a narração**; a legenda e a gravação do vídeo continuam nela. Por isso o PANDORA ainda precisa de uma placa NVIDIA ou AMD da tabela acima: sem placa compatível, com menos de 13 GB de memória RAM ou com pouco disco, o instalador para. Fish Audio e ElevenLabs conectam do mesmo jeito, com a sua chave.
+
 ## Como instalar e abrir, em 3 passos
 
-1. **Baixe.** Pegue o repositório (**Code > Download ZIP**, ou `git clone https://github.com/Suaviiiii/PANDORA-Studio.git`) e descompacte numa pasta fora do OneDrive.
-2. **Instale. Com a sua IA (recomendado):** abra o assistente de IA nessa pasta e cole o pedido pronto de [`INSTALAR-COM-IA.md`](INSTALAR-COM-IA.md). **Sem IA:** clique duas vezes em `INSTALAR_PANDORA.bat` e espere (20 min a 1 h). Caiu a internet ou deu erro? Rode de novo: ele continua de onde parou.
-3. **Abra.** Use o atalho **PANDORA** na área de trabalho (ou `ABRIR_ESTUDIO.bat`, http://127.0.0.1:4330). Depois de abrir, veja a placa de vídeo em Ajustes > Sistema e confira a sua IA em Cérebro (botão Validar todas). Os vídeos ficam na pasta `projetos`, dentro da pasta do PANDORA.
+1. **Baixe.** Pegue o repositório (**Code > Download ZIP**, ou `git clone https://github.com/Suaviiiii/PANDORA-Studio.git`) e descompacte numa pasta fora do OneDrive. Quem preferir pode pedir a uma IA que crie a pasta e instale, com o pedido pronto de [`INSTALAR-COM-IA.md`](INSTALAR-COM-IA.md); o que o computador precisa ter está em [`DEPENDENCIAS.md`](DEPENDENCIAS.md).
+2. **Instale. Com a sua IA (recomendado):** abra o assistente de IA nessa pasta e cole o pedido pronto de [`INSTALAR-COM-IA.md`](INSTALAR-COM-IA.md). **Sem IA:** clique duas vezes em `INSTALAR_PANDORA.bat` e espere (de 10 minutos a 1 hora, conforme a sua internet). Caiu a internet ou deu erro? Rode de novo: ele continua de onde parou.
+3. **Abra.** Use o atalho **PANDORA** na área de trabalho (ou `ABRIR_ESTUDIO.bat`; o endereço aparece na tela, normalmente http://127.0.0.1:4330). Depois de abrir, veja a placa de vídeo em Ajustes > Sistema e confira a sua IA em Cérebro (botão Validar todas). Os vídeos ficam na pasta `projetos`, dentro da pasta do PANDORA.
 
-O repositório traz o código, os estilos de motion e as vozes prontas. Os programas e modelos que fazem o trabalho pesado o instalador baixa, uma vez, das fontes oficiais, para dentro da pasta do PANDORA (nada no sistema):
+O repositório traz o código, os estilos de motion e as vozes prontas. Os programas e modelos que fazem o trabalho pesado o instalador baixa, uma vez, das fontes oficiais, para dentro da pasta do PANDORA (tudo fica dentro dela; só o atalho PANDORA, na área de trabalho, fica fora):
 
 | O quê | Para quê |
 |---|---|

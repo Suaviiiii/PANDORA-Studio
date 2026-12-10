@@ -48,6 +48,16 @@ CLIMA_DO_ESTILO = {"documentario": "ambiente", "dark_cinematic": "suspense", "te
                    "misterio_historico": "misteriosa", "curiosidades": "energia", "storyboard_2d": "alegre", "cosmos": "epica"}
 
 
+def clima_da_busca(entrada: dict, c: Path) -> str:
+    """O clima da faixa que a produção usa ou baixa para a pasta c; vazio se não há clima (o aviso antes de produzir usa a mesma regra)."""
+    mc = entrada.get("musica_cfg") or {}
+    clima = mc.get("clima") if mc.get("clima") in CLIMAS else ""
+    auto = CLIMA_DO_ESTILO.get(entrada.get("estilo"), CLIMA_PADRAO) if not clima else ""  # só vale se a pasta já tem esse clima
+    if auto and ((c / auto).is_dir() or (auto == CLIMA_PADRAO and c == BIBLIOTECA / "musica")):  # sem a pasta, baixa uma faixa
+        clima = auto
+    return clima
+
+
 def _escolher_musica(p, online: bool = True) -> Path | None:
     mc = p.entrada.get("musica_cfg") or {}
     if mc.get("ligada") is False:
@@ -55,10 +65,7 @@ def _escolher_musica(p, online: bool = True) -> Path | None:
     c = Path(p.entrada.get("musica") or pasta_musicas())
     if c.is_file():
         return c
-    clima = mc.get("clima") if mc.get("clima") in CLIMAS else ""
-    auto = CLIMA_DO_ESTILO.get(p.entrada.get("estilo"), CLIMA_PADRAO) if not clima else ""  # só vale se a pasta já tem esse clima
-    if auto and ((c / auto).is_dir() or (auto == CLIMA_PADRAO and c == BIBLIOTECA / "musica")):  # sem a pasta, baixa uma faixa
-        clima = auto
+    clima = clima_da_busca(p.entrada, c)
     if clima and online:  # B: faixa nova da internet se o clima está curto ou o usuário pediu; sem rede, segue com a biblioteca
         pasta_c = c / clima
         curto = sum(f.suffix.lower() in EXT_MUSICA for f in pasta_c.glob("*")) < 3 if pasta_c.is_dir() else True

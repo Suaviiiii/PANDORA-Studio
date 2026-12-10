@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Interface local do PANDORA: servidor HTTP mínimo (só biblioteca padrão) + uma página.
 
-Abre em http://127.0.0.1:4330. Cada produção roda como subprocesso
+Abre em http://127.0.0.1:4330 (ou na porta livre seguinte, até a 4339). Cada produção roda como subprocesso
 (`python -m pandora retomar <projeto>`), com log em <projeto>/execucao.log,
 então a interface pode fechar e reabrir sem interromper o trabalho.
 """
@@ -1703,7 +1703,7 @@ _ROTAS_GET = [
     ("api/musicas", lambda h, p, u: h._json(_musicas())),
     ("api/musica", _get_musica),
     ("api/config", lambda h, p, u: h._json(_config_publica())),
-    ("api/versao", lambda h, p, u: h._json({"inicio": INICIO})),
+    ("api/versao", lambda h, p, u: h._json({"inicio": INICIO, "programa": str(PROGRAMA)})),
     ("api/personagens", _get_personagens),
     ("api/motion/estilos", lambda h, p, u: h._json(motion_estilos.catalogo())),
     ("api/motion/poster/*", _get_motion_poster),
@@ -2074,10 +2074,22 @@ def _fechar_vencidos_sempre() -> None:
 
 def main(abrir: bool = True) -> None:
     import socket
+    global PORTA
+    from . import porta as _porta
     PASTA_PROJETOS.mkdir(exist_ok=True)
+    base = PORTA
+
+    def livre(p):
+        with socket.socket() as s:
+            s.settimeout(0.3)  # porta fechada leva 2 s para recusar no Windows; quem escuta responde na hora
+            return s.connect_ex(("127.0.0.1", p)) != 0
+    PORTA, estado = _porta.escolher(base, livre, lambda p: _porta.e_minha(p, PROGRAMA))  # PORTA vale antes de qualquer chamada abaixo
+    if estado is None:
+        raise SystemExit(f"PANDORA: as portas {base} a {base + _porta.TENTATIVAS - 1} estão ocupadas; feche um dos programas e tente de novo.")
     url = f"http://127.0.0.1:{PORTA}/"
-    with socket.socket() as s:
-        ligado = s.connect_ex(("127.0.0.1", PORTA)) == 0
+    if PORTA != base:
+        print(f"A porta {base} já está com outra instalação do PANDORA (ou outro programa). Abrindo esta em {url} e deixando a outra como está.", flush=True)
+    ligado = estado == "minha"
     if ligado and _servidor_antigo():  # código atualizado depois que o servidor ligou: troca (ABRIR_ESTUDIO.bat e atalho da Beta)
         ligado = not _desligar_servidor()
     if ligado:  # o PANDORA já está rodando: só abre a janela

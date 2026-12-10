@@ -89,7 +89,7 @@ export default function Roteiro({ params, fila, config, ir }) {
   async function escrever(refazer) {
     setOcupado(refazer ? "refazer" : "escrever");
     try {
-      await escreverRoteiro(id, refazer);
+      await escreverRoteiro(id, refazer, p.automatico);
       avisar("A Pandora começou a escrever.");
       if (fila && fila.recarregar) fila.recarregar();
       await recarregar();

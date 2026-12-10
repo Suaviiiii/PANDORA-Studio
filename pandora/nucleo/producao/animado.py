@@ -163,6 +163,10 @@ YOUR TASK: write ONE scene file, scenes/{arq}.js, that pictures part {n} of {tot
 HARD RULES (the studio checks the file after you finish and sends back what fails)
 - say = the first 2-4 words of the clause, copied exactly from the sentences above, in order. If the same words were
   already spoken earlier in the video, use t0 (seconds) instead of say. Never invent words that are not in the narration.
+  t0 only with a time you READ in audio/timeline.json (the word's start); never estimate or round a time. Without a
+  time read there, use say, also for a second picture inside the same clause (say = the words where it starts).
+- S.info('diagram'): x, y and s are PIXELS of the 1920x1080 frame (s from 150 to 400, never 1 to 3). A diagram draws
+  outlines only and has NO text: the caption goes in another piece (S.pill / S.label), or choose another graphic.
 - Never write times by hand for actions: use S.at('word') (the time that word is spoken) and S.t0; a gesture lands 2-5
   frames before its word (S.at('word') - 3 / 24), a face changes ON the word.
 - Every shot is a dressed place (S.place(...) plus props) or a full-frame graphic (S.info / S.hand): never an empty
@@ -218,6 +222,8 @@ def pedido_olhar(arq: str, vistos: list[tuple[dict, float, str]], cap: list[dict
             "- a picture that does not show what the narration says at that moment.\n"
             "The black bars at the top and bottom are the style's letterbox: they are correct. Do not restyle or rewrite a "
             "shot that reads well; if every frame is fine, change nothing. Do not touch other files.\n"
+            "The studio does NOT draw the frames again after your fix and you cannot draw them: fix with care, and do not "
+            "list as a pendencia that you could not look at the frames again.\n"
             "Answer with the JSON: resumo = what you changed (or 'nothing'); planos = how many shots the file has; pendencias "
             f"= what is still visibly wrong and you could not fix, one short line each, written in {idioma}.")
 

@@ -149,6 +149,7 @@ def _abrir_servico() -> None:
     env["HIP_VISIBLE_DEVICES" if placa() == "amd" else "CUDA_VISIBLE_DEVICES"] = "0"  # B14: a variável da placa que existe
     env.update(PYTHONIOENCODING="utf-8",
                HF_HOME=str(MODELOS_HUB.parent), HF_HUB_CACHE=str(MODELOS_HUB))  # modelos dentro do PANDORA
+    env["HF_HUB_OFFLINE"] = "1"  # o motor pede o modelo pelo nome: sem isso ele baixa 3 GB de novo se o site tiver versão mais nova
     registro = RAIZ / "cache" / "logs" / "omnivoice_motor.log"
     registro.parent.mkdir(parents=True, exist_ok=True)
     with open(registro, "ab") as saida:  # sem console: a saída vai para o registro (sem isso o serviço trava ao subir)

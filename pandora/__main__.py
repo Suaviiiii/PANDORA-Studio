@@ -211,7 +211,7 @@ def main(argv=None) -> int:
     idi.add_argument("projeto")
     idi.add_argument("--idiomas", help="en, es ou os dois separados por vírgula (sem isso: os idiomas marcados no projeto)")
 
-    w = sub.add_parser("web", help="abre a interface no navegador (http://127.0.0.1:4330)")
+    w = sub.add_parser("web", help="abre a interface no navegador (normalmente http://127.0.0.1:4330; o endereço certo aparece na tela)")
     w.add_argument("--sem-navegador", action="store_true", help="só liga o servidor")
     gp = sub.add_parser("gpu", help="confere a placa e ajusta o PANDORA para ela (guias/otimizar-gpu.md)")
     gp.add_argument("acao", choices=["verificar", "otimizar"], nargs="?", default="verificar")
