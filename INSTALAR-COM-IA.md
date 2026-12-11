@@ -97,7 +97,7 @@ coisa e sempre que o seu computador ficar abaixo do mínimo.
 | 3. Instalar | Baixa cerca de 10 GB das fontes oficiais e monta o programa. | De 10 minutos a 1 hora, conforme a internet |
 | 4. Ajustar | Calcula os limites certos para a sua máquina (quanta memória usar, qual modelo de legenda) e grava só o que muda. | Menos de 1 minuto |
 | 5. Conferir | Testa a placa, a voz e a gravação do vídeo. Só diz que deu certo depois de ver o resultado. | 1 a 2 minutos |
-| 6. IA de texto | Se não houver Claude nem Codex no PC, avisa e deixa a escolha com você, que só precisa de UMA IA (grátis: usa a sua assinatura). Claude: pelo instalador oficial, `irm https://claude.ai/install.ps1 \| iex`, numa janela do PowerShell que você vê. GPT (Codex): copie o comando que a tela Início mostra, `& "<pasta do PANDORA>\runtime\node\npm.cmd" install -g @openai/codex` (usa o npm do próprio PANDORA, sem instalar Node). Depois, clique em Entrar na minha conta. A IA nunca digita a sua senha. | 2 a 5 minutos |
+| 6. IA de texto | Se não houver Claude nem Codex no PC, avisa e deixa a escolha com você, que só precisa de UMA IA (grátis: usa a sua assinatura). Claude: pelo instalador oficial, `irm https://claude.ai/install.ps1 \| iex`, numa janela do PowerShell que você vê. GPT (Codex): copie o comando que a tela Início mostra, `& "<pasta do PANDORA>\runtime\node\npm.cmd" install -g --prefix "$env:APPDATA\npm" @openai/codex` (usa o npm do próprio PANDORA, sem instalar Node). Depois, clique em Entrar na minha conta. A IA nunca digita a sua senha. | 2 a 5 minutos |
 
 ## 4. O que a IA nunca faz
 

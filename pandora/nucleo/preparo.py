@@ -81,8 +81,11 @@ def _item_ia(ias: list[dict]) -> dict:
                 "msg": "Sua IA de texto está respondendo. Você só precisa de UMA."}
     instaladas = [i for i in ias if i["instalada"]]
     if not instaladas:
-        return {**base, "estado": "falta", "passo": "instalar",
-                "msg": "Nenhuma IA de texto instalada neste computador. Você só precisa de UMA, grátis: usa a sua assinatura, o PANDORA não cobra."}
+        from . import llm
+        app = ("Achei só o app Claude (o de conversar): o PANDORA usa o Claude Code, outro programa da mesma conta. Clique em "
+               "Resolver e depois em Instalar o Claude. ") if llm._claude_do_app() else ""
+        return {**base, "estado": "falta", "passo": "instalar", "dica": app.strip(),
+                "msg": app + "Nenhuma IA de texto instalada neste computador. Você só precisa de UMA, grátis: usa a sua assinatura, o PANDORA não cobra."}
     if any(i["estado"] == "nunca" for i in instaladas):
         return {**base, "estado": "falta", "passo": "testar",
                 "msg": "Já existe uma IA de texto aqui, mas ela ainda não foi testada. O teste gasta um pouquinho da cota dela."}
@@ -109,11 +112,12 @@ def checar() -> dict:
 
 
 def comando_codex() -> str:
-    """O npm que o PANDORA já traz (runtime\\node), sem instalar Node. Ele grava em %APPDATA%\\npm, onde llm._codex_exe procura."""
+    """O npm que o PANDORA já traz (runtime\\node), sem instalar Node. O Node do instalador (zip oficial) não tem o npmrc que
+    aponta o -g para %APPDATA%\\npm: sem o --prefix o Codex ia para dentro de runtime\\node (relato do Discord, 11/12)."""
     for base in (DADOS, PROGRAMA):
         npm = base / "runtime" / "node" / "npm.cmd"
         if npm.exists():
-            return f'& "{npm}" install -g @openai/codex'
+            return f'& "{npm}" install -g --prefix "$env:APPDATA\\npm" @openai/codex'
     return "npm install -g @openai/codex"
 
 

@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import cadeia_validada, roteiro_modelo
 from .config import cfg
-from .util import RAIZ, exe_valido, log, rodar_com_prazo
+from .util import PROGRAMA, RAIZ, exe_valido, log, rodar_com_prazo
 
 
 class ErroLLM(RuntimeError):
@@ -93,8 +93,8 @@ def _codex_exe() -> str:
     """O codex.exe de verdade (o codex.cmd do npm passa pelo cmd.exe, que estraga acentos nos caminhos)."""
     c = cfg().get("codex_exe")
     if not c:
-        w = shutil.which("codex")  # npm noutra pasta (nvm, prefixo trocado): o codex.exe fica ao lado do atalho
-        pastas = [Path(os.environ.get("APPDATA", "")) / "npm"] + ([Path(w).parent] if w else [])
+        w = shutil.which("codex")  # npm noutra pasta (nvm, prefixo trocado; o Node do instalador grava em runtime/node)
+        pastas = [Path(os.environ.get("APPDATA", "")) / "npm"] + [b / "runtime" / "node" for b in (RAIZ, PROGRAMA)] + ([Path(w).parent] if w else [])
         c = next((str(x) for p in pastas for x in (p / "node_modules" / "@openai" / "codex").glob(
             "node_modules/@openai/codex-win32-*/vendor/*/bin/codex.exe")), None) or w
     if not _conferido(c, "Codex"):

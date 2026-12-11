@@ -68,7 +68,7 @@ export default function FaixaPreparo() {
     <>{faixaPlaca}
     <section className="aviso-movimento preparo" aria-label="O que falta para produzir" data-fn="preparo_faixa_inicio">
       <TriangleAlert className="ico ico-p" aria-hidden="true" />
-      <span><strong>Falta conectar uma IA</strong> <span data-fn="instalador_aviso_ia_final">O PANDORA está instalado, mas falta conectar uma IA de texto para escrever e dirigir os vídeos.</span> {OFERTA}</span>
+      <span><strong>Falta conectar uma IA</strong> <span data-fn="instalador_aviso_ia_final">O PANDORA está instalado, mas falta conectar uma IA de texto para escrever e dirigir os vídeos.</span> {ia.dica ? ia.dica + " " : ""}{OFERTA}</span>
       <button type="button" className="bt bt-pequeno bt-principal" onClick={() => setAberto(a => !a)} aria-expanded={aberto}>Resolver</button>
       <button type="button" className="bt bt-pequeno" onClick={() => setConfirma("auto")} disabled={!!ocupado} data-fn="preparo_deixar_tudo_pronto">
         <Wand2 className="ico ico-p" aria-hidden="true" />Deixar tudo pronto para mim</button>
