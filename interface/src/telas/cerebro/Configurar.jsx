@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { Check, Circle, CircleDot, X } from "lucide-react";
 import { api } from "../../api.js";
 import { hrefDe } from "../../rota.js";
-import { CER, PARA, U, confirmar, funcoes, nomeOp, principal, seg } from "./dados.js";
+import { CER, PARA, U, confirmar, corpoUmaIA, funcoes, nomeOp, principal, seg } from "./dados.js";
 import { IaIco, useEntrada } from "./comum.jsx";
 import AvisosTeste from "./AvisosTeste.jsx";
 import "../../estilo/cerebro.css";
@@ -57,8 +57,7 @@ export default function Configurar({ query, ir, config }) {
       }
       muda(p2, "ok", `${seg(r.segundos)} s · com o login que já está no PC`, `Teste: ${nome} respondeu`);
       const p3 = passo("Ligando o PANDORA a ele");
-      await api("/api/config", ia === "claude" ? { ia_preset: "tudo_claude" }
-        : { ia_preset: "personalizado", ...Object.fromEntries(PARA[ia].map(f => ["ia_" + f, [ia, "claude"]])) });
+      await api("/api/config", corpoUmaIA(ia));
       muda(p3, "ok", ia === "claude" ? "todas as funções no Claude" : "Claude de reserva quando a cota acabar", `${nome} ligado em todas as funções que ele faz`);
       if (config && config.recarregar) config.recarregar();
       // plugue do PANDORA: só mostra; instalar mexe na configuração do outro programa e é por clique seu

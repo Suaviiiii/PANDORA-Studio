@@ -8,6 +8,7 @@
  "arquivos": [
   "src/casco/Projeto.jsx",
   "src/casco/ProjetoMenu.jsx",
+  "src/casco/JanelaIaParou.jsx",
   "src/estilo/projeto.css",
   "src/telas/projeto/Abrir.jsx",
   "src/telas/projeto/CamposIdeia.jsx",
@@ -32,6 +33,7 @@
   "pr_abas_projeto": "feito",
   "pr_avisos_dobrados": "feito",
   "aviso_antes_de_produzir_sem_ia": "feito",
-  "erro_botao_continuar": "feito"
+  "erro_botao_continuar": "feito",
+  "pr_janela_ia_parou": "feito"
  }
 }

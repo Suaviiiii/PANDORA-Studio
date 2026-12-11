@@ -11,6 +11,10 @@ const CARTOES = [["balao", "Balão"], ["maquina", "Máquina de escrever"], ["gal
 export default function MotionAjustes({ p, base, ocupado, gravar }) {
   const e = p.entrada || {}, m = e.motion || {}, ac = e.acabamento || {}, el = (e.motion_direcao || {}).elementos || {};
   const cam = base.cam || {}, vars = base.vars;
+  // só os cartões que vieram nesta instalação: a gratuita traz um só, e o servidor trocava qualquer outra escolha por ele (11/12)
+  const cartoes = (base.figuras && CARTOES.filter(([k]) => base.figuras.includes(k))) || [];
+  const opFig = cartoes.length ? cartoes : CARTOES;
+  const figura = opFig.some(([k]) => k === e.figura_texto) ? e.figura_texto : opFig[0][0];
   const camV = m.camera === "dinamica" && cam.dinamica ? "dinamica" : m.camera === "estatica" ? "estatica" : "";
   const variar = (campo, v) => gravar("var-" + campo, en => ({ acabamento: proximaVariacao(en.acabamento || {}, campo, v) }));
   const elem = k => gravar("elem", en => {
@@ -62,9 +66,10 @@ export default function MotionAjustes({ p, base, ocupado, gravar }) {
         <div className="pp-linha" data-fn="nv_cartao_figura">
           <span className="pp-linha-nome">Figura em foco</span>
           <div className="pp-linha-valor">
-            <Seg nome="figura" rotulo="Modelo do cartão da figura em foco" quebra opcoes={CARTOES} valor={e.figura_texto || "balao"} desligado={ocupado === "figura"}
+            <Seg nome="figura" rotulo="Modelo do cartão da figura em foco" quebra opcoes={opFig} valor={figura} desligado={ocupado === "figura"}
               aoEscolher={v => gravar("figura", () => ({ figura_texto: v }))} />
-            <small className="pp-dica">o cartão com o comentário da figura em foco; sem escolha, vale o Balão</small>
+            <small className="pp-dica">{opFig.length > 1 ? `o cartão com o comentário da figura em foco; sem escolha, vale o ${opFig[0][1]}`
+              : `o cartão com o comentário da figura em foco: nesta instalação vem o modelo ${opFig[0][1]}`}</small>
           </div>
         </div>
 

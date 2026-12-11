@@ -9,7 +9,7 @@ Instalação antiga (sem a chave) conta como placa boa. Este é o único lugar o
 from __future__ import annotations
 
 REQUISITOS = ("Windows 10 ou 11 de 64 bits; placa de vídeo AMD Radeon RX 7000 ou 9000, ou NVIDIA GeForce GTX 1050 Ti com 4 GB ou melhor "
-              "(na NVIDIA, driver 551.76 ou mais novo); 16 GB de memória RAM (a partir de 13 GB já grava); 25 GB livres no disco.")
+              "(na NVIDIA, driver 551.76 ou mais novo); 16 GB de memória RAM (com menos de 13 GB grava devagar e o PC pode travar); 25 GB livres no disco.")
 
 
 def placa_ok() -> bool:

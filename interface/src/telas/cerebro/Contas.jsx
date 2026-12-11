@@ -101,7 +101,7 @@ export default function Contas({ c, recarregar }) {
             {MODELOS_CLAUDE.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
           </select>
         </label>
-        <span className="texto-p">Vale na hora para toda função que está em "Claude". O motion fica sempre no Opus ou no Sonnet.</span>
+        <span className="texto-p">Vale na hora para toda função que está em "Claude". No motion, o Claude é o recomendado.</span>
       </div>
       <div className="cb-modelo-linha" data-fn="ce_modelos_plano">
         <label className="cb-seletor">

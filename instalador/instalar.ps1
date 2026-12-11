@@ -32,7 +32,7 @@ function Mostrar-Requisitos([string]$motivo, [bool]$leve) {
     Write-Host "  ⚠ ESTA PLACA DE VÍDEO NÃO ESTÁ NOS REQUISITOS MÍNIMOS DO PANDORA" -ForegroundColor Yellow
     Write-Host "    Motivo: $motivo" -ForegroundColor Yellow
     Write-Host "    O que o PANDORA pede: Windows 10 ou 11 de 64 bits; placa AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti com 4 GB ou melhor" -ForegroundColor Yellow
-    Write-Host "    (na NVIDIA, driver 551.76 ou mais novo); 16 GB de memória RAM (a partir de 13 GB já grava); 25 GB livres no disco." -ForegroundColor Yellow
+    Write-Host "    (na NVIDIA, driver 551.76 ou mais novo); 16 GB de memória RAM (com menos de 13 GB grava devagar e o PC pode travar); 25 GB livres no disco." -ForegroundColor Yellow
     if ($leve) {
         Write-Host "    O que acontece agora: a instalação segue e põe só o estúdio (as telas e os roteiros, com a sua IA de texto). Esta placa não grava vídeo," -ForegroundColor Yellow
         Write-Host "    e o PANDORA nunca passa esse trabalho para o processador. Depois de trocar a placa ou atualizar o driver, rode o instalador de novo: ele instala o resto." -ForegroundColor Yellow
@@ -183,7 +183,7 @@ try {
         $Medida = @{ ram_gb = (Medir-RamGB); pasta = @{ onedrive = (Testar-OneDrive $Raiz); tamanho = $Raiz.Length }
                      windows = @{ caminhos_longos = (Testar-CaminhosLongos) } }
         if ($Medida.ram_gb -lt 13) {  # pandora/nucleo/perfil_maquina.py: com menos, o Windows e a gravação não cabem juntos
-            Write-Host "  ⚠ Este PC tem $("{0:N1}" -f $Medida.ram_gb) GB de memória RAM. O PANDORA precisa de uns 13 GB para gravar o vídeo: com menos, a gravação espera e falha. O recomendado é 16 GB ou mais. A instalação segue." -ForegroundColor Yellow
+            Write-Host "  ⚠ Este PC tem $("{0:N1}" -f $Medida.ram_gb) GB de memória RAM. O recomendado é 16 GB ou mais (a partir de 13 GB grava sem aperto). Com menos, o PANDORA grava mesmo assim, mas a gravação fica lenta e o PC pode travar enquanto grava. A instalação segue." -ForegroundColor Yellow
         } elseif ($p = Achar-Problema "pouca_memoria" $Medida) {
             Write-Host "  ⚠ $($p.sintoma) Este PC tem $("{0:N1}" -f $Medida.ram_gb) GB. $($p.correcao)" -ForegroundColor Yellow
         }

@@ -9,7 +9,7 @@ roteiro, um MOLDE pronto para preencher (o do canal imitado pelo Mímico, quando
 PANDORA). A direção também manda lotes menores (`LOTE_DIRECAO`). O Claude continua recebendo o pedido de sempre.
 
 O que fica no Claude no preset "economica" (llm.PRESETS): pesquisa na web, conferência de foto, o juiz (no modelo mais
-leve) e o motion (sempre Opus/Sonnet). Com pouco motion, quem dá movimento são as coreografias de imagem (coreografia.py).
+leve) e o motion (nos presets, o Claude forte). Com pouco motion, quem dá movimento são as coreografias de imagem (coreografia.py).
 """
 from __future__ import annotations
 

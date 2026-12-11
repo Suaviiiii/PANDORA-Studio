@@ -33,6 +33,7 @@ SOBRA_S = 1.2        # o vídeo segura o último plano depois da última palavra
 CONSERTOS = 2        # voltas de conserto por trecho
 QUADROS_MAX = 30     # quadros que a IA olha por trecho (um por plano)
 ETAPA_IA = "direcao.animado"
+FERRAMENTAS = ["Read", "Write", "Edit", "Glob", "Grep"]  # a IA olha os quadros e escreve as cenas: só quem grava arquivos
 
 ESQUEMA = {"type": "object", "required": ["resumo", "planos"], "properties": {
     "resumo": {"type": "string"}, "planos": {"type": "integer"},
@@ -282,7 +283,7 @@ def _assinatura(pasta: Path) -> str:
 def _perguntar(p, proj: Path, mid: str, arq: str, texto: str, modelo, timeout: int) -> dict:
     """A IA escreve com Write/Edit, sem cerca de pasta: o que ela mexer fora da cena pedida volta ao que era."""
     antes, motor = _intocaveis(proj, arq), _assinatura(MOTORES / mid)
-    r = llm.perguntar(texto, ESQUEMA, sistema=SISTEMA, modelo=modelo, ferramentas=["Read", "Write", "Edit", "Glob", "Grep"],
+    r = llm.perguntar(texto, ESQUEMA, sistema=SISTEMA, modelo=modelo, ferramentas=FERRAMENTAS,
                       pasta=proj, projeto=p, etapa=ETAPA_IA, timeout=timeout, tentativas=2)
     for f, dado in antes.items():
         if not f.is_file() or f.read_bytes() != dado:
@@ -311,7 +312,7 @@ def escrever(p, proj: Path, linhas: list[dict], fim: float, mid: str) -> int:
     caps = capitulos(linhas)
     idioma = p.entrada.get("idioma") or "Português (Brasil)"
     feito =ler_json(proj / ".suite" / "escrito.json", {}) or {}
-    modelo = llm.modelo_da_area(ETAPA_IA, p)
+    modelo = llm.modelo_da_area(ETAPA_IA, p, llm.precisa_de(FERRAMENTAS, None))  # 11/12: o motion aceita IA que não grava
     total_planos, herdados = 0, set()
     for n, cap in enumerate(caps, 1):
         arq = f"c{n:02d}"

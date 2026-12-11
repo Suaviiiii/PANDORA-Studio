@@ -273,9 +273,9 @@ Caso real: um usuário com placa NVIDIA achou que a placa não trabalhava.
 ### 5.9 Falta de memória do computador (RAM)
 
 - **A pessoa diz:** "o computador travou na montagem", "o vídeo não grava".
-- **Causa:** o vídeo é montado na memória. O recomendado é 16 GB. Com 13 a 15 GB grava no limite. Abaixo de 13 GB o vídeo não grava.
+- **Causa:** o vídeo é montado na memória. O recomendado é 16 GB. Com 13 a 15 GB grava no limite. Abaixo de 13 GB grava mesmo assim, mas devagar, e o PC pode travar enquanto grava.
 - **Conferir:** memória RAM nos FATOS.
-- **Passos:** fechar navegador e outros programas durante a gravação; usar **Pegar leve neste PC**; fazer vídeos mais curtos. Abaixo de 13 GB, só colocando mais memória ou trocando de computador: diga com sinceridade.
+- **Passos:** fechar navegador e outros programas durante a gravação; usar **Pegar leve neste PC**; fazer vídeos mais curtos. Abaixo de 13 GB, a solução de verdade é mais memória ou outro computador: diga com sinceridade.
 
 ### 5.10 Disco cheio
 
@@ -366,7 +366,7 @@ O bloco FATOS é coletado pelo servidor. Os nomes dos campos podem variar: leia 
 | Placa compatível: não | A placa está fora dos requisitos mínimos: o estúdio abre, mas o vídeo não grava. Use a seção 5.0. |
 | Placa de vídeo e memória dela | Menos de 4 GB: não serve. 4 GB: no limite. 8 GB: recomendado. |
 | Driver NVIDIA | Precisa ser 551.76 ou mais novo. |
-| Memória RAM | Menos de 13 GB: não grava. 13 a 15 GB: no limite. 16 GB: bom. |
+| Memória RAM | Menos de 13 GB: grava devagar e pode travar o PC. 13 a 15 GB: no limite. 16 GB: bom. |
 | Disco livre | Menos de 10 GB: pode não caber um vídeo longo. Menos de 25 GB: não instala. |
 | Versão do PANDORA | Anote no relatório. Se for velha, sugira **Buscar atualização**. |
 | Último erro dos vídeos | A etapa e a frase do erro dizem a causa. Use a seção 5. |

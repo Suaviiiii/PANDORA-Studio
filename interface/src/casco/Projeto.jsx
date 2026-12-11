@@ -9,9 +9,12 @@ import { ETAPAS, ETAPA_NOME, FAIXA, ROTULO_ETAPA, SEM_IA, TRILHA_DE, feitoDe, fr
 import { retomar } from "../telas/projeto/dadosProducao.js";
 import { useAvisar } from "./avisos.jsx";
 import ProjetoMenu, { JanelaPasta, JanelaRenomear } from "./ProjetoMenu.jsx";
+import JanelaIaParou from "./JanelaIaParou.jsx";
 import "../estilo/projeto.css";
 
 const lerFaixa = etapa => { try { return localStorage.getItem("pandora.faixa." + etapa) !== "fechada"; } catch (e) { return true; } };
+const lerParadaIA = nome => { try { return localStorage.getItem("pandora.ia_parou." + nome) || ""; } catch (e) { return ""; } };
+const gravarParadaIA = (nome, v) => { try { localStorage.setItem("pandora.ia_parou." + nome, v); } catch (e) { /* sem armazenamento: só volta a abrir */ } };
 const PONTO = { rodando: "ponto", falhou: "ponto atraso" };
 
 // trilha das etapas; sem projeto (antes de criar) vira só texto, com a Ideia marcada
@@ -66,6 +69,12 @@ function AvisosProjeto({ p }) {
   const extra = (p.avisos || []).map(a => (typeof a === "string" ? a : (a && (a.texto || a.mensagem)) || "")).filter(Boolean);
   const antes = p.antes_de_produzir || [];
   const falhou = p.estado === "falhou", login = falhou && loginDoErro(p.erro);
+  // parou por causa da IA: a janela abre sozinha uma vez por parada (fechada, volta pelo botão "Usar outra IA")
+  // a parada é a etapa, a hora em que ela começou e o erro; a hora do arquivo mudava a cada gravação e reabria a janela
+  const paradaIA = falhou && p.erro_ia ? `${p.falhou_em}|${p.erro_inicio || ""}|${(p.erro || "").slice(0, 120)}` : "";
+  const [janelaIA, setJanelaIA] = useState(false);
+  useEffect(() => { if (paradaIA && lerParadaIA(p.nome) !== paradaIA) setJanelaIA(true); }, [paradaIA, p.nome]);
+  const fecharIA = () => { gravarParadaIA(p.nome, paradaIA); setJanelaIA(false); };
   if (!falhou && !antes.length && !extra.length && !p.usa_navegador) return null;
   const n = antes.length + extra.length + (p.usa_navegador ? 1 : 0);
   return (
@@ -79,6 +88,7 @@ function AvisosProjeto({ p }) {
             <div className="fila">
               <button type="button" className="bt bt-pequeno bt-principal" disabled={retomando} onClick={continuar} data-fn="erro_botao_continuar"
                 title="Retoma a produção da etapa que parou, sem refazer o que já ficou pronto. Usa a placa de vídeo e a IA.">{retomando ? "Retomando…" : "Continuar de onde parou"}</button>
+              {p.erro_ia && <button type="button" className="bt bt-pequeno" onClick={() => setJanelaIA(true)}>Usar outra IA</button>}
             </div>
             {login && (
               <div className="fila">
@@ -88,6 +98,9 @@ function AvisosProjeto({ p }) {
             )}
           </div>
         </div>
+      )}
+      {falhou && janelaIA && (
+        <JanelaIaParou p={p} aoFechar={fecharIA} />
       )}
       {n > 0 && (
         // dobrados: muitos avisos empurravam a etapa (e a linha do tempo) para fora da tela; com 1 ou 2 ficam abertos

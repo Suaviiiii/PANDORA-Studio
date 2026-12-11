@@ -5,7 +5,7 @@ Vídeo de 03/12: um alarme falso no render do bloco 1 derrubou o processo e o v�
 por 13 minutos, até alguém retomar à mão."""
 from __future__ import annotations
 
-from ..projeto import Projeto, ordem_de
+from ..projeto import Projeto, falha_da_ia, ordem_de
 
 
 def espelhar(p, k: int, pasta_do_bloco, e: Exception) -> None:
@@ -14,7 +14,9 @@ def espelhar(p, k: int, pasta_do_bloco, e: Exception) -> None:
     etapas = Projeto(pasta_do_bloco).m.get("etapas") or {}
     nome = next((n for n in ordem_de(p.entrada) if (etapas.get(n) or {}).get("status") == "falhou"), "render_cenas")
     # "no bloco N:" e não "bloco N": a junção já tem erros que começam com "bloco N" e pedem o contrário (refazer o bloco)
-    p.m["etapas"][nome] = {"status": "falhou", "bloco": k + 1, "erro": f"no bloco {k + 1}: {e}"[:300]}
+    # "ia": parou por causa da IA de texto, a tela abre a janela para trocar a IA (11/12)
+    p.m["etapas"][nome] = {"status": "falhou", "bloco": k + 1, "erro": f"no bloco {k + 1}: {e}"[:400],
+                           "ia": falha_da_ia(e) or (etapas.get(nome) or {}).get("ia")}
     p.salvar()
 
 

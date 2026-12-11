@@ -66,12 +66,12 @@ def recomendar(medida: dict) -> dict:
     limite = ram * pct / 100
     sobra = limite - SISTEMA_GB - RENDER_GB  # o que fica para o resto depois do Windows e de um render
     avisos, porque, valores = [], {}, {}
-    if sobra < 0:
+    if sobra < 0:  # 11/12: abaixo do recomendado o render grava com ressalva e o teto vira a memória inteira (ram_baixa.py)
         valores["limite_ram_pct"] = None
-        porque["limite_ram_pct"] = (f"{ram:g} GB não cabem: o Windows ({SISTEMA_GB} GB) e um render ({RENDER_GB:g} GB) passam do "
-                                    f"limite seguro de {limite:.1f} GB (total menos {RESERVA_GB} GB livres)")
-        avisos.append(f"Memória RAM insuficiente ({ram:g} GB): o PANDORA precisa de uns 13 GB para gravar o vídeo; "
-                      "com menos, o render espera e falha. Recomendado: 16 GB ou mais.")
+        porque["limite_ram_pct"] = (f"{ram:g} GB ficam abaixo do recomendado: o Windows ({SISTEMA_GB} GB) e um render ({RENDER_GB:g} GB) "
+                                    f"passam do limite seguro de {limite:.1f} GB; o teto do PANDORA vira a memória inteira")
+        avisos.append(f"Memória RAM abaixo do recomendado ({ram:g} GB): o recomendado é 16 GB ou mais (a partir de 13 GB grava sem "
+                      "aperto). Com menos, o PANDORA grava mesmo assim, mas a gravação fica lenta e o PC pode travar enquanto grava.")
     else:
         valores["limite_ram_pct"] = pct
         porque["limite_ram_pct"] = (f"total {ram:g} GB menos {RESERVA_GB} GB livres para o Windows, no máximo {TETO_PCT}% "

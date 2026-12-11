@@ -114,6 +114,16 @@ a.etapa:hover { color: var(--texto); border-color: var(--borda-ativa); }
 .proj-aviso .fila { margin-top: var(--e1); }
 .proj-aviso.erro { border-color: rgba(255, 143, 107, .4); background: rgba(255, 143, 107, .08); }
 .proj-aviso.erro > .ico { color: var(--coral); }
+/* janela "a IA parou a produção" (casco/JanelaIaParou.jsx): grande e fácil de ler, a troca de IA em botões grandes */
+.ia-parou { display: flex; flex-direction: column; gap: var(--e2); max-width: 620px; }
+.ia-parou-motivo { display: flex; align-items: flex-start; gap: 12px; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--texto); }
+.ia-parou-motivo .ico { flex: none; width: 24px; height: 24px; margin-top: 2px; color: var(--coral); }
+.ia-parou-detalhe { padding: 12px var(--e2); border-radius: var(--r-medio); border: 1px solid rgba(255, 143, 107, .4);
+  background: rgba(255, 143, 107, .08); font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+.ia-parou-titulo { margin-top: var(--e1); font-size: 16px; font-weight: 700; color: var(--lilas); }
+.ia-parou-ias { display: flex; flex-wrap: wrap; gap: var(--e1); }
+.ia-parou-bt { min-height: 48px; padding: 0 var(--e3); font-size: 16px; font-weight: 700; }
+.ia-parou-msg { font-size: 14px; color: var(--ambar); }
 .proj-col > .proj-aviso { margin-bottom: var(--e2); align-items: center; }
 .proj-erro { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e2); }
 

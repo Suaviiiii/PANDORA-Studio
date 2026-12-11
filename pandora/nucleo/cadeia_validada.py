@@ -65,7 +65,7 @@ def ordenar(cadeia: list[str], manter_primeira: bool = True) -> list[str]:
 def automatico(area: str, projeto=None) -> bool:
     """Modo Automático (decisão do Suavi, 10/12/2026): vale quando ninguém escolheu a IA desta função: preset
     "pre_selecionado" ou sem preset e sem lista da função. Escolha da pessoa (personalizado, ia_<função>, chave antiga) e
-    exceção do projeto continuam mandando. O motion é só Opus/Sonnet e nunca é automático."""
+    exceção do projeto continuam mandando. O motion nunca é automático: o Claude forte é a base recomendada (11/12)."""
     from . import llm
     if area == "motion":
         return False
@@ -86,6 +86,12 @@ def cadeia(area: str, projeto=None) -> list[str]:
     ordem = ordenar(llm.cadeia_da_area(area, projeto), manter_primeira=not auto)
     fixa = [] if auto else ordem[:1]
     return (fixa + [m for m in ordem if m not in fixa and instalada(m)]) or ordem[:1]
+
+
+def serve(m: str) -> bool:
+    """Instalada e sem falha nas últimas 24 h: só assim uma IA fixa de etapa (o Opus do revisor visual) fica na frente.
+    Sem isso o PC sem o Claude (ou com o Claude sem login) perdia a revisão das imagens, que não tem reserva (11/12)."""
+    return instalada(m) and estado(m) != "falhou"
 
 
 ACHAR = {"claude": "_exe", "codex": "_codex_exe", "antigravity": "_antigravity_exe", "opencode": "_opencode_exe"}

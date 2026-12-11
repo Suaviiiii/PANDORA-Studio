@@ -10,6 +10,7 @@
   "src/telas/projetos/Escolha.jsx",
   "src/telas/projetos/Lista.jsx",
   "src/telas/projetos/Linha.jsx",
+  "src/telas/projetos/EmProducao.jsx",
   "src/telas/projetos/Resumo.jsx",
   "src/telas/projetos/JanelaNome.jsx",
   "src/telas/projetos/JanelaMover.jsx",
@@ -28,6 +29,7 @@
   "barra_novo_video": "feito",
   "barra_fila": "feito",
   "aj_arquivar_projeto": "feito",
-  "aj_duplicar_projeto": "feito"
+  "aj_duplicar_projeto": "feito",
+  "pj_cancelar_na_lista": "feito"
  }
 }

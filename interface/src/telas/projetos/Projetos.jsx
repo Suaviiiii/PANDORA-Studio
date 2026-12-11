@@ -9,6 +9,7 @@ import Topo from "./Topo.jsx";
 import Pastas from "./Pastas.jsx";
 import Filtros from "./Filtros.jsx";
 import Lista from "./Lista.jsx";
+import EmProducao from "./EmProducao.jsx";
 import Resumo from "./Resumo.jsx";
 import JanelaNome from "./JanelaNome.jsx";
 import JanelaMover from "./JanelaMover.jsx";
@@ -60,6 +61,9 @@ export default function Projetos({ query, fila, ir }) {
     arquivar: p => rodar(() => D.arquivarVideo(p.nome, !p.arquivado),
       p.arquivado ? "Vídeo desarquivado: voltou para a lista." : "Vídeo arquivado: ele fica em Arquivados, lá em cima."),
     duplicar: p => rodar(() => D.duplicarVideo(p.nome), "Configurações duplicadas: a cópia já está na lista."),
+    cancelar: p => D.cancelarVideo(p.nome)
+      .then(r => depois(r && r.ok ? "Produção cancelada: o vídeo parou e pode ser retomado depois." : "Ele já tinha parado."))
+      .catch(e => avisar(e.message || String(e), "erro")),
     ocupado,
   };
 
@@ -138,6 +142,7 @@ export default function Projetos({ query, fila, ir }) {
       ) : (
         <>
           {fila.erro && <p className="texto-p pj-aviso" role="alert">Não deu para atualizar a lista agora: {fila.erro}</p>}
+          <EmProducao projetos={projetos} aoCancelar={acoes.cancelar} />
           <Pastas pastas={pastas} erro={erroPastas} projetos={projetos} filtroPasta={filtro.pasta} aoTentar={lerP}
             aoFiltro={n => mudar({ pasta: filtro.pasta === n ? "" : n })}
             aoRenomear={n => setJanela({ tipo: "renomearPasta", nome: n })}

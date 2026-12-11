@@ -17,8 +17,12 @@ function Estado({ modelo, av }) {
 }
 
 const nomeCurto = f => String(f.nome || f.id).replace(/ \(.*/, "");
-// o motion é sempre do Opus ou do Sonnet (regra de 11/11; o servidor também barra): a caixa não oferece o que não vale
-const opsDe = (f, v) => f.id === "motion" ? opsPara(v).filter(o => o[0] === "opus" || o[0] === "sonnet" || o[0] === v) : opsPara(v);
+// o que acontece quando o Claude falta, dito na linha da função (11/12)
+const NOTA = {
+  escrita: <span data-fn="ia_pesquisa_sem_web_assume">Sem o Claude, a pesquisa vai para a sua IA mesmo sem web, com aviso.</span>,
+  motion: <span data-fn="ia_motion_outras_ias">As suas outras IAs ficam de reserva do motion.</span>,
+  visao: <span data-fn="ia_revisor_com_a_ia_da_pessoa">Sem o Claude no PC, a revisão das imagens usa esta IA.</span>,
+};
 
 export default function Funcoes({ c, escolhas, mudar, tarefa, setTarefa, aoPreset, aoMeuJeito, ocupado, refPrimeiro }) {
   const av = useLoja(lojaAV), entrada = useEntrada();
@@ -114,13 +118,14 @@ export default function Funcoes({ c, escolhas, mudar, tarefa, setTarefa, aoPrese
               <div className="linha-texto">
                 <div className="linha-titulo">{nomeCurto(f)}</div>
                 <div className="linha-meta">{QUE[f.id] || ""}</div>
+                {NOTA[f.id] && <div className="linha-meta">{NOTA[f.id]}</div>}
                 {(f.precisa || []).some(p => PRECISA[p]) && (
                   <div className="cb-precisa">{(f.precisa || []).filter(p => PRECISA[p]).map(p => <span key={p} className="selo selo-breve">{PRECISA[p]}</span>)}</div>
                 )}
               </div>
             </div>
-            <Seletor rotulo="Principal" aria={`Principal: ${nomeCurto(f)}`} value={escolhas[f.id][0]} ops={opsDe(f, escolhas[f.id][0])} onChange={v => mudar(f.id, 0, v)} selRef={i === 0 ? refPrimeiro : undefined} />
-            <Seletor rotulo="Reserva" aria={`Reserva: ${nomeCurto(f)}`} value={escolhas[f.id][1]} ops={opsDe(f, escolhas[f.id][1])} vazio="— sem reserva —" onChange={v => mudar(f.id, 1, v)} />
+            <Seletor rotulo="Principal" aria={`Principal: ${nomeCurto(f)}`} value={escolhas[f.id][0]} ops={opsPara(escolhas[f.id][0])} onChange={v => mudar(f.id, 0, v)} selRef={i === 0 ? refPrimeiro : undefined} />
+            <Seletor rotulo="Reserva" aria={`Reserva: ${nomeCurto(f)}`} value={escolhas[f.id][1]} ops={opsPara(escolhas[f.id][1])} vazio="— sem reserva —" onChange={v => mudar(f.id, 1, v)} />
             <span className="cb-funcao-estado"><Estado modelo={escolhas[f.id][0]} av={av} /></span>
           </motion.div>
         ))}

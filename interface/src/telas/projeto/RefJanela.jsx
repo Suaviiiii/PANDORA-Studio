@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Ear, Upload } from "lucide-react";
 import Janela from "../../casco/Janela.jsx";
 import { useAvisar } from "../../casco/avisos.jsx";
-import { fmt } from "./comum.js";
-import { ouvirLink } from "./dadosPlano.js";
+import { fmt, seg } from "./comum.js";
+import { andamentoOuvir, ouvirLink } from "./dadosPlano.js";
 
 // colar o roteiro, enviar um arquivo de texto ou ouvir o link de um vídeo (a fala vira o texto da referência)
 export default function RefJanela({ i, inicial, foco, ocupado, aoSalvar, aoFechar }) {
@@ -13,7 +13,14 @@ export default function RefJanela({ i, inicial, foco, ocupado, aoSalvar, aoFecha
   const [texto, setTexto] = useState(inicial || "");
   const [link, setLink] = useState("");
   const [ouvindo, setOuvindo] = useState(false);
+  const [passo, setPasso] = useState(null);
   const [descartar, setDescartar] = useState(false);
+  // enquanto ouve: o passo do servidor (baixando, esperando a placa, ouvindo) a cada 2 s, em vez de um botão parado
+  useEffect(() => {
+    if (!ouvindo) { setPasso(null); return undefined; }
+    const t = setInterval(() => { andamentoOuvir().then(setPasso).catch(() => {}); }, 2000);
+    return () => clearInterval(t);
+  }, [ouvindo]);
   const refTexto = useRef(null), refLink = useRef(null);
   // depois do foco da Janela, para ela ainda devolver o foco a quem abriu
   useEffect(() => {
@@ -69,10 +76,15 @@ export default function RefJanela({ i, inicial, foco, ocupado, aoSalvar, aoFecha
               onChange={ev => setLink(ev.target.value)} onKeyDown={ev => { if (ev.key === "Enter" && !ouvindo) ouvir(); }} />
             <button type="button" className="bt bt-pequeno" onClick={ouvir} disabled={ouvindo} data-fn="nv_ouvir_link"
               title="A Pandora ouve os primeiros 30 min do vídeo na placa de vídeo e escreve o que é falado">
-              <Ear className="ico ico-p" />{ouvindo ? "Ouvindo o vídeo na placa…" : "Ouvir o link"}
+              <Ear className="ico ico-p" />{ouvindo ? "Ouvindo o link…" : "Ouvir o link"}
             </button>
           </div>
-          <span className="pp-dica" role="status">Ouvir o link: a Pandora ouve os primeiros 30 min na placa de vídeo e transforma a fala em texto.</span>
+          {/* o contador fica fora da região "status": o leitor de tela anuncia a troca de passo, não cada segundo */}
+          <span className="pp-dica" data-fn="nv_ouvir_link_andamento">
+            <span role="status">{ouvindo && passo && passo.passo ? passo.passo
+              : "Ouvir o link: a Pandora ouve os primeiros 30 min na placa de vídeo e transforma a fala em texto."}</span>
+            {ouvindo && passo && passo.passo && <span aria-hidden="true"> · {seg(passo.segundos)}</span>}
+          </span>
         </div>
       </div>
     </Janela>

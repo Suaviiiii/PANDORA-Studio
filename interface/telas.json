@@ -62,6 +62,7 @@
     "aj_instrucoes": "feito",
     "aj_tela_classica": "feito",
     "si_pegar_leve": "feito",
+    "si_ram_abaixo_do_recomendado": "feito",
     "interface_animacoes": "feito",
     "aj_ok_placa": "ponte",
     "aj_projetos": "ponte",
@@ -273,7 +274,8 @@
    ],
    "funcoes": {
     "cx_ias_conectadas": "feito",
-    "cx_plugue": "feito"
+    "cx_plugue": "feito",
+    "ia_guia_sem_conexao_avisa": "feito"
    }
   },
   "conversa": {
@@ -545,6 +547,9 @@
     "rotulos_ia_honestos": "feito",
     "configurar_ia_testa_antes": "feito",
     "ia_ordem_por_validada": "feito",
+    "ia_pesquisa_sem_web_assume": "feito",
+    "ia_motion_outras_ias": "feito",
+    "ia_revisor_com_a_ia_da_pessoa": "feito",
     "ce_salvar": "feito",
     "ce_codex": "feito",
     "ce_modelo_claude": "feito",
@@ -841,6 +846,7 @@
   },
   "projeto_ideia": {
    "arquivos": [
+    "src/casco/JanelaIaParou.jsx",
     "src/casco/Projeto.jsx",
     "src/casco/ProjetoMenu.jsx",
     "src/estilo/projeto.css",
@@ -867,7 +873,8 @@
     "pr_abas_projeto": "feito",
     "pr_avisos_dobrados": "feito",
     "aviso_antes_de_produzir_sem_ia": "feito",
-    "erro_botao_continuar": "feito"
+    "erro_botao_continuar": "feito",
+    "pr_janela_ia_parou": "feito"
    }
   },
   "projeto_linha": {
@@ -949,6 +956,7 @@
    "funcoes": {
     "nv_referencias": "feito",
     "nv_ouvir_link": "feito",
+    "nv_ouvir_link_andamento": "feito",
     "nv_enviar_audio_ref": "em_breve",
     "nv_ler_jeito": "feito",
     "nv_sem_referencias": "feito",
@@ -1087,6 +1095,7 @@
   "projetos": {
    "arquivos": [
     "src/estilo/projetos.css",
+    "src/telas/projetos/EmProducao.jsx",
     "src/telas/projetos/Escolha.jsx",
     "src/telas/projetos/Filtros.jsx",
     "src/telas/projetos/JanelaApagarPasta.jsx",
@@ -1113,7 +1122,8 @@
     "barra_novo_video": "feito",
     "barra_fila": "feito",
     "aj_arquivar_projeto": "feito",
-    "aj_duplicar_projeto": "feito"
+    "aj_duplicar_projeto": "feito",
+    "pj_cancelar_na_lista": "feito"
    }
   },
   "vozes_biblioteca": {

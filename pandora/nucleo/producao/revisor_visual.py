@@ -136,12 +136,14 @@ def _curto(t: str, n: int) -> str:
 
 def modelo_revisor(p) -> str | None:
     """Padrão: Opus (pegou 5 de 5 erros de sentido na prova; o Sonnet 2 de 5, por +US$ 0,05 por minuto; decisão do diretor
-    geral, 10/11). Se a pessoa escolheu outra IA para "Olhar imagens" (tela Inteligência ou o projeto), vale a escolha dela."""
+    geral, 10/11). Se a pessoa escolheu outra IA para "Olhar imagens" (tela Inteligência ou o projeto), vale a escolha dela.
+    Sem o Claude servindo neste PC (não instalado ou falhando), também vale a IA de "Olhar imagens" (11/12)."""
+    from .. import cadeia_validada
     from ..llm import ANTIGAS, _lista, cfg
     # 14/11: só a escolha padrão ("Claude" ou nada) vira Opus; "Claude Sonnet" escolhido na tela continua Sonnet
     proj = (p.entrada.get("modelos") or {}) if p is not None else {}
     escolha = proj.get("visao") or proj.get(ANTIGAS["visao"]) or         (_lista(cfg().get("ia_visao")) or _lista(cfg().get("modelo_" + ANTIGAS["visao"])) or ["claude"])[0]
-    return "opus" if escolha == "claude" else None
+    return "opus" if escolha == "claude" and cadeia_validada.serve("opus") else None
 
 
 def texto_motion(c: dict) -> str:

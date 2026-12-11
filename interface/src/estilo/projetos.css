@@ -90,6 +90,27 @@
 .tela-projetos .lista .mini-duracao { bottom: 6px; right: 6px; font-size: 11px; }
 .tela-projetos .lista .linha[draggable="true"] { cursor: grab; }
 .tela-projetos .lista .linha-texto { display: flex; flex-direction: column; gap: 4px; }
+.tela-projetos .pj-meio { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1); min-width: 0; }
+.tela-projetos .pj-meio > .linha-texto { flex: 1 1 140px; }
+.tela-projetos .pj-cancelar { flex: none; }
+/* o Cancelar em dois toques é o da Fila (fila/comuns.jsx); o CSS de cada tela é cercado, então o visual dele vem repetido aqui */
+.tela-projetos .fl-bt-cancelar:hover { color: var(--coral); border-color: rgba(255, 143, 107, .45); background: rgba(255, 143, 107, .08); }
+.tela-projetos .fl-confirma { display: inline-flex; align-items: center; gap: 6px; }
+.tela-projetos .fl-bt-sim { color: var(--coral); border-color: rgba(255, 143, 107, .45); }
+
+/* vídeo em produção, grande no topo, com o Cancelar (pedido de 11/12: "grande na tela e fácil de ver") */
+.tela-projetos .pj-producao { padding: var(--e2) var(--e3); border-color: rgba(255, 143, 107, .45); }
+.tela-projetos .pj-producao:hover { transform: none; }
+.tela-projetos .pj-producao-cab { margin: 0 0 var(--e1); font-size: 15px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--coral); }
+.tela-projetos .pj-producao-lista { display: flex; flex-direction: column; gap: var(--e2); margin: 0; padding: 0; list-style: none; }
+.tela-projetos .pj-producao-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); }
+.tela-projetos .pj-producao-texto { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tela-projetos .pj-producao-titulo { font-size: 20px; font-weight: 700; color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tela-projetos .pj-producao-titulo:hover { color: var(--lilas); }
+.tela-projetos .pj-producao-etapa { font-size: 15px; color: var(--lilas); }
+.tela-projetos .pj-producao .progresso { height: 8px; }
+.tela-projetos .pj-producao .bt, .tela-projetos .pj-producao .fl-confirma .bt { height: 52px; padding: 0 28px; font-size: 17px; font-weight: 700; border-radius: 12px; }
+.tela-projetos .pj-bt-cancelar { color: var(--coral); border-color: rgba(255, 143, 107, .6); background: rgba(255, 143, 107, .10); }
 .tela-projetos .lista .linha-titulo { color: var(--texto); }
 .tela-projetos .lista .linha-titulo:hover { color: var(--lilas); }
 .tela-projetos .sep { margin: 0 6px; color: var(--texto-3); }

@@ -15,7 +15,7 @@ núcleos e placa AMD RX 7600 de 8 GB. Num PC diferente, o mesmo número pode tra
    powershell -NoProfile -ExecutionPolicy Bypass -File instalador\diagnosticar.ps1
    ```
    Conte à pessoa: placa de vídeo e memória dela, memória RAM, disco livre. Siga os Passos 1 a 3 do `INSTALAR-COM-IA.md`.
-   Memória RAM abaixo de 13 GB: avise que o PANDORA não consegue gravar o vídeo nessa máquina e pergunte se ela quer
+   Memória RAM abaixo de 13 GB: avise que o vídeo grava mesmo assim, mas devagar, e que o PC pode travar enquanto grava, e pergunte se ela quer
    instalar mesmo assim.
 
 2. **Instalar e conferir** pelos Passos 4 e 5 do `INSTALAR-COM-IA.md`. O ajuste fino vem depois porque ele usa o Python que o
@@ -26,7 +26,7 @@ núcleos e placa AMD RX 7600 de 8 GB. Num PC diferente, o mesmo número pode tra
    .venv\Scripts\python.exe -m pandora.nucleo.perfil_maquina
    ```
    Mostra a medida e, para cada valor, o número recomendado e o porquê. Leia as linhas `AVISO` para a pessoa com as
-   suas palavras. `limite_ram_pct = None` quer dizer que a memória não dá: o vídeo não vai gravar.
+   suas palavras. `limite_ram_pct = None` quer dizer memória abaixo do recomendado: o vídeo grava devagar e o PC pode travar enquanto grava.
 
 4. **Aplicar** (grava no `config.json` só o que muda):
    ```
@@ -42,7 +42,7 @@ núcleos e placa AMD RX 7600 de 8 GB. Num PC diferente, o mesmo número pode tra
 | O que aconteceu | O que fazer |
 |---|---|
 | O instalador avisou que a placa não está nos requisitos mínimos (AMD que não é RX 7000/9000, NVIDIA com driver velho ou menos de 4 GB, placa integrada ou nenhuma) | O instalador **não para mais** por causa da placa: ele instala só o estúdio (telas e roteiros) e o PANDORA avisa na tela que esta placa não grava vídeo. Explique os requisitos em palavras simples (problemas `sem_placa_compativel`, `placa_fora_do_minimo`, `placa_com_menos_de_4gb` e `driver_nvidia_antigo` do catálogo) e deixe a pessoa decidir. Se o motivo é o driver da NVIDIA, peça para ela atualizar e rodar o instalador de novo. Só use `-Placa amd` ou `-Placa nvidia` se ela quiser testar a instalação completa sabendo que o vídeo provavelmente não vai gravar. Nunca proponha o processador. |
-| `limite_ram_pct = None` ou aviso de memória | Não há ajuste que resolva: diga que precisa de 16 GB de RAM ou mais. Nunca proponha rodar no processador. |
+| `limite_ram_pct = None` ou aviso de memória | Não há ajuste que resolva: diga que o vídeo grava mesmo assim, devagar, e que o PC pode travar enquanto grava; o recomendado é 16 GB ou mais. Nunca proponha rodar no processador. |
 | Aviso "feche o navegador" | Diga à pessoa para deixar o navegador e outros programas fechados enquanto o vídeo grava. |
 | Placa de 4 a 8 GB, a voz local não liga ou a narração demora demais | Conte a alternativa da voz por API (Google Text-to-Speech, Fish Audio ou ElevenLabs), pelo quadro "Voz por API" do `INSTALAR-COM-IA.md`. A pessoa cria e cola a chave em Conexões; você não. Só a narração sai da placa: a voz por API não destrava placa com menos de 4 GB, memória RAM abaixo de 13 GB nem disco abaixo de 25 GB. |
 | O instalador terminou com "só o estúdio" e o PANDORA diz "Placa fora do mínimo" | É o esperado numa placa fora dos requisitos. Não reinstale PyTorch nem mexa nos ambientes: não é defeito. Depois de trocar a placa ou atualizar o driver, rode o instalador de novo (sem `-SoConferir`). |

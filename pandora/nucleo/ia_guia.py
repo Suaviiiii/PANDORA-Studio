@@ -20,6 +20,9 @@ from .util import RAIZ, gravar_json, ler_json, log
 PASTA = RAIZ / "cache" / "tarefas_ia"
 ESTADO = RAIZ / "cache" / "ia_guia.json"
 CONECTADA_S = 180  # sem sinal da IA há mais que isso: aparece como desconectada
+# sem nenhum sinal há mais que isso, a etapa entregue à IA guia falha na hora em vez de esperar 2 h (11/12); é maior que o
+# teto do "aguardar" do plugue (servidor/mcp.py, 15 min), em que a IA está viva e sem chamar nada
+VIVA_S = 1200
 ARMADILHAS = ["a produção fica parada até a sua resposta",
               "responda uma vez só: a resposta repetida é ignorada (vale a primeira)",
               "só o objeto JSON do formato_resposta, sem texto em volta e sem campo a mais",

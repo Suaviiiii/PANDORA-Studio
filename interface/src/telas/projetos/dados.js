@@ -96,6 +96,7 @@ export const limparRender = id => api(`/api/projetos/${U(id)}/limpar-render`, {}
 // arquivar e duplicar: as mesmas rotas da tela atual (web.py)
 export const arquivarVideo = (id, arquivar) => api(`/api/projetos/${U(id)}/arquivar`, { arquivar });
 export const duplicarVideo = id => api(`/api/projetos/${U(id)}/duplicar`, {});
+export const cancelarVideo = id => api(`/api/projetos/${U(id)}/cancelar`, {});  // a mesma rota do Cancelar da Fila
 
 // a fila (/api/fila-unica) não traz os arquivados: o servidor os tira de lá. Eles vêm da lista completa de projetos.
 export const lerArquivados = async () => { const r = await api("/api/projetos"); return (Array.isArray(r) ? r : r.projetos || []).filter(p => p.arquivado); };

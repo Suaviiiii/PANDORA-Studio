@@ -666,7 +666,7 @@ Todo o trabalho pesado roda na **placa de vídeo**. Numa placa fora da tabela o 
 | | Mínimo | Recomendado | Folgado |
 |---|---|---|---|
 | Memória da placa de vídeo (VRAM) | 4 GB (por exemplo, NVIDIA GTX 1050 Ti ou GTX 1650) | 8 GB (por exemplo, AMD RX 7600: foi nela que o PANDORA foi medido) | 12 GB ou mais |
-| Memória RAM | 16 GB (com 13 GB grava, mas no limite; abaixo de 13 GB o vídeo não grava) | 16 a 32 GB | 32 GB ou mais |
+| Memória RAM | 16 GB (com 13 GB grava, mas no limite; abaixo de 13 GB grava devagar e o PC pode travar) | 16 a 32 GB | 32 GB ou mais |
 | O que o ajuste muda | a legenda passa para o modelo pequeno, que cabe na placa junto com o resto | nada | nada |
 | O que você faz | feche navegador, jogos e outros programas enquanto o vídeo grava, e prefira vídeos mais curtos | com 16 GB de RAM, feche o navegador enquanto o vídeo grava | nada |
 

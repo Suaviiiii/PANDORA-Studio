@@ -9,6 +9,7 @@ anterior mudou, todas as seguintes são refeitas.
 from __future__ import annotations
 
 import json
+import re
 import time
 import threading
 import traceback
@@ -21,6 +22,28 @@ from .util import RAIZ, gravar_json, ler_json, log, sem_chaves, sha, slug, trava
 SEM_EFEITO = "capricho-rapido"  # = capricho.SEM_EFEITO (sem importar: capricho importa modo3, llm...)
 
 _TRAVA = threading.RLock()  # as threads da mídia gravam avisos e custos ao mesmo tempo
+
+
+def falha_da_ia(e: BaseException | None) -> str | None:
+    """"cota", "ausente" ou "erro" quando a etapa parou por uma IA de texto (a tela abre a janela para trocar a IA, 11/12).
+    A falha pode vir embrulhada por quem chamou a IA: olha também a causa. Quando a fila inteira de IAs falha, o
+    llm.perguntar junta os motivos num ErroLLM comum ("Nenhuma IA de ... conseguiu responder"): aí vale o texto."""
+    from .llm import ErroAusente, ErroCota, ErroLLM
+    for _ in range(4):
+        if isinstance(e, (ErroCota, ErroAusente)):
+            return "cota" if isinstance(e, ErroCota) else "ausente"
+        if isinstance(e, ErroLLM):
+            t = str(e)
+            return "cota" if "a cota de uso da IA acabou" in t else "ausente" if _AUSENTE.search(t) else "erro"
+        if e is None:
+            return None
+        e = e.__cause__ or e.__context__
+    return None
+
+
+# o tipo que o llm.perguntar escreve em cada IA da lista do erro final ("Codex indisponível: ..."); palavra solta do
+# programa ("timeout", "not found") não conta: erro comum com essas palavras viraria "faça login" na tela
+_AUSENTE = re.compile(r" (?:indisponível|não respondeu no prazo): ")
 
 # campos da entrada que cada etapa lê (as anteriores são herdadas pelo hash encadeado)
 CAMPOS = {
@@ -249,7 +272,7 @@ class Projeto:
             hash_saida = funcao(self)
         except Exception as e:
             with _TRAVA:
-                self.m["etapas"][etapa].update(status="falhou", erro=str(e), detalhe=traceback.format_exc()[-3000:])
+                self.m["etapas"][etapa].update(status="falhou", erro=str(e), ia=falha_da_ia(e), detalhe=traceback.format_exc()[-3000:])
                 self.salvar()
             raise
         with _TRAVA:

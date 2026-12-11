@@ -1,8 +1,10 @@
 // PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useRef, useState } from "react";
-import { Archive, ArchiveRestore, CircleCheck, Clock, Copy, Ellipsis, Eraser, FileText, Folder, FolderOpen, Pencil, Smartphone, Trash2, TriangleAlert } from "lucide-react";
+import { Archive, ArchiveRestore, CircleCheck, Clock, Copy, Ellipsis, Eraser, FileText, Folder, FolderOpen, Pencil, Smartphone, Trash2, TriangleAlert, X } from "lucide-react";
 import { hrefDe } from "../../rota.js";
+import { DoisToques } from "../fila/comuns.jsx";
+import { PERGUNTA } from "./EmProducao.jsx";
 import Menu from "./Menu.jsx";
 import { duracao, ehShort, estadoDe, etapa, fora, inicio, quando, tomDe } from "./dados.js";
 
@@ -37,12 +39,20 @@ export default function Linha({ p, i, pasta, acoes }) {
       <span className={(curto ? "mini-916 " : "mini-169 ") + tomDe(p.nome)} aria-hidden="true">
         {dur && !curto && <span className="mini-duracao">{dur}</span>}
       </span>
-      <div className="linha-texto">
-        <a className="linha-titulo" href={hrefDe(inicio(p))} draggable={false} title={titulo}>{titulo}</a>
-        <span className="linha-meta">
-          {curto ? <span className="formato">Short 9:16</span> : "Vídeo longo 16:9"}
-          {pasta && <><span className="sep">·</span>{pasta}</>}
-        </span>
+      <div className="pj-meio">
+        <div className="linha-texto">
+          <a className="linha-titulo" href={hrefDe(inicio(p))} draggable={false} title={titulo}>{titulo}</a>
+          <span className="linha-meta">
+            {curto ? <span className="formato">Short 9:16</span> : "Vídeo longo 16:9"}
+            {pasta && <><span className="sep">·</span>{pasta}</>}
+          </span>
+        </div>
+        {rodando && (  /* pedido de 11/12: depois de começar, só dava para parar na Fila */
+          <span className="pj-cancelar" data-fn="pj_cancelar_na_lista">
+            <DoisToques rotulo="Cancelar" sim="Sim, cancelar" className="bt fl-bt-cancelar" icone={<X className="ico ico-p" />}
+              titulo={PERGUNTA} aoConfirmar={() => acoes.cancelar(p)} />
+          </span>
+        )}
       </div>
       <div className={"estado " + e.classe}>
         <span className="estado-linha">

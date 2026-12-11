@@ -49,8 +49,8 @@ export default function CerebrosUso({ g, menos, aoMudou }) {
               aria-describedby="cb-escreve-nota" onClick={trocar} disabled={mudando} />
           </li>
         </ul>
-        <p className="texto-p" id="cb-escreve-nota">
-          Ligado: os pedidos de texto viram tarefas para a IA conectada (bom quando a cota do Claude acabar). Desligado: vale o que está em <a href={hrefDe("/inteligencia")}>Personalizar inteligência</a>.
+        <p className="texto-p" id="cb-escreve-nota" data-fn="ia_guia_sem_conexao_avisa">
+          Ligado: os pedidos de texto viram tarefas para a IA conectada (bom quando a cota do Claude acabar); se nenhuma IA estiver conectada, o PANDORA não fica esperando: passa para a próxima IA da lista ou, se não houver outra, para com aviso. Desligado: vale o que está em <a href={hrefDe("/inteligencia")}>Personalizar inteligência</a>.
         </p>
       </div>
 

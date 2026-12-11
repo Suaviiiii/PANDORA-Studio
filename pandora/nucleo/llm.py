@@ -54,9 +54,9 @@ _COTA = re.compile(r"\b429\b|rate.?limit|(usage|session|weekly) limit|limit reac
 def motivo(e) -> str:
     """O erro da IA em português para a tela (as mensagens dos programas vêm em inglês)."""
     t = str(e)
-    if _COTA.search(t):
-        volta = re.search(r"resets? (?:at )?([0-9:]+\s*[ap]m|[0-9]{1,2}:[0-9]{2})", t, re.I)
-        return "a cota de uso da IA acabou" + (f" (volta às {volta.group(1)})" if volta else "")
+    if isinstance(e, ErroCota) or _COTA.search(t):  # o ErroCota leva só o fim da mensagem: a palavra da cota pode ter ficado de fora
+        volta = re.search(r"resets? (?:at |in )?(\d+h(?:\d+m)?|[0-9:]+\s*[ap]m|[0-9]{1,2}:[0-9]{2})", t, re.I)  # "in 30h25m47s": Antigravity
+        return "a cota de uso da IA acabou" + (f" (volta {'em' if 'h' in volta.group(1) else 'às'} {volta.group(1)})" if volta else "")
     return "a IA não respondeu"
 
 
@@ -164,10 +164,9 @@ ETAPA_AREA = {"direcao.motion_html": "motion", "direcao.motion_receita": "motion
               "direcao.animado": "motion"}  # vídeo 100% animado: as cenas são código, escritas pela IA do Motion
 # chaves modelo_<x> de antes da tela 29: continuam valendo quando a função ainda não tem lista própria (ia_<função>)
 ANTIGAS = {"escrita": "roteiro", "direcao": "direcao", "motion": "direcao", "visao": "avaliacao"}
-# "claude" = o modelo padrão do Claude em Configurar APIs; "agente" = IA guia pelo MCP (hoje o caminho do Antigravity)
-# Regra do Suavi (11/11): o motion é SEMPRE do Opus ou do Sonnet. Nenhum preset, escolha da tela, exceção do
-# projeto ou chave antiga leva o motion para outra IA (Codex, Haiku, Antigravity, OpenCode, APIs): cadeia_da_area filtra.
+# Motion (11/12; antes só Opus/Sonnet): o Claude forte é a base recomendada; a escolha da pessoa vale; as outras IAs, de reserva
 MOTION_SO = ("opus", "sonnet")
+# "claude" = o modelo padrão do Claude em Configurar APIs; "agente" = IA guia pelo MCP (hoje o caminho do Antigravity)
 PRESETS = {
     # Automático (10/12): a ordem é só o ponto de partida; cadeia_validada põe na frente quem já respondeu neste PC. O Codex é a
     # última reserva onde ele consegue (texto e imagem anexada; sem web nem arquivos): quem só tem o GPT também produz.
@@ -179,7 +178,7 @@ PRESETS = {
                    "busca": ["sonnet", "agente"], "visao": ["haiku", "sonnet"], "mimico": ["sonnet"], "diretor": ["haiku", "codex"]},
     # IA econômica (12/11): Codex (GPT), Antigravity (Gemini) e OpenCode escrevem e dirigem, com molde e exemplo no pedido
     # (pandora/nucleo/economica.py). Ficam no Claude: a web (só ele pesquisa; por isso o Sonnet está na escrita), a conferência
-    # de foto e o juiz, no modelo mais leve, e o motion (sempre Opus/Sonnet).
+    # de foto e o juiz, no modelo mais leve, e o motion (nos presets, o Claude forte).
     "economica": {"escrita": ["codex", "antigravity", "opencode", "sonnet"], "direcao": ["codex", "antigravity", "opencode", "haiku"],
                   "motion": ["sonnet", "opus"], "busca": ["haiku", "sonnet"], "visao": ["haiku", "antigravity"],
                   "mimico": ["sonnet"], "diretor": ["haiku", "codex"]},
@@ -284,9 +283,9 @@ def cadeia_da_area(area: str, projeto=None) -> list[str]:
     if escolhida:
         cad = [escolhida] + cad
     cad = list(dict.fromkeys(c["modelo_llm"] if m == "claude" else m for m in cad))
-    if area == "motion":  # a ordem escolhida vale entre os dois; o outro fica sempre de reserva
-        cad = [m for m in cad if m in MOTION_SO]
-        cad += [m for m in MOTION_SO if m not in cad]
+    if area == "motion":  # sem escolha da pessoa, só o Claude forte na frente; o Claude e as outras IAs dela ficam de reserva
+        cad = cad if escolhida or _lista(c.get("ia_motion")) or velho == "agente" else [m for m in cad if m in MOTION_SO]
+        cad += [m for m in MOTION_SO + ("codex", "antigravity", "opencode") if m not in cad]
     return cad
 
 
@@ -321,8 +320,9 @@ def pela_tarefa(cadeia: list[str], etapa: str, projeto=None) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def modelo_da_area(etapa: str, projeto=None) -> str:
-    return cadeia_validada.cadeia(area_da_etapa(etapa), projeto)[0]
+def modelo_da_area(etapa: str, projeto=None, precisa: set = frozenset()) -> str:
+    cad = cadeia_validada.cadeia(area_da_etapa(etapa), projeto)  # a 1ª que faz o que `precisa`; nenhuma: a 1ª, e o erro diz o que falta
+    return next((m for m in cad if precisa <= capacidades(m)), cad[0])
 
 
 def nome_ia(modelo: str) -> str:
@@ -434,21 +434,20 @@ def perguntar(
     escolhida = [modelo] if modelo else cadeia_validada.cadeia(area, projeto)  # quem respondeu na frente (no automático)
     cadeia = escolhida if modelo else pela_tarefa(escolhida, etapa, projeto)
     capazes = [m for m in cadeia if precisa <= capacidades(m)]
-    if not capazes:
-        if precisa - {"web"}:
-            raise ErroLLM(f"'{etapa}' precisa {'gravar arquivos' if 'escrever' in precisa else 'olhar imagens'}: nenhuma IA de "
-                          f"'{FUNCOES.get(area, area)}' faz isso. Escolha o Claude Code para essa função.")
-        capazes = cadeia[:1]  # só falta a web: responde com o conhecimento do modelo (o provedor de API já avisa)
-        if not _provedor(capazes[0]): _avisar(projeto, "IA_SEM_WEB", f"{nome_ia(capazes[0])} não pesquisa na internet: '{etapa}' usa só o que a IA já sabe")
+    if not capazes and precisa - {"web"}:
+        raise ErroLLM(f"'{etapa}' precisa {'gravar arquivos' if 'escrever' in precisa else 'abrir arquivos' if 'abrir_arquivos' in precisa else 'olhar imagens'}: "
+                      f"nenhuma IA de '{FUNCOES.get(area, area)}' faz isso pelo PANDORA. Escolha o Claude Code ou ligue a sua IA pelo plugue (IA guia).")
+    sem_web = [m for m in cadeia if m not in capazes and precisa - {"web"} <= capacidades(m)]
+    capazes += sem_web  # só falta a web: quem não pesquisa é a última reserva e usa o que já sabe (11/12: Claude sem login parava o vídeo)
     if capazes[0] != cadeia[0]:
         log(f"  {nome_ia(cadeia[0])} não faz {', '.join(sorted(precisa))}: '{etapa}' vai para {nome_ia(capazes[0])}")
     erros = []
 
     def chamar(i, m, prazo=timeout):
-        if i and m == "agente":
+        if m == "agente":  # ninguém pega a tarefa: esperar 2 h calado parecia vídeo travado em 0% (11/12); falha na hora, com o que fazer
             from . import ia_guia
-            if not ia_guia.estado()["conectada"]:  # reserva que ninguém atende ficaria esperando horas
-                raise ErroAusente("nenhuma IA guia conectada pelo MCP")
+            if time.time() - (ia_guia.estado().get("ultimo") or 0) > ia_guia.VIVA_S:
+                raise ErroAusente("nenhuma IA conectada pelo plugue do PANDORA: abra a sua IA e peça para ela pegar as tarefas, ou desligue \"A IA conectada escreve\"")
         try:
             from .economica import reforco  # IA que não é o Claude recebe molde e exemplo completo no pedido
             r = _um(m, prompt + reforco(etapa, m, projeto), schema, sistema, ferramentas, pasta, tentativas, prazo, projeto, etapa, imagens)
@@ -456,12 +455,13 @@ def perguntar(
             cadeia_validada.anotar(m, e)
             raise
         marcar_login(nome_ia(m), True)
+        if m in sem_web and not _provedor(m): _avisar(projeto, "IA_SEM_WEB", f"{nome_ia(m)} não pesquisa na internet: '{etapa}' usa só o que a IA já sabe")
         return r
 
     for i, m in enumerate(capazes):
         prox = capazes[i + 1] if i + 1 < len(capazes) else None
         if prox and time.time() < (_LENTAS.get(m) or [0, 0])[1]:
-            erros.append(f"{nome_ia(m)}: de fora por alguns minutos (estourou o prazo {LENTA_VEZES} vezes seguidas)")
+            erros.append(f"{nome_ia(m)} não respondeu no prazo: de fora por alguns minutos ({LENTA_VEZES} vezes seguidas)")
             continue
         try:
             try:
@@ -482,11 +482,11 @@ def perguntar(
                 conta[0] += 1
                 if conta[0] >= LENTA_VEZES:
                     conta[:] = [0, time.time() + LENTA_FORA_S]
-            erros.append(f"{nome_ia(m)}: {str(e)[:200]}")
             o_que = "sem cota" if cota else "não respondeu no prazo" if tempo else "indisponível" if isinstance(e, ErroAusente) else "deu erro"
+            erros.append(f"{nome_ia(m)} {o_que}: {motivo(e) if cota else str(e)[:200]}")  # o tipo escrito: a janela da tela lê (projeto.falha_da_ia)
             _avisar(projeto, "IA_COTA" if cota else "IA_AUSENTE",
-                    f"{nome_ia(m)} {o_que} em '{etapa}' "
-                    f"({motivo(e) if cota else str(e)[:160]})" + (f"; {nome_ia(prox)} assumiu" if prox else ""))
+                    f"{nome_ia(m)} {o_que} em '{etapa}'"
+                    + (f": {motivo(e)}" if cota else f" ({str(e)[:160]})") + (f"; {nome_ia(prox)} assumiu" if prox else ""))
             roteiro_modelo.parar_sem_cota(cota and m == roteiro_modelo.fixo(etapa, projeto), nome_ia(m), etapa, motivo(e))
     raise ErroLLM(f"Nenhuma IA de '{FUNCOES.get(area, area or 'padrão')}' conseguiu responder em '{etapa}': " + " | ".join(erros))
 
@@ -544,10 +544,8 @@ LIMITE_LINHA = 30_000  # a linha de comando do Windows aceita 32.767 caracteres
 
 def _perguntar_antigravity(nome: str, prompt: str, schema: dict, sistema: str | None, tentativas: int, timeout: int,
                            projeto, etapa: str, imagens: list[Path] | None = None) -> dict:
-    """Antigravity (`agy`) com o login já feito no PC. O pedido vai pela entrada padrão (stream-json: sem o limite da linha
-    de comando, que mandava roteiro e direção para a reserva) e a resposta volta na linha {"event":"result","result":{...}},
-    com o objeto já conferido pelo esquema em "structured_output". Modelo: o do pedido ("antigravity:<modelo>") ou o
-    antigravity_modelo da configuração (ex.: gemini-4-hydrogen-medium = Hydrogen com esforço médio; lista em `agy models`)."""
+    """Antigravity (`agy`, login do PC): pedido pela entrada padrão (stream-json, sem o limite da linha de comando); resposta na linha
+    {"event":"result",...}, objeto em "structured_output". Modelo: "antigravity:<modelo>" ou antigravity_modelo (lista em `agy models`)."""
     exe = _antigravity_exe()
     nome = _modelo_do_plano("antigravity", nome or str(cfg().get("antigravity_modelo") or "").strip(), projeto)
     pasta = RAIZ / "cache" / "antigravity"  # conversa do agy fora das pastas do projeto
@@ -587,11 +585,13 @@ def _perguntar_antigravity(nome: str, prompt: str, schema: dict, sistema: str | 
             if isinstance(ev, dict) and ev.get("event") == "result":
                 obj = ev.get("result") or {}
                 break
-        if p.returncode != 0 or obj.get("status") != "SUCCESS":
-            ultimo = str(obj.get("error") or p.stderr or p.stdout or f"código {p.returncode}")[-600:].strip()
+        vazio = obj.get("status") == "SUCCESS" and not obj.get("structured_output") and not str(obj.get("response") or "").strip()
+        if p.returncode != 0 or obj.get("status") != "SUCCESS" or vazio:  # 11/12: a cota acabando vinha como SUCCESS vazio ("JSONDecodeError")
+            ultimo = ("terminou sem resposta: " if vazio else "") + str(obj.get("error") or p.stderr or (
+                "sem motivo dado (costuma ser a cota do Antigravity acabando)" if vazio else p.stdout) or f"código {p.returncode}")[-600:].strip()
             if _COTA.search(ultimo):
-                raise ErroCota(ultimo[-300:])
-            if _SEM_LOGIN.search(ultimo):
+                raise ErroCota(ultimo)  # inteiro: o "Resets in 30h" fica no meio do AGY_ERROR do stderr
+            if _SEM_LOGIN.search(ultimo) and not vazio:  # na resposta vazia o stderr só vale para a cota (pode trazer aviso de plugue)
                 raise ErroAusente(f"Antigravity sem login: {ultimo[-200:]}")
             if "invalid model selection" in ultimo or "not recognized as a known model" in ultimo:  # o modelo saiu da lista do agy (18/11): repetir não adianta, a reserva assume
                 raise ErroAusente(f"o Antigravity não tem mais o modelo '{nome}': escolha outro na tela Inteligência ({ultimo[-160:]})")

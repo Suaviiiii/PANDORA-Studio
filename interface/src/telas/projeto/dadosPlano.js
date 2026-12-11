@@ -32,6 +32,7 @@ export async function gravarRef(id, e, i, texto) {
   await configurar(id, { referencias: refs, ...(texto ? { sem_referencias: false } : {}) });
 }
 export const ouvirLink = url => api("/api/referencia/link", { url });
+export const andamentoOuvir = () => api("/api/referencia/link");
 export const lerJeito = e => api("/api/sugerir-tom", { referencias: refsCheias(e), briefing: `${e.titulo || ""}\n${e.texto || ""}` });
 
 // ---------- Tamanho ----------
@@ -53,10 +54,11 @@ export const MIMICO_PARTES = [["roteiro", "Roteiro", "gancho, estrutura, frases 
   ["ritmo", "Ritmo", "cortes por minuto, duração e frequência do motion"], ["texto", "Texto na tela", "quando aparece, quanto fica, palavras, posição"]];
 
 export async function lerMotion() {
-  const [estilos, cam, vars] = await Promise.all([api("/api/motion/estilos"),
+  const [estilos, cam, vars, fig] = await Promise.all([api("/api/motion/estilos"),
     api("/api/camera").catch(() => ({ dinamica: false, extra_tokens_pct: 9 })),
-    api("/api/entrega/variacoes").catch(() => ({ coreografias: [], animacoes: [] }))]);
-  return { estilos: estilos || [], cam: cam || {}, vars: { coreografias: (vars || {}).coreografias || [], animacoes: (vars || {}).animacoes || [] } };
+    api("/api/entrega/variacoes").catch(() => ({ coreografias: [], animacoes: [] })),
+    api("/api/mapa/figuras").catch(() => null)]);
+  return { estilos: estilos || [], cam: cam || {}, figuras: (fig && fig.figuras) || null, vars: { coreografias: (vars || {}).coreografias || [], animacoes: (vars || {}).animacoes || [] } };
 }
 // compara na placa de vídeo, sem gastar IA; o servidor guarda o resultado até o texto mudar
 export async function sugerirEstilos(id, forcar, referencia) {

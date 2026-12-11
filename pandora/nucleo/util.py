@@ -20,6 +20,8 @@ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 
 from .caminhos import DADOS, PROGRAMA  # noqa: E402,F401
+from . import ram_baixa  # noqa: E402  PC abaixo da RAM recomendada: o render grava com ressalva (11/12)
+from .frase_ram import maiores_programas  # noqa: E402  mora lá desde 11/12 (teto de linhas deste arquivo)
 
 RAIZ = DADOS  # a pasta dos DADOS (projetos, cache, config.json, runtime...); o que vem com o programa usa PROGRAMA
 # Scripts de fora (o som dos motores de blocos) chamam "ffmpeg" pelo nome e ele só estava no PATH quando o estúdio abria
@@ -154,6 +156,7 @@ def limitar_recursos(nome_job: str = "Local\\PANDORA_limite") -> str:
     global _JOB
     from .config import cfg
     cpu, ram = int(cfg().get("limite_cpu_pct", 80)), int(cfg().get("limite_ram_pct", 80))
+    teto = 100 if 0 < ram < 100 and ram_baixa.pouca() else ram  # abaixo de 13 GB, 80% não cabe o render: vale a RAM inteira
     mascara = mascara_nucleos(int(cfg().get("nucleos_cpu", 2)))
     if os.name != "nt" or _JOB or not (0 < cpu < 100 or 0 < ram < 100 or mascara):
         return ""
@@ -192,7 +195,7 @@ def limitar_recursos(nome_job: str = "Local\\PANDORA_limite") -> str:
             info.basico.f = mascara
         if 0 < ram < 100:
             import psutil
-            info.job_mem = psutil.virtual_memory().total * ram // 100
+            info.job_mem = psutil.virtual_memory().total * teto // 100
         k.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info))
         if 0 < cpu < 100:  # 15 = JobObjectCpuRateControlInformation; 0x1|0x4 = ligado + teto rígido; taxa em centésimos de %
             k.SetInformationJobObject(job, 15, ctypes.byref(Cpu(0x1 | 0x4, cpu * 100)), ctypes.sizeof(Cpu))
@@ -202,7 +205,7 @@ def limitar_recursos(nome_job: str = "Local\\PANDORA_limite") -> str:
         return ""
     _JOB = job
     nucleo = f"{bin(mascara).count('1')} processador(es) lógico(s) (máscara {mascara:#x})" if mascara else f"{cpu}% do processador"
-    return f"uso limitado a {nucleo} e {ram}% da memória, com prioridade abaixo do normal"
+    return f"uso limitado a {nucleo} e {teto}% da memória, com prioridade abaixo do normal"
 
 
 PLACAS = {  # o único lugar que sabe a diferença entre AMD e NVIDIA (codificador e nome do PyTorch da placa)
@@ -835,21 +838,6 @@ def aliviar_ram() -> float:
     return round(max(0, psutil.virtual_memory().available - antes) / 2**30, 1)
 
 
-def maiores_programas(n: int = 3) -> str:
-    """Os n programas que mais ocupam a RAM agora ('nome X GB, ...'); vazio se a leitura falhar."""
-    try:
-        import psutil
-        lidos = []
-        for pr in psutil.process_iter(["name", "memory_info"]):
-            mem = pr.info.get("memory_info")
-            if mem:  # sem permissão de leitura volta None: fica de fora
-                lidos.append((mem.rss, pr.info.get("name") or "?"))
-        lidos.sort(reverse=True)
-        return ", ".join(f"{nome} {rss / 2**30:.1f} GB" for rss, nome in lidos[:n])
-    except Exception:
-        return ""
-
-
 def esperar_ram(script: str, max_s: float = 120) -> None:
     """Antes de abrir um trabalhador pesado com a RAM curta: solta o motor de voz parado (~3 GB com o modelo carregado;
     em 11/11 voz carregada + Whisper levaram o PC a 25,4 GB) e espera a RAM baixar. Não mata nada nem para a produção:
@@ -884,10 +872,13 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
         # quem ocupa a memória são programas de fora: antes de esperar (e de falhar), solta a memória parada deles
         log(f"  RAM no limite: {aliviar_ram()} GB de memória parada de outros programas soltos antes do render")
     if ram_curta(precisa) and script == "render_gpu.py":
-        log(f"  RAM no limite: o render espera a memória baixar (avisa a cada {ESPERA_RENDER_S // 60} min); feche programas se puder")
-        t0, avisos = time.time(), 0
+        t0, avisos, pouca = time.time(), 0, ram_baixa.pouca()  # abaixo de 13 GB a memória nunca sobra: espera pouco e grava
+        quanto = f"até {ram_baixa.ESPERA_S // 60} min" if pouca else f"avisa a cada {ESPERA_RENDER_S // 60} min"
+        log(f"  RAM no limite: o render espera a memória baixar ({quanto}); feche programas se puder")
         while ram_curta(precisa):
             esperou = time.time() - t0
+            if pouca and esperou >= ram_baixa.ESPERA_S:
+                return log(ram_baixa.aviso())  # a ressalva: grava, e o PC pode ficar lento ou travar enquanto grava (11/12)
             if esperou >= ESPERA_RENDER_MAX_S:
                 raise ErroGPU(f"Memória RAM no limite: o render esperou {ESPERA_RENDER_MAX_S // 3600} horas e não abriu para "
                               "não travar o PC. Feche programas (navegador, outros chats) ou espere a outra produção "

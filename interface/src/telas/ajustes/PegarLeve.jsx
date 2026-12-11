@@ -28,7 +28,7 @@ export default function PegarLeve({ perfil }) {
   const m = r.medida || {}, rec = r.recomendado || {}, porque = rec.porque || {};
   const nada = !Object.keys(r.a_ajustar || {}).length;
   const mudou = Object.entries(r.mudou || {}), fora = Object.entries(r.nao_editavel || {});
-  const itens = Object.entries(rec.valores || {}).map(([k, v]) => [k, v === null ? "não cabe" : valLeve(k, v)]);
+  const itens = Object.entries(rec.valores || {}).map(([k, v]) => [k, v === null ? "memória inteira" : valLeve(k, v)]);
   if (rec.fator_prazo != null) itens.push(["fator_prazo", "x" + num(rec.fator_prazo)]);
 
   async function aplicar() {
@@ -57,7 +57,7 @@ export default function PegarLeve({ perfil }) {
         ))}
       </ul>
       {(rec.avisos || []).map((a, n) => (
-        <p key={n} className="aj-aviso coral"><TriangleAlert className="ico ico-p" aria-hidden="true" /><span>{a}</span></p>
+        <p key={n} className="aj-aviso coral" data-fn="si_ram_abaixo_do_recomendado"><TriangleAlert className="ico ico-p" aria-hidden="true" /><span>{a}</span></p>
       ))}
       <div aria-live="polite">
         {r.mudou && (

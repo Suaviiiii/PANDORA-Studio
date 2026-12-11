@@ -38,6 +38,9 @@ def GET(partes, dados, h):
     if len(partes) == 4 and partes[:2] == ["api", "projetos"] and partes[3] == "mapa":
         from ...nucleo.producao import mapa_obra
         return mapa_obra.ler(_proj(h, partes[2])) or {"regioes": []}
+    if partes == ["api", "mapa", "figuras"]:  # os cartões cujas letras vieram nesta versão: a gratuita não traz todos (11/12)
+        from ...nucleo.producao.mapa_obra import MODELOS, modelo_valido
+        return {"figuras": [k for k in MODELOS if modelo_valido(k) == k]}
     return None
 
 
