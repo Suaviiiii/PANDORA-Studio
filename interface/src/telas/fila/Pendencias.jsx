@@ -48,7 +48,7 @@ export default function Pendencias({ projetos, esperando, versao, depois, falhou
     ico: <ShieldAlert className="ico" />, titulo: `${p.titulo} parou em ${etapaNome(p.falhou_em)}`, meta: [p.erro || "sem detalhe do erro"],
     fim: <>{ver(p.nome)}<VerLog id={p.nome} />{retomarBt(p, "Retomar")}</> }));
   if (quer("pendente")) lista.filter(p => p.pendente_em && p.estado !== "falhou").forEach(p => itens.push({ k: "e:" + p.nome, tom: " ambar", selo: "pendente",
-    ico: <Hourglass className="ico" />, titulo: `${p.titulo}: ${etapaNome(p.pendente_em)} não saiu`, meta: [p.pendente_erro || "sem detalhe do erro"],
+    ico: <Hourglass className="ico" />, titulo: `${p.titulo}: ${p.pendente_titulo || etapaNome(p.pendente_em) + " não saiu"}`, meta: [p.pendente_erro || "sem detalhe do erro"],
     fim: <><VerLog id={p.nome} />{p.estado === "rodando" ? null : retomarBt(p, "Tentar de novo")}</> }));
   if (querAberta) {
     abertas.itens.forEach(({ nome, pend }) => itens.push({ k: "a:" + nome, selo: "aberta", ico: <ListChecks className="ico" />,

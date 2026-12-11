@@ -6,6 +6,8 @@ se houver versão nova, avança a pasta até ela (git fetch + merge --ff-only), 
 - POST /api/atualizacao/buscar  -> {mudou, msg, reinstalar}
 - GET  /api/atualizacao/versao   -> {estado, msg, local, publicada}: a última conferência (refeita a cada 30 min)
 - POST /api/atualizacao/conferir -> o mesmo, conferindo agora
+- GET  /api/atualizacao/novidades -> {atual, notas, abrir}: as notas do NOVIDADES.md (janela O que mudou)
+- POST /api/atualizacao/novidades/vistas -> marca que a janela já mostrou as notas desta versão
 estado: "atualizado", "nova" ou "sem_conferir". Nunca "atualizado" sem ter lido a versão publicada: sem internet, sem
 resposta do GitHub ou sem número para comparar, a tela diz que não conseguiu conferir.
 Projetos, vozes, configuração e programas instalados ficam fora do git (.gitignore): atualizar não mexe neles. Com
@@ -21,7 +23,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from ..util import PROGRAMA, rodar_com_prazo
+from ..util import PROGRAMA, RAIZ, rodar_com_prazo
 
 ZIP = ("Esta pasta veio de um ZIP, sem o git. Para atualizar, baixe o ZIP novo no GitHub e copie o conteúdo da pasta de "
        "dentro dele por cima desta, aceitando substituir. Projetos, vozes e configuração não são tocados.")
@@ -64,10 +66,11 @@ _PARTIDA: dict = {}  # a versão que este servidor carregou: a pasta pode mudar 
 _TRAVA_VERSAO = threading.Lock()
 
 
-def numero_da_versao(texto: str) -> int | None:
-    """O número que a montagem carimba no VERSAO.txt ("PANDORA Gratuito 2026-12-11 · versão 37")."""
-    m = re.search(r"\bversão (\d+)\b", texto or "")
-    return int(m.group(1)) if m else None
+def numero_da_versao(texto: str) -> tuple[int, int, int] | None:
+    """A versão que a montagem carimba no VERSAO.txt ("PANDORA Gratuito 2026-12-11 · versão 1.0.0"): conserto sobe o
+    último número, função nova o do meio, mudança grande o primeiro."""
+    m = re.search(r"\bversão (\d+)\.(\d+)\.(\d+)\b", texto or "")
+    return tuple(int(x) for x in m.groups()) if m else None
 
 
 def _ler_publicada() -> str:
@@ -102,6 +105,49 @@ def conferir_versao(agora: bool = False, pasta: Path = PROGRAMA) -> dict:
                     r["msg"] += " Feche o PANDORA e abra de novo para usar a versão nova."
         _CONFERIDA.update(quando=time.time(), r=r)
         return r
+
+
+VISTAS = RAIZ / "cache" / "novidades_vistas.txt"  # a última versão cujas notas a janela O que mudou já mostrou
+
+
+def _ja_usou() -> bool:
+    from .web import PASTA_PROJETOS
+    try:
+        return any(p.is_dir() for p in PASTA_PROJETOS.iterdir())
+    except OSError:
+        return False
+
+
+def marcar_vistas(versao: str | None, vistas: Path = VISTAS) -> dict:
+    if not versao:
+        return {"ok": False}
+    try:
+        vistas.parent.mkdir(parents=True, exist_ok=True)
+        vistas.write_text(versao, encoding="utf-8")
+    except OSError:  # disco cheio ou pasta sem permissão: a janela abre de novo, mas a rota não cai
+        return {"ok": False}
+    return {"ok": True}
+
+
+def novidades(pasta: Path = PROGRAMA, vistas: Path = VISTAS) -> dict:
+    """As notas do NOVIDADES.md, a mais nova primeiro, e se a janela O que mudou abre sozinha: só na primeira vez
+    depois de atualizar. Instalação nova (nenhum projeto ainda) não tem o que comparar: só marca a versão como vista."""
+    try:
+        texto = (pasta / "NOVIDADES.md").read_text(encoding="utf-8")
+    except OSError:
+        texto = ""
+    notas = [{"versao": v, "itens": [" ".join(i.split()) for i in re.split(r"^- ", corpo, flags=re.M)[1:]]}
+             for v, corpo in re.findall(r"^##[ \t]*(\d+\.\d+\.\d+)[ \t]*$(.*?)(?=^## |\Z)", texto, re.M | re.S)]
+    n = numero_da_versao(_ler_versao(pasta))
+    atual = ".".join(map(str, n)) if n else None
+    try:
+        vista = vistas.read_text(encoding="utf-8").strip()
+    except OSError:
+        vista = ""
+    abrir = bool(notas and atual and vista != atual)
+    if abrir and not vista and not _ja_usou():
+        abrir = not marcar_vistas(atual, vistas)["ok"]  # sem conseguir marcar, mostra as notas em vez de calar
+    return {"atual": atual, "notas": notas, "abrir": abrir}
 
 
 def _buscar(pasta: Path) -> dict:
@@ -153,6 +199,8 @@ def buscar(pasta: Path = PROGRAMA) -> dict:
 def GET(partes, dados, h):
     if partes == ["api", "atualizacao", "versao"]:
         return conferir_versao()
+    if partes == ["api", "atualizacao", "novidades"]:
+        return novidades()
     return None
 
 
@@ -161,4 +209,6 @@ def POST(partes, dados, h):
         return buscar()
     if partes == ["api", "atualizacao", "conferir"]:
         return conferir_versao(agora=True)
+    if partes == ["api", "atualizacao", "novidades", "vistas"]:
+        return marcar_vistas(novidades()["atual"])
     return None

@@ -30,6 +30,7 @@ from ..projeto import ORDEM, Projeto, ordem_de, so_o_que_a_versao_faz
 from ..producao import edicao
 from ..motion import motion_estilos, pacotes
 from ..producao.ritmo import validar as validar_ritmo
+from .sinal_de_vida import _CPU_VISTA, _ultimo_sinal  # noqa: F401  moram lá desde 11/12 (teto de linhas deste arquivo)
 from ..producao.roteiro import chars_por_minuto, normalizar_skills
 from .. import gavetas
 from ..util import PROGRAMA, RAIZ, ler_json
@@ -76,7 +77,8 @@ def _resumo(pasta: Path) -> dict:
     ordem = ordem_de(e)
     feitas = sum(1 for x in ordem if etapas.get(x, {}).get("status") == "ok")
     falhou = next((x for x in ordem if etapas.get(x, {}).get("status") == "falhou"), None)
-    rodando = _pid_vivo(pasta) is not None
+    pid = _pid_vivo(pasta)
+    rodando = pid is not None
     atual = next((x for x in ordem if etapas.get(x, {}).get("status") == "rodando"), None) if rodando else None
     video = video_final(pasta)
     pronto = etapas.get(ordem[-1] if e.get("modo") == "cortes" or "montagem" not in ordem else "montagem", {}).get("status") == "ok"
@@ -84,6 +86,7 @@ def _resumo(pasta: Path) -> dict:
     dur = (ler_json(pasta / "audio" / "voz.json", {}) or {}).get("duracao")  # tempo real da narração, quando já existe (achado T028)
     return {"nome": pasta.name, "titulo": m.get("nome_exibicao") or e.get("titulo", pasta.name), "estilo": e.get("estilo"), "minutos": round(dur / 60, 2) if dur else e.get("duracao_min"),
             "criado": m.get("criado"), "estado": estado, "etapa_atual": atual, "falhou_em": falhou,
+            "sem_sinal_min": int((time.time() - _ultimo_sinal(pasta, pid)) // 60) if rodando else None,
             "progresso": round(feitas / len(ordem), 3), "video": bool(video),
             "video_arquivo": video.relative_to(pasta).as_posix() if video else None, "modo": e.get("modo"),
             "arquivado": bool(m.get("arquivado")), "fechado": m.get("fechado"), "pasta": m.get("pasta"), "atualizado": time.strftime("%Y-%m-%d %H:%M", time.localtime((pasta / "projeto.json").stat().st_mtime)),
@@ -91,10 +94,19 @@ def _resumo(pasta: Path) -> dict:
             "falta": next((x for x in ordem if etapas.get(x, {}).get("status") != "ok"), None),
             "erro": etapas.get(falhou, {}).get("erro", "")[:400] if falhou else "", "erro_ia": etapas.get(falhou, {}).get("ia") if falhou else None, "erro_inicio": etapas.get(falhou, {}).get("inicio") if falhou else None,
             # beta F04: etapa secundária que não saiu (a capa) e não parou o vídeo: aparece nas pendências com Ver log
-            "pendente_em": (pend := next((x for x in ordem if etapas.get(x, {}).get("status") == "pendente"), None)),
-            "pendente_erro": etapas.get(pend, {}).get("erro", "")[:300] if pend else "",
+            "pendente_em": (pend := next((x for x in ordem if etapas.get(x, {}).get("status") == "pendente"), None)
+                            or ("entrega" if (entrega := _entrega_pendente(m)) else None)),
+            "pendente_erro": etapas.get(pend, {}).get("erro", "")[:300] if pend in etapas else entrega[:300] if pend else "",
+            # o título da pendência quando "não saiu" seria mentira (a capa saiu, falta a conferência) ou etapa sem nome
+            "pendente_titulo": ("a capa saiu sem conferência" if pend == "miniatura" and str(etapas[pend].get("erro") or "").startswith("a capa saiu sem a conferência")
+                                else "a entrega na pasta do canal não saiu" if pend == "entrega" else None),
             "chars": e.get("chars_alvo"), "voz": (e.get("voz_cfg") or {}).get("modo") or e.get("voz"),
             "estilo_motion": (e.get("motion") or {}).get("estilo"), "motion_pct": (e.get("ritmo") or {}).get("motion_pct")}
+
+
+def _entrega_pendente(m: dict) -> str:
+    """A mensagem da entrega que não saiu (o vídeo está pronto, a pasta do canal não): vira pendência com Tentar de novo."""
+    return next((a.get("mensagem") or "" for a in reversed(m.get("avisos") or []) if a.get("codigo") == "ENTREGA_PENDENTE"), "")
 
 
 def _resumo_seguro(pasta: Path) -> dict:
@@ -105,9 +117,10 @@ def _resumo_seguro(pasta: Path) -> dict:
     except Exception as e:
         from ..util import sem_chaves
         return {"nome": pasta.name, "titulo": pasta.name, "estilo": None, "minutos": None, "criado": "", "estado": "falhou",
-                "etapa_atual": None, "falhou_em": None, "progresso": 0, "video": False, "video_arquivo": None, "modo": None, "arquivado": False, "fechado": None,
+                "etapa_atual": None, "falhou_em": None, "sem_sinal_min": None, "progresso": 0, "video": False, "video_arquivo": None, "modo": None, "arquivado": False, "fechado": None,
                 "pasta": None, "atualizado": "", "ultima_ok": None, "falta": None, "erro": sem_chaves(str(e))[:300], "erro_ia": None, "erro_inicio": None,
-                "pendente_em": None, "pendente_erro": "", "chars": None, "voz": None, "estilo_motion": None, "motion_pct": None}
+                "pendente_em": None, "pendente_erro": "", "pendente_titulo": "", "chars": None, "voz": None, "estilo_motion": None,
+                "motion_pct": None}
 
 
 def _detalhe(pasta: Path) -> dict:
@@ -133,7 +146,9 @@ def _detalhe(pasta: Path) -> dict:
     from ..motion.motion_estilos import usa_navegador
     d["usa_navegador"] = usa_navegador(d["entrada"])  # motor HTML: as perguntas antes de produzir avisam do processador
     from ..producao.antes_de_produzir import avisos_do_projeto as antes
-    d["antes_de_produzir"] = antes(d["entrada"])  # o que vai faltar no vídeo (guias, música, chaves, login): na mesma pergunta
+    # o que vai faltar no vídeo (guias, música, chaves, login): na mesma pergunta. A memória só conta antes de produzir:
+    # com o vídeo pronto ou gravando, o aviso aparecia em todo projeto
+    d["antes_de_produzir"] = antes(d["entrada"], memoria=d.get("estado") not in ("pronto", "rodando"))
     voz = ler_json(pasta / "audio" / "voz.json")
     d["voz"] = {k: voz.get(k) for k in ("provedor", "perfil", "voz_nome", "duracao", "lufs", "silencio_removido_s")} if voz else None
     d["plano_ritmo"] = ler_json(pasta / "direcao" / "plano_ritmo.json")
@@ -907,6 +922,7 @@ CONFIG_EDITAVEL = {"pixabay_chave": str, "pexels_chave": str, "openai_chave": st
                    **{f"ia_{a}": list for a in ("escrita", "direcao", "motion", "busca", "visao", "mimico", "diretor")},
                    "ia_preset": ("pre_selecionado", "tudo_claude", "economizar", "economica", "personalizado"),
                    "modelo_pela_tarefa": bool,  # tarefa simples no modelo leve, produção no mais forte (llm.pela_tarefa)
+                   "roteiro_modelo_fixo": ("", "claude-sonnet-5-5"),  # chave da tela Inteligência: roteiro do vídeo longo sempre no Sonnet ("" = a lista da tela)
                    # Vozes por API (17/11): Fish Audio e ElevenLabs; o motor padrão vale para projeto sem escolha
                    "fish_chave": str, "fish_modelo": ("s1", "s2-pro", "s2.1-pro", "s2.1-pro-free", "drama-3"), "fish_ate": str,
                    "eleven_chave": str, "eleven_modelo": ("eleven_multilingual_v2", "eleven_v3", "eleven_flash_v2_5", "eleven_turbo_v2_5"),
@@ -1330,6 +1346,8 @@ class Handler(BaseHTTPRequestHandler):
                 r = nv.adicionar_lista(dados)
             elif caminho.endswith("/rede"):  # 0.5.0: o gravador da rede do site, para o mapa do Flow
                 r = nv.rede(dados)
+            elif caminho.endswith("/recusado"):  # 0.7.4: o site recusou o prompt; a cena não espera os 5 min
+                r = nv.recusado(dados)
             else:
                 r = nv.verificacao(str(dados.get("tipo") or ""))
             corpo, status = json.dumps(r, ensure_ascii=False).encode("utf-8"), 200
@@ -1354,7 +1372,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if fila:
                 from ..midia.geracao import FILA_EXTERNA
-                if not re.fullmatch(r"[0-9a-f]{16}", fila) or not (FILA_EXTERNA / f"{fila}.json").exists():
+                arq_ped = FILA_EXTERNA / f"{fila}.json"
+                if re.fullmatch(r"[0-9a-f]{16}", fila) and not arq_ped.exists():  # a produção desistiu antes: guarda (11/12)
+                    arq_ped = FILA_EXTERNA / "atrasadas" / f"{fila}.json"
+                if not re.fullmatch(r"[0-9a-f]{16}", fila) or not arq_ped.exists():
                     raise ValueError("pedido da fila inválido")
             elif not re.fullmatch(r"[\w\-]+", projeto) or not (PASTA_PROJETOS / projeto / "projeto.json").exists():
                 raise ValueError("projeto inválido")
@@ -1369,12 +1390,15 @@ class Handler(BaseHTTPRequestHandler):
             if ext in IMAGEM_OK and tam > 30 * 2**20:
                 raise ValueError("imagem grande demais (máximo 30 MB)")
             if fila:
-                ped = ler_json(FILA_EXTERNA / f"{fila}.json") or {}  # lido antes de a fila apagar o pedido: o prompt vai para a galeria
+                ped = ler_json(arq_ped) or {}  # lido antes de a fila apagar o pedido: o prompt vai para a galeria
                 if (ext in IMAGEM_OK) == bool(ped.get("video")):
                     raise ValueError("o pedido da fila esperava " + ("vídeo" if ext in IMAGEM_OK else "imagem"))
                 nome = fila
                 (FILA_EXTERNA / "entregue").touch()  # a fila andou: o prazo de quem ainda espera conta daqui
-                if pasta := ped.get("pasta"):  # prompt da lista própria do painel
+                if arq_ped.parent.name == "atrasadas":  # o próximo pedido igual usa esta, sem gastar outra geração
+                    from ..midia.geracao import guardar_atrasada
+                    nome, ext = guardar_atrasada(fila, corpo, ext), ""
+                elif pasta := ped.get("pasta"):  # prompt da lista própria do painel
                     from .rotas_navegador import salvar_da_lista
                     nome, ext = salvar_da_lista(fila, pasta, corpo, ext), ""
                 else:
@@ -1509,7 +1533,8 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path == "/api/receber-imagem" and origem_externa_ok(origem) and _da_extensao(self.headers) and                 (self.headers.get("Host") or "").lower() in (f"127.0.0.1:{PORTA}", f"localhost:{PORTA}"):
             return self._receber_imagem()  # única rota aberta a sites externos: só grava imagem na pasta temporária
         if urlparse(self.path).path in ("/api/navegador/verificacao", "/api/navegador/continuar", "/api/navegador/painel",
-                                        "/api/navegador/fila/adicionar", "/api/navegador/rede") and origem_externa_ok(origem) and \
+                                        "/api/navegador/fila/adicionar", "/api/navegador/rede", "/api/navegador/recusado") and \
+                origem_externa_ok(origem) and \
                 _da_extensao(self.headers) and \
                 (self.headers.get("Host") or "").lower() in (f"127.0.0.1:{PORTA}", f"localhost:{PORTA}"):
             return self._aviso_extensao()  # a extensão só pausa (aviso do site) ou tira a pausa que esse aviso pôs

@@ -231,9 +231,10 @@ def links_do_roteiro(pasta: Path) -> list[str]:
 def texto_da_descricao(p, idioma: str) -> tuple[str, list[str]]:
     """A IA de escrita escreve 2 a 4 frases e as hashtags; o código confere (sem link, tamanho, idioma da tela)."""
     from .. import idioma_tela, llm
+    from .roteiro_lista import marcador_no_titulo
     rot = (ler_json(p.pasta / "roteiro.json", {}) or {}).get("texto") or ""
     pedido = (f"Escreva o texto da descrição do YouTube deste vídeo, no idioma de código '{idioma}' (o mesmo da narração).\n"
-              f"Título: {p.entrada['titulo']}\n\n"
+              f"Título: {p.m.get('nome_exibicao') or p.entrada['titulo']}\n\n"
               "Regras: 2 a 4 frases curtas. Frase 1: o que o vídeo mostra (o título com outras palavras). Frase 2: de onde "
               "vêm os números (os nomes das fontes citadas no roteiro: órgão do governo, jornal, prefeitura). Frase 3 "
               "(opcional): um número forte do roteiro, escrito em algarismos (o roteiro escreve por extenso só para a voz).Nada que não esteja no roteiro. Sem links. "
@@ -243,7 +244,8 @@ def texto_da_descricao(p, idioma: str) -> tuple[str, list[str]]:
         texto, tags = str(r.get("texto") or "").strip(), [str(h) for h in r.get("hashtags") or []]
         problemas = ([f"tem link ({URL.search(texto)[0][:40]})"] if URL.search(texto) else []) + \
                     (["texto vazio ou longo demais (até 800 caracteres)"] if not 0 < len(texto) <= 800 else []) + \
-                    (["texto em português num vídeo de outro idioma"] if idioma != "pt" and idioma_tela.parece_portugues(texto, idioma) else [])
+                    (["texto em português num vídeo de outro idioma"] if idioma != "pt" and idioma_tela.parece_portugues(texto, idioma) else []) + \
+                    ([f"tem o marcador {m} no lugar de um dado"] if (m := marcador_no_titulo(texto)) else [])
         if not problemas:
             return texto, tags
         pedido += "\n\nA resposta anterior foi recusada: " + "; ".join(problemas) + ". Corrija."
@@ -263,24 +265,47 @@ def _entregue(canal: str, titulo: str, onde: str = "Pronto para postar") -> Path
                  if d.is_dir() and nome_de_pasta(re.sub(r"^\d+ - ", "", d.name)) == nome), None)
 
 
-def capa_que_faltava(p) -> Path | None:
+CONFERIR = "CONFERIR A CAPA.txt"  # auditoria 11/12: a capa saiu sem a conferência da ficha
+AVISO_CONFERIR = ("A capa deste vídeo saiu sem a conferência da ficha: nenhuma IA que olha imagem respondeu na hora.\r\n"
+                  "Confira se ela mostra o que o título promete antes de postar.\r\n\r\nNo PANDORA: Fila e pendências, botão "
+                  "Tentar de novo, quando a IA voltar (confere a mesma capa, sem gerar outra).\r\nQuando a capa for conferida, "
+                  "ela entra nesta pasta sozinha e este aviso some.\r\n")
+
+
+def _marcar_conferencia(p, d: Path) -> None:
+    from .miniatura import sem_conferencia
+    if (d / "miniatura.jpg").exists() and sem_conferencia(p):
+        (d / CONFERIR).write_bytes(AVISO_CONFERIR.encode("utf-8"))
+    else:
+        (d / CONFERIR).unlink(missing_ok=True)
+
+
+def capa_que_faltava(p, sempre: bool = False) -> Path | None:
     """A pasta do MESMO vídeo já entregue sem capa (None se não há). Regra: a capa que falha não
-    segura o vídeo. Quando ela sai depois, entra na pasta entregue e o aviso some, sem refazer a entrega."""
+    segura o vídeo. Quando ela sai depois, entra na pasta entregue e o aviso some, sem refazer a entrega.
+    `sempre`: a capa mudou depois de uma entrega COM capa (Ajustar texto, imagens aplicadas, conferência que voltou;
+    auditoria 11/12): a nova também entra."""
     s, e = p.pasta / "saida", p.entrada
     canal, titulo = str(e.get("canal") or ""), p.m.get("nome_exibicao") or e.get("titulo") or ""
-    # o aviso só nasce no fim de uma entrega inteira sem capa: pasta copiada pela metade não passa por aqui. A pasta que
-    # ele já levou para "Já postados" também vale: o vídeo postado não volta como "pronto para postar"
-    d = next((x for x in (_entregue(canal, titulo), _entregue(canal, titulo, "Já postados")) if x and (x / SEM_CAPA).exists()),
-             None) if canal else None
+    # o aviso só nasce no fim de uma entrega inteira sem capa: pasta copiada pela metade não passa por aqui (o roteiro.txt
+    # é o último copiado). A pasta que ele já levou para "Já postados" também vale: o vídeo postado não volta como "pronto"
+    d = next((x for x in (_entregue(canal, titulo), _entregue(canal, titulo, "Já postados"))
+              if x and ((x / SEM_CAPA).exists() or (x / CONFERIR).exists() or sempre and (x / "roteiro.txt").exists())),
+             None) if canal else None  # CONFERIR: Tentar de novo na capa sem conferência não refaz a entrega (revisão 11/12)
     if not d:
         return None
     v, final = d / f"{d.name.split(' - ', 1)[-1]}.mp4", s / "video_final.mp4"
     if not (v.exists() and final.exists()) or v.stat().st_size != final.stat().st_size or abs(v.stat().st_mtime - final.stat().st_mtime) >= 2:
         return None  # outro vídeo (nova versão): a entrega inteira é refeita
     if (s / "miniatura_1.jpg").exists():
-        shutil.copy2(s / "miniatura_1.jpg", d / "miniatura.jpg")
+        import filecmp
+        nova = not (d / "miniatura.jpg").exists() or not filecmp.cmp(s / "miniatura_1.jpg", d / "miniatura.jpg", shallow=False)
+        if nova:
+            shutil.copy2(s / "miniatura_1.jpg", d / "miniatura.jpg")
+        _marcar_conferencia(p, d)
         (d / SEM_CAPA).unlink(missing_ok=True)
-        log(f"ENTREGUE → {d} (a capa que faltava entrou)")
+        if nova:  # a mesma capa de antes: sem a linha "a capa nova entrou" no registro
+            log(f"ENTREGUE → {d} (a capa nova entrou)")
     return d
 
 
@@ -315,10 +340,13 @@ def entregar(p) -> Path:
     ja = capa_que_faltava(p)
     if ja:  # o mesmo vídeo já está na pasta do canal, sem capa: só ela entra (ou nada muda, se ainda não saiu)
         return ja
+    titulo = p.m.get("nome_exibicao") or e["titulo"]  # o título trocado na tela vale na entrega ("15" virou "10" à mão)
+    from .roteiro_lista import marcador_no_titulo
+    if marca := marcador_no_titulo(titulo):  # auditoria 11/12: "US$[X]" foi para a pasta e para a descrição (antes da IA)
+        raise ValueError(f"o título ainda tem o marcador {marca} no lugar de um dado: troque o título pelo lápis ao lado do nome do vídeo e tente de novo")
     idioma = idioma_tela.codigo(e, p.pasta)
     texto, tags = texto_da_descricao(p, idioma)
     fora = links_conferidos(p, (ler_json(p.pasta / "roteiro.json", {}) or {}).get("fontes") or [])
-    titulo = p.m.get("nome_exibicao") or e["titulo"]  # o título trocado na tela vale na entrega ("15" virou "10" à mão)
     desc = montar_descricao(titulo, idioma, com_algarismos(texto, idioma), tags, (s / "creditos.txt").read_text(encoding="utf-8"),
                             links_do_roteiro(p.pasta), fora)
     if len(desc) > LIMITE:
@@ -331,6 +359,7 @@ def entregar(p) -> Path:
         if origem.exists():  # só a capa pode faltar: os outros foram conferidos acima
             shutil.copy2(origem, d / nome)
     sem_capa = not (d / "miniatura.jpg").exists()
+    _marcar_conferencia(p, d)
     if sem_capa and e.get("miniatura", True):  # capa desligada no projeto: não há o que avisar nem tentar de novo
         (d / SEM_CAPA).write_bytes(AVISO_SEM_CAPA.encode("utf-8"))
     log(f"ENTREGUE → {d} (descrição com {len(desc)} caracteres{'; SEM A CAPA, que entra aqui quando sair' if sem_capa else ''})")

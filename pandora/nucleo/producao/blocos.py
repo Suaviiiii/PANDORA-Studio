@@ -402,7 +402,7 @@ def produzir(p, forcar: str | None, executar) -> bool:
                             liberar.set()
                     tentar(f, forcar=None if cedo_da_midia else fz, ate="montagem")
                 except Exception as e:
-                    mexer(p, k, estado="falhou", erro=str(e)[:300])
+                    mexer(p, k, estado="falhou", erro=str(e)[:700])  # 300 cortava o aviso no meio ("que não lê o rotei")
                     raise
                 f = Projeto(f.pasta)
                 depois = f.m["etapas"].get("montagem", {}).get("hash_saida")

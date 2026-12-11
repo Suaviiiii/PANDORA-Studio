@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -51,8 +52,11 @@ def _js_runtime() -> list[str]:
 
 
 def _ytdlp(*args: str, timeout: int = 120) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-m", "yt_dlp", "--no-warnings", *_js_runtime(), *args],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    """yt-dlp com prazo de verdade (auditoria 11/12): no estouro a árvore inteira sai, com o FFmpeg que ele abre (antes o
+    FFmpeg órfão segurava os canos e a cena esperava para sempre); a rede tem prazo próprio por leitura."""
+    from ..util import rodar_com_prazo
+    return rodar_com_prazo([sys.executable, "-m", "yt_dlp", "--no-warnings", "--socket-timeout", "30", *_js_runtime(), *args],
+                           text=True, encoding="utf-8", errors="replace", timeout=timeout)
 
 
 FORCAR_CC = False  # o projeto pediu "só clipes com licença Creative Commons" (vale para esta execução)
@@ -128,18 +132,26 @@ class ErroYoutube(RuntimeError):
     pass
 
 
-def _sem_resposta(p, motivo: str) -> None:
+ROBO = re.compile(r"not a bot|sign in to confirm(?! your age)|\b429\b|too many requests", re.I)  # idade não é robô
+ULTIMO_ERRO = [""]  # a última linha de erro do yt-dlp ao abrir um vídeo: o motivo do aviso quando nenhum abre
+PASSAGEIRO = re.compile(r"timed out|connection (reset|aborted|refused)|remote end closed|getaddrinfo|HTTP Error 5\d\d|temporarily", re.I)
+
+
+def _sem_resposta(p, motivo: str, robo: bool = False) -> None:
     """O yt-dlp falhou (YouTube pedindo confirmação de robô, limite de pedidos, yt-dlp desatualizado). Antes o código de
     saída não era olhado: a busca virava lista vazia e o YouTube sumia do vídeo inteiro sem aviso. Agora é UM aviso
-    por mídia e, com 2 falhas seguidas, as cenas seguintes nem abrem o yt-dlp."""
+    por mídia e, com 2 falhas seguidas (ou o robô no download do trecho), as cenas seguintes nem abrem o yt-dlp."""
     with _TRAVA_FORA:
         FORA["falhas"] += 1
         avisar = not FORA["avisado"]
         FORA["avisado"] = True
-        if FORA["falhas"] >= FORA_FALHAS:
+        if FORA["falhas"] >= FORA_FALHAS or robo:
             FORA["fora"] = True
             FORA["quedas"] = FORA.get("quedas", 0) + 1  # a mídia dá uma 2ª chance aos planos que caíram na reserva
-    if avisar:
+    if avisar and ROBO.search(motivo):  # auditoria 11/12: a verificação de robô vinha como "atualize o yt-dlp"
+        p.aviso("YOUTUBE_FORA", f"o YouTube pediu verificação de robô ou limitou o acesso ({motivo[-160:]}): o PANDORA não "
+                "contorna isso; as cenas seguem com os bancos e o YouTube é tentado de novo mais tarde.")
+    elif avisar:
         p.aviso("YOUTUBE_FORA", f"o YouTube não respondeu ({motivo[:160]}): as cenas seguem com os bancos. Se repetir, "
                 "atualize o yt-dlp ou confira o acesso ao YouTube.")
 
@@ -160,9 +172,12 @@ def buscar(q: str, n: int = 6, outros: bool = False) -> list[str]:
     if outros:
         urls = urls[:1]
     ids = []
-    with ThreadPoolExecutor(JUNTOS) as ex:  # só rede: as pesquisas saem juntas; a ordem do resultado é a mesma
-        saidas = list(ex.map(lambda u: _ytdlp("--flat-playlist", "--print", "%(id)s\t%(duration)s\t%(title)s",
-                                              "--playlist-end", str(n), u[0]), urls))
+    try:
+        with ThreadPoolExecutor(JUNTOS) as ex:  # só rede: as pesquisas saem juntas; a ordem do resultado é a mesma
+            saidas = list(ex.map(lambda u: _ytdlp("--flat-playlist", "--print", "%(id)s\t%(duration)s\t%(title)s",
+                                                  "--playlist-end", str(n), u[0]), urls))
+    except subprocess.TimeoutExpired as e:  # conta como "YouTube sem resposta" (2 seguidas: fica de fora), não cena a cena
+        raise ErroYoutube(f"a busca não respondeu em {e.timeout:.0f} s") from None
     if saidas[0].returncode != 0 and not saidas[0].stdout.strip():  # a busca principal falhou (não é "nada achado": isso sai com código 0)
         raise ErroYoutube((saidas[0].stderr or "").strip().splitlines()[-1][:200] if (saidas[0].stderr or "").strip() else "yt-dlp saiu com erro")
     for (u, so_ncr), r in zip(urls, saidas):
@@ -180,10 +195,14 @@ def buscar(q: str, n: int = 6, outros: bool = False) -> list[str]:
 
 
 def metadados(vid: str) -> dict | None:
-    r = _ytdlp("-j", "--skip-download", f"https://www.youtube.com/watch?v={vid}")
-    if r.returncode != 0 or not r.stdout.strip():
+    """Os dados do vídeo; None se não abriu (sem resposta no prazo também: 3 assim seguidos contam como YouTube fora)."""
+    try:
+        r = _ytdlp("-j", "--skip-download", f"https://www.youtube.com/watch?v={vid}")
+        if r.returncode != 0 and (r.stderr or "").strip():
+            ULTIMO_ERRO[0] = r.stderr.strip().splitlines()[-1][:200]
+        return json.loads(r.stdout.splitlines()[0]) if r.returncode == 0 and r.stdout.strip() else None
+    except (subprocess.TimeoutExpired, ValueError):
         return None
-    return json.loads(r.stdout.splitlines()[0])
 
 
 def licenca_ok(info: dict) -> tuple[bool, str]:
@@ -257,9 +276,12 @@ def quadros(info: dict, pasta: Path, prefixo: str, n: int = 4) -> list[tuple[Pat
         t = dur * (0.12 + 0.76 * k / max(1, n - 1))
         arq = pasta / f"{prefixo}{k}.jpg"
         with _FILA_QUADROS:
-            p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va",
-                                "-ss", f"{t:.2f}", "-i", url, "-frames:v", "1", "-q:v", "4", str(arq)],
-                               capture_output=True, timeout=60)
+            try:
+                p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va",
+                                    "-ss", f"{t:.2f}", "-i", url, "-frames:v", "1", "-q:v", "4", str(arq)],
+                                   capture_output=True, timeout=60)
+            except subprocess.TimeoutExpired:  # o quadro que não veio fica de fora; os outros seguem
+                continue
         if p.returncode == 0 and arq.exists():
             out.append((arq, t))
     return out
@@ -270,12 +292,17 @@ def baixar_trecho(vid: str, ini: float, fim: float, destino: Path) -> None:
     base = destino.with_suffix("")
     # H.264 primeiro (decodificação garantida na GPU); AV1/VP9 só se não houver
     fmt = "bv*[height<=1080][vcodec^=avc1]/bv*[height<=1080][ext=mp4]/bv*[height<=1080]"
-    r = _ytdlp("-q", "-f", fmt, "--download-sections", f"*{ini:.2f}-{fim:.2f}",
-               "--ffmpeg-location", ff, "--force-overwrites", "-o", f"{base}.%(ext)s",
-               f"https://www.youtube.com/watch?v={vid}", timeout=300)
-    feitos = [f for f in base.parent.glob(base.name + ".*") if f.suffix in (".mp4", ".webm", ".mkv")]
+    for espera in (5, None):  # falha de rede passageira: mais uma tentativa (auditoria 11/12); robô ou vídeo fora: nunca
+        r = _ytdlp("-q", "-f", fmt, "--download-sections", f"*{ini:.2f}-{fim:.2f}",
+                   "--ffmpeg-location", ff, "--force-overwrites", "-o", f"{base}.%(ext)s",
+                   f"https://www.youtube.com/watch?v={vid}", timeout=300)
+        feitos = [f for f in base.parent.glob(base.name + ".*") if f.suffix in (".mp4", ".webm", ".mkv")]
+        erro = r.stderr or ""
+        if (r.returncode == 0 and feitos) or espera is None or ROBO.search(erro) or not PASSAGEIRO.search(erro):
+            break
+        time.sleep(espera)
     if r.returncode != 0 or not feitos:
-        raise RuntimeError(f"yt-dlp não baixou o trecho: {(r.stderr or r.stdout)[-300:]}")
+        raise (ErroYoutube if ROBO.search(erro) else RuntimeError)(f"yt-dlp não baixou o trecho: {(r.stderr or r.stdout)[-300:]}")
     if feitos[0] != destino:
         feitos[0].replace(destino)
     from ..util import info_video
@@ -335,7 +362,7 @@ def candidatos(cena: dict, pasta: Path, p, max_videos: int = 3, outros_canais: b
         if vistos >= max_videos:
             break
     if consultados >= JUNTOS and not com_dados:  # a busca achou vídeos e nenhum abriu: bloqueio na página do vídeo
-        _sem_resposta(p, f"{consultados} vídeos achados e nenhum abriu")
+        _sem_resposta(p, f"{consultados} vídeos achados e nenhum abriu" + (f": {ULTIMO_ERRO[0]}" if ULTIMO_ERRO[0] else ""))
     elif com_dados and FORA["falhas"]:
         with _TRAVA_FORA:
             FORA.update(falhas=0, avisado=False)  # voltou a responder

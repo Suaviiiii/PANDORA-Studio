@@ -15,7 +15,6 @@ Na CPU fica só o inevitável: abrir as miniaturas e colar a folha (Pillow); o q
 """
 from __future__ import annotations
 
-import subprocess
 import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -23,7 +22,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from ..util import ffmpeg_exe, gravar_json, ler_json, log, sha
+from ..util import ffmpeg_curto, ffmpeg_exe, gravar_json, ler_json, log, sha
 
 POR_FOLHA, COLUNAS, W, H, TXT = 12, 4, 480, 270, 26
 MAX_VOLTAS = 2   # voltas de mídia por cena; depois a cena vai para a reserva final
@@ -78,8 +77,7 @@ def _nome_da_fonte(m: dict) -> str:
 def _quadro(arq: Path, tmp: Path) -> Image.Image:
     if arq.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
         return Image.open(arq).convert("RGB")
-    subprocess.run([ffmpeg_exe(), "-y", "-v", "error", "-hwaccel", "d3d11va", "-ss", "1", "-i", str(arq), "-frames:v", "1", str(tmp)],
-                   check=False, capture_output=True)
+    ffmpeg_curto([ffmpeg_exe(), "-y", "-v", "error", "-hwaccel", "d3d11va", "-ss", "1", "-i", str(arq), "-frames:v", "1", str(tmp)])
     return Image.open(tmp).convert("RGB")
 
 

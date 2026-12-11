@@ -132,14 +132,18 @@ class Trabalhador:
         self.con = lado_servico
         logger.info(f"Trabalhador de GPU iniciado (pid {self.proc.pid}).")
 
-    def pedir(self, msg: Dict[str, Any]) -> Dict[str, Any]:
+    def pedir(self, msg: Dict[str, Any], prazo_s: Optional[float] = None) -> Dict[str, Any]:
         try:
             self.con.send(msg)
             # trabalhador que morreu (ex.: não conseguiu nem abrir) vira erro na hora. Antes o serviço esperava a resposta
             # para sempre (11/11: produção 10 min parada em "alocando o modelo", com a placa presa)
+            limite = time.time() + prazo_s if prazo_s else None
             while not self.con.poll(1.0):
                 if not self.vivo():
                     raise EOFError("o processo do trabalhador encerrou sem responder")
+                if limite and time.time() > limite:  # vivo mas pendurado (driver da placa): encerra e libera a placa
+                    logger.error(f"Trabalhador sem responder '{msg.get('tipo')}' em {prazo_s:.0f}s: encerrando.")
+                    raise EOFError(f"sem resposta em {prazo_s:.0f} s; encerrado para liberar a placa")
             return self.con.recv()
         except (EOFError, OSError, BrokenPipeError) as e:
             self.encerrar()
@@ -148,7 +152,8 @@ class Trabalhador:
     def carregar(self) -> Dict[str, Any]:
         if not self.vivo():
             self.iniciar()
-        r = self.pedir({"tipo": "carregar"})
+        from omnivoice_trabalhador import PRAZO_CARREGAR_S
+        r = self.pedir({"tipo": "carregar"}, PRAZO_CARREGAR_S)
         if not r.get("ok"):
             raise RuntimeError(r.get("erro"))
         self.info = {"device": r["device"], "gpu_available": r["gpu_available"], "vram_mb": r["vram_mb"],
@@ -162,7 +167,8 @@ class Trabalhador:
     def gerar(self, pedido: Dict[str, Any]) -> Dict[str, Any]:
         """Gera um pedido. O sinal de cancelamento é zerado pelo despachante ANTES de o pedido virar o atual
         (zerar aqui apagaria um cancelamento que chegou enquanto o modelo carregava)."""
-        return self.pedir({"tipo": "gerar", "pedido": pedido})
+        from omnivoice_trabalhador import prazo_gerar
+        return self.pedir({"tipo": "gerar", "pedido": pedido}, prazo_gerar(pedido))
 
     def encerrar(self) -> bool:
         """Encerra o processo (e os filhos dele). É o único jeito de a placa voltar a 0 MB."""

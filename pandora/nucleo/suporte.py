@@ -26,8 +26,9 @@ ESTADO_IA = {"ok": "responde neste PC", "nunca": "instalada, nunca testada", "fa
 RESERVA = ("Você é a Pandora do suporte. Fale como para uma criança de 5 anos: frases curtas, um passo por vez, "
            "dizendo onde clicar. Use só os FATOS e a conversa; se um dado não veio, diga que não veio.")
 SAIDA = ("\n\nFORMATO DA SAÍDA: responda em JSON com \"resposta\" (o texto para a pessoa, no formato do guia, no máximo 2500 "
-         "caracteres) e, só se ajudar, \"acoes\" (até 3) do tipo \"tela\" (valor = {telas}). Ação só roda se a pessoa clicar; "
-         "nunca diga que já fez. Marque retorno=false.")
+         "caracteres) e, só se ajudar, \"acoes\" (até 3) do tipo \"tela\" (valor = {telas}) ou do tipo \"conserto\" (valor = "
+         "{consertos}; só o que a Conferência do PC aponta). Ação só roda se a pessoa clicar, e o conserto ainda pede que ela "
+         "confirme; nunca diga que já fez. Marque retorno=false.")
 
 
 # última barreira antes da IA e da comunidade: chave de API, token, senha e o nome da pessoa no caminho do Windows
@@ -132,13 +133,19 @@ def _versao_linhas() -> list[str]:
     return [f"Versão do PANDORA: {_versao()}", f"Windows: {platform.system()} {platform.release()} ({platform.version()})"]
 
 
+def _conferencia() -> list[str]:
+    from . import conserto  # o mesmo que a janela Conserte o PANDORA mostra (só lê)
+    return conserto.texto_para_ia()
+
+
 def fatos() -> str:
     """O bloco FATOS: curto, legível, sem IA e sem segredo (nada de config.json além de ia_preset e modelo_llm)."""
     if time.time() - _cache[0] < _CACHE_S:
         return _cache[1]
     linhas = ["FATOS (lidos neste computador agora)"]
     for nome, ler in (("versão e Windows", _versao_linhas), ("placa e memória", _pc), ("placa compatível", _placa_compativel), ("disco", lambda: [_disco()]),
-                      ("IAs de texto", _preparo), ("IAs de hoje", _ias_de_hoje), ("vídeos", _videos)):
+                      ("IAs de texto", _preparo), ("IAs de hoje", _ias_de_hoje), ("vídeos", _videos),
+                      ("conferência do PC", _conferencia)):
         try:
             linhas += ler()
         except Exception:  # noqa: BLE001  um fato que falha não derruba os outros
@@ -158,7 +165,8 @@ def sistema() -> str:
         guia = GUIA.read_text(encoding="utf-8")
     except OSError:
         guia = RESERVA
-    return guia + SAIDA.format(telas="|".join(TELAS))
+    from .conserto import CONSERTOS
+    return guia + SAIDA.format(telas="|".join(TELAS), consertos="|".join(CONSERTOS))
 
 
 def sem_ia(texto: str = "", anexo: str = "") -> str:

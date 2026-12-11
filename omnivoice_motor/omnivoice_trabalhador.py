@@ -26,6 +26,19 @@ MODEL_NAME = "k2-fsa/OmniVoice"
 
 logger = logging.getLogger("omnivoice_trabalhador")
 
+PRAZO_CARREGAR_S = 600   # subir o modelo na placa leva 1 a 2 min; 10 min sem resposta é placa ou driver travado
+PRAZO_GERAR_MIN_S = 300  # a primeira geração depois de carregar ainda prepara a placa: nunca menos que 5 min
+PRAZO_POR_LETRA_S = 0.5  # folga larga: um bloco de 300 letras sai em segundos na placa
+
+
+def prazo_gerar(pedido: Dict[str, Any]) -> float:
+    """Quanto o serviço espera uma geração antes de encerrar o trabalhador (auditoria 11/12: o pedido preso esperava
+    para sempre e as novas tentativas entravam na fila atrás dele). Proporcional ao texto (o lote soma os blocos) e aos
+    passos de difusão."""
+    letras = len(str(pedido.get("text") or "")) + sum(len(str(t)) for t in pedido.get("lote") or [])
+    passos = max(1.0, float(pedido.get("num_step") or 16) / 16)
+    return max(PRAZO_GERAR_MIN_S, PRAZO_POR_LETRA_S * letras * passos)
+
 
 def _cache_prompt(model, memoria: Dict[str, Any], ref_audio_path: str, ref_text: Optional[str]):
     """Cache da voz preparada, em memória e em disco (cache_prompts).

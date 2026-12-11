@@ -1443,9 +1443,8 @@ def previa_trecho(p, quadro: int = 0) -> dict:
 def ver_quadros(p, tempos_s=None) -> dict:
     """Até 8 quadros parados do programa (com as edições) numa folha com o tempo escrito, para a IA e quem usa
     conferirem. Quadros tirados pelo decodificador da placa; placa ocupada ou jogo aberto = pendência, nunca simulado."""
-    import subprocess
     from PIL import Image, ImageDraw
-    from ..util import TRAVA_GPU, TravaGPU, ffmpeg_exe
+    from ..util import TRAVA_GPU, TravaGPU, ffmpeg_curto, ffmpeg_exe
     doc, _ = ler(p)
     fim = duracao_programa(doc)
     if not fim:
@@ -1465,9 +1464,8 @@ def ver_quadros(p, tempos_s=None) -> dict:
             if c is not None:
                 item, out = doc["acervo"][c["midia"]], pasta / f"q{k}.jpg"
                 src = (c["entrada"] + (t - c["inicio"]) * c["velocidade"]) / FPS
-                subprocess.run([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-ss", f"{src:.3f}",
-                                "-i", str(p.pasta / item["caminho"]), "-frames:v", "1", "-vf", f"scale={W}:{H}", str(out)],
-                               check=True, capture_output=True)
+                ffmpeg_curto([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-ss", f"{src:.3f}",
+                              "-i", str(p.pasta / item["caminho"]), "-frames:v", "1", "-vf", f"scale={W}:{H}", str(out)], check=True)
                 img = Image.open(out).convert("RGB")
             x, y = (k % 4) * W, (k // 4) * (H + 22)
             folha.paste(img, (x, y))

@@ -22,6 +22,8 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 from .caminhos import DADOS, PROGRAMA  # noqa: E402,F401
 from . import ram_baixa  # noqa: E402  PC abaixo da RAM recomendada: o render grava com ressalva (11/12)
 from .frase_ram import maiores_programas  # noqa: E402  mora lá desde 11/12 (teto de linhas deste arquivo)
+from .vigia import AVISO_ESPERA_S, _andou, _vigiar_saida, ffmpeg_curto, prazo_video, run_ffmpeg  # noqa: E402,F401  idem
+from .espera_ram import _RESSALVA, _RamCurta, esperar_memoria_do_render  # noqa: E402,F401  idem
 
 RAIZ = DADOS  # a pasta dos DADOS (projetos, cache, config.json, runtime...); o que vem com o programa usa PROGRAMA
 # Scripts de fora (o som dos motores de blocos) chamam "ffmpeg" pelo nome e ele só estava no PATH quando o estúdio abria
@@ -111,19 +113,13 @@ def ffmpeg_exe() -> str:
 CODIFICADORES_CPU = ("libx264", "libx265", "libvpx", "libvpx-vp9", "libaom-av1", "libsvtav1", "libopenh264")
 
 
-def run_ffmpeg(args: list[str], *, entrada: bytes | None = None) -> None:
-    proibidos = [a for a in args if str(a) in CODIFICADORES_CPU]
-    if proibidos:  # regra do estúdio: vídeo só no codificador da placa (AMF ou NVENC); processador só com permissão da pessoa
-        raise ErroGPU(f"codificador de processador {proibidos} bloqueado: use o da placa (util.codificador) ou peça permissão ao dono")
-    cmd = [ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", *args]
-    p = subprocess.run(cmd, input=entrada, capture_output=True)
-    if p.returncode != 0:
-        raise RuntimeError(f"FFmpeg falhou ({p.returncode}): {p.stderr.decode('utf-8', 'replace')[-1500:]}")
-
-
 def duracao_midia(caminho: Path) -> float:
     """Duração lida do cabeçalho via FFmpeg (não há ffprobe no pacote)."""
-    p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-i", str(caminho)], capture_output=True)
+    try:
+        p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-i", str(caminho)], capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:  # ler o cabeçalho leva milésimos: arquivo preso ou disco travado
+        log(f"  FFmpeg não leu o cabeçalho de {Path(caminho).name} em 60 s; duração desconhecida")
+        return 0.0
     m = re.search(rb"Duration: (\d+):(\d+):(\d+\.\d+)", p.stderr)
     if not m:
         return 0.0
@@ -379,7 +375,7 @@ class TravaGPU:
         suspeita = None  # desde quando vejo um dono vivo sem renovar
         pedido = time.time()  # a espera (fila da trava) fica em self.espera, separada do trabalho
         TRAVA_GPU.parent.mkdir(parents=True, exist_ok=True)
-        avisado = False
+        avisado = 0.0  # quando avisei da espera pela última vez
         while True:
             try:
                 TRAVA_GPU.mkdir()
@@ -414,9 +410,11 @@ class TravaGPU:
                 if morto or parado:
                     _tirar_orfa(dono)
                     continue
-                if not avisado:
-                    log(f"  GPU em uso por '{dono.get('projeto', '?')}' ({dono.get('tarefa', '?')}); aguardando a vez")
-                    avisado = True
+                if time.time() - avisado >= AVISO_ESPERA_S:  # repete a cada 5 min: a espera longa fica visível no log
+                    desde = time.time() - float(dono.get("inicio") or time.time())
+                    log(f"  GPU em uso por '{dono.get('projeto', '?')}' ({dono.get('tarefa', '?')}) há {int(desde // 60)} min;"
+                        f" aguardando a vez há {int((time.time() - pedido) // 60)} min")
+                    avisado = time.time()
                 time.sleep(5)
 
     def _gravar(self):
@@ -470,17 +468,25 @@ def rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int 
         except Exception as e:  # condição (d) do diretor: falhou, volta na hora ao jeito de sempre (espera a placa)
             TRABALHADOR.fechar()
             log(f"  {script} junto da outra tarefa do projeto falhou ({str(e)[:120]}); esperando a placa como sempre")
-    with TravaGPU(script) as trava:
-        _ESPERA.s = trava.espera
-        if script in SERVIDOS_GPU:
-            try:
-                return TRABALHADOR.rodar(script, args, timeout, sem_progresso)
-            except Exception as e:  # o caminho de sempre (um processo por chamada) continua valendo
-                if isinstance(e, ErroScriptGPU) and not any(m in str(e) for m in _MEMORIA):
-                    raise  # erro do próprio script, já com a placa só para ele: avulso repetiria tudo para falhar igual
-                TRABALHADOR.fechar()
-                log(f"  trabalhador da GPU falhou em {script} ({str(e)[:160]}); rodando avulso")
-        return _rodar_gpu(script, *args, timeout=timeout, tentativas=tentativas, sem_progresso=sem_progresso)
+    espera_ram = 0.0  # segundos esperando memória (as voltas somam no teto; a fila da placa entre elas não conta)
+    _RESSALVA.ok = False  # a ressalva de uma chamada que não chegou ao render não vale para esta
+    while True:
+        try:
+            with TravaGPU(script) as trava:
+                _ESPERA.s = trava.espera
+                if script in SERVIDOS_GPU:
+                    try:
+                        return TRABALHADOR.rodar(script, args, timeout, sem_progresso)
+                    except Exception as e:  # o caminho de sempre (um processo por chamada) continua valendo
+                        if isinstance(e, ErroScriptGPU) and not any(m in str(e) for m in _MEMORIA):
+                            raise  # erro do próprio script, já com a placa só para ele: avulso repetiria tudo para falhar igual
+                        TRABALHADOR.fechar()
+                        log(f"  trabalhador da GPU falhou em {script} ({str(e)[:160]}); rodando avulso")
+                return _rodar_gpu(script, *args, timeout=timeout, tentativas=tentativas, sem_progresso=sem_progresso)
+        except _RamCurta:  # auditoria 11/12: esperar a memória com a placa na mão travava a produção que ia soltá-la
+            t0 = time.time()
+            esperar_memoria_do_render(t0 - espera_ram)
+            espera_ram += time.time() - t0
 
 
 SERVIDOS_GPU = ("qc_gpu.py", "juiz_gpu.py", "nitidez_gpu.py")  # rodam no trabalhador aberto (gpu/servidor_gpu.py)
@@ -674,13 +680,19 @@ def _matar_arvore(p: subprocess.Popen) -> None:
     p.wait()
 
 
-def rodar_com_prazo(args, *, input=None, timeout=None, capture_output=True, **kw) -> subprocess.CompletedProcess:
+def rodar_com_prazo(args, *, input=None, timeout=None, capture_output=True, silencio: float | None = None, rotulo: str = "",
+                    sinal=None, **kw) -> subprocess.CompletedProcess:
     """subprocess.run(capture_output=True) com o tempo esgotado garantido. No Windows o run() mata só o processo
     direto e depois espera a saída fechar: com um processo-neto vivo (a CLI da IA abre os dela), um limite de 3 s só
-    voltava quando o neto terminasse. Aqui a árvore inteira é encerrada."""
+    voltava quando o neto terminasse. Aqui a árvore inteira é encerrada.
+    `silencio`: segundos sem nenhuma linha na saída (nem no erro) que valem como travado: encerra a árvore e levanta
+    TimeoutExpired, como o prazo; enquanto espera, escreve no registro de 5 em 5 min (auditoria 11/12: IA muda por 2h26).
+    `sinal(linha)`: diz se a linha conta como andamento (padrão: toda linha conta)."""
     kw.setdefault("stdin", subprocess.PIPE if input is not None else None)
     kw["creationflags"] = kw.get("creationflags", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)  # nenhuma janela preta na tela
     p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kw)
+    if silencio:
+        return _vigiar_saida(p, args, input, timeout, silencio, rotulo or Path(str(args[0])).stem, sinal)
     try:
         saida, erro = p.communicate(input, timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -787,19 +799,25 @@ RAM_POR_SCRIPT: dict[str, float] = {}
 RAM_POR_SCRIPT["render_gpu.py"] = 5.0  # 4,8 GB medidos em 18/11 (uma gravação levou o PC de 22 para 26,9 GB)
 # O render é o maior e o único que NÃO abre com a RAM curta: em 18/11 abriu com 23 GB em uso e o PC foi à tela preta, com
 # 3 produções perdidas. Espera a memória baixar (outra produção saindo da etapa pesada) e, se não baixar, falha alto.
-ESPERA_RENDER_S = 900
-ESPERA_RENDER_MAX_S = 6 * 3600  # teto de segurança: faltar memória não derruba a noite de produção, mas a espera não é eterna
+ESPERA_RENDER_S = 300  # uma linha no registro a cada 5 min: quem olha a tela vê que espera memória, não que travou
+ESPERA_RENDER_MAX_S = 45 * 60  # auditoria 11/12: eram 6 h paradas; num PC de 16 GB com o navegador aberto a memória não volta
 ESPERA_RAM_S = 20   # o que o PANDORA solta (voz parada, trabalhador leve) devolve a memória em segundos
 RAM_FOLGA_GB = 0.5  # sobra abaixo do limite: a medida do sistema oscila e o PC de referência trava logo acima de 25 GB
 
 
-def ram_curta(precisa_gb: float = RAM_TRABALHADOR_GB) -> bool:
-    """A RAM em uso mais o que o trabalhador pede passa do limite do PC (config limite_ram_pct; 80% = ~25 GB no PC de
-    referência, que trava acima disso)?"""
+def ram_a_liberar(precisa_gb: float = RAM_TRABALHADOR_GB) -> float:
+    """Quantos GB faltam soltar para o trabalhador caber (0 se cabe): a RAM em uso mais o que ele pede não pode passar
+    do limite do PC (config limite_ram_pct, 80%: o resto é a folga que evita o PC travar)."""
     import psutil
     from .config import cfg
     vm = psutil.virtual_memory()
-    return (vm.total - vm.available) + (precisa_gb + RAM_FOLGA_GB) * 2**30 > vm.total * int(cfg().get("limite_ram_pct", 80)) / 100
+    a_mais = (vm.total - vm.available) + (precisa_gb + RAM_FOLGA_GB) * 2**30 - vm.total * int(cfg().get("limite_ram_pct", 80)) / 100
+    return max(0.0, a_mais / 2**30)
+
+
+def ram_curta(precisa_gb: float = RAM_TRABALHADOR_GB) -> bool:
+    """A RAM em uso mais o que o trabalhador pede passa do limite do PC?"""
+    return ram_a_liberar(precisa_gb) > 0
 
 
 def aliviar_ram() -> float:
@@ -872,27 +890,10 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
         # quem ocupa a memória são programas de fora: antes de esperar (e de falhar), solta a memória parada deles
         log(f"  RAM no limite: {aliviar_ram()} GB de memória parada de outros programas soltos antes do render")
     if ram_curta(precisa) and script == "render_gpu.py":
-        t0, avisos, pouca = time.time(), 0, ram_baixa.pouca()  # abaixo de 13 GB a memória nunca sobra: espera pouco e grava
-        quanto = f"até {ram_baixa.ESPERA_S // 60} min" if pouca else f"avisa a cada {ESPERA_RENDER_S // 60} min"
-        log(f"  RAM no limite: o render espera a memória baixar ({quanto}); feche programas se puder")
-        while ram_curta(precisa):
-            esperou = time.time() - t0
-            if pouca and esperou >= ram_baixa.ESPERA_S:
-                return log(ram_baixa.aviso())  # a ressalva: grava, e o PC pode ficar lento ou travar enquanto grava (11/12)
-            if esperou >= ESPERA_RENDER_MAX_S:
-                raise ErroGPU(f"Memória RAM no limite: o render esperou {ESPERA_RENDER_MAX_S // 3600} horas e não abriu para "
-                              "não travar o PC. Feche programas (navegador, outros chats) ou espere a outra produção "
-                              "terminar a etapa pesada, e retome o projeto.")
-            if esperou >= (avisos + 1) * ESPERA_RENDER_S:  # a cada 15 min: quem acordar vê que espera e por quê
-                avisos += 1
-                import psutil
-                quem = maiores_programas()
-                log(f"  RAM no limite: o render espera a memória há {esperou / 60:.0f} min; livre "
-                    f"{psutil.virtual_memory().available / 2**30:.1f} GB, precisa {precisa:.1f} GB"
-                    + (f"; quem mais ocupa: {quem}" if quem else "") + ". Feche programas se puder")
-            time.sleep(5)
-            if int(time.time() - t0) % 60 < 5:  # os programas de fora voltam a crescer: alivia de novo a cada minuto
-                aliviar_ram()
+        if getattr(_RESSALVA, "ok", False):  # PC abaixo do recomendado: já esperou o que valia, grava com a ressalva
+            _RESSALVA.ok = False
+            return
+        raise _RamCurta()  # o render nunca abre com a RAM curta (tela preta de 18/11): espera fora da trava da placa
     if ram_curta(precisa):
         from .frase_ram import frase_ram
         log(frase_ram(script))
@@ -937,25 +938,33 @@ def _rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int
 
 
 def info_video(caminho: Path) -> dict:
-    """Decodifica o arquivo inteiro NA GPU (d3d11va) e devolve duração, quadros, resolução e áudio."""
-    p = subprocess.run(
-        [ffmpeg_exe(), "-hide_banner", "-hwaccel", "d3d11va", "-hwaccel_output_format", "d3d11",
-         "-i", str(caminho), "-map", "0:v:0", "-f", "null", "-"],
-        capture_output=True,
-    )
+    """Decodifica o arquivo inteiro NA GPU (d3d11va) e devolve duração, quadros, resolução e áudio.
+    Prazo proporcional à duração (auditoria 11/12): o decodificador da placa pendurado no driver segurava a produção sem
+    fim. Estourou: confere só o arquivo (-c copy, sem decodificar), com o motivo em "erros"."""
+    duracao = duracao_midia(caminho)
+    prazo = max(120.0, 2 * duracao) if duracao else 1800.0
+    try:
+        p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-hwaccel", "d3d11va", "-hwaccel_output_format", "d3d11",
+                            "-i", str(caminho), "-map", "0:v:0", "-f", "null", "-"], capture_output=True, timeout=prazo)
+        aviso = ""
+    except subprocess.TimeoutExpired:
+        aviso = f"o decodificador da placa não respondeu em {prazo:.0f} s; conferido só o arquivo, sem decodificar. "
+        log(f"  {Path(caminho).name}: {aviso}")
+        p = ffmpeg_curto([ffmpeg_exe(), "-hide_banner", "-i", str(caminho), "-map", "0:v:0", "-c", "copy", "-f", "null", "-"])
     err = p.stderr.decode("utf-8", "replace")
     quadros = [int(x) for x in re.findall(r"frame=\s*(\d+)", err)]
     res = re.search(r"Video: .*?(\d{3,5})x(\d{3,5})", err)
     fps = re.search(r"(\d+(?:\.\d+)?) fps", err)
     return {
         "ok": p.returncode == 0,
-        "duracao": duracao_midia(caminho),
+        "duracao": duracao,
         "quadros": quadros[-1] if quadros else 0,
         "largura": int(res.group(1)) if res else 0,
         "altura": int(res.group(2)) if res else 0,
         "fps": float(fps.group(1)) if fps else 0.0,
         "tem_audio": "Audio:" in err,
-        "erros": err[-800:] if p.returncode else "",
+        "sem_decodificar": bool(aviso),  # conferido só o arquivo: quem mostra a conferência avisa (nunca "decodifica" calado)
+        "erros": (aviso + err[-800:]) if p.returncode or aviso else "",
     }
 
 

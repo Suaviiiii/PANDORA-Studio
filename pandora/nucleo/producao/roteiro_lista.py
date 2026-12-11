@@ -13,6 +13,18 @@ _ITEM_POR_EXTENSO = re.compile(rf"\b(?:N[úu]meros?\s+|N[º°]\.?\s*)({_N_ITEM}(
 _ITEM_MINUSCULO = re.compile(r"\bn[º°]\.?\s*(\d{1,2})\b")  # sem o "no": "no 18 de março" é data, não item
 
 
+# "[X]", "[N]", "[?]", "{preço}", os nomes dos modelos de título dos canais ("[LUGAR]", "[ANO]") e "US$X" (revisão 11/12)
+MARCADOR = re.compile(r"\[(?:[A-Za-z]|\?{1,3}|…|\.{3}|(?i:lugar|estado|pa[ií]s|ano|cidade|nome|n[uú]mero|valor|data|pre[cç]o|"
+                      r"tema|assunto|item|marca))\]|\{[^{}\n]{1,30}\}|(?:US\$|R\$|€|\$)\s?X\b")
+
+
+def marcador_no_titulo(titulo: str) -> str:
+    """O marcador que o modelo de título deixou no lugar de um dado ("US$[X]", "{preço}"); vazio se não há. "[4K]" e
+    "Século XX" não contam (auditoria 11/12: "US$[X]" foi para a pasta, a descrição e a ficha da capa)."""
+    m = MARCADOR.search(titulo or "")
+    return m.group(0) if m else ""
+
+
 def numeros_do_titulo(titulo: str) -> set[int]:
     """Os números do título que podem ser o tamanho de uma lista (3 a 30). Preço e ano não contam ("US$25.000", "7万円",
     "2026", "R$ 20 Mil"), nem a posição ("A Nº 1")."""

@@ -90,10 +90,22 @@ def _escolher_musica(p, online: bool = True) -> Path | None:
 VERSOES_MAX = 3  # vídeos anteriores guardados em saida/versoes (cada um tem ~100 MB por minuto)
 
 
+def insistir(fazer, vezes: int = 5, pausa: float = 2.0):
+    """Troca de arquivo com o vídeo aberto em outro programa (player, Explorador, a tela do estúdio): o Windows recusa
+    (WinError 32) enquanto ele está aberto; espera um pouco e tenta de novo."""
+    import time
+    for i in range(vezes):
+        try:
+            return fazer()
+        except PermissionError:
+            if i == vezes - 1:
+                raise
+            time.sleep(pausa)
+
+
 def guardar_versao(final) -> None:
     """Antes de montar de novo, o vídeo anterior vai para saida/versoes/ com data e hora (o 1º vídeo de teste se perdeu
     assim em 04/11). Ficam as 3 últimas; a mais antiga sai."""
-    import shutil
     import time
     from pathlib import Path
     final = Path(final)
@@ -101,9 +113,13 @@ def guardar_versao(final) -> None:
         return
     pasta = final.parent / "versoes"
     pasta.mkdir(exist_ok=True)
-    shutil.move(str(final), str(pasta / f"video_{time.strftime('%Y%m%d-%H%M%S', time.localtime(final.stat().st_mtime))}.mp4"))
+    # mesma pasta do disco: renomear (o shutil.move copiava e deixava uma cópia quando o vídeo estava aberto)
+    insistir(lambda: final.replace(pasta / f"video_{time.strftime('%Y%m%d-%H%M%S', time.localtime(final.stat().st_mtime))}.mp4"))
     for velho in sorted(pasta.glob("video_*.mp4"))[:-VERSOES_MAX]:
-        velho.unlink()
+        try:
+            velho.unlink()
+        except OSError as e:  # versão antiga aberta em outro programa: sai na próxima vez; a troca do vídeo segue (revisão 11/12)
+            log(f"  versão antiga {velho.name} não saiu ({type(e).__name__}); fica para a próxima montagem")
 
 
 def promover(p, novo, final, criterios: dict, detalhes: dict) -> None:
@@ -114,8 +130,13 @@ def promover(p, novo, final, criterios: dict, detalhes: dict) -> None:
         novo.unlink(missing_ok=True)
         gravar_json(p.caminho("montagem", "relatorio_reprovado.json"), {**detalhes, "criterios": criterios})
         raise RuntimeError(f"vídeo final reprovado em: {reprovados} — o vídeo anterior foi mantido; detalhes em montagem/relatorio_reprovado.json")
-    guardar_versao(final)
-    novo.replace(final)
+    try:
+        guardar_versao(final)
+        insistir(lambda: novo.replace(final))
+    except PermissionError:  # auditoria 11/12: antes saía o erro cru do Windows; o vídeo anterior continua intacto
+        raise RuntimeError("o vídeo anterior está aberto em outro programa (player, Explorador ou a tela do estúdio) e o Windows "
+                           "não deixa trocar: feche o vídeo e use Retomar, em Fila e pendências. O vídeo novo, já "
+                           f"aprovado, ficou em {novo.name}.") from None
 
 
 def etapa_montagem(p) -> str:

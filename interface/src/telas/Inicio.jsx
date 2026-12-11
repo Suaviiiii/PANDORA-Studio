@@ -5,6 +5,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { AlignLeft, ArrowUp, ChevronDown, Clapperboard, ExternalLink, Film, Info, LifeBuoy, Play, Plus, Scissors, Shapes, Smartphone, Sparkles, Video } from "lucide-react";
 import { api } from "../api.js";
 import { abrirAtual, hrefDe } from "../rota.js";
+import { semSinal } from "./projeto/comum.js";
 import AVATAR from "../estilo/marca/pandorinha-avatar.png";
 import FaixaPreparo from "./preparo/FaixaPreparo.jsx";
 
@@ -22,7 +23,7 @@ const CURTO = /\b(shorts?|corte|cortes|tiktok|reels?|vertical|curiosidade|educa\
 const fmt = n => Number(n || 0).toLocaleString("pt-BR");
 const seg = s => { s = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 const ehShort = p => !!p && (p.formato === "9:16" || ["cortes", "recorte"].includes(p.modo));
-const frase = p => p.estado === "rodando" ? (ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento"
+const frase = p => p.estado === "rodando" ? (ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento" + semSinal(p)
   : p.estado === "falhou" ? "parou em " + (ETAPA_NOME[p.falhou_em] || "uma etapa")
   : p.estado === "pronto" ? "pronto" : p.falta ? (ETAPA_NOME[p.falta] || "próxima etapa") + " esperando você" : "rascunho";
 const lerAuto = () => { try { return localStorage.getItem("pandora_auto_novo") === "1"; } catch { return false; } };

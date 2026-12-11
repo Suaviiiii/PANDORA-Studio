@@ -398,6 +398,33 @@ try {
         Write-Host ""
         Write-Host "PRONTO, FALTA 1 COISA: conectar uma IA de texto. Abra o PANDORA: a tela Inicio mostra o botao que resolve." -ForegroundColor Yellow
     }
+    # relatório do PC (pedido de 11/12): o que foi medido, o veredito e o passo a passo (pandora/nucleo/relatorio_pc.py).
+    # Sai com 3 quando há ajuste que não pede chave: o "Aplicar" pergunta antes. Falhar aqui não desfaz a instalação.
+    Write-Host ""
+    $RelPC = Join-Path $Raiz "RELATORIO_DO_PC.txt"
+    $env:PYTHONIOENCODING = "utf-8"
+    $codConsole = [Console]::OutputEncoding
+    Push-Location $Raiz
+    try {
+        [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false  # acentos certos mesmo fora do .bat (chcp 65001)
+        & $PyMain -m pandora.nucleo.relatorio_pc --gravar $RelPC
+        $cod = $LASTEXITCODE
+        if ($cod -ne 0 -and $cod -ne 3) {
+            Write-Host "  ⚠ O relatório do PC não saiu (código $cod); a instalação está completa." -ForegroundColor Yellow
+        } else {
+            if ($cod -eq 3 -and -not $SoConferir) {
+                $resp = ""
+                try { $resp = Read-Host "Aplicar agora os ajustes marcados com Pegar leve? (S/N)" } catch { $resp = "" }  # sem console: não aplica
+                if ($resp -match '^\s*[sS]') {
+                    & $PyMain -m pandora.nucleo.relatorio_pc --aplicar
+                    if ($LASTEXITCODE -ne 0) { Write-Host "  ⚠ Os ajustes não foram aplicados; faça em Ajustes > Sistema > Pegar leve neste PC." -ForegroundColor Yellow }
+                } else { Write-Host "  Sem problema: os mesmos ajustes ficam em Ajustes > Sistema > Pegar leve neste PC." }
+            }
+            Write-Host "  (este relatório fica salvo em $RelPC)"
+        }
+    } catch {
+        Write-Host "  ⚠ O relatório do PC não saiu ($($_.Exception.Message)); a instalação está completa." -ForegroundColor Yellow
+    } finally { [Console]::OutputEncoding = $codConsole; Pop-Location }
     Stop-Transcript | Out-Null
     exit 0
 } catch {

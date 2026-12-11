@@ -8,6 +8,7 @@ imagem gerada (Pollinations) ou uma imagem sua importada (miniatura/propria.*), 
 """
 from __future__ import annotations
 
+import time
 from urllib.parse import unquote
 
 from ..cerebro import guia
@@ -20,7 +21,7 @@ from ..util import gravar_json, ler_json, log, rodar_gpu, sha, sha_arquivo
 
 # a ficha vem antes da imagem: a capa mostra o assunto que o título promete, no lugar ou na pessoa que ele diz (26/11)
 FICHA = {"type": "object", "properties": {
-    "objeto": {"type": "string", "description": "o assunto que a imagem tem de mostrar, como o título promete (coisa, lugar ou pessoa)"},
+    "objeto": {"type": "string", "description": "o que a imagem mostra, concreto e visível (coisa, pessoa ou cenário), em até 8 palavras; nunca o título, lista, número ou ideia"},
     "lugar": {"type": "string", "description": "onde é, como o título diz (vazio se o título não diz lugar)"},
     "sinais": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 3,
                "description": "3 coisas que se veem na imagem e provam que é esse assunto (e esse lugar)"},
@@ -43,9 +44,16 @@ S = {"type": "object", "properties": {"propostas": {"type": "array", "minItems":
 
 CAUSAS = (  # beta F04: cada causa conhecida da capa não sair vira o que faltou e o que fazer
     (("desligado",), "o gerador de imagem está desligado: ligue um em Conexões ou importe uma imagem sua na tela Miniatura"),
-    (("sem login", "verificação", "robô"), "o ChatGPT ou o Flow pediu login: entre na sua conta pelo navegador do PANDORA (Conexões)"),
+    (("sem login",), "o ChatGPT ou o Flow pediu login: entre na sua conta pelo navegador do PANDORA (Conexões)"),
+    (("verificação", "robô"), "o ChatGPT ou o Flow pediu verificação de robô: resolva na aba dele, no navegador do PANDORA (Conexões)"),
+    (("sem saldo",), "a conta da API de imagem ficou sem saldo: confira o saldo dela ou escolha outro gerador em Conexões"),
     (("out of memory", "memória da placa"), "a placa de vídeo ficou sem memória: feche jogos e programas pesados e tente de novo"),
-    (("pollinations", "internet", "http", "conex", "connection", "timed out", "tempo esgotado"),
+    # auditoria 11/12: o 402/429 do gerador grátis e o gerador pulado culpavam a internet de quem usa
+    (("http 402", "http 429", "free_limit", "limite de pedidos"),
+     "o gerador de imagem chegou ao limite de pedidos: espere uns minutos ou ligue outro gerador em Conexões"),
+    (("http 5",), "o gerador da internet está fora do ar agora: tente de novo mais tarde"),
+    (("pulado",), "um gerador foi deixado de lado nesta produção (o motivo vem no erro): resolva em Conexões e tente de novo"),
+    (("internet", "sem conexão", "erro de conexão", "connection", "timed out", "max retries", "name resolution"),
      "o gerador da internet não respondeu: confira a internet e tente de novo mais tarde"),
     (("externo", "ninguém está lendo", "não chegou"),
      "o gerador externo não respondeu: abra a extensão do navegador e deixe a página do gerador aberta, depois tente de novo"),
@@ -87,8 +95,10 @@ def texto_do_modelo(lim: dict) -> str:
 def aviso_sem_modelo(p, canal: str) -> None:
     como = (f'python -m pandora miniatura-modelo --canal "{canal}" --referencia <link do canal de referência>' if canal
             else "dê um canal ao projeto e modele as capas dele (python -m pandora miniatura-modelo)")
+    # auditoria 11/12: o aviso mandava digitar um comando como se fosse obrigatório; o modelo é opcional e ainda não tem tela
     p.aviso("MINIATURA_SEM_MODELO", ("o canal '" + canal + "' ainda não tem modelo de capa" if canal else "o projeto não tem canal")
-            + f": a capa saiu só com as regras gerais. Para modelar: {como}")
+            + ": a capa saiu com as regras gerais de toda capa, o que já basta. Opcional, só para quem usa o terminal: "
+            + f"modelar as capas pelas de um canal de referência ({como})")
 
 
 def _de_lugar(p) -> bool:
@@ -123,13 +133,15 @@ def conferir_base(p, base, ficha: dict, lim: dict | None = None) -> tuple:
                       "Responda com honestidade: a imagem mostra o OBJETO (não outra coisa)? Quais SINAIS se veem? "
                       "Dê a caixa do herói para a seta.", S_BASE, imagens=[base], projeto=p,
                       etapa="miniatura.base", timeout=300)
-    except Exception as e:  # noqa: BLE001  sem IA que olhe imagem: segue sem a conferência, visível
-        p.aviso("MINIATURA_SEM_CONFERENCIA", f"a imagem da capa ficou sem a conferência da ficha: {str(e)[:150]}")
-        return None, None, ""
+    except Exception as e:  # noqa: BLE001  sem IA que olhe imagem: segue sem a conferência, visível (um aviso só)
+        m = getattr(p, "m", None)
+        if not (isinstance(m, dict) and any(a.get("codigo") == "MINIATURA_SEM_CONFERENCIA" for a in m.get("avisos") or [])):
+            p.aviso("MINIATURA_SEM_CONFERENCIA", f"a imagem da capa ficou sem a conferência da ficha: {str(e)[:150]}")
+        return None, None, f"nenhuma IA que olha imagem respondeu ({str(e)[:120]})"
     if not isinstance(r, dict) or "mostra_o_objeto" not in r:
-        return None, None, ""
+        return None, None, "a IA que olha imagem não respondeu a conferência"
     falhas = [m for ok, m in ((r["mostra_o_objeto"], f"não mostra {ficha['objeto']}"),
-                              (len(r.get("sinais_vistos") or []) >= 2, "menos de 2 sinais do lugar"),
+                              (len(r.get("sinais_vistos") or []) >= 2, f"menos de 2 sinais {'do lugar' if ficha.get('lugar') else 'da ficha'}"),
                               (r.get("um_heroi_ao_sol", True), "sem um herói inteiro e legível"),
                               (r.get("sem_proibidos", True), f"tem o que nunca entra ({'; '.join(nunca) or 'logotipo ou texto'})")) if not ok]
     if falhas and r.get("problema"):
@@ -151,7 +163,12 @@ def escolher_base(p, i: int, prop: dict, fila: list, est: dict, lim: dict | None
     `lim`: limites do modelo do canal (None = sem modelo: o sufixo de antes)."""
     ficha, motivos, gerar_ok, reprovadas, de_fora = prop.get("ficha") or {}, [], True, False, False
     sufixo = SUFIXO_IA if lim is None else SUFIXO_MODELO + ("" if lim.get("rosto") else ", no people")
+    inicio = time.time()
     for k, (base, evitar, conferir) in enumerate(fila):
+        if k and time.time() - inicio > TETO_BASE_S:  # várias fotos na fila: a capa não segura a produção sem fim
+            log(f"  miniatura {i}: {TETO_BASE_S // 60} min escolhendo a base; as {len(fila) - k} restante(s) ficam de fora")
+            motivos.append(f"tempo da escolha da base esgotado ({TETO_BASE_S // 60} min)")
+            break
         feita_por = ""
         if base is None:
             if not gerar_ok:
@@ -160,7 +177,9 @@ def escolher_base(p, i: int, prop: dict, fila: list, est: dict, lim: dict | None
             # a correção do juiz (em português) só acompanha a 2.ª tentativa quando o gerador é de fora (lê texto longo)
             fix = f". IMPORTANT FIX: {motivos[-1]}" if motivos and de_fora else ""
             try:
-                info = gerar_ia((prop.get("prompt_ia") or "") + fix + sufixo, est["prompt_ia"], base, 1000 + i + 100 * k, importante=True)
+                info = gerar_ia((prop.get("prompt_ia") or "") + fix + sufixo, est["prompt_ia"], base, 1000 + i + 100 * k,
+                                importante=True, poupar=bool(motivos))  # a 1.ª base ignora a fila muda; a 2.ª, depois
+                # de uma espera sem entrega, não espera outros 5 min (03/12)
                 de_fora = isinstance(info, dict)
                 feita_por = info.get("provedor") if isinstance(info, dict) else ""
             except Exception as e:  # noqa: BLE001  gerador fora: a foto do vídeo (se houver) ainda pode passar
@@ -170,6 +189,8 @@ def escolher_base(p, i: int, prop: dict, fila: list, est: dict, lim: dict | None
         if not conferir:
             return base, evitar, None
         ok, caixa, motivo = conferir_base(p, base, ficha, lim)
+        if ok is None and motivo:  # auditoria 11/12: a capa sem conferência fica pendente e marcada na pasta entregue
+            prop["sem_conferencia"] = motivo
         if ok is not False:
             if feita_por:  # 04/12: o registro não dizia se a capa veio do Flow ou do gerador do PC
                 log(f"  miniatura {i}: base feita pelo gerador {feita_por}")
@@ -181,6 +202,39 @@ def escolher_base(p, i: int, prop: dict, fila: list, est: dict, lim: dict | None
         raise RuntimeError("; ".join(motivos) or "sem imagem de base")
     raise RuntimeError(f"nenhuma imagem passou na ficha ({ficha.get('objeto', '?')} em {ficha.get('lugar', '?')}): "
                        + "; ".join(motivos))
+
+
+TETO_BASE_S = 15 * 60  # gerar e conferir as bases de uma capa (auditoria 11/12: agora a fila leva várias fotos do vídeo)
+FOTOS_DA_FILA = 4      # fotos do próprio vídeo conferidas contra a ficha, cada uma de uma cena
+
+
+def objeto_abstrato(objeto: str, titulo: str) -> bool:
+    """O objeto da ficha que nenhuma imagem mostra: longo demais ou cópia do título ("As 10 mudanças previstas para a
+    vida cotidiana numa província", reprovou todas as imagens)."""
+    po = _palavras(objeto)
+    return len(str(objeto).split()) > 8 or (len(po) >= 3 and len(po & _palavras(titulo)) >= 0.8 * len(po))
+
+
+def ficha_concreta(p, titulo: str, ficha: dict) -> dict:
+    """Pede uma vez a ficha com um objeto que se VÊ; se vier abstrato de novo, o objeto vira o 1º sinal (no lugar do
+    título). A ficha continua o filtro da capa: nunca uma imagem qualquer."""
+    try:
+        r = perguntar(f"Na ficha da capa do vídeo '{titulo}', o OBJETO '{ficha.get('objeto')}' não é algo que se vê numa "
+                      "imagem (repete o título ou é lista, número ou ideia). Refaça a ficha: OBJETO é a coisa, a pessoa ou "
+                      "o cenário concreto que a imagem mostra, em até 8 palavras (título de lista ou de ideia vira o "
+                      "cenário ou o símbolo visível do assunto, por exemplo 'ruas da cidade com casas e prédios'); LUGAR "
+                      "como o título diz; 3 SINAIS que se veem; NÚMERO igual ao do título.", FICHA, projeto=p, etapa="miniatura")
+        if isinstance(r, dict) and r.get("objeto") and not objeto_abstrato(r["objeto"], titulo):
+            log(f"  ficha da capa: objeto refeito para algo que se vê ({str(r['objeto'])[:80]})")
+            return {**ficha, **r}
+    except Exception as e:  # noqa: BLE001  sem resposta: o sinal entra no lugar do objeto
+        log(f"  ficha da capa: a IA não refez o objeto ({str(e)[:120]})")
+    sinais = [s for s in ficha.get("sinais") or [] if s]
+    if not sinais:
+        return ficha
+    objeto = sinais[0] + (f" em {ficha['lugar']}" if ficha.get("lugar") else "")
+    log(f"  ficha da capa: o objeto copiava o título; vale o 1º sinal ({objeto[:80]})")
+    return {**ficha, "objeto": objeto}
 
 
 def texto_da_capa(p) -> str:
@@ -220,10 +274,16 @@ def casa_com_a_capa(texto: str, fala: str, idioma: str) -> int:
 
 
 def foto_do_video(p, texto: str = ""):
-    """Material próprio sem imagem importada: a foto real do próprio vídeo que mostra o que o texto da capa diz (a cena
-    cuja fala diz o número e as palavras da capa), e entre as que empatam a do juiz 'certo', qualidade 'boa', fora dos
-    bancos genéricos. 18/11: 'propria' sem imagem deixava a capa pendente; depois uma capa saiu com foto de banco que
-    não tinha a ver com o número do texto, e outra com uma igreja para o texto de uma casa."""
+    """A melhor das fotos_do_video (None se o vídeo não tem foto que sirva)."""
+    return next(iter(fotos_do_video(p, texto, 1)), None)
+
+
+def fotos_do_video(p, texto: str = "", n: int = FOTOS_DA_FILA) -> list:
+    """Material próprio sem imagem importada: as fotos reais do próprio vídeo que mostram o que o texto da capa diz (a
+    cena cuja fala diz o número e as palavras da capa), e entre as que empatam as do juiz 'certo', qualidade 'boa', fora
+    dos bancos genéricos; no máximo `n`, uma por cena. 18/11: 'propria' sem imagem deixava a capa pendente; depois uma
+    capa saiu com foto de banco que não tinha a ver com o número do texto, e outra com uma igreja para o texto de uma
+    casa. Auditoria 11/12: só a melhor ia à ficha e, reprovada, a capa não saía com dezenas de fotos boas no vídeo."""
     def nota(c):
         j = c.get("juiz") or {}
         return j.get("encaixe") == "certo", j.get("qualidade") == "boa"
@@ -242,8 +302,16 @@ def foto_do_video(p, texto: str = ""):
         casa = (2 * casa_com_a_capa(texto, falas.get(n, ""), idioma) + 2 * casa_com_a_capa(texto, nome, idioma)
                 + casa_com_a_capa(texto, f"{falas.get(n - 1, '')} {falas.get(n + 1, '')}", idioma)) if texto else 0
         return f.get("provedor") not in BANCOS, casa, *nota(c)
-    melhor = max(fotos, key=ordem, default=None)
-    return p.pasta.joinpath(str(melhor["arquivo"]).replace("\\", "/")) if melhor else None
+    out, cenas = [], set()
+    for c in sorted(fotos, key=ordem, reverse=True):  # estável: no empate vale a primeira, como o max de antes
+        arq = p.pasta.joinpath(str(c["arquivo"]).replace("\\", "/"))
+        if arq in out or (c.get("n") is not None and c.get("n") in cenas):
+            continue
+        out.append(arq)
+        cenas.add(c.get("n"))
+        if len(out) >= n:
+            break
+    return out
 
 
 def obra_e_regioes(p) -> tuple:
@@ -289,7 +357,7 @@ def recompor(p, i: int, texto: str) -> str:
     saidas = ler_json(p.caminho("miniatura", "miniaturas.json")) or []
     item = next((x for x in saidas if x["arquivo"].replace("\\", "/").endswith(f"miniatura_{i}.jpg")), None)
     if not item:
-        raise ValueError("Proposta não encontrada.")
+        raise ValueError("Esta capa ainda não saiu: use Tentar de novo, em Fila e pendências.")
     if item.get("base"):  # a base que passou na ficha, com o alvo da seta
         base, evitar = p.pasta / item["base"], item.get("evitar") or ""
     else:
@@ -301,7 +369,64 @@ def recompor(p, i: int, texto: str) -> str:
     rodar_gpu("miniatura_gpu.py", base, final, texto, estilo(p.entrada["estilo"])["paleta"]["acento"], _fonte(p), *_extras(evitar, item.get("alvo")))
     item["texto"] = texto
     gravar_json(p.caminho("miniatura", "miniaturas.json"), saidas)
+    if i == 1:  # auditoria 11/12: a capa ajustada não chegava à pasta entregue, e ele postaria a velha
+        try:
+            from .entrega_canal import capa_que_faltava
+            capa_que_faltava(p, sempre=True)
+        except Exception as e:  # noqa: BLE001  o ajuste saiu: a cópia que falha não vira "ajuste falhou"
+            log(f"  a capa ajustada saiu, mas não entrou na pasta entregue: {str(e)[:200]}")
     return str(final.relative_to(p.pasta))
+
+
+ERRO_SEM_CONFERENCIA = "a capa saiu sem a conferência da ficha: nenhuma IA que olha imagem respondeu"
+
+
+def sem_conferencia(p) -> bool:
+    """A capa saiu sem a conferência da ficha (nenhuma IA que olha imagem respondeu)? Auditoria 11/12."""
+    return any(x.get("sem_conferencia") for x in ler_json(p.pasta / "miniatura" / "miniaturas.json") or [])
+
+
+def reconferir(p) -> bool | None:
+    """A capa que saiu sem a conferência passa pela ficha agora, sem gerar outra imagem. True: passou (com a seta, se o
+    canal usa). None: ainda sem IA que olhe imagem (a capa continua pendente). False: reprovou, ou não há o que conferir:
+    a capa é gerada de novo."""
+    from . import miniatura_modelo
+    saidas = ler_json(p.caminho("miniatura", "miniaturas.json")) or []
+    ficha = ler_json(p.caminho("miniatura", "ficha.json")) or {}
+    faltam = [x for x in saidas if x.get("sem_conferencia") and x.get("base") and (p.pasta / x["base"]).exists()]
+    if not faltam or not ficha.get("objeto"):
+        return False
+    modelo = miniatura_modelo.do_canal(str(p.entrada.get("canal") or "").strip())
+    lim = miniatura_modelo.limites(modelo)
+    for x in faltam:
+        ok, caixa, motivo = conferir_base(p, p.pasta / x["base"], ficha, lim if modelo else None)
+        if ok is None:
+            log(f"  capa: ainda sem conferência ({motivo or 'juiz visual desligado'})")
+            return None
+        if not ok:
+            log(f"  capa: a conferência reprovou a capa que saiu sem ela ({motivo[:120]}); gero outra")
+            return False
+        x["alvo"] = caixa if lim["seta"] else None
+    gravar_json(p.caminho("miniatura", "miniaturas.json"), saidas)  # o alvo da seta, que o recompor lê
+    for x in faltam:
+        if x["alvo"]:  # a seta no herói conferido
+            recompor(p, int(x["arquivo"].replace("\\", "/").rsplit("_", 1)[1].split(".")[0]), x["texto"])
+    # a marca só sai com a capa pronta: se o recompor falhar, a próxima tentativa confere a mesma capa (revisão 11/12)
+    feitas = {x["arquivo"] for x in faltam}
+    saidas = ler_json(p.caminho("miniatura", "miniaturas.json")) or []
+    for x in saidas:
+        if x["arquivo"] in feitas:
+            x.pop("sem_conferencia", None)
+    gravar_json(p.caminho("miniatura", "miniaturas.json"), saidas)
+    p.m["avisos"] = [a for a in p.m["avisos"] if a["codigo"] != "MINIATURA_SEM_CONFERENCIA"]
+    p.salvar()
+    try:
+        from .entrega_canal import capa_que_faltava
+        capa_que_faltava(p, sempre=True)  # a capa conferida na pasta entregue, sem o "CONFERIR A CAPA.txt"
+    except Exception as e:  # noqa: BLE001  a capa já foi conferida: a cópia que falha não volta a pedir conferência
+        log(f"  a capa conferida não entrou na pasta entregue: {str(e)[:200]}")
+    log("  capa: conferida pela ficha agora; nenhuma imagem nova foi gerada")
+    return True
 
 
 def etapa_miniatura(p) -> str:
@@ -311,6 +436,11 @@ def etapa_miniatura(p) -> str:
     mc = p.entrada.get("miniatura_cfg") or {}
     rot = ler_json(p.caminho("roteiro.json")) or {}
     titulo = mc.get("titulo") or rot.get("titulo") or p.entrada["titulo"]
+    from .roteiro_lista import marcador_no_titulo
+    if marca := marcador_no_titulo(titulo):  # auditoria 11/12: "US$[X]" ia para a ficha da capa
+        titulo = p.m.get("nome_exibicao") or ""
+        if not titulo or marcador_no_titulo(titulo):
+            raise RuntimeError(f"o título ainda tem o marcador {marca} no lugar de um dado: troque o título pelo lápis ao lado do nome do vídeo e tente a capa de novo")
     contexto = f"Briefing visual do usuário: {mc['briefing'][:600]}\n" if mc.get("briefing") else ""
     if rot.get("texto"):
         contexto += f"Resumo do roteiro: {rot['texto'][:1500]}"
@@ -335,8 +465,9 @@ def etapa_miniatura(p) -> str:
         aviso_sem_modelo(p, canal)
     pedido = (
         f"Crie 1 proposta de miniatura de YouTube para o vídeo '{titulo}' ({est['nome']}).\n"
-        "Antes de tudo, preencha a 'ficha' a partir do título e do roteiro: OBJETO (o assunto que a imagem tem de mostrar, como "
-        "o título promete), LUGAR (onde, como o título diz; vazio se não diz), 3 SINAIS que se veem e provam esse assunto, e o "
+        "Antes de tudo, preencha a 'ficha' a partir do título e do roteiro: OBJETO (o que a imagem mostra, concreto e visível: "
+        "coisa, pessoa ou cenário, em até 8 palavras; nunca copie o título; título de lista ou de ideia vira o cenário ou o "
+        "símbolo visível do assunto, e o número fica em NÚMERO), LUGAR (onde, como o título diz; vazio se não diz), 3 SINAIS que se veem e provam esse assunto, e o "
         "NÚMERO do título (vazio se não há). A imagem sai da ficha.\n"
         f"Regras de toda capa: {UNIVERSAIS}\n"
         + (f"MODELO DE CAPA DO CANAL (siga; vale acima dos costumes seus):\n{str(modelo.get('modelo') or '')[:2000]}\n" if modelo else "")
@@ -374,6 +505,8 @@ def etapa_miniatura(p) -> str:
                                            idioma=idioma_tela.codigo(p.entrada), nao=nao, lim=lim,
                                            modelo=str((modelo or {}).get("modelo") or ""))
     for prop in r["propostas"]:
+        if prop.get("ficha") and objeto_abstrato(prop["ficha"].get("objeto") or "", titulo):
+            prop["ficha"] = ficha_concreta(p, titulo, prop["ficha"])
         if prop.get("ficha"):
             gravar_json(p.caminho("miniatura", "ficha.json"), {"titulo": titulo, **prop["ficha"]})
     if idioma_tela.codigo(p.entrada) == "ja":  # um estilo só de número na capa: o de 万 ("16,900円")
@@ -389,9 +522,10 @@ def etapa_miniatura(p) -> str:
             elif lugar or (lim["base"] == "foto" and not sem_gerar):
                 # gerada primeiro (2 tentativas, a 2.ª com a correção), a foto do vídeo só se passar na ficha; canal cujo
                 # modelo usa foto real (ex.: capa com a pessoa do título) fica só na foto: gerada de pessoa real não serve
-                foto = foto_do_video(p, prop["texto"])
-                fotos = [(foto, "", True)] if foto else []
+                fotos = [(f, "", True) for f in fotos_do_video(p, prop["texto"])]  # cada uma passa pela ficha
                 fila = fotos if lim["base"] == "foto" else [(None, "", True), (None, "", True)] + fotos
+            elif sem_gerar and bruta:  # 'material próprio' sem imagem importada: até 4 fotos do vídeo, cada uma pela ficha
+                fila = [(f, "", True) for f in fotos_do_video(p, prop["texto"])] or [(bruta, "", True)]
             else:
                 fila = [(bruta, "", True)] if bruta else [(None, "", True), (None, "", True)]
             bruta, evitar, alvo = escolher_base(p, i, prop, fila, est, lim if modelo else None)

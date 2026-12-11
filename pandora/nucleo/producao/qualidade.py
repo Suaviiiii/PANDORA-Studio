@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from ..projeto import Projeto
-from ..util import FPS, H, RESPIRO_S, TravaGPU, W, ffmpeg_exe, gravar_json, guia_pacote, info_video, ler_json, log
+from ..util import FPS, H, RESPIRO_S, TravaGPU, W, ffmpeg_curto, ffmpeg_exe, gravar_json, guia_pacote, info_video, ler_json, log
 
 CATEGORIAS = [("coerencia", "Coerência entre fala e imagem"), ("fontes", "Fontes e direitos de uso"),
               ("cortes", "Cortes e enquadramento"), ("legendas", "Legendas e sincronização"),
@@ -182,13 +182,12 @@ def medir(pasta: Path) -> tuple[list[dict], dict, list[int]]:
 
 def _quadro(pasta: Path, n: int, t: float) -> Path | None:
     """Um quadro da cena renderizada (decodificação na GPU, d3d11va). Só para a IA olhar o trecho em dúvida."""
-    import subprocess
     cena = pasta / "render" / f"cena{n:03d}.mp4"
     if not cena.exists():
         return None
     saida = pasta / "revisao" / f"quadro_{n:03d}.jpg"
-    subprocess.run([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-ss", f"{t:.2f}",
-                    "-i", str(cena), "-frames:v", "1", "-q:v", "3", str(saida)], capture_output=True)
+    ffmpeg_curto([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-ss", f"{t:.2f}",
+                  "-i", str(cena), "-frames:v", "1", "-q:v", "3", str(saida)])
     return saida if saida.exists() else None
 
 

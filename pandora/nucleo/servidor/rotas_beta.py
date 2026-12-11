@@ -146,7 +146,7 @@ def conferir_build(raiz: Path = RAIZ) -> dict:
     if not m:  # PC de desenvolvimento (sem pacote), Beta antiga sem manifesto ou a gratuita (sem manifesto: não há o que conferir)
         # a montagem da gratuita grava "PANDORA Gratuito AAAA-MM-DD" (montar_free.MARCA)
         d = re.search(r"(\d{4})-(\d{2})-(\d{2})", texto_ver) if texto_ver.startswith("PANDORA Gratuito") else None
-        n = re.search(r"\bversão (\d+)\b", texto_ver)  # o número que a montagem carimba (versao_numero_na_tela)
+        n = re.search(r"\bversão (\d+\.\d+\.\d+)\b", texto_ver)  # a versão que a montagem carimba (versao_numero_na_tela)
         rotulo = f"Gratuita · {d[3]}/{d[2]}" + (f" · versão {n[1]}" if n else "") if d else None
         return {"versao": texto_ver or "dev", "rotulo": rotulo, "conferida": None}
     d = str(m.get("data") or "")

@@ -12,7 +12,7 @@ export default function Janela({ titulo, aoFechar, children, pe }) {
   useEffect(() => { fechar.current = aoFechar; }, [aoFechar]);
   useEffect(() => {
     const antes = document.activeElement;
-    const el = ref.current && (ref.current.querySelector(".janela-corpo input, .janela-corpo select") || ref.current.querySelector("button"));
+    const el = ref.current && (ref.current.querySelector(".janela-corpo input:not([hidden]):not([type=file]), .janela-corpo select") || ref.current.querySelector("button"));
     if (el) el.focus();
     const tecla = ev => {
       if (ev.key === "Escape") { ev.stopPropagation(); fechar.current(); }

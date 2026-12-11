@@ -78,25 +78,84 @@ def _miniatura_por_ultimo(p: Projeto, forcar: bool) -> None:
     """Regra: UMA miniatura, por último, com o vídeo já montado; nunca ao lado da voz, da mídia ou
     do render (beta F04: a capa segurou a placa e a narração nunca rodou). Falhou: o vídeo já está entregue, a capa vira
     pendência com Ver log e Tentar de novo."""
+    from .nucleo.producao import miniatura
+    p.m["avisos"] = [a for a in p.m["avisos"] if a["codigo"] != "MINIATURA_PENDENTE"]  # vale o resultado desta tentativa
     try:
-        p.rodar("miniatura", ETAPAS["miniatura"], forcar=forcar)
+        conferida = False  # a capa que saiu sem a conferência da ficha: confere a mesma antes de gerar outra (11/12)
+        if p.m["etapas"].get("miniatura", {}).get("status") == "pendente":
+            conferida = miniatura.reconferir(p)
+        if conferida is False:
+            p.rodar("miniatura", ETAPAS["miniatura"], forcar=forcar)
     except Exception as e:  # noqa: BLE001
         p.m["etapas"]["miniatura"]["status"] = "pendente"
         p.salvar()
         p.aviso("MINIATURA_PENDENTE", f"O vídeo está pronto; só a capa não saiu. {e}. Para tentar de novo: "
                                       "Tentar de novo, em Fila e pendências.")
         log(f"  miniatura ficou pendente (o vídeo já está pronto): {str(e)[:300]}")
+        return
+    if miniatura.sem_conferencia(p):  # auditoria 11/12: capa que nunca passou na ficha não fica "ok"
+        p.m["etapas"]["miniatura"].update(status="pendente", erro=miniatura.ERRO_SEM_CONFERENCIA)
+        p.salvar()
+        p.aviso("MINIATURA_PENDENTE", "A capa saiu, mas sem a conferência da ficha (nenhuma IA que olha imagem respondeu): "
+                                      "confira antes de postar. Quando a IA voltar: Tentar de novo, em Fila e pendências "
+                                      "(confere a mesma capa, sem gerar outra).")
+        log("  capa sem a conferência da ficha: fica pendente até uma IA que olha imagem conferir")
+    elif conferida:
+        p.m["etapas"]["miniatura"]["status"] = "ok"
+        p.m["etapas"]["miniatura"].pop("erro", None)
+        p.salvar()
+
+
+ESPERAS_CAPA_S = (60, 180, 300)  # auditoria 11/12: 5 de 10 vídeos saíram sem capa numa tentativa só; o limite do gerador passa em minutos
+ROBO = ("robô", "verificação", "captcha", "cloudflare")
+FIXO = ("marcador", "material próprio")  # erro que não muda esperando: tentar de novo só gastaria os minutos (revisão 11/12)
+
+
+def _capa_de_novo(p: Projeto) -> None:
+    """O vídeo já saiu sem a capa: mais 3 tentativas, com espera (só rede; a placa fica livre). Verificação de robô:
+    para na hora e avisa, nunca contorna. A capa que sai entra na pasta entregue."""
+    import time
+    for n, espera in enumerate(ESPERAS_CAPA_S, 2):
+        mini = p.m["etapas"].get("miniatura", {})
+        if mini.get("status") != "pendente":
+            break
+        motivo = " ".join([str(mini.get("erro") or "")] + [a["mensagem"] for a in p.m["avisos"] if a["codigo"] == "MINIATURA_FALHOU"])
+        if any(k in motivo.lower() for k in ROBO):
+            log("  capa: o gerador pediu verificação de robô; não tento de novo sozinho (resolva no navegador do PANDORA e "
+                "use Tentar de novo, em Fila e pendências)")
+            return
+        if any(k in motivo.lower() for k in FIXO):
+            log("  capa: o motivo não muda esperando (o título ou a escolha da capa); não tento de novo sozinho")
+            return
+        log(f"  capa: tentativa {n} de {len(ESPERAS_CAPA_S) + 1} daqui a {espera // 60} min")
+        time.sleep(espera)
+        _miniatura_por_ultimo(p, True)
+    _capa_que_faltava(p)
+
+
+def _capa_que_faltava(p: Projeto) -> None:
+    """Vídeo entregue sem capa (regra de 14/11), ou com a capa que mudou depois: a capa de agora entra na pasta do canal."""
+    from .nucleo.producao import miniatura
+    if p.m["etapas"].get("miniatura", {}).get("status") != "ok" and not miniatura.sem_conferencia(p):
+        return
+    try:
+        from .nucleo.producao import entrega_canal
+        entrega_canal.capa_que_faltava(p, sempre=True)
+    except Exception as e:  # noqa: BLE001  (a capa já saiu: a cópia que falha não vira "capa falhou" na tela)
+        log(f"  a capa saiu, mas não entrou na pasta entregue: {str(e)[:200]}")
 
 
 def entregar_e_medir(p: Projeto) -> None:
     """Vídeo longo de canal pronto: entrega na pasta de postar (pandora/nucleo/producao/entrega_canal.py) e grava a medição contra o
     vídeo anterior do canal em conferencia/relatorio.md (ferramentas/relatorio_prova.py). Falha vira aviso, não derruba."""
     from .nucleo.producao import entrega_canal
+    p.m["avisos"] = [a for a in p.m["avisos"] if a["codigo"] != "ENTREGA_PENDENTE"]  # vale o resultado desta tentativa
+    p.salvar()
     try:
         entrega_canal.entregar(p)
     except Exception as e:  # noqa: BLE001
         p.aviso("ENTREGA_PENDENTE", f"O vídeo está pronto em saida/, mas a entrega na pasta do canal não saiu: {e}. "
-                                    f"Para tentar de novo: python -m pandora entregar {p.pasta.name}")
+                                    "Para tentar de novo: Tentar de novo, em Fila e pendências.")
         log(f"  entrega pendente: {str(e)[:300]}")
     _medir(p, "relatorio_prova.py", "relatorio.md")
 
@@ -148,6 +207,8 @@ def _executar(p: Projeto, forcar: str | None, ate: str | None) -> None:
             if p.entrada.get("canal") and p.entrada.get("formato", "16:9") == "16:9":
                 entregar_e_medir(p)
                 regua = True
+            if p.entrada.get("miniatura", True):
+                _capa_de_novo(p)  # o vídeo já está na pasta: a capa que faltou tenta de novo, com espera
             from .nucleo.producao import avaliador, fim_do_video
             fim_do_video.conferir(p)  # revisão só com as medidas + relatório de defeitos (02/12); falha vira aviso
             avaliador.gravar(p)  # o placar do vídeo pronto (04/12): só soma o que já está gravado; falha vira aviso
@@ -284,13 +345,14 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "retomar":
         if a.so:
+            from .nucleo.util import registro_do_projeto
             p = Projeto.abrir(a.projeto)
-            p.rodar(a.so, ETAPAS[a.so], forcar=True)
-            try:  # vídeo entregue sem capa (regra de 14/11): a capa que saiu agora entra na pasta do canal
-                from .nucleo.producao import entrega_canal
-                entrega_canal.capa_que_faltava(p)
-            except Exception as e:  # noqa: BLE001  (a capa já saiu: a cópia que falha não vira "capa falhou" na tela)
-                log(f"  a capa saiu, mas não entrou na pasta entregue: {str(e)[:200]}")
+            with registro_do_projeto(p.pasta):  # o motivo fica no Ver log
+                if a.so == "miniatura":  # auditoria 11/12: falhar de novo deixa a capa pendente, sem pintar o vídeo de "falhou"
+                    _miniatura_por_ultimo(p, True)
+                    _capa_que_faltava(p)
+                else:
+                    p.rodar(a.so, ETAPAS[a.so], forcar=True)
             return 0
         executar(Projeto.abrir(a.projeto), a.forcar, a.ate)
         return 0

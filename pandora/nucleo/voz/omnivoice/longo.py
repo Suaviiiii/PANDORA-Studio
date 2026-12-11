@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import subprocess
 import threading
 import time
@@ -52,11 +53,17 @@ def _gravar_audio(caminho: Path, onda: np.ndarray, sr: int) -> None:
     os.replace(tmp, caminho)
 
 
+OUVINTE_ABRIR_S = 600  # carregar o Whisper na placa leva segundos; 10 min sem "pronto" é placa ou driver travado
+OUVINTE_BLOCO_S = 120  # ouvir um bloco de ~20 s leva poucos segundos na placa
+
+
 class Ouvinte:
-    """Whisper na GPU (gpu/revisor_gpu.py) aberto durante o trabalho; sai no fim (libera a placa)."""
+    """Whisper na GPU (gpu/revisor_gpu.py) aberto durante o trabalho; sai no fim (libera a placa).
+    Prazo para abrir e para cada bloco (auditoria 11/12: o revisor pendurado prendia a narração sem fim). Estourou: fica
+    desligado até o fim deste texto e os blocos seguintes saem sem revisão, com o aviso no manifesto."""
 
     def __init__(self, modelo: str):
-        self.modelo, self.proc = modelo, None
+        self.modelo, self.proc, self._fila, self.desligado = modelo, None, None, False
 
     def _abrir(self):
         exigir_placa()  # placa fora do mínimo: falha na hora
@@ -65,19 +72,40 @@ class Ouvinte:
         self.proc = subprocess.Popen([python_gpu(), str(PROGRAMA / "gpu" / "revisor_gpu.py"), self.modelo], env=env,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                      text=True, encoding="utf-8", creationflags=0x08000000 if os.name == "nt" else 0)
-        if '"pronto"' not in self._linha():
+        self._fila = None  # a fila do revisor anterior (que fechou sozinho) não vale para este
+        if '"pronto"' not in self._linha(OUVINTE_ABRIR_S):
             self.fechar()
             raise RuntimeError("o Whisper do revisor não abriu na GPU (veja se há memória livre na placa)")
         log(f"  revisor Whisper ({self.modelo}) carregado na GPU")
 
-    def _linha(self) -> str:
-        """A próxima linha JSON do revisor: o ROCm às vezes solta avisos soltos na saída ("[WARNING] offload-arch…") antes."""
-        for linha in self.proc.stdout:
+    def _linha(self, prazo: float = OUVINTE_BLOCO_S) -> str:
+        """A próxima linha JSON do revisor: o ROCm às vezes solta avisos soltos na saída ("[WARNING] offload-arch…") antes.
+        A saída é lida numa linha de execução à parte, para o prazo valer mesmo com o revisor mudo."""
+        if self._fila is None:
+            self._fila = queue.Queue()
+
+            def ler(saida, fila):
+                for linha in saida:
+                    fila.put(linha)
+                fila.put(None)  # saída acabou = o revisor fechou
+            threading.Thread(target=ler, args=(self.proc.stdout, self._fila), daemon=True).start()
+        limite = time.monotonic() + prazo
+        while True:
+            try:
+                linha = self._fila.get(timeout=max(0.0, limite - time.monotonic()))
+            except queue.Empty:
+                self.fechar()
+                self.desligado = True
+                log(f"  revisor Whisper sem resposta em {prazo:.0f} s: desligado; os próximos blocos saem sem revisão")
+                raise RuntimeError(f"o revisor Whisper não respondeu em {prazo:.0f} s e foi desligado neste texto") from None
+            if linha is None:
+                return ""
             if linha.lstrip().startswith("{"):
                 return linha
-        return ""
 
     def ouvir(self, wav: Path, idioma: str) -> tuple[str, float | None]:
+        if self.desligado:  # não reabre a cada bloco: cada tentativa custaria mais 10 min de espera
+            raise RuntimeError("o revisor Whisper foi desligado depois de não responder")
         if self.proc is None or self.proc.poll() is not None:
             self._abrir()
         self.proc.stdin.write(json.dumps({"wav": str(wav), "idioma": idioma}) + "\n")
@@ -90,7 +118,7 @@ class Ouvinte:
     def fechar(self):
         if self.proc and self.proc.poll() is None:
             self.proc.kill()
-        self.proc = None
+        self.proc, self._fila = None, None
 
 
 def chave(texto: str, base: dict, semente, pausas, escolha: dict) -> str:

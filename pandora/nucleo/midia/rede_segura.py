@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+import time
 import urllib.parse
 from typing import Callable
 
 REDIRECIONAMENTOS = 5
+PRAZO_TOTAL_S = 30 * 60  # o arquivo escolhido na tela: banco que pinga bytes não segura o download sem fim (auditoria 11/12)
 REDIRECIONA = (301, 302, 303, 307, 308)
 
 
@@ -66,16 +68,19 @@ def baixar(url: str, destino, permitido: Callable[[str], bool], limite: int, cab
                 continue  # o próximo salto passa de novo por domínio, DNS e IP
             if r.status != 200:
                 raise Recusado(f"o banco respondeu {r.status}")
-            total = 0
+            total, fim = 0, time.monotonic() + PRAZO_TOTAL_S
             with open(tmp, "wb") as f:
                 for b in r.stream(1 << 16):
                     total += len(b)
-                    if total > limite:
+                    if total > limite or time.monotonic() > fim:
                         break
                     f.write(b)
             if total > limite:
                 tmp.unlink(missing_ok=True)
                 raise Recusado("Arquivo grande demais.")
+            if time.monotonic() > fim:
+                tmp.unlink(missing_ok=True)
+                raise Recusado(f"O banco ficou lento demais (passou de {PRAZO_TOTAL_S // 60} min). Tente de novo.")
             tmp.replace(destino)
             return url
         finally:

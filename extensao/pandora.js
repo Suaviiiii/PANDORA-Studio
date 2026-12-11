@@ -179,6 +179,11 @@ async function pandoraParou(tipo = "parou") {
   if ((await getSettings()).atenderPandora) await pandoraJson("/api/navegador/verificacao", { tipo }).catch(() => {});
 }
 
+// o site recusou o prompt (política de conteúdo): a produção que espera este pedido segue na hora, sem os 5 min
+async function pandoraRecusado(fila) {
+  if (ID_FILA.test(fila) && (await getSettings()).atenderPandora) await pandoraJson("/api/navegador/recusado", { fila }).catch(() => {});
+}
+
 // o site pediu verificação de robô, acusou atividade incomum ou limite → o PANDORA pausa a fila e mostra o aviso
 async function pandoraVerificacao(halt) {
   const aviso = VERIFICACAO[halt];

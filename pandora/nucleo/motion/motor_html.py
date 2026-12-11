@@ -171,9 +171,11 @@ def _falha(saida: str) -> str:
     return (erro + " … " if erro else "") + t.strip()[-600:]
 
 
-def renderizar(cenas: list[dict], trabalho: Path, filas: int = FILAS_HTML, problemas: dict | None = None) -> list[str]:
+def renderizar(cenas: list[dict], trabalho: Path, filas: int = FILAS_HTML, problemas: dict | None = None,
+               falhas: dict | None = None) -> list[str]:
     """cenas: [{html, quadros, destino, textos, alpha}] → MP4 AMF (ou pasta de PNG com transparência).
-    Divide as cenas em `filas` gravações paralelas com quase o mesmo número de quadros (o Chrome desenha no processador)."""
+    Divide as cenas em `filas` gravações paralelas com quase o mesmo número de quadros (o Chrome desenha no processador).
+    `falhas` ({destino: erro}): a cena que falhou sozinha volta para quem chama pôr a reserva, em vez de derrubar todas."""
     from concurrent.futures import ThreadPoolExecutor
     grupos = [[] for _ in range(max(1, min(filas, len(cenas))))]
     for c in sorted(cenas, key=lambda c: -c["quadros"]):
@@ -185,18 +187,40 @@ def renderizar(cenas: list[dict], trabalho: Path, filas: int = FILAS_HTML, probl
                         **({"rotulos": rot} if rot else {})})
     log(f"  motor HTML: {len(cenas)} cena(s) reais em {len(grupos)} fila(s) (Chrome desenha, AMF codifica)")
 
-    def gravar(t):
-        return subprocess.run([node(), str(PROGRAMA / "motor_html" / "render.mjs"), str(t)], capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=3 * 3600)
+    def gravar(t):  # uma linha por cena pronta: 30 min sem nenhuma, o Chrome ou o codificador pendurou (revisão de 11/12)
+        from ..util import rodar_com_prazo
+        try:
+            return rodar_com_prazo([node(), str(PROGRAMA / "motor_html" / "render.mjs"), str(t)], text=True, encoding="utf-8",
+                                   errors="replace", timeout=3 * 3600, silencio=30 * 60, rotulo="motor HTML")
+        except subprocess.TimeoutExpired as e:
+            return subprocess.CompletedProcess(e.cmd, -1, "", f"o motor HTML não respondeu ({e.timeout / 60:.0f} min) e foi encerrado")
     from ..util import TravaGPU  # Chrome com WebGL + codificador AMF: uma tarefa pesada por vez na placa (auditoria 14/11)
     with TravaGPU(f"motor HTML: {len(cenas)} cena(s)"), ThreadPoolExecutor(len(trabs)) as ex:
         res = list(ex.map(gravar, trabs))
-    falhas = [_falha(p.stderr or p.stdout) for p in res if p.returncode != 0]
-    if falhas:
-        raise RuntimeError("motor HTML falhou: " + " | ".join(dict.fromkeys(falhas)))
+    erros = []
+    for p in res:
+        sozinhas = cenas_que_falharam(p.stdout) if falhas is not None and p.returncode == 3 else {}
+        if sozinhas:  # o motor gravou as outras e disse quais falharam (código 3)
+            falhas.update(sozinhas)
+        elif p.returncode != 0:  # o Node, o Chrome ou o codificador nem abriu, ou o prazo estourou: falha geral
+            erros.append(_falha(p.stderr or p.stdout))
+    if erros:
+        raise RuntimeError("motor HTML falhou: " + " | ".join(dict.fromkeys(erros)))
     if problemas is not None:  # cenas gravadas com "conferir": o que a conferência do texto achou, por destino
         problemas.update(problemas_de_texto([p.stdout for p in res]))
     return motivos_lento([p.stdout for p in res])
+
+
+def cenas_que_falharam(saida: str) -> dict[str, str]:
+    """{destino: erro} das linhas {"falhou": destino, "erro"} do motor (render.mjs)."""
+    out = {}
+    for linha in (l for l in (saida or "").splitlines() if l.startswith('{"falhou"')):
+        try:
+            d = json.loads(linha)
+        except ValueError:
+            continue
+        out[d["falhou"]] = str(d.get("erro") or "sem detalhe")
+    return out
 
 
 def problemas_de_texto(saidas: list[str]) -> dict[str, list[str]]:

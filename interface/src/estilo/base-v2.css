@@ -638,6 +638,28 @@ textarea.campo { height: auto; min-height: 96px; padding: 12px; resize: vertical
 .janela-topo h2 { font-size: 18px; font-weight: 600; }
 .janela-corpo { padding: 0 var(--e3) var(--e3); overflow-y: auto; min-height: 0; }
 .janela-pe { display: flex; justify-content: flex-end; gap: var(--e1); padding: var(--e2) var(--e3); border-top: 1px solid var(--borda); }
+/* O que mudou (casco/Novidades.jsx): as notas de cada versão, a mais nova primeiro */
+.novidades { display: flex; flex-direction: column; gap: var(--e3); }
+.novidades h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.novidades ul { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; line-height: 1.5; }
+/* Conserte o PANDORA (casco/Conserte.jsx): conferência, cartões de conserto e o chat de suporte, numa janela mais larga */
+.janela:has(.conserte) { width: min(820px, 100%); }
+.conserte { display: flex; flex-direction: column; gap: var(--e2); }
+.conserte-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); flex-wrap: wrap; }
+.conserte-lista { display: flex; flex-direction: column; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.conserte-item { display: grid; grid-template-columns: 96px 1fr; gap: var(--e2); align-items: start; padding: 10px 12px; border-radius: var(--r-medio); border: 1px solid var(--borda); }
+.conserte-item p { font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.conserte-item .msg-acoes { margin-top: 8px; }
+.conserte-estado { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pilula); text-align: center; background: rgba(255, 255, 255, .06); color: var(--texto-2); }
+.conserte-item.ok .conserte-estado { background: rgba(111, 220, 155, .12); color: #9fe8bb; }
+.conserte-item.atencao .conserte-estado { background: rgba(255, 200, 107, .12); color: #ffd98f; }
+.conserte-item.problema { border-color: rgba(255, 143, 107, .4); }
+.conserte-item.problema .conserte-estado { background: rgba(255, 143, 107, .14); color: #ffbfa8; }
+.conserte-cartao { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--r-medio); border: 1px solid rgba(203, 163, 255, .4); background: rgba(203, 163, 255, .06); font-size: 13px; line-height: 1.45; }
+.conserte-aviso { color: #ffd3cb; }
+.conserte-feito { font-size: 13px; color: #9fe8bb; }
+.conserte-erro { font-size: 13px; color: #ffbfa8; }
+.conserte-chat .cv-aba { max-height: 60vh; }
 
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 @keyframes subir { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }

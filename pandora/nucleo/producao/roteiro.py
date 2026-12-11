@@ -12,7 +12,8 @@ import re
 
 from . import diretor
 from .roteiro_fontes import NOTA_FONTES, _FONTE, lista_de_fontes  # noqa: F401  (a lista de fontes que não é narrada mora lá)
-from .roteiro_lista import pedido_de_lista, pesquisar_em_rodadas, titulo_vs_itens  # noqa: F401  (a conta da lista do título mora lá)
+from .roteiro_lista import marcador_no_titulo, pedido_de_lista, pesquisar_em_rodadas, titulo_vs_itens  # noqa: F401  (a conta da lista do título mora lá)
+from .roteiro_titulo import preencher_marcador  # noqa: F401  mora lá desde 11/12 (teto de linhas deste arquivo)
 from .. import memoria_canal, micro
 from ..estilos import estilo
 from ..llm import perguntar
@@ -753,6 +754,23 @@ def etapa_roteiro(p) -> str:
     # o título do PEDIDO, que vai para a pasta e para o YouTube: o plano reescreve o dele ("5 Itens…") e a conta fechava
     if falta := titulo_vs_itens(e.get("titulo") or plano.get("titulo") or "", plano):
         pendencias.append({"trecho": plano.get("titulo") or "", "problema": falta})
+    preenchidos: dict = {}  # o modelo de título da fila traz "US$[X]" de propósito: o marcador nunca chega à pasta nem à capa
+    pedido = (getattr(p, "m", None) or {}).get("nome_exibicao") or e.get("titulo") or ""  # o nome dado pelo lápis vale
+    for qual, tit in (("plano", plano.get("titulo") or ""), ("pedido", pedido)):
+        if not (marca := marcador_no_titulo(tit)):
+            continue
+        if tit not in preenchidos:
+            preenchidos[tit] = preencher_marcador(p, tit, fatos, perguntar)
+            if not preenchidos[tit]:
+                pendencias.append({"trecho": tit, "problema": f"o título tem o marcador {marca} e a pesquisa não trouxe o "
+                                   "dado (o PANDORA não inventa): troque o título pelo lápis ao lado do nome do vídeo antes de postar"})
+        if not (novo := preenchidos[tit]):
+            continue
+        if qual == "plano":
+            plano["titulo"] = novo
+        else:  # entrada.titulo fica (entra no hash do roteiro); a tela, a entrega e a capa usam o nome de exibição
+            p.m["nome_exibicao"] = novo
+            p.aviso("ROTEIRO_TITULO_PREENCHIDO", f"o marcador {marca} do título foi trocado pelo dado da pesquisa: “{novo[:140]}”")
     fontes = [{"afirmacao": f["afirmacao"], "fonte": f.get("link") or f.get("fonte", ""), "confianca": f.get("confianca")} for f in pesquisa["fatos"]]
     dados = {"titulo": plano["titulo"], "texto": texto, "plano": plano, "fontes": fontes, "alertas": pesquisa["alertas"],
              **({"repete_canal": repete} if repete else {}),

@@ -24,6 +24,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from PIL import Image, ImageDraw, ImageFont
+from enquadramento_gpu import conter_caixa, foco_saliente  # noqa: E402,F401  moram lá desde 11/12 (teto de linhas deste arquivo)
 
 
 def _espera_sem_giro() -> None:
@@ -109,6 +110,7 @@ class Codificador:
         import threading
         self.fila = queue.Queue(maxsize=8)
         self.erro = None
+        self.destino = destino
         if not CODIFICADOR:
             raise SystemExit("ERRO_GPU: PANDORA_CODIFICADOR ausente; rode o worker pelo PANDORA (util.rodar_gpu), que detecta a placa")
         self.p = subprocess.Popen(
@@ -142,11 +144,25 @@ class Codificador:
     def fechar(self):
         self.fila.put(None)
         self.t.join()
-        self.p.stdin.close()
+        try:
+            self.p.stdin.close()
+        except OSError as e:  # cano quebrado: o motivo de verdade está no que o FFmpeg escreveu
+            self.erro = self.erro or e
         err = self.p.stderr.read().decode("utf-8", "replace")
         self.p.stderr.close()
-        if self.p.wait() != 0:
-            raise RuntimeError(f"{CODIFICADOR[1]} falhou: " + err[-600:])
+        if self.p.wait() != 0 or self.erro:
+            if "No space left" in err or getattr(self.erro, "errno", None) == 28 or getattr(self.erro, "winerror", None) == 112:
+                raise RuntimeError(f"disco cheio em {os.path.dirname(self.destino)}: libere espaço e tente de novo")
+            raise RuntimeError(f"{CODIFICADOR[1]} falhou: " + (err[-600:] or repr(self.erro)))
+
+    def matar(self):
+        """A cena falhou no meio: o FFmpeg dela sai e o arquivo pela metade também."""
+        for passo in (self.p.kill, lambda: self.fila.put(None, timeout=10), lambda: self.t.join(10), self.p.wait,
+                      self.p.stdin.close, self.p.stderr.close, lambda: os.remove(self.destino)):
+            try:
+                passo()
+            except Exception:
+                pass
 
 
 # ======================= texto: rasteriza uma vez, compõe na GPU =======================
@@ -947,36 +963,6 @@ def por_cima(fr: torch.Tensor, rgba: torch.Tensor) -> torch.Tensor:
     return fr * (1 - a) + rgba[:3] * a
 
 
-def foco_saliente(src: torch.Tensor) -> tuple[float, float]:
-    """Ponto de interesse da imagem (resíduo espectral, na GPU), de 0 a 1: para onde vão o zoom 'foco' e o 'soco'."""
-    g = F.interpolate(src[None].mean(1, keepdim=True), size=(64, 64), mode="area")[0, 0]
-    f = torch.fft.fft2(g)
-    amp = torch.log(f.abs() + 1e-6)
-    res = amp - F.avg_pool2d(amp[None, None], 3, 1, 1, count_include_pad=False)[0, 0]
-    s = torch.fft.ifft2(torch.exp(torch.complex(res, torch.angle(f)))).abs() ** 2
-    s = F.avg_pool2d(s[None, None], 9, 1, 4, count_include_pad=False)[0, 0]
-    s[:4], s[-4:], s[:, :4], s[:, -4:] = 0, 0, 0, 0  # a borda da FFT engana
-    s = s * (s >= s.flatten().kthvalue(int(s.numel() * 0.97)).values)
-    lin = torch.linspace(0, 1, 64, device=DEV)
-    tot = float(s.sum()) or 1.0
-    x, y = float((s.sum(0) * lin).sum()) / tot, float((s.sum(1) * lin).sum()) / tot
-    return min(0.8, max(0.2, x)), min(0.8, max(0.2, y))
-
-
-def conter_caixa(z: float, cx: float, cy: float, caixa) -> tuple:
-    """Zoom e centro da câmera (vista) ajustados para a caixa das cabeças (0 a 1 no quadro) ficar inteira, com margem."""
-    mx, my = 0.03, 0.05
-    bw, bh = min(1.0, caixa[2] - caixa[0] + 2 * mx), min(1.0, caixa[3] - caixa[1] + 2 * my)
-    z = max(1.0, min(z, 1 / max(bw, bh, 1e-3)))
-    meia = 0.5 / z
-
-    def eixo(c, b0, b1, m):
-        u = (c + 1) / 2
-        u = min(max(u, b1 + m - meia), b0 - m + meia) if (b1 - b0 + 2 * m) <= 2 * meia else (b0 + b1) / 2
-        return u * 2 - 1
-    return z, eixo(cx, caixa[0], caixa[2], mx), eixo(cy, caixa[1], caixa[3], my)
-
-
 def vista(src: torch.Tensor, z: float, cx: float, cy: float, rot: float = 0.0, borda: str = "border") -> torch.Tensor:
     """Recorte W×H da imagem: zoom z, centro (cx, cy) em -1..1 e giro em radianos, sem mostrar a borda."""
     z = max(z, 1.0 + abs(rot) * 1.2)
@@ -1612,101 +1598,113 @@ def main():
     eds = {s: Edicao(e, acab.get("movimento", True)) for s, e in (job.get("edicoes") or {}).items() if e}  # vários estilos: um por bloco
 
     for c in job["cenas"]:
-        n, f0 = c["quadros"], c["f0"]
-        ed = eds.get(c.get("estilo")) or ed0
-        leg = legs.get(c.get("estilo")) or leg0
-        enc = Codificador(job["ffmpeg"], c["destino"], job.get("mbps", 16))
-        av = Avatar(job["avatar"], f0, n, job["ffmpeg"]) if c.get("avatar") and job.get("avatar") else None
-        if c["meio"] == "acabamento":  # só a camada leve mudou: base pronta + legenda + avatar + fade
+        enc = base = None
+        try:
+            n, f0 = c["quadros"], c["f0"]
+            ed = eds.get(c.get("estilo")) or ed0
+            leg = legs.get(c.get("estilo")) or leg0
+            enc = Codificador(job["ffmpeg"], c["destino"], job.get("mbps", 16))
+            av = Avatar(job["avatar"], f0, n, job["ffmpeg"]) if c.get("avatar") and job.get("avatar") else None
+            if c["meio"] == "acabamento":  # só a camada leve mudou: base pronta + legenda + avatar + fade
+                with torch.inference_mode():
+                    for q, fr in enumerate(quadros_video(job["ffmpeg"], c["limpa"], n, 0.0)):
+                        leg.aplicar(fr, (f0 + q) / FPS)
+                        enc.quadro(fade(av.aplicar(fr) if av else fr, f0 + q))
+                enc.fechar()
+                print(json.dumps({"ok": c["n"], "quadros": n, "acabamento": True}), flush=True)
+                continue
+            base = Codificador(job["ffmpeg"], c["limpa"], 24) if c.get("limpa") else None  # camada base, guardada para refazer só o acabamento
+            anterior = None
+            if ed and c.get("trans_in") in ("fusao", "deslize") and c.get("anterior_fim"):
+                import os
+                if os.path.exists(c["anterior_fim"]):
+                    anterior = torch.from_numpy(np.load(c["anterior_fim"])).to(DEV).float() / 255
+
+            def fechar(fr: torch.Tensor, q: int) -> None:
+                """Transição, legenda, avatar e fade; guarda o último quadro limpo para a fusão da próxima cena."""
+                if ed:
+                    fr = ed.poeira(ed.transicao(fr, q, n, f0 + q, c.get("trans_in"), c.get("trans_out"), anterior), f0 + q)
+                if (ed or c.get("guardar_fim")) and q == n - 1:  # a próxima cena funde com este quadro, ou o empurra para fora
+                    np.save(c["destino"] + ".fim.npy", (fr.clamp(0, 1) * 255).byte().cpu().numpy())
+                if base:
+                    base.quadro(fr)  # antes da legenda: quadro() já converte para NV12 na hora
+                leg.aplicar(fr, (f0 + q) / FPS)
+                enc.quadro(fade(av.aplicar(fr) if av else fr, f0 + q))
+
             with torch.inference_mode():
-                for q, fr in enumerate(quadros_video(job["ffmpeg"], c["limpa"], n, 0.0)):
-                    leg.aplicar(fr, (f0 + q) / FPS)
-                    enc.quadro(fade(av.aplicar(fr) if av else fr, f0 + q))
+                if c["meio"] == "motion":
+                    mo = Motion(c["motion"], job["paleta"], fontes, n, job.get("motion_visual"))
+                    for q in range(n):
+                        fechar(grade(mo.quadro(q), grao_forca=job["grade"].get("grao", 0.03) * 0.6), q)
+                elif c["meio"] == "video":
+                    sob, cache = c.get("sobre") or [], {}
+                    cx_v = c.get("caixa") if not c.get("html") else None
+                    cx_q = None  # a caixa no quadro de saída (calculada no primeiro quadro)
+                    for q, rgb in enumerate(quadros_video(job["ffmpeg"], c["arquivo"], n, c.get("inicio", 0.3), bool(c.get("html")), cx_v)):
+                        if cx_v and cx_q is None:
+                            cx_q = caixa_saida_video(job["ffmpeg"], c["arquivo"], cx_v)
+                        if c.get("html"):  # cena de motion inteira: já vem no estilo
+                            fr = rgb
+                        elif ed:  # filmagem: câmera, enquadramento, cor e moldura do estilo
+                            cf = float(c.get("cor_forca", 1.0))
+                            foco_v = ((cx_q[0] + cx_q[2]) / 2, (cx_q[1] + cx_q[3]) / 2) if cx_q else (0.5, 0.5)
+                            fr = ed.estilizar(ed.quadro(rgb, c["n"], q, n, foco_v, foto=False, cartao=c.get("no_cartao", True), caixa=cx_q), grade, cf)
+                            fr = ed.vhs(fr, f0 + q) if cf >= 1.0 else fr
+                            fr = ed.envelhecer(fr) if c.get("passado") else fr
+                            fr = ed.com_moldura(fr, f0 + q) if c.get("no_cartao", True) else fr
+                        else:
+                            fr = grade(rgb)
+                        fechar(sobrepor(fr, sob, q, cache, job["paleta"], fontes, job.get("motion_visual"), cx_q), q)
+                else:
+                    cam = c.get("camera")  # câmera ao detalhe citado: quadro a quadro, decidida em pandora/nucleo/producao/camera_obra.py
+                    src = carregar_obra(c["arquivo"]) if cam else carregar_foto(c["arquivo"], c.get("caixa"))
+                    cx_q = None
+                    if c.get("caixa") and not cam:
+                        with Image.open(c["arquivo"]) as _im:
+                            cx_q = caixa_no_corte(c["caixa"], _im.width, _im.height, corte(_im.width, _im.height, c["caixa"]))
+                    mov = MOVS[c["n"] % len(MOVS)]
+                    foco = (((cx_q[0] + cx_q[2]) / 2, (cx_q[1] + cx_q[3]) / 2) if cx_q else foco_saliente(src)) if ed else None
+                    sob, cache = c.get("sobre") or [], {}
+                    coreo = None
+                    if c.get("coreografia") and not cam and not (ed and ed.cartao and c.get("no_cartao", True)):  # estilo que já faz a foto de cartão fica como é
+                        import os
+                        ant = c.get("anterior_fim") if c["coreografia"].get("fundo") == "anterior" else None
+                        ant = torch.from_numpy(np.load(ant)).to(DEV).float() / 255 if ant and os.path.exists(ant) else None
+                        coreo = Coreografia(c["coreografia"], src, job["paleta"], fontes, ant)
+                    fig = Figura(c["figura"], src, c["n"]) if cam and c.get("figura") else None
+                    for q in range(n):
+                        if cam:
+                            cq = cam[min(q, len(cam) - 1)]
+                            fr = vista(src, *cq)
+                            fr = fig.acender(fr, q, cq) if fig else fr
+                            fr = ed.estilizar(fr, grade, float(c.get("cor_forca", 1.0))) if ed else grade(fr)
+                            fr = fig.balao(fr, q) if fig else fr
+                        elif coreo:
+                            fr = coreo.quadro(q)
+                            fr = ed.estilizar(fr, grade, float(c.get("cor_forca", 1.0))) if ed else grade(fr)
+                            fr = ed.envelhecer(fr) if ed and c.get("passado") else fr
+                        elif ed:
+                            fr = ed.estilizar(ed.quadro(src, c["n"], q, n, foco, cartao=c.get("no_cartao", True), caixa=cx_q), grade, float(c.get("cor_forca", 1.0)))
+                            fr = ed.envelhecer(fr) if c.get("passado") else fr
+                            fr = ed.com_moldura(fr, f0 + q) if c.get("no_cartao", True) else fr
+                        else:
+                            k = q / max(1, n - 1) if acab.get("movimento", True) else 0.5  # F11: movimento nas imagens desligado = foto parada
+                            fr = grade(quadro_foto(src, mov, k))
+                        fechar(sobrepor(fr, sob, q, cache, job["paleta"], fontes, job.get("motion_visual"), cx_q), q)
             enc.fechar()
-            print(json.dumps({"ok": c["n"], "quadros": n, "acabamento": True}), flush=True)
-            continue
-        base = Codificador(job["ffmpeg"], c["limpa"], 24) if c.get("limpa") else None  # camada base, guardada para refazer só o acabamento
-        anterior = None
-        if ed and c.get("trans_in") in ("fusao", "deslize") and c.get("anterior_fim"):
-            import os
-            if os.path.exists(c["anterior_fim"]):
-                anterior = torch.from_numpy(np.load(c["anterior_fim"])).to(DEV).float() / 255
-
-        def fechar(fr: torch.Tensor, q: int) -> None:
-            """Transição, legenda, avatar e fade; guarda o último quadro limpo para a fusão da próxima cena."""
-            if ed:
-                fr = ed.poeira(ed.transicao(fr, q, n, f0 + q, c.get("trans_in"), c.get("trans_out"), anterior), f0 + q)
-            if (ed or c.get("guardar_fim")) and q == n - 1:  # a próxima cena funde com este quadro, ou o empurra para fora
-                np.save(c["destino"] + ".fim.npy", (fr.clamp(0, 1) * 255).byte().cpu().numpy())
             if base:
-                base.quadro(fr)  # antes da legenda: quadro() já converte para NV12 na hora
-            leg.aplicar(fr, (f0 + q) / FPS)
-            enc.quadro(fade(av.aplicar(fr) if av else fr, f0 + q))
-
-        with torch.inference_mode():
-            if c["meio"] == "motion":
-                mo = Motion(c["motion"], job["paleta"], fontes, n, job.get("motion_visual"))
-                for q in range(n):
-                    fechar(grade(mo.quadro(q), grao_forca=job["grade"].get("grao", 0.03) * 0.6), q)
-            elif c["meio"] == "video":
-                sob, cache = c.get("sobre") or [], {}
-                cx_v = c.get("caixa") if not c.get("html") else None
-                cx_q = None  # a caixa no quadro de saída (calculada no primeiro quadro)
-                for q, rgb in enumerate(quadros_video(job["ffmpeg"], c["arquivo"], n, c.get("inicio", 0.3), bool(c.get("html")), cx_v)):
-                    if cx_v and cx_q is None:
-                        cx_q = caixa_saida_video(job["ffmpeg"], c["arquivo"], cx_v)
-                    if c.get("html"):  # cena de motion inteira: já vem no estilo
-                        fr = rgb
-                    elif ed:  # filmagem: câmera, enquadramento, cor e moldura do estilo
-                        cf = float(c.get("cor_forca", 1.0))
-                        foco_v = ((cx_q[0] + cx_q[2]) / 2, (cx_q[1] + cx_q[3]) / 2) if cx_q else (0.5, 0.5)
-                        fr = ed.estilizar(ed.quadro(rgb, c["n"], q, n, foco_v, foto=False, cartao=c.get("no_cartao", True), caixa=cx_q), grade, cf)
-                        fr = ed.vhs(fr, f0 + q) if cf >= 1.0 else fr
-                        fr = ed.envelhecer(fr) if c.get("passado") else fr
-                        fr = ed.com_moldura(fr, f0 + q) if c.get("no_cartao", True) else fr
-                    else:
-                        fr = grade(rgb)
-                    fechar(sobrepor(fr, sob, q, cache, job["paleta"], fontes, job.get("motion_visual"), cx_q), q)
-            else:
-                cam = c.get("camera")  # câmera ao detalhe citado: quadro a quadro, decidida em pandora/nucleo/producao/camera_obra.py
-                src = carregar_obra(c["arquivo"]) if cam else carregar_foto(c["arquivo"], c.get("caixa"))
-                cx_q = None
-                if c.get("caixa") and not cam:
-                    with Image.open(c["arquivo"]) as _im:
-                        cx_q = caixa_no_corte(c["caixa"], _im.width, _im.height, corte(_im.width, _im.height, c["caixa"]))
-                mov = MOVS[c["n"] % len(MOVS)]
-                foco = (((cx_q[0] + cx_q[2]) / 2, (cx_q[1] + cx_q[3]) / 2) if cx_q else foco_saliente(src)) if ed else None
-                sob, cache = c.get("sobre") or [], {}
-                coreo = None
-                if c.get("coreografia") and not cam and not (ed and ed.cartao and c.get("no_cartao", True)):  # estilo que já faz a foto de cartão fica como é
-                    import os
-                    ant = c.get("anterior_fim") if c["coreografia"].get("fundo") == "anterior" else None
-                    ant = torch.from_numpy(np.load(ant)).to(DEV).float() / 255 if ant and os.path.exists(ant) else None
-                    coreo = Coreografia(c["coreografia"], src, job["paleta"], fontes, ant)
-                fig = Figura(c["figura"], src, c["n"]) if cam and c.get("figura") else None
-                for q in range(n):
-                    if cam:
-                        cq = cam[min(q, len(cam) - 1)]
-                        fr = vista(src, *cq)
-                        fr = fig.acender(fr, q, cq) if fig else fr
-                        fr = ed.estilizar(fr, grade, float(c.get("cor_forca", 1.0))) if ed else grade(fr)
-                        fr = fig.balao(fr, q) if fig else fr
-                    elif coreo:
-                        fr = coreo.quadro(q)
-                        fr = ed.estilizar(fr, grade, float(c.get("cor_forca", 1.0))) if ed else grade(fr)
-                        fr = ed.envelhecer(fr) if ed and c.get("passado") else fr
-                    elif ed:
-                        fr = ed.estilizar(ed.quadro(src, c["n"], q, n, foco, cartao=c.get("no_cartao", True), caixa=cx_q), grade, float(c.get("cor_forca", 1.0)))
-                        fr = ed.envelhecer(fr) if c.get("passado") else fr
-                        fr = ed.com_moldura(fr, f0 + q) if c.get("no_cartao", True) else fr
-                    else:
-                        k = q / max(1, n - 1) if acab.get("movimento", True) else 0.5  # F11: movimento nas imagens desligado = foto parada
-                        fr = grade(quadro_foto(src, mov, k))
-                    fechar(sobrepor(fr, sob, q, cache, job["paleta"], fontes, job.get("motion_visual"), cx_q), q)
-        enc.fechar()
-        if base:
-            base.fechar()
-        print(json.dumps({"ok": c["n"], "quadros": n}), flush=True)
+                base.fechar()
+            print(json.dumps({"ok": c["n"], "quadros": n}), flush=True)
+        except Exception as e:  # auditoria 11/12: a cena com defeito sai limpa (FFmpeg e arquivo pela metade) e o lote segue
+            for cod in (enc, base):
+                if cod:
+                    cod.matar()
+            fatal = "disco cheio" in str(e) or "out of memory" in str(e).lower() or isinstance(e, MemoryError)
+            if not job.get("seguir") or fatal:  # sem "seguir" (os outros usos do render) o lote para como sempre
+                raise
+            import traceback
+            traceback.print_exc()
+            print(json.dumps({"falhou": c["n"], "erro": f"{type(e).__name__}: {str(e)[:300]}"}), flush=True)
     print(json.dumps({"vram_pico_mb": int(torch.cuda.max_memory_allocated() / 2**20),
                       "gpu": torch.cuda.get_device_name(0)}), flush=True)
 

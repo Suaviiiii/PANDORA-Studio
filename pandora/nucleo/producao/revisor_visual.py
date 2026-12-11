@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from ..util import ffmpeg_exe, gravar_json, ler_json, log, sha
+from ..util import ffmpeg_curto, ffmpeg_exe, gravar_json, ler_json, log, prazo_video, sha
 
 QPS = 2               # quadros por segundo tirados do bloco (um par a 1 s de distância cabe em qualquer plano)
 FOLHA_S = 3.5         # um quadro na folha a cada 3,5 s (~17 por minuto)
@@ -43,12 +43,11 @@ def _pasta_bloco(p, n: int) -> Path:
 
 
 def _quadros(video: Path, destino: Path) -> list[Path]:
-    import subprocess
     destino.mkdir(parents=True, exist_ok=True)
     for q in destino.glob("*.jpg"):
         q.unlink()
-    subprocess.run([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-i", str(video), "-an",
-                    "-vf", f"fps={QPS},scale=320:-2", "-q:v", "5", str(destino / "%05d.jpg")], check=True, capture_output=True)
+    ffmpeg_curto([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-i", str(video), "-an",
+                  "-vf", f"fps={QPS},scale=320:-2", "-q:v", "5", str(destino / "%05d.jpg")], prazo=prazo_video(video), check=True)
     return sorted(destino.glob("*.jpg"))
 
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, enviarArquivo } from "../../api.js";
 import { U } from "../../projeto.js";
-import { frase, seg } from "./comum.js";
+import { frase, semSinal, seg } from "./comum.js";
 
 // as etapas da produção, na ordem da tela atual
 export const PROD = ["voz", "tempos", "direcao", "midia", "legenda", "render_cenas", "montagem"];
@@ -57,7 +57,7 @@ export function andamento(p, B) {
     const bs = B.blocos, T = total(p, B), feito = bs.filter(aprovado).reduce((a, b) => a + b._dur, 0);
     const k = [bs.findIndex(b => b.estado === "pronto" && !b.decisao), bs.findIndex(b => b.estado === "produzindo"), bs.findIndex(b => b.estado === "falhou")].find(x => x >= 0);
     const o = k == null ? "" : bs[k].estado === "pronto" ? "esperando você" : bs[k].estado === "produzindo" ? "produzindo" : "parou";
-    return { txt: `${k == null ? `${bs.length} blocos` : `Bloco ${k + 1} de ${bs.length} ${o}`} · ${seg(feito)} de ~${seg(T)} montados`, frac: T ? feito / T : 0 };
+    return { txt: `${k == null ? `${bs.length} blocos` : `Bloco ${k + 1} de ${bs.length} ${o}`} · ${seg(feito)} de ~${seg(T)} montados${semSinal(p)}`, frac: T ? feito / T : 0 };
   }
   const lista = prodDe(p), ok = lista.filter(e => st(p, e) === "ok").length;
   let txt = `${B && B.modo && !B.ligado && lista === PROD ? "Este projeto produz inteiro (Shorts, narração importada ou já narrado inteiro) · " : ""}${ok} de ${lista.length} etapas · ${frase(p)}`;
@@ -67,7 +67,7 @@ export function andamento(p, B) {
     frac = T.feito_s / T.total_s;
     if (T.restante_s > 30) txt += ` · faltam ~${duracao(T.restante_s)}${T.atrasada ? ` (a etapa ${T.atrasada} passou da previsão: ${T.atrasada_ia ? "a IA de texto está demorando a responder; não precisa fechar nada" : "placa ocupada ou rede lenta"})` : T.inicial ? " (estimativa inicial: acerta depois do 1º vídeo neste PC)" : ""}`;
   }
-  return { txt, frac };
+  return { txt, frac };  // o "sem sinal" já vem na frase(p)
 }
 
 // pendências do revisor visual de um bloco: "bloco 2: …" / "bloco 2, cena 5: …"

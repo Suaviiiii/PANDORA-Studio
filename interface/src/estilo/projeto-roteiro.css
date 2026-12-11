@@ -159,9 +159,9 @@ p.rt-falta { height: auto; padding: 4px 10px; align-self: flex-start; }
 .rt .links-voz { display: flex; justify-content: space-between; gap: var(--e1); flex-wrap: wrap; font-size: 12px; font-weight: 600; }
 .rt .rt-pronta { display: flex; flex-direction: column; gap: var(--e1); font-size: 13px; color: var(--texto-2); }
 .rt .rt-pronta strong { color: var(--verde); }
-/* o capricho também aparece na Produção, fora de .rt: sem a regra dele o rótulo grudava no "tempo estimado" */
-.rt .ajuste, [data-fn="capricho"] { display: flex; flex-direction: column; gap: var(--e1); }
-.rt .ajuste-cab, [data-fn="capricho"] .ajuste-cab { display: flex; justify-content: space-between; gap: var(--e1); font-size: 13px; color: var(--texto-2); }
+/* o capricho (data-fn="capricho") também aparece na Produção: as regras dele moram em projeto.css, que vale nas duas */
+.rt .ajuste { display: flex; flex-direction: column; gap: var(--e1); }
+.rt .ajuste-cab { display: flex; justify-content: space-between; gap: var(--e1); font-size: 13px; color: var(--texto-2); }
 .rt .ajuste input[type="range"] { width: 100%; accent-color: var(--lilas); }
 .rt .marcas { display: flex; justify-content: space-between; font-size: 11px; color: var(--texto-3); }
 .rt .pausas { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }

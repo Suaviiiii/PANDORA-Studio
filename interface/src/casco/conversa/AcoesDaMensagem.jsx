@@ -6,7 +6,8 @@ import { Undo2 } from "lucide-react";
 import { useAvisar } from "../avisos.jsx";
 import { desfazerRegra, destinoDaAcao, nomeDaEtapa, produzirAte } from "./dados.js";
 
-// botões que a Pandora sugere numa mensagem: ir ao passo, abrir tela, produzir até a etapa ou desfazer a regra aprendida
+// botões que a Pandora sugere numa mensagem: ir ao passo, abrir tela, produzir até a etapa, desfazer a regra aprendida ou
+// (no chat de suporte da gratuita) abrir o cartão de um conserto na janela Conserte o PANDORA, que pede Fazer ou Pular
 export default function AcoesDaMensagem({ acoes, projeto, ir, aoTirar, aoProduziu }) {
   const avisar = useAvisar();
   const calmo = useReducedMotionConfig();
@@ -18,6 +19,7 @@ export default function AcoesDaMensagem({ acoes, projeto, ir, aoTirar, aoProduzi
   const regras = lista.filter(([a]) => a.tipo === "desfazer");
 
   const clicar = a => {
+    if (a.tipo === "conserto") { window.dispatchEvent(new CustomEvent("pandora:conserte", { detail: a.valor })); return; }
     const destino = destinoDaAcao(a, projeto);
     if (destino) { ir(destino); return; }
     if (a.tipo === "etapa" && projeto) setPergunta(a);

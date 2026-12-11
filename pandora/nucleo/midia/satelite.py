@@ -34,6 +34,8 @@ MERGULHO_MIN_S = 1.0  # o mergulho nunca é mais rápido que isso
 _TRAVA_GEO = threading.Lock()
 _ULTIMA = [0.0]
 FALTA_MAX = 0.05      # mais que 5% dos pedaços sem baixar: buraco visível no mergulho, a cena fica no cartão comum
+GEO_FORA_S = 600      # o geocodificador sem resposta 2 vezes seguidas fica de fora por 10 min (auditoria 11/12)
+_GEO = {"fora": 0.0, "falhas": 0}
 GIBS_FORA_S = 600     # depois disso a NASA GIBS fica de fora por 10 min (antes cada cena tentava ~1.260 pedaços de novo)
 _GIBS_FORA = [0.0]
 
@@ -58,6 +60,37 @@ def _confere(q: str, d: dict) -> bool:
     return bool(achado) and (nome in achado or achado in nome)
 
 
+class GeoFora(requests.ConnectionError):
+    """O disjuntor aberto é queda de rede para quem chama: a busca por texto e o acervo da Wikimedia seguem sem ele
+    (revisão 11/12: como RuntimeError, derrubava o acervo do lugar com um aviso falso)."""
+
+
+def geo_fora() -> bool:
+    return time.time() < _GEO["fora"]
+
+
+def _nominatim(params: dict):
+    """Uma consulta ao geocodificador (quem chama segura a _TRAVA_GEO): 1 por segundo, prazo curto e disjuntor. Sem
+    rede ou sem resposta 2 vezes seguidas, fica de fora por 10 min e cada lugar desiste na hora (antes, num vídeo de
+    100 lugares, eram ~50 min parados, 30 s por lugar)."""
+    if geo_fora():
+        raise GeoFora("geocodificador fora do ar (tento de novo em alguns minutos)")
+    time.sleep(max(0.0, 1.1 - (time.time() - _ULTIMA[0])))   # regra do Nominatim: 1 consulta por segundo
+    try:
+        r = requests.get("https://nominatim.openstreetmap.org/search", headers=UA, timeout=(5, 15), params=params)
+    except (requests.Timeout, requests.ConnectionError):
+        _GEO["falhas"] += 1
+        if _GEO["falhas"] >= 2:
+            _GEO.update(fora=time.time() + GEO_FORA_S, falhas=0)
+            log(f"  geocodificador sem resposta 2 vezes seguidas: fica de fora por {GEO_FORA_S // 60} min")
+        raise
+    finally:
+        _ULTIMA[0] = time.time()
+    _GEO["falhas"] = 0
+    r.raise_for_status()
+    return r.json()
+
+
 def em_letras_latinas(nome: str) -> str | None:
     """O nome do lugar como os bancos de imagem escrevem: "<nome em kanji>" → "<Nome> Prefecture". Uma consulta, guardada em
     cache/satelite/latinos.json; None se o geocodificador não achar."""
@@ -65,12 +98,8 @@ def em_letras_latinas(nome: str) -> str | None:
     with _TRAVA_GEO:
         cache = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
         if nome not in cache:
-            time.sleep(max(0.0, 1.1 - (time.time() - _ULTIMA[0])))   # regra do Nominatim: 1 consulta por segundo
-            r = requests.get("https://nominatim.openstreetmap.org/search", headers=UA, timeout=30,
-                             params={"q": nome, "format": "json", "limit": 1, "accept-language": "en"})
-            _ULTIMA[0] = time.time()
-            r.raise_for_status()
-            d = r.json()
+            achados = _nominatim({"q": nome, "format": "json", "limit": 1, "accept-language": "en"})
+            d = achados
             cache[nome] = str(d[0].get("name") or "") or None if d else None
             CACHE.mkdir(parents=True, exist_ok=True)
             arq.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
@@ -89,12 +118,8 @@ def paises(texto: str) -> list[str]:
         if texto not in cache:
             cache[texto] = []
             for t in [t.strip() for t in re.split(r"[,;()]| e ", texto) if t.strip() and not any(ch.isdigit() for ch in t)][:4]:
-                time.sleep(max(0.0, 1.1 - (time.time() - _ULTIMA[0])))
-                r = requests.get("https://nominatim.openstreetmap.org/search", headers=UA, timeout=30,
-                                 params={"q": t, "format": "json", "limit": 1, "featureType": "country", "accept-language": "en"})
-                _ULTIMA[0] = time.time()
-                r.raise_for_status()
-                d = r.json()
+                achados = _nominatim({"q": t, "format": "json", "limit": 1, "featureType": "country", "accept-language": "en"})
+                d = achados
                 if d and d[0].get("addresstype") == "country":
                     cache[texto] = list(dict.fromkeys([str(d[0].get("name") or t), t]))
                     break
@@ -114,12 +139,8 @@ def regiao(lugar: str, pais: str = "") -> str | None:
     with _TRAVA_GEO:
         cache = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
         if q not in cache:
-            time.sleep(max(0.0, 1.1 - (time.time() - _ULTIMA[0])))   # regra do Nominatim: 1 consulta por segundo
-            r = requests.get("https://nominatim.openstreetmap.org/search", headers=UA, timeout=30,
-                             params={"q": q, "format": "json", "limit": 1, "addressdetails": 1})
-            _ULTIMA[0] = time.time()
-            r.raise_for_status()
-            d = r.json()
+            achados = _nominatim({"q": q, "format": "json", "limit": 1, "addressdetails": 1})
+            d = achados
             end = (d[0].get("address") or {}) if d and _confere(q, d[0]) else {}
             achada = end.get("state") or end.get("province") or end.get("region") or end.get("county")
             # igual ao lugar = não acrescenta nada; em kanji o texto sem acento fica vazio, aí vale o nome como veio
@@ -142,12 +163,8 @@ def ponto_do_lugar(q: str, so_cidade: bool = False) -> dict | None:
         if chave not in cache or (cache[chave] and not {"pais", "nome"} <= set(cache[chave])):  # guardado antes do país ou do nome: pede de novo
             cache[chave] = None
             for tipo in ({"featureType": "city"},) + (() if so_cidade else ({},)):
-                time.sleep(max(0.0, 1.1 - (time.time() - _ULTIMA[0])))   # regra do Nominatim: 1 consulta por segundo
-                r = requests.get("https://nominatim.openstreetmap.org/search", headers=UA, timeout=30,
-                                 params={"q": q, "format": "json", "limit": 1, "extratags": 1, "addressdetails": 1, **tipo})
-                _ULTIMA[0] = time.time()
-                r.raise_for_status()
-                if (d := r.json()) and _confere(q, d[0]):
+                achados = _nominatim({"q": q, "format": "json", "limit": 1, "extratags": 1, "addressdetails": 1, **tipo})
+                if (d := achados) and _confere(q, d[0]):
                     cache[chave] = {"lat": float(d[0]["lat"]), "lon": float(d[0]["lon"]), "wikidata": (d[0].get("extratags") or {}).get("wikidata"),
                                     "pais": str((d[0].get("address") or {}).get("country_code") or "").lower() or None,
                                     "nome": str(d[0].get("name") or "")}
@@ -170,12 +187,8 @@ def povoado(q: str) -> dict | None:
     with _TRAVA_GEO:
         cache = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
         if chave not in cache:
-            time.sleep(max(0.0, 1.1 - (time.time() - _ULTIMA[0])))   # regra do Nominatim: 1 consulta por segundo
-            r = requests.get("https://nominatim.openstreetmap.org/search", headers=UA, timeout=30,
-                             params={"q": q, "format": "json", "limit": 5, "extratags": 1, "addressdetails": 1})
-            _ULTIMA[0] = time.time()
-            r.raise_for_status()
-            d = next((d for d in r.json() if d.get("addresstype") in POVOADO and _confere(q, d)), None)
+            achados = _nominatim({"q": q, "format": "json", "limit": 5, "extratags": 1, "addressdetails": 1})
+            d = next((d for d in achados if d.get("addresstype") in POVOADO and _confere(q, d)), None)
             end = (d or {}).get("address") or {}
             cache[chave] = d and {"lat": float(d["lat"]), "lon": float(d["lon"]), "wikidata": (d.get("extratags") or {}).get("wikidata"),
                                   "pais": str(end.get("country_code") or "").lower() or None, "nome": str(d.get("name") or ""),
@@ -194,15 +207,11 @@ def pontos_do_lugar(q: str) -> list[dict]:
     with _TRAVA_GEO:
         cache = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
         if chave not in cache:
-            time.sleep(max(0.0, 1.1 - (time.time() - _ULTIMA[0])))   # regra do Nominatim: 1 consulta por segundo
-            r = requests.get("https://nominatim.openstreetmap.org/search", headers=UA, timeout=30,
-                             params={"q": q, "format": "json", "limit": 10, "extratags": 1, "addressdetails": 1, "featureType": "city"})
-            _ULTIMA[0] = time.time()
-            r.raise_for_status()
+            achados = _nominatim({"q": q, "format": "json", "limit": 10, "extratags": 1, "addressdetails": 1, "featureType": "city"})
             cache[chave] = [{"lat": float(d["lat"]), "lon": float(d["lon"]), "wikidata": (d.get("extratags") or {}).get("wikidata"),
                              "pais": str((d.get("address") or {}).get("country_code") or "").lower() or None,
                              "adm": [x for k in ("municipality", "county", "state", "province") if (x := (d.get("address") or {}).get(k))]}
-                            for d in r.json()]
+                            for d in achados]
             CACHE.mkdir(parents=True, exist_ok=True)
             arq.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
     return cache[chave]

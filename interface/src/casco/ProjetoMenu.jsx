@@ -6,6 +6,7 @@ import { ChevronDown, Clapperboard, Copy, Film, Folder, Images, Music, Pencil, S
 import Janela from "./Janela.jsx";
 import { useAvisar } from "./avisos.jsx";
 import { hrefDe } from "../rota.js";
+import { api } from "../api.js";
 import { configurar, U } from "../projeto.js";
 import { listarPastas, porNaPasta } from "../telas/projeto/dados.js";
 
@@ -55,7 +56,9 @@ export default function ProjetoMenu({ id, aoRenomear, aoPasta }) {
   );
 }
 
-export function JanelaRenomear({ id, titulo, aoFechar, aoSalvo }) {
+// com o roteiro pronto, renomear troca só o nome do vídeo (pasta, descrição, capa): trocar o tema refazia o roteiro,
+// a voz e o render (revisão 11/12); antes do roteiro, o nome é o tema que a pesquisa usa
+export function JanelaRenomear({ id, titulo, soNome, aoFechar, aoSalvo }) {
   const avisar = useAvisar();
   const [t, setT] = useState(titulo || "");
   const [ocupado, setOcupado] = useState(false);
@@ -63,7 +66,10 @@ export function JanelaRenomear({ id, titulo, aoFechar, aoSalvo }) {
     const x = t.trim();
     if (!x) { avisar("O tema não pode ficar vazio.", "erro"); return; }
     setOcupado(true);
-    try { await configurar(id, { titulo: x }); avisar("Salvo no projeto."); aoSalvo(); aoFechar(); }
+    try {
+      await (soNome ? api(`/api/projetos/${U(id)}/renomear`, { titulo: x }) : configurar(id, { titulo: x }));
+      avisar(soNome ? "Vídeo renomeado." : "Salvo no projeto."); aoSalvo(); aoFechar();
+    }
     catch (e) { avisar(e.message, "erro"); setOcupado(false); }
   }
   return (
@@ -72,7 +78,7 @@ export function JanelaRenomear({ id, titulo, aoFechar, aoSalvo }) {
       <button type="button" className="bt bt-principal" onClick={salvar} disabled={ocupado}>{ocupado ? "Salvando…" : "Salvar"}</button>
     </>}>
       <div className="campo-bloco">
-        <label className="rotulo" htmlFor="pj-renomear">Tema</label>
+        <label className="rotulo" htmlFor="pj-renomear">{soNome ? "Nome do vídeo" : "Tema"}</label>
         <input className="campo" id="pj-renomear" maxLength={160} value={t} onChange={ev => setT(ev.target.value)}
           onKeyDown={ev => { if (ev.key === "Enter") salvar(); }} />
       </div>

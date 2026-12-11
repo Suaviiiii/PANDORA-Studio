@@ -3,6 +3,7 @@
 """Etapa MÍDIA: resolve cada cena (busca, juiz, download, reserva em imagem gerada ou motion), a 2.ª chance e o fecho."""
 from __future__ import annotations
 
+import contextlib
 import random
 import shutil
 import threading
@@ -19,24 +20,11 @@ from pathlib import Path
 from .usados import do_estudio, norm as norm_prompt, recentes, reciclada, registrar as registrar_usados, video_de
 from ..util import gravar_json, info_video, ler_json, log, sha
 from . import bancos, julgamento, geografia, geracao, reuso, teto_flow
+from .baixar import _baixar  # noqa: F401  mora lá desde 11/12 (teto de linhas deste arquivo)
+from .texto_seguido import quebrar_texto_seguido  # noqa: F401  idem
 
 
 # ---------------- etapa ----------------
-
-def _baixar(url: str, destino) -> None:
-    tmp = destino.with_suffix(destino.suffix + ".parcial")
-    if "wikimedia.org" in url:  # no ritmo do banco (2 por vez, Retry-After); a foto escolhida cabe na memória
-        r = bancos._pedir_imagem(url, 120)
-        r.raise_for_status()
-        tmp.write_bytes(r.content)
-    else:
-        with requests.get(url, headers=julgamento.UA, timeout=120, stream=True) as r:
-            r.raise_for_status()
-            with open(tmp, "wb") as f:
-                for b in r.iter_content(1 << 16):
-                    f.write(b)
-    tmp.replace(destino)
-
 
 class ImagemReprovada(RuntimeError):
     """As 3 imagens geradas deram 'errado' no juiz: a cena vira motion de palavra-chave (decisão do Diretor, 11/11)."""
@@ -193,7 +181,7 @@ def _reservar(esc: dict, avaliados: list[dict], cena: dict, usados: set) -> dict
         return esc
 
 
-def _reservar_trecho(esc: dict, cena: dict, usados: set) -> tuple[float, float]:
+def _reservar_trecho(esc: dict, cena: dict, usados: set, marcas: list | None = None) -> tuple[float, float]:
     """Conferir quanto resta do vídeo do YouTube e marcar o trecho é um passo só (mesma trava do material): duas cenas
     juntas liam o mesmo "resta" e passavam do teto, e duas marcas iguais viravam uma só no conjunto (contava a menos)."""
     ini = max(0.0, esc["instante"] - 0.5)
@@ -205,7 +193,10 @@ def _reservar_trecho(esc: dict, cena: dict, usados: set) -> tuple[float, float]:
                 raise RuntimeError("o teto de uso deste vídeo do YouTube foi atingido por outra cena")
             teto = min(teto, youtube.TRECHO_MAX_S, resta)
         fim = min(float(esc.get("duracao_video") or 1e9), ini + teto)
-        usados.add(("youtube_video", esc["video_id"], youtube.trechos_usados(usados, esc["video_id"]), fim - ini))
+        marca = ("youtube_video", esc["video_id"], youtube.trechos_usados(usados, esc["video_id"]), fim - ini)
+        usados.add(marca)
+        if marcas is not None:  # quem baixa devolve o trecho ao orçamento se o download falhar
+            marcas.append(marca)
     return ini, fim
 
 
@@ -254,6 +245,13 @@ def _baixar_escolhida(esc: dict, cena: dict, pasta, p, usados: set, res: dict) -
             julgamento._VISTOS[cena["n"]] = (cena.get("ini", 0), esc["dhash"])
     ext = ".mp4" if esc["meio"] == "video" else ".jpg"
     arq = pasta / f"midia{ext}"
+    # a reserva da cena (2ª chance: o mapa, a imagem gerada) sai do caminho: o download de mesmo nome não a apaga, e ela
+    # volta se ele falhar (revisão 11/12: o trecho reprovado e a foto que não abre já tinham gravado por cima)
+    reserva = arq.with_name(arq.name + ".reserva")
+    reserva.unlink(missing_ok=True)
+    with contextlib.suppress(FileNotFoundError):
+        arq.replace(reserva)
+    reservas = []
     try:
         if esc["provedor"] in ("archive", "wikimedia") and esc["meio"] == "video":  # filme do acervo: só o trecho do momento escolhido
             ini = max(0.0, esc["instante"] - 0.5)
@@ -265,7 +263,7 @@ def _baixar_escolhida(esc: dict, cena: dict, pasta, p, usados: set, res: dict) -
                 raise RuntimeError(f"trecho do acervo sem quadros válidos ({iv['quadros']})")
             esc["trecho"] = [round(ini, 1), round(ini + cena["dur"] + 1.5, 1)]
         elif esc["provedor"] == "youtube" and esc["meio"] == "video":  # o quadro guardado de um vídeo livre (foto) já está no disco
-            ini, fim = _reservar_trecho(esc, cena, usados)
+            ini, fim = _reservar_trecho(esc, cena, usados, reservas)
             t0 = time.time()
             youtube.baixar_trecho(esc["video_id"], ini, fim, arq)
             p.custo("midia.youtube_trecho", {"cena": cena["n"], "segundos": round(time.time() - t0, 1), "tokens": 0})
@@ -301,16 +299,33 @@ def _baixar_escolhida(esc: dict, cena: dict, pasta, p, usados: set, res: dict) -
             res["do_lugar"] = ("lugar", "regiao")[nivel]
         if esc["meio"] == "foto" and res.get("do_lugar") in ("lugar", "regiao"):
             reuso._mostrada(cena, esc, arq)
+        reserva.unlink(missing_ok=True)
         return True
     except TrechoReprovado as e:  # não é falha de download nem pendência: a próxima candidata entra no lugar
         arq.unlink(missing_ok=True)
         log(f"  cena {cena['n']:03d}: {e}")
     except Exception as e:
-        if isinstance(e, bancos.BancoBloqueado):  # o banco recusou o pedido e o material não entrou: fica livre para a 2ª chance
-            with _TRAVA_USADOS:  # (a melhor foto de 4 cenas ficou "usada" sem entrar e elas foram para o cartão)
+        arq.unlink(missing_ok=True)
+        cod = getattr(getattr(e, "response", None), "status_code", None) or 0
+        passageira = cod == 429 or cod >= 500 or isinstance(e, (bancos.BancoBloqueado, youtube.ErroYoutube, requests.ConnectionError,
+                                                                requests.Timeout, requests.exceptions.ChunkedEncodingError))
+        # o trecho reservado do YouTube volta ao orçamento do vídeo; o material só volta a ficar livre na falha que passa
+        # (rede, 5xx, limite): o 404 ou a foto que não abre seriam pegos de novo por outra cena
+        with _TRAVA_USADOS:
+            if passageira:
                 usados.discard((esc["provedor"], esc["id"]))
-        p.aviso("DOWNLOAD_FALHOU", f"cena {cena['n']}: {str(e)[:120]}")
+            usados.difference_update(reservas)
+        if isinstance(e, youtube.ErroYoutube):  # verificação de robô no trecho: o aviso do YouTube e as cenas seguintes sem ele
+            youtube._sem_resposta(p, str(e), robo=True)
+        else:
+            p.aviso("DOWNLOAD_FALHOU", f"cena {cena['n']}: {str(e)[:120]}")
+    with contextlib.suppress(FileNotFoundError):
+        reserva.replace(arq)
     return False
+
+
+def _trecho_do_youtube(c: dict) -> bool:
+    return c.get("provedor") == "youtube" and c.get("meio") == "video"
 
 
 def _escolher_com_o_juiz(cena: dict, lista: list[dict], avaliados: list[dict], pasta, p, usados: set) -> dict | None:
@@ -348,6 +363,11 @@ def _baixar_a_melhor(esc: dict | None, avaliados: list[dict], cena: dict, pasta,
     mandava a cena direto para a reserva (13/11, lista de lugares: 3 cenas com material aprovado viraram imagem gerada ou
     motion porque o 1.º download falhou e as outras candidatas nem foram tentadas)."""
     for _ in range(DOWNLOADS_POR_CENA):
+        if esc and youtube.FORA["fora"] and _trecho_do_youtube(esc):  # o YouTube saiu desta mídia: nem tenta, sem gastar a vez
+            avaliados = [c for c in avaliados if not _trecho_do_youtube(c)]
+            esc = julgamento.escolher(avaliados, cena, usados)
+            if esc and _so_certo(cena) and esc["juiz"]["encaixe"] != "certo":
+                return False
         esc = esc and _reservar(esc, avaliados, cena, usados)
         if not esc:
             return False
@@ -428,7 +448,10 @@ def _yt_extra(cena: dict, pasta, p, chave: tuple, buscas: list[str], outros: boo
     seguidas); cada cena recebe a sua cópia, sem as notas que outra cena deu."""
     with _TRAVA_YT_EXTRA:
         if chave not in _YT_EXTRA:
-            _YT_EXTRA[chave] = youtube.candidatos({"n": cena["n"], "busca": buscas}, pasta, p, geografia.ACERVO_VIDEOS, outros_canais=outros)
+            try:
+                _YT_EXTRA[chave] = youtube.candidatos({"n": cena["n"], "busca": buscas}, pasta, p, geografia.ACERVO_VIDEOS, outros_canais=outros)
+            finally:  # erro inesperado: as outras cenas da mesma busca não repetem a espera (auditoria 11/12)
+                _YT_EXTRA.setdefault(chave, [])
         return [{k: v for k, v in c.items() if k not in _JULGADO} for c in _YT_EXTRA[chave]]
 
 
@@ -537,7 +560,7 @@ def _versao_flow(cena: dict, avaliados: list[dict], pasta, p, est: dict, usados:
                                  "segundos": round(time.time() - t0, 1), "versao_flow": True})
     except Exception as e:
         if any(m in str(e) for m in ("sem login", "robô", "não encontrado", "não instalado")):  # como em gerar_ia
-            geracao._PULAR.add("flow")
+            geracao.pular("flow", str(e))
             if "sem login" in str(e):
                 geracao.marcar_sem_login("flow", True)
         with _TRAVA_USADOS:
@@ -814,7 +837,8 @@ def _segunda_chance(cenas: list[dict], resultados: dict[int, dict], feitas: set,
     busca, imagem = bancos._RITMO_WIKI["busca"], bancos._RITMO_WIKI["imagem"]
     wiki = bool(busca.bloqueios or busca.pulados or imagem.bloqueios) and bancos._ligada("wikimedia")
     yt = bool(cfg().get("youtube") and bancos._ligada("youtube") and youtube.FORA.get("quedas"))  # o YouTube parou de responder no meio
-    if not (wiki or yt):
+    caidos = {b for b in bancos.QUEDAS if bancos._ligada(b)}  # bancos que caíram no meio (rede, 5xx): auditoria 11/12
+    if not (wiki or yt or caidos):
         return 0, 0
     na_reserva = lambda r: r["tipo"] != "estoque" or r.get("do_lugar") in ("mapa", "gerada")  # noqa: E731  (o mapa de satélite conta como material: é reserva)
     voltam = sorted((c for c in cenas if c["tipo"] == "estoque" and c["n"] in feitas and na_reserva(resultados[c["n"]])),
@@ -830,7 +854,7 @@ def _segunda_chance(cenas: list[dict], resultados: dict[int, dict], feitas: set,
         log(f"  Wikimedia bloqueada por mais {espera:.0f} s: esperando para a nova busca de {len(voltam)} plano(s) da reserva")
         time.sleep(espera)
     # só os bancos que faltaram: os outros já responderam na 1ª passada
-    faltaram = {b for b, ok in (("wikimedia", wiki), ("youtube", yt)) if ok}
+    faltaram = {b for b, ok in (("wikimedia", wiki), ("youtube", yt)) if ok} | caidos
     antes, bancos.FONTES, bancos._SEGUNDA[0] = bancos.FONTES, faltaram, True
     if yt:  # nova chance ao YouTube (ele volta sozinho em ~10 min); se ainda estiver fora, 2 falhas o desligam de novo
         youtube.FORA.update(falhas=0, fora=False, avisado=False)
@@ -847,6 +871,7 @@ def _segunda_chance(cenas: list[dict], resultados: dict[int, dict], feitas: set,
             novos = [(c, r) for c, r in zip(voltam, ex.map(refazer, voltam)) if r]
     finally:
         bancos.FONTES, bancos._SEGUNDA[0] = antes, False
+        bancos.QUEDAS.clear()
     for c, r in novos:
         resultados[c["n"]] = {**r, "segunda_chance": True}
     log(f"  2ª chance ({', '.join(sorted(faltaram))}): {len(voltam)} plano(s) da reserva buscaram de novo e {len(novos)} saíram dela")
@@ -880,57 +905,6 @@ def imagens_pequenas(pasta: Path, lista: list[dict]) -> tuple[int, list[int]]:
 def exigir_licenca(bf: dict) -> bool:
     """Sem escolha no projeto: a Beta (dos amigos) exige licença preenchida; o programa completo segue como antes."""
     return bool(bf.get("exigir_licenca", bool(cfg().get("beta"))))
-
-
-def quebrar_texto_seguido(cenas: list[dict], resultados: dict, p) -> int:
-    """Texto animado sozinho na tela além do teto seguido (ritmo.texto_seguido_s): as cenas de material real caíam no
-    motion uma a uma e nada olhava a sequência (25/11: até 3 min só de cartões). A cena de material real que
-    estoura o teto ganha uma foto ou filmagem já aprovada do vídeo (do mesmo lugar primeiro, senão a mais perto, longe
-    da 1.ª vez e no máximo USOS_MAX vezes) e o texto dela entra POR CIMA (sobreposicoes.json). Devolve as cenas ajustadas."""
-    from ..producao.qualidade import recusado
-    from ..producao.ritmo import texto_seguido_s
-    r = p.entrada.get("ritmo") or {}
-    if p.entrada.get("obra") or int(r.get("motion_pct") or 0) >= 100:  # vídeo todo em motion: não há o que misturar
-        return 0
-    teto = texto_seguido_s(r)
-    chave = lambda m: (m.get("fonte") or {}).get("id") and recusado((m.get("fonte") or {}).get("provedor", ""), m["fonte"]["id"]) or m.get("arquivo")
-    reais = [(c, resultados[c["n"]]) for c in cenas if (resultados.get(c["n"]) or {}).get("meio") in ("foto", "video")
-             and resultados[c["n"]].get("tipo") == "estoque" and resultados[c["n"]].get("arquivo")]
-    usos = Counter(chave(m) for _, m in reais)  # as repetições de rodadas anteriores também contam
-    # sem base de satélite (nome e tamanho de outra cena) nem foto de outro lugar/fato da fala; região herdada aceita a dela (10/12)
-    reais = [(c, m) for c, m in reais if not m.get("texto_por_cima") and not str((m.get("fonte") or {}).get("id", "")).startswith("gibs")]
-    outro_lugar = lambda c, c2: (bool(c.get("lugar") and c.get("lugar_herdado") != "regiao" and c2.get("lugar") and c2["lugar"] != c["lugar"])  # noqa: E731
-                                 or bool(c.get("lugar_da_fala") and c2.get("lugar_da_fala") != c["lugar_da_fala"]))
-    arq = p.caminho("direcao", "sobreposicoes.json")
-    sobre = ler_json(arq, []) or []
-    com_texto, antes, feitas, sobrou, seguido = {o.get("cena") for o in sobre}, len(sobre), 0, 0, 0.0
-    for c in cenas:
-        res = resultados.get(c["n"]) or {}
-        if res.get("meio") == "motion" and res.get("tipo_pedido") != "motion" and seguido + float(c.get("dur") or 0) > teto:
-            longe = [(c2, m) for c2, m in reais if abs(c2["ini"] - c["ini"]) >= julgamento.VISTO_S and usos[chave(m)] < reuso.USOS_MAX
-                     and chave(m) not in (c.get("recusados") or []) and not outro_lugar(c, c2)]
-            base = min(longe, key=lambda x: (not c.get("lugar") or x[0].get("lugar") != c["lugar"], x[1]["meio"] != "foto",
-                                             abs(x[0]["ini"] - c["ini"])), default=None)
-            if base:
-                usos[chave(base[1])] += 1
-                res = resultados[c["n"]] = {
-                    **{k: v for k, v in base[1].items() if k not in ("n", "tipo_pedido", "assinatura", "fala_sha", "reserva_passos", "motion")},
-                    "n": c["n"], "tipo_pedido": res.get("tipo_pedido"), "repetida": True, "texto_por_cima": res.get("motion"),
-                    "assinatura": res.get("assinatura"), "fala_sha": res.get("fala_sha")}
-                feitas += 1
-            else:
-                sobrou += 1
-        if res.get("texto_por_cima") and c["n"] not in com_texto:  # também na retomada, se a direção regravou o arquivo
-            sobre.append({"cena": c["n"], "ini": c["ini"], "fim": c["fim"], "motion": res["texto_por_cima"], "da_midia": True})
-            com_texto.add(c["n"])
-        seguido = seguido + float(c.get("dur") or 0) if res.get("meio") == "motion" else 0.0
-    if len(sobre) != antes:
-        gravar_json(arq, sorted(sobre, key=lambda o: o.get("ini", 0)))
-    if feitas or sobrou:
-        p.aviso("TEXTO_SEGUIDO", f"{feitas} cena(s) passavam do teto de {teto:g} s seguidos só de texto animado: o texto foi "
-                "por cima de material real já aprovado do vídeo" + (f"; {sobrou} ficaram em texto sozinho (sem material "
-                "livre para repetir)" if sobrou else ""))
-    return feitas
 
 
 def etapa_midia(p) -> str:
@@ -1002,7 +976,11 @@ def _etapa_midia(p) -> str:
     raiz = p.pasta.parent.parent if p.pasta.parent.name == "blocos" else p.pasta
     if marcados := geografia.marcar_itens(cenas, geografia._itens_do_plano(ler_json(raiz / "roteiro" / "plano.json", None) or {})):
         log(f"  lista de estabelecimentos ({len(geografia._ITENS)} itens): {marcados} plano(s) buscam pelo item do trecho, com o lugar para desempatar")
-    bancos._BANCOS.clear()  # cada mídia (bloco) dá uma nova chance ao banco que caiu
+    with bancos._TRAVA_BANCOS:  # cada mídia (bloco) dá uma nova chance ao banco que caiu; o limite da chave (1 h) continua
+        for k in [k for k, v in bancos._BANCOS.items() if not (v.get("limite") and bancos._banco_fora(k))]:
+            del bancos._BANCOS[k]
+    youtube.ULTIMO_ERRO[0] = ""  # o motivo do aviso é desta mídia, não de um vídeo de horas atrás
+    bancos.QUEDAS.clear()
     geracao._TROCAS.clear()
     geracao._POLLI[0] = 0
     bancos._MINIS.clear()
@@ -1019,7 +997,8 @@ def _etapa_midia(p) -> str:
     _FOLGA_MOTION[0] = _folga_motion(cenas, p.entrada)
     reuso._FLOW_CENAS.clear()
     reuso._FLOW_CENAS.update(c["n"] for c in sorted((c for c in cenas if c["tipo"] == "ia"), key=lambda c: -float(c.get("dur") or 0))[:geracao.FLOW_POR_ETAPA])
-    geracao._FLOW_PAROU[0] = False  # cada mídia dá uma chance nova ao Flow
+    geracao._FLOW_PAROU[0], geracao._FLOW_FALHAS[0] = False, 0  # cada mídia dá uma chance nova ao Flow
+    geracao.limpar_atrasadas()
     teto_flow.zerar()
 
     ficam = julgamento._ficam(cenas, anterior)

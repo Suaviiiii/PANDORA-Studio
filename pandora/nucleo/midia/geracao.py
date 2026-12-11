@@ -55,55 +55,109 @@ def fila_muda() -> bool:
 
 
 def gerar_ia(prompt: str, sufixo: str, destino, semente: int, retrato: bool = False, importante: bool = False,
-             so_flow: bool = False) -> dict:
+             so_flow: bool = False, poupar: bool = True) -> dict:
+    """`poupar=False` (a capa, um pedido só): a fila muda não tira o Flow da vez (auditoria 11/12)."""
     if cfg().get("imagem_ia") == "desligado":  # Conexões: gerador desligado vira falha visível; quem chama cai na reserva
         raise RuntimeError("gerador de imagem desligado em Configurar APIs")
     texto = f"{prompt}, {sufixo}, no text, no watermark"
     escolha = cfg().get("imagem_ia") or "auto"
     if escolha == "local":  # valor de config antiga: o gerador local saiu; volta ao automático
         escolha = "auto"
-    # gerador escolhido à mão atende todos os planos; o que depende de aba, login ou fila atendida (DE_FORA) cai para o
-    # Pollinations (13/11: com "externo" e ninguém lendo a fila, 115 reservas da mídia e 2 de 3 miniaturas falharam)
-    ordem = ordem_auto(importante, not so_flow) if escolha == "auto" else [escolha] + (["pollinations"] if escolha in DE_FORA else [])
+    # gerador escolhido à mão atende todos os planos; o que depende de aba, login ou fila atendida (DE_FORA) e as APIs
+    # pagas (um 429 ou 503 deixava a cena e a capa sem imagem; auditoria 11/12) caem para o Pollinations
+    ordem = (ordem_auto(importante, poupar and not so_flow) if escolha == "auto"
+             else [escolha] + (["pollinations"] if escolha in DE_FORA + ("openai", "gemini") else []))
     if so_flow:  # cena de lugar sem material: só o Flow; sem ele, nada de imagem inventada (evita casas erradas)
         ordem = [g for g in ordem if g in ("externo", "flow")]  # "flow" escolhido à mão em Conexões também vale
+        if _FLOW_PAROU[0] and _ultima_entrega() > _FLOW_FALHAS[1]:  # o Flow entregou depois (outra cena, a capa): volta
+            _FLOW_PAROU[0], _FLOW_FALHAS[0] = False, 0
         if not ordem or _FLOW_PAROU[0]:
-            raise RuntimeError("Flow indisponível nesta mídia: a cena fica no mapa do lugar")
-    falhas = []
+            raise RuntimeError(f"Flow indisponível: {_sem_flow(escolha)}. A cena fica no mapa do lugar")
+    falhas, pulados = [], []
     _PULAR.update(sem_login_recente())
     for prov in ordem:
         if prov in _PULAR and len(ordem) > 1:  # sem login ou com verificação de robô: não insiste no resto do vídeo
+            pulados.append(f"{prov}: pulado ({_PULADOS.get(prov) or 'sem login no navegador do PANDORA'})")
             continue
         try:
             info = _um_gerador(prov, prompt, sufixo, texto, destino, semente, retrato)
             if info is None:
                 continue
+            if prov in ("externo", "flow"):
+                _FLOW_FALHAS[0] = 0
             if falhas:  # outro gerador assumiu: vira um aviso por troca no fim da mídia (antes só ia ao registro)
                 de = falhas[0].split(":")[0]
                 _TROCAS[(de, prov)] = _TROCAS.get((de, prov), 0) + 1
             return info
         except Exception as e:
             falhas.append(f"{prov}: {str(e)[:120]}")
-            if so_flow:  # a extensão lê a fila mas não entregou: as outras cenas não esperam 5 min cada
-                _FLOW_PAROU[0] = True
+            if so_flow:
+                _falhou_no_flow(prov, str(e))
             # o externo não entra na lista de pulados: ele mesmo falha na hora sem leitor e volta sozinho quando a fila é lida
             if prov != "externo" and any(m in str(e) for m in ("sem login", "robô", "não encontrado", "não instalado")):
-                _PULAR.add(prov)
+                pular(prov, str(e))
                 if "sem login" in str(e) and prov in ("flow", "chatgpt"):
                     marcar_sem_login(prov, True)
             if len(ordem) > 1:
                 log(f"  gerador {prov} falhou ({str(e)[:80]}); tentando o próximo")
-    raise RuntimeError("gerador de imagem falhou — " + " | ".join(falhas))
+    raise RuntimeError("gerador de imagem falhou — " + " | ".join(falhas + pulados))
 
 
 _TROCAS: dict[tuple[str, str], int] = {}  # (gerador que falhou, o que assumiu) → planos, nesta mídia
-_FLOW_PAROU = [False]  # o Flow já falhou nesta mídia: as cenas sem material seguintes vão direto ao mapa
+_FLOW_PAROU = [False]  # o Flow falhou FLOW_FALHAS vezes seguidas nesta mídia: as cenas sem material seguintes vão ao mapa
+_FLOW_FALHAS = [0, 0.0, ""]  # falhas seguidas do Flow nas cenas de lugar, quando foi a última e o motivo dela
+FLOW_FALHAS = 2  # auditoria 11/12: uma falha só (um prompt recusado, uma espera) apagava o Flow do bloco inteiro
+_PULADOS: dict[str, str] = {}  # gerador deixado de lado nesta produção → o motivo, para o aviso (só "sem login" tinha)
+_AVISADOS: set[str] = set()  # quem já teve o aviso GERADOR_PULADO (o motivo fica em _PULADOS para a capa e as outras mídias)
+
+
+def _falhou_no_flow(prov: str, erro: str) -> None:
+    """Conta a falha do Flow numa cena de lugar. Sem quem gere agora (extensão parada, ninguém lendo, verificação que não
+    foi resolvida), as outras cenas não esperam 5 min cada; a imagem que não abriu ou o prompt recusado não contam."""
+    infra = any(m in erro for m in ("parou", "não encontrado", "esperou"))
+    if not infra and any(m in erro for m in ("cannot identify", "não abre", "recus")):
+        return
+    _FLOW_FALHAS[0] = FLOW_FALHAS if infra else _FLOW_FALHAS[0] + 1
+    _FLOW_FALHAS[1], _FLOW_FALHAS[2] = time.time(), erro.removeprefix("externo: ").removeprefix("flow: ")[:120]
+    _FLOW_PAROU[0] = _FLOW_FALHAS[0] >= FLOW_FALHAS
+
+
+def _sem_flow(escolha: str) -> str:
+    """O motivo real de a cena de lugar ficar sem o Flow (antes só "Flow indisponível")."""
+    if _FLOW_PAROU[0]:
+        return f"parou de entregar nesta mídia ({_FLOW_FALHAS[2]})"
+    if escolha not in ("auto", "externo", "flow"):
+        return f"o gerador escolhido em Conexões é o {escolha}, não o Flow"
+    from ..servidor.rotas_navegador import verificacao_pendente
+    c = cfg()
+    if not c.get("navegador_aceite"):
+        return "a Geração no navegador ainda não foi aceita: abra essa tela e aceite"
+    if aviso := verificacao_pendente():
+        return aviso
+    if c.get("navegador_pausado"):
+        return "a Geração no navegador está pausada: use Continuar nessa tela"
+    return extensao_parada() or "a extensão do Flow não está lendo a fila: abra o Flow no navegador com a extensão ligada"
+
+
+def pular(prov: str, motivo: str) -> None:
+    """Deixa o gerador de lado no resto da produção, com o motivo que vai para o aviso GERADOR_PULADO."""
+    _PULAR.add(prov)
+    m = motivo.lower()
+    _PULADOS[prov] = ("verificação de robô: resolva no navegador do PANDORA, em Conexões" if "robô" in m
+                        else "o navegador para ele não foi encontrado: instale o Chrome, o Edge ou o Brave" if "não encontrado" in m
+                        else "limite de imagens da conta ou site travado: 2 esperas seguidas sem imagem" if "tempo esgotado" in m or "nenhuma imagem" in m
+                        else motivo[:160])
 
 
 def avisar_trocas(p) -> None:
     for (de, para), n in sorted(_TROCAS.items()):
         p.aviso("GERADOR_TROCADO", f"{n} imagem(ns) gerada(s) saíram do gerador {para} porque o {de} falhou; a qualidade pode "
                                    f"mudar nesses planos (o motivo está no registro da mídia)")
+    for g, motivo in sorted(_PULADOS.items()):  # um aviso por produção: a marca vale até o fim dela
+        if "sem login" not in motivo and g not in _AVISADOS:  # o "sem login" já tem o aviso próprio (avisar_pulados)
+            _AVISADOS.add(g)
+            nome = {"flow": "Flow", "chatgpt": "ChatGPT"}.get(g, g)
+            p.aviso("GERADOR_PULADO", f"{nome} deixado de lado no resto da produção: {motivo}. As imagens saem do gerador seguinte.")
 
 
 def _um_gerador(prov, prompt, sufixo, texto, destino, semente, retrato):
@@ -139,6 +193,7 @@ def marcar_sem_login(gerador: str, sem: bool) -> None:
     else:
         d.pop(gerador, None)
         _PULAR.discard(gerador)
+        _PULADOS.pop(gerador, None)
     gravar_json(SEM_LOGIN, d)
 
 
@@ -206,6 +261,10 @@ def _navegador() -> str:
               r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"):
         if n and Path(n).exists():
             return n
+    from ..servidor import navegador_pc  # o registro do Windows acha o instalado só para o usuário ou em Program Files (x86)
+    for id_ in ("brave", "chrome", "edge"):
+        if e := navegador_pc._exe(id_):
+            return e
     raise RuntimeError("Navegador para ChatGPT/Flow não encontrado: instale o Brave, o Chrome ou o Edge (ou configure 'navegador_ia' em config.json)")
 
 
@@ -287,7 +346,7 @@ def gerar_navegador(provedor: str, texto: str, destino, retrato: bool = False, c
         except subprocess.TimeoutExpired:
             _NAV_TEMPO[provedor] = _NAV_TEMPO.get(provedor, 0) + 1
             if _NAV_TEMPO[provedor] >= 2:  # 2 prazos seguidos: o site está travado, o resto da produção usa o próximo gerador
-                _PULAR.add(provedor)
+                pular(provedor, "tempo esgotado")
             raise RuntimeError(f"{provedor}: tempo esgotado ({NAV_PRAZO_S // 60} min) esperando a imagem no navegador")
     linha = (r.stdout.strip().splitlines() or ["{}"])[-1]
     try:
@@ -299,7 +358,7 @@ def gerar_navegador(provedor: str, texto: str, destino, retrato: bool = False, c
         if not conferir and str(res.get("erro") or "").startswith("nenhuma imagem nova"):
             _NAV_TEMPO[provedor] = _NAV_TEMPO.get(provedor, 0) + 1
             if _NAV_TEMPO[provedor] >= 2:
-                _PULAR.add(provedor)
+                pular(provedor, "nenhuma imagem")
         raise RuntimeError(f"{provedor}: {res.get('erro')}")
     _NAV_TEMPO[provedor] = 0
     if conferir:  # entrou na conta: o gerador volta a valer nas próximas produções
@@ -370,12 +429,67 @@ def extensao_parada() -> str:
     return ""
 
 
+ATRASADA_VALE_S = 24 * 3600  # imagem que chegou depois do prazo: guardada um dia para o próximo pedido igual
+
+
+def limpar_atrasadas() -> None:
+    """O que passou de um dia sai (a etapa de mídia chama no começo; o pedido externo, antes de procurar)."""
+    d = FILA_EXTERNA / "atrasadas"
+    for f in (d.iterdir() if d.exists() else ()):
+        try:
+            if time.time() - f.stat().st_mtime > ATRASADA_VALE_S:
+                f.unlink()
+        except OSError:  # outra cena limpou junto
+            pass
+
+
+def _atrasada(chave: str, pid: str) -> Path | None:
+    """A imagem que o Flow entregou depois de a produção desistir deste mesmo pedido, já separada para esta cena (duas
+    cenas com o mesmo prompt não pegam a mesma)."""
+    limpar_atrasadas()
+    d = FILA_EXTERNA / "atrasadas"
+    for f in (d.glob(chave + ".*") if d.exists() else ()):
+        if f.suffix in (".jpg", ".png", ".webp"):
+            minha = d / f"{pid}.pega{f.suffix}"
+            try:
+                f.replace(minha)
+                return minha
+            except OSError:
+                continue
+    return None
+
+
+def guardar_atrasada(pid: str, corpo: bytes, ext: str) -> str:
+    """receber-imagem de um pedido que a produção já largou: a imagem fica guardada pela chave do prompt (antes era
+    recusada e a mesma cena gastava outra geração da conta; auditoria 11/12). Sem o pedido guardado (ou vídeo), a
+    resposta é a de antes e a extensão guarda o arquivo em Downloads."""
+    d = FILA_EXTERNA / "atrasadas"
+    ped = ler_json(d / f"{pid}.json", None) or {}
+    if not ped.get("chave") or ext not in (".jpg", ".png", ".webp"):
+        raise ValueError("pedido da fila inválido")
+    parte = d / f"{ped['chave']}.parte"
+    parte.write_bytes(corpo)
+    parte.replace(d / (ped["chave"] + ext))  # quem procura só vê a imagem inteira
+    (d / f"{pid}.json").unlink(missing_ok=True)
+    return ped["chave"] + ext
+
+
 def _gerar_externo(texto: str, destino, retrato: bool = False, video: bool = False) -> dict:
     """Imagem (ou vídeo, com video=True) feita fora do PANDORA: o pedido entra na fila e a etapa espera o arquivo chegar por
     /api/receber-imagem?fila=<id>. Não usa a placa, então corre junto com a voz."""
     FILA_EXTERNA.mkdir(parents=True, exist_ok=True)
     pid, t0 = sha(f"{texto}|{destino}")[:16], time.time()
-    pedido, contato = FILA_EXTERNA / f"{pid}.json", FILA_EXTERNA / "contato"
+    chave = sha(f"{texto}|{retrato}|{video}")[:16]
+    if not video and (pronta := _atrasada(chave, pid)):  # o mesmo pedido, entregue depois do prazo da vez anterior
+        log("  a imagem que chegou atrasada no pedido anterior entrou (sem gastar outra geração)")
+        try:
+            img = _no_formato(pronta, destino, retrato)
+        finally:
+            pronta.unlink(missing_ok=True)
+        return {"provedor": "externo", "prompt": texto, "largura": img.width, "altura": img.height, "segundos": 0.0,
+                "licenca": "gerada por IA (conta do usuário)"}
+    pedido, contato, recusado = FILA_EXTERNA / f"{pid}.json", FILA_EXTERNA / "contato", FILA_EXTERNA / f"{pid}.recusado"
+    recusado.unlink(missing_ok=True)
     # gerador escolhido à mão não é pulado (gerar_ia): sem isto cada imagem esperava os 90 s de novo (12/11: 54 imagens,
     # 118 min de espera somada num vídeo de 30 min). Quando alguém volta a ler a fila, o contato fica novo e o pedido entra
     if _SEM_LEITOR[0] and t0 - (contato.stat().st_mtime if contato.exists() else 0) > CONTATO_EXTERNO_S:
@@ -384,7 +498,7 @@ def _gerar_externo(texto: str, destino, retrato: bool = False, video: bool = Fal
     espera = ESPERA_EXTERNA_S * (2 if video else 1)  # um vídeo demora mais que uma imagem para ficar pronto
     from ..servidor.rotas_navegador import AVISOS_VERIFICACAO, verificacao_pendente
     do_site = {AVISOS_VERIFICACAO[k] for k in ("robo", "suspeita", "limite")}  # a pessoa resolve no site: a cena espera (15/11)
-    avisado = ""
+    avisado, chegou = "", None
     try:
         # o prazo conta da última entrega da fila: com 3 cenas em paralelo, a 3.ª esperava as outras 2 e estourava os 5 min
         # com o Flow trabalhando (24/11); fila parada por 5 min continua falhando
@@ -409,6 +523,8 @@ def _gerar_externo(texto: str, destino, retrato: bool = False, video: bool = Fal
                     chegou.unlink(missing_ok=True)  # imagem que não abre também sai da fila
                 return {"provedor": "externo", "prompt": texto, "largura": img.width, "altura": img.height,
                         "segundos": round(time.time() - t0, 1), "licenca": "gerada por IA (conta do usuário)"}
+            if recusado.exists():  # a extensão viu o site recusar o prompt (política): a cena segue na hora, sem os 5 min
+                raise RuntimeError("externo: o site recusou o prompt (política de conteúdo)")
             # a extensão parou e só volta com a pessoa (sem projeto, 3 falhas, pausa de segurança): a cena não espera os
             # 5 min (03/12: 6 pedidos seguraram a produção 5 min cada, com a extensão parada e calada)
             parou = "" if aviso in do_site else aviso or extensao_parada()
@@ -430,6 +546,35 @@ def _gerar_externo(texto: str, destino, retrato: bool = False, video: bool = Fal
         raise RuntimeError(f"externo: {'o vídeo' if video else 'a imagem'} não chegou em {espera // 60} min")
     finally:
         pedido.unlink(missing_ok=True)
+        # a imagem que vier depois do prazo fica guardada para o próximo pedido igual (guardar_atrasada): só se a extensão
+        # continua lendo a fila e o site não recusou o pedido
+        if not chegou and not video and not recusado.exists() and extensao_viva():
+            gravar_json(FILA_EXTERNA / "atrasadas" / f"{pid}.json", {"chave": chave, "original": texto})
+        recusado.unlink(missing_ok=True)
+
+
+ESPERAS_API_S = (5, 15)  # 429 e 5xx da API de imagem: mais 2 tentativas (o Retry-After vale, até 30 s)
+
+
+def _post_com_espera(url: str, **k):
+    """Um pedido à API de imagem na fila (uma por vez) e, na recusa passageira (429, 5xx, queda de rede), mais 2 tentativas
+    com espera fora da fila (auditoria 11/12: um 503 deixava a cena ou a capa sem imagem)."""
+    for espera in (*ESPERAS_API_S, None):
+        try:
+            with _FILA_IA:
+                r = requests.post(url, **k)
+        except requests.ConnectionError:
+            if espera is None:
+                raise
+            log("  API de imagem sem conexão: tento de novo")
+            time.sleep(espera)
+            continue
+        sem_saldo = "insufficient_quota" in str(getattr(r, "text", ""))  # a conta sem saldo não volta esperando
+        if r.status_code not in (429, 500, 502, 503, 504) or espera is None or sem_saldo:
+            return r
+        ra = str(r.headers.get("Retry-After") or "")
+        log(f"  API de imagem respondeu HTTP {r.status_code}: tento de novo")
+        time.sleep(min(30, int(ra)) if ra.isdigit() else espera)
 
 
 def _gerar_openai(texto: str, destino, retrato: bool = False) -> dict:
@@ -439,12 +584,13 @@ def _gerar_openai(texto: str, destino, retrato: bool = False) -> dict:
     if not chave:
         raise RuntimeError("OpenAI escolhida para imagens, mas sem chave em Configurar APIs")
     modelo = cfg().get("openai_modelo_imagem") or "gpt-image-1"
-    with _FILA_IA:
-        r = requests.post("https://api.openai.com/v1/images/generations", timeout=300,
-                          headers={"Authorization": f"Bearer {chave}"},
-                          json={"model": modelo, "prompt": texto, "size": "1024x1536" if retrato else "1536x1024",
-                                "quality": cfg().get("openai_qualidade_imagem") or "medium", "n": 1})
+    r = _post_com_espera("https://api.openai.com/v1/images/generations", timeout=300,
+                         headers={"Authorization": f"Bearer {chave}"},
+                         json={"model": modelo, "prompt": texto, "size": "1024x1536" if retrato else "1536x1024",
+                               "quality": cfg().get("openai_qualidade_imagem") or "medium", "n": 1})
     if not r.ok:
+        if "insufficient_quota" in r.text:
+            raise RuntimeError("OpenAI sem saldo na conta da API: confira o saldo dela ou escolha outro gerador em Conexões")
         raise RuntimeError(f"OpenAI recusou a imagem: HTTP {r.status_code} {r.text[:200]}")
     img = Image.open(io.BytesIO(base64.b64decode(r.json()["data"][0]["b64_json"]))).convert("RGB")
     w, h = img.size  # 3:2 → 16:9 (ou 2:3 → 9:16) cortando as sobras
@@ -467,11 +613,10 @@ def _gerar_gemini(texto: str, destino, retrato: bool = False) -> dict:
     if not chave:
         raise RuntimeError("Gemini escolhido para imagens, mas sem chave em Configurar APIs")
     modelo = cfg().get("gemini_modelo_imagem") or "gemini-2.5-flash-image"
-    with _FILA_IA:
-        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent", timeout=300,
-                          headers={"x-goog-api-key": chave},
-                          json={"contents": [{"parts": [{"text": texto}]}],
-                                "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "9:16" if retrato else "16:9"}}})
+    r = _post_com_espera(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent", timeout=300,
+                         headers={"x-goog-api-key": chave},
+                         json={"contents": [{"parts": [{"text": texto}]}],
+                               "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "9:16" if retrato else "16:9"}}})
     if not r.ok:
         raise RuntimeError(f"Gemini recusou a imagem: HTTP {r.status_code} {r.text[:200]}")
     partes = ((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or []

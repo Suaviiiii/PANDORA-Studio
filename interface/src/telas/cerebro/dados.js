@@ -126,9 +126,11 @@ export async function verificarLogin(k) {
 
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
 // abre a janela de login da própria IA e confere sozinho a cada 10 s, até 5 min; a senha nunca passa por aqui
-export async function entrar(k, avisar) {
+// aoAbrir (opcional): avisado assim que a janela de login abre (r) ou falha (null, erro); a conferência segue sozinha
+export async function entrar(k, avisar, aoAbrir) {
   let r;
-  try { r = await api("/api/inteligencia/abrir", { programa: k }); } catch (e) { avisar(e.message, "erro"); return; }
+  try { r = await api("/api/inteligencia/abrir", { programa: k }); } catch (e) { avisar(e.message, "erro"); if (aoAbrir) aoAbrir(null, e); return; }
+  if (aoAbrir) aoAbrir(r);
   avisar(r.msg); porLogin(k, { estado: "esperando", msg: r.msg });
   for (let t = 0; t < 30; t++) {
     await espera(10000);

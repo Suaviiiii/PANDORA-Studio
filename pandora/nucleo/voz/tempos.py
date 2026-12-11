@@ -218,6 +218,34 @@ def crescentes(pal: list[dict]) -> list[dict]:
     return pal
 
 
+def _muda(wav) -> bool | None:
+    """A narração é só silêncio (pico abaixo de -50 dB)? None quando o arquivo não abre."""
+    import soundfile as sf
+    try:
+        a, _ = sf.read(str(wav), dtype="float32")
+    except (OSError, RuntimeError, sf.LibsndfileError):
+        return None
+    return bool(a.size == 0 or float(abs(a).max()) < 0.0032)
+
+
+def sem_tempos(taxa: float, ouvidas: list[dict], wav) -> str:
+    """O aviso quando a maior parte do roteiro ficou sem tempo: diz o que aconteceu de fato e onde clicar na tela (nunca
+    um comando). Só os casos em que outra voz pode resolver trazem "não corresponde ao roteiro": é o sinal para a
+    produção em blocos narrar o bloco de novo uma vez (blocos._voz_e_tempos). Transcrição que não ouve nada num áudio
+    com som não é culpa da voz: refazer a voz gastaria a placa à toa."""
+    if not ouvidas:
+        if _muda(wav):
+            return ("A narração não corresponde ao roteiro: a voz saiu muda (o áudio é só silêncio). Abra a etapa Voz e "
+                    "clique em Narrar de novo; se repetir, escolha outra voz.")
+        return ("A transcrição não reconheceu nenhuma palavra na narração. Ouça a narração na etapa Voz: se estiver muda "
+                "ou estranha, clique em Narrar de novo. Se a fala estiver certa, quem falhou foi a transcrição na placa de "
+                "vídeo: copie o relatório em Ajustes › Suporte (Copiar relatório) e mande na comunidade.")
+    amostra = " ".join(str(w.get("t") or "").strip() for w in ouvidas[:15]).strip()
+    return (f"A narração não corresponde ao roteiro: {taxa:.0%} das palavras do roteiro não foram ouvidas. A transcrição "
+            f'ouviu: "{amostra[:140]}". Isso acontece quando a voz fala outro texto ou outro idioma. Abra a etapa Voz, '
+            "escolha outra voz e clique em Narrar de novo.")
+
+
 def etapa_tempos(p) -> str:
     texto = ler_json(p.caminho("roteiro.json"))["texto"]
     voz = ler_json(p.caminho("audio", "voz.json"))
@@ -234,6 +262,7 @@ def etapa_tempos(p) -> str:
             log(f"  {_taxa(pal):.0%} das palavras sem tempo reconhecido; ouvindo de novo em janelas de {JANELA_CURTA_S:g} s")
             curto = reconhecer(p.caminho("audio", "narracao.wav"), p.caminho("tempos", "whisper_janela_curta.json"), idioma, JANELA_CURTA_S)
             pal2 = alinhar(texto, curto, voz["duracao"], idioma)
+            rec = rec or curto  # para o aviso: o que a segunda escuta ouviu, se a primeira não ouviu nada
             if _taxa(pal2) < _taxa(pal):
                 pal = pal2
     crescentes(dentro_do_audio(pal, float(voz["duracao"])))
@@ -241,11 +270,7 @@ def etapa_tempos(p) -> str:
     taxa = estimadas / max(1, len(pal))
     if taxa > 0.5:
         gravar_json(p.caminho("tempos", "tempos_rejeitados.json"), {"palavras": pal, "taxa_estimada": taxa})
-        raise RuntimeError(
-            f"A narração não corresponde ao roteiro: {taxa:.0%} das palavras não foram reconhecidas. "
-            "A voz provavelmente não está falando o texto (ex.: voz de outro idioma clonada em português). "
-            "Troque a voz (--perfil-voz) e rode: python -m pandora retomar <projeto> --forcar voz. "
-            "Se é um áudio pronto que não lê o roteiro, escolha na etapa Voz: texto da legenda = transcrição do áudio.")
+        raise RuntimeError(sem_tempos(taxa, rec, p.caminho("audio", "narracao.wav")))
     if taxa > 0.15:
         p.aviso("TEMPOS_FRACOS", f"{taxa:.0%} das palavras tiveram tempo estimado; a narração pode ter "
                 "pulado ou trocado trechos do roteiro. Ouça antes de publicar.")

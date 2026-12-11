@@ -72,7 +72,7 @@ export default function Linha({ p, i, pasta, acoes }) {
         )}
         {p.pendente_em && p.estado !== "falhou" && (
           <span className="estado-extra links" title={p.pendente_erro || ""}>
-            <span>{etapa(p.pendente_em)} não saiu</span><a href={hrefDe("/fila")}>Ver na Fila</a>
+            <span>{p.pendente_titulo || `${etapa(p.pendente_em)} não saiu`}</span><a href={hrefDe("/fila")}>Ver na Fila</a>
           </span>
         )}
         {p.fechado && <span className="estado-extra">Só a exportação completa ficou neste projeto</span>}

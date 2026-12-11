@@ -6,6 +6,8 @@ import { TriangleAlert } from "lucide-react";
 import Painel from "./casco/Painel.jsx";
 import Conversa from "./casco/Conversa.jsx";
 import Procurar from "./casco/Procurar.jsx";
+import Novidades from "./casco/Novidades.jsx";
+import Conserte from "./casco/Conserte.jsx";
 import { Avisos } from "./casco/avisos.jsx";
 import { ROTAS } from "./telas/indice.js";
 import { SEM_RESPOSTA, useConfig, useFila, useFora } from "./dados.js";
@@ -127,6 +129,8 @@ export default function App() {
             <Conversa caminho={caminho} fila={filaDoCasco} config={config} ir={ir} />
             <Procurar fila={filaDoCasco} ir={ir} />
           </div>
+          <Novidades />
+          <Conserte ir={ir} />
         </div>
       </Avisos>
     </MotionConfig>

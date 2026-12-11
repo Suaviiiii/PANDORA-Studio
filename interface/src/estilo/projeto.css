@@ -212,6 +212,14 @@ select.campo option { background: #1e142c; color: var(--texto); }
 .animado-estilo .escolha { position: absolute; top: 20px; right: 20px; background: rgba(11, 8, 16, .6); }
 .animado-estilo.ativo .escolha { background: var(--lilas); border-color: var(--lilas); color: #2a0f4d; box-shadow: 0 0 10px rgba(203, 163, 255, .5); }
 
+/* Capricho (RoteiroCapricho.jsx), no Roteiro e na Produção: aqui e não em projeto-roteiro.css, que só vale no Roteiro
+   (cada CSS de tela fica cercado na classe dela); lá ele não chegava à Produção e "Capricho" grudava em "tempo estimado" */
+[data-fn="capricho"] { display: flex; flex-direction: column; gap: var(--e1); }
+[data-fn="capricho"] .ajuste-cab { display: flex; justify-content: space-between; gap: var(--e1); font-size: 13px; color: var(--texto-2); }
+[data-fn="capricho"] .rt-erro { font-size: 13px; color: var(--coral); }
+[data-fn="capricho"] .rt-cap-erro { display: flex; align-items: center; gap: var(--e1); flex-wrap: wrap; }
+[data-fn="capricho"] .rt-seg-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
 /* segmentos que quebram linha, com a pílula que desliza */
 .seg-quebra > * { height: auto; min-height: 32px; padding: 6px 10px; white-space: normal; text-align: center; line-height: 1.3; }
 .segmentos > button:disabled { opacity: .45; cursor: not-allowed; }

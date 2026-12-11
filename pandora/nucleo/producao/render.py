@@ -10,13 +10,18 @@ bate exatamente com a narração. Cada clipe é conferido decodificando na GPU.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 from . import conferencia_video, leitura
 from ..estilos import estilo
 from ..motion.motion_estilos import visual
 from .ritmo import cobertura
-from ..util import FPS, dimensoes, duracao_midia, ffmpeg_exe, fonte, gravar_json, ler_json, log, rodar_gpu, sha
+from ..util import ErroGPU, FPS, dimensoes, duracao_midia, ffmpeg_curto, ffmpeg_exe, fonte, gravar_json, ler_json, log, rodar_gpu, sha
+
+# espaço que o render grava por minuto de cena (a cena e a base para refazer o acabamento, medido: 4,6 GB num vídeo de
+# 14,5 min) e por minuto de cena só com o acabamento novo (só a cena, 16 Mbps)
+GB_MIN_CENA, GB_MIN_ACABAMENTO = 0.35, 0.15
 
 FONTES = {
     "titulo": fonte(["bahnschrift.ttf", "impact.ttf", "arialbd.ttf"]),
@@ -90,6 +95,7 @@ def _cenas_html(p, pendentes: list[dict], estilo: str | None = None) -> None:
     mcfg["estilo"] = pac
     W, H = dimensoes(p.entrada)
     usadas, trabalhos = {}, []
+    antes: dict = {}  # destino -> (cena, sobreposição, como a cena era): a cena HTML que falhar volta a ser o que era
     falas = {c["n"]: c.get("fala", "") for c in ler_json(p.caminho("direcao", "cenas.json"))}
     palavras = (ler_json(p.caminho("tempos", "tempos.json")) or {}).get("palavras", [])
     # cada entrada de motion: (cena, índice da sobreposição ou None, fala do trecho)
@@ -177,20 +183,36 @@ def _cenas_html(p, pendentes: list[dict], estilo: str | None = None) -> None:
                 extra["dados"]["camera"] = {"modo": modo_cam, "n": c["n"]}
             destino = p.caminho("render", "html", f"cena{c['n']:03d}.mp4")
             trabalhos.append({"html": html, "quadros": c["quadros"], "destino": str(destino), **extra})
+            antes[str(destino)] = (c, None, {k: c[k] for k in ("meio", "arquivo", "inicio", "html") if k in c})
             c.update(meio="video", arquivo=str(destino), inicio=0.0, html=nome)
         else:
             k = c["sobre"].index(o)
             pasta_png = p.caminho("render", "html", f"sob{c['n']:03d}_{k}", "x").parent
             trabalhos.append({"html": html, "quadros": max(1, o["q1"] - o["q0"]), "destino": str(pasta_png), "alpha": True,
                               "video_alfa": True, **extra})  # o render_gpu lê rgba.mp4 (gravação rápida) ou os PNG
+            antes[str(pasta_png)] = (c, o, None)
             o.update(png_dir=str(pasta_png), html=nome)
     versoes.fechar()
     if sem_cena:
         log("  motion sem cena do estilo que sirva (ficou o desenho nativo): " + ", ".join(f"{k} {n}" for k, n in sem_cena.items()))
     if trabalhos:
-        achados: dict = {}
-        for m in motor_html.renderizar(trabalhos, p.caminho("render", "html", "trabalho_html.json"), problemas=achados):
+        achados, falhou = {}, {}
+        for m in motor_html.renderizar(trabalhos, p.caminho("render", "html", "trabalho_html.json"), problemas=achados, falhas=falhou):
             p.aviso("MOTOR_HTML_LENTO", m)  # C03: o motivo do caminho lento aparece no painel, não só no console
+        for destino, erro in falhou.items():  # auditoria 11/12: a cena que o motor HTML não gravou fica com o desenho nativo
+            c, o, era = antes[destino]
+            if o is None:
+                for k in ("meio", "arquivo", "inicio", "html"):
+                    c.pop(k, None)
+                c.update(era)
+                Path(destino).unlink(missing_ok=True)
+            else:
+                o.pop("png_dir", None)
+                o.pop("html", None)
+                shutil.rmtree(destino, ignore_errors=True)
+            c["reserva_html"] = True  # a assinatura não fica de pronta: Tentar de novo refaz o motion do estilo
+            p.aviso("MOTION_CENA_FALHOU", f"cena {c['n'] + 1}: o motion do estilo falhou ({str(erro)[:200]}); ficou o desenho "
+                    "nativo da placa. Tentar de novo refaz o do estilo.")
         for t in trabalhos:
             if probs := achados.get(t["destino"]):
                 p.aviso("MOTION_TEXTO_CORTADO", f"cena {t['cena_n'] + 1} ({Path(t['html']).stem}): {'; '.join(probs)[:300]}")
@@ -262,7 +284,6 @@ def origem_no_texto(texto: str) -> str:
 def cabecas(p, midia: dict) -> dict:
     """Caixa (0 a 1) que reúne as cabeças de pessoa ou animal de cada mídia, detectadas na GPU (gpu/cabecas_gpu.py) em uma
     passada e guardadas em render/cabecas.json: o corte, o zoom e o motion por cima não cobrem nem cortam cabeça."""
-    import subprocess
     arq_cache = p.caminho("render", "cabecas.json")
     cache = ler_json(arq_cache, {}) or {}
     faltam = []
@@ -278,25 +299,87 @@ def cabecas(p, midia: dict) -> dict:
             img = p.caminho("render", "cabecas", f"{m['n']:03d}.jpg")
             img.parent.mkdir(parents=True, exist_ok=True)
             dur = duracao_midia(p.pasta / a) or 2  # só o cabeçalho: info_video decodificava o arquivo inteiro para dar o mesmo número
-            subprocess.run([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-ss", f"{dur / 2:.2f}",
-                            "-i", str(p.pasta / a), "-frames:v", "1", "-q:v", "3", str(img)], capture_output=True)
+            ffmpeg_curto([ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-ss", f"{dur / 2:.2f}",
+                          "-i", str(p.pasta / a), "-frames:v", "1", "-q:v", "3", str(img)])
         faltam.append((chave, str(img)))
     if faltam:
         ent = p.caminho("render", "cabecas_entrada.json")
         gravar_json(ent, [{"id": k, "imagem": i} for k, (_, i) in enumerate(faltam)])
         try:
+            ent.with_name("cabecas_saida.json").unlink(missing_ok=True)  # a resposta de uma passada antiga não vale
             rodar_gpu("cabecas_gpu.py", ent, ent.with_name("cabecas_saida.json"), timeout=1800)
-            achados = (ler_json(ent.with_name("cabecas_saida.json")) or {}).get("itens", {})
+            achados = (ler_json(ent.with_name("cabecas_saida.json")) or {}).get("itens")
+            if achados is None:
+                raise RuntimeError("o detector não devolveu a lista de cabeças")
         except Exception as e:  # sem detector o vídeo sai, só sem a proteção das cabeças (aviso visível)
             p.aviso("CABECAS_INDISPONIVEL", str(e)[:200])
-            achados = {}
-        for k, (chave, _) in enumerate(faltam):
-            cx = sorted(achados.get(str(k), []), key=lambda c: -c[4])[:3]  # as 3 cabeças mais certas
+            achados = None  # nada vai para o cache: a próxima passada detecta de novo (e avisa de novo)
+        for k, (chave, img) in enumerate(faltam if achados is not None else []):
+            if str(k) not in achados or not Path(img).exists():  # o quadro do vídeo não saiu: fica para a próxima passada
+                continue
+            cx = sorted(achados[str(k)], key=lambda c: -c[4])[:3]  # as 3 cabeças mais certas
             cache[chave] = [min(c[0] for c in cx), min(c[1] for c in cx), max(c[2] for c in cx), max(c[3] for c in cx)] if cx else None
-        gravar_json(arq_cache, cache)
-        log(f"  cabeças: {sum(1 for k, _ in faltam if cache.get(k))} de {len(faltam)} mídia(s) com pessoa ou animal")
+        if achados is not None:
+            gravar_json(arq_cache, cache)
+            log(f"  cabeças: {sum(1 for k, _ in faltam if cache.get(k))} de {len(faltam)} mídia(s) com pessoa ou animal")
     return {m["n"]: cache.get(f"{m['arquivo']}:{(p.pasta / m['arquivo']).stat().st_mtime_ns}")
             for m in midia.values() if m.get("arquivo") and m.get("meio") in ("foto", "video") and (p.pasta / m["arquivo"]).exists()}
+
+
+def _cenas(ns: list[int]) -> str:
+    """'cena 3' ou 'cenas 3, 5, 7, 9, 11 e mais 4' (a lista longa empurrava o motivo para fora da tela)."""
+    return ("cena " if len(ns) == 1 else "cenas ") + ", ".join(map(str, ns[:5])) + (f" e mais {len(ns) - 5}" if len(ns) > 5 else "")
+
+
+def _erro_do_render(ruins: dict, proprias: list[int], guardadas: int, lote: bool, de_novo: list[int], erro_geral) -> str:
+    """O que fazer vem antes do detalhe (a tela corta a mensagem). "Troque a mídia" só para a cena que falhou de novo
+    por ela mesma; o lote em que todas falham é erro do lote (codificador, driver), não da mídia; o trabalhador que
+    caiu antes de qualquer cena dá o erro inteiro (na RAM, a lista do que fechar)."""
+    um = len(ruins) == 1
+    msg = f"{len(ruins)} cena{'' if um else 's'} não {'saiu' if um else 'saíram'} no render" + (
+        f"; as outras {guardadas} ficaram guardadas e Retomar, em Fila e pendências, refaz só {'essa' if um else 'essas'}"
+        if guardadas else "; use Retomar, em Fila e pendências")
+    if lote:
+        msg += ". O lote inteiro falhou com o mesmo erro: não é a mídia das cenas"
+    elif de_novo:
+        msg += (f". {'Falhou' if len(de_novo) == 1 else 'Falharam'} de novo: {_cenas(de_novo)}; troque a mídia "
+                f"{'dela' if len(de_novo) == 1 else 'delas'}")
+    if erro_geral and not proprias:
+        motivo = str(erro_geral)
+    else:
+        motivo = "; ".join(f"cena {n + 1}: {str(ruins[n])[:120]}" for n in (proprias or sorted(ruins))[:1 if lote else 3])
+        if erro_geral and len(proprias) < len(ruins):
+            motivo = f"o render parou: {str(erro_geral)[:160]}; {motivo}"
+    return f"{msg}. Motivo: {motivo}"
+
+
+def _gravar_cenas(p, trabalho, job: dict, pendentes: list[dict]) -> tuple[dict, Exception | None]:
+    """O lote na placa cena a cena (auditoria 11/12): a cena que falha não derruba as outras e tem mais uma tentativa,
+    só dela. Devolve ({cena: erro} das que falharam de novo, o erro do trabalhador inteiro ou None)."""
+    lista, falhas = pendentes, {}
+    for volta in range(2):  # cena que falhou: mais uma tentativa, só dela
+        gravar_json(trabalho, {**job, "cenas": lista})
+        log(f"  renderizando {len(lista)} cena(s) na GPU (AMF)" + (" (nova tentativa das que falharam)" if volta else ""))
+        try:
+            saida = rodar_gpu("render_gpu.py", trabalho)
+        except ErroGPU as e:  # o trabalhador inteiro caiu: as cenas que já saíram ficam guardadas
+            return falhas, e
+        falhas = {}
+        for linha in saida.splitlines():
+            if linha.startswith('{"falhou"'):
+                d = json.loads(linha)
+                falhas[d["falhou"]] = d["erro"]
+                log(f"  cena {d['falhou']:03d} falhou no render: {d['erro'][:200]}")
+            if linha.startswith('{"cartao"') and (ct := json.loads(linha)["cartao"])["sobre_figura_pct"] > 0:
+                p.aviso("CARTAO_SOBRE_FIGURA", f"cena {ct['cena'] + 1}: o cartão '{ct['texto']}' cobre {ct['sobre_figura_pct']}% "
+                        "da figura em foco (não havia lugar livre); diminua o texto ou a figura no mapa.")
+            if '"vram_pico_mb"' in linha:
+                d = json.loads(linha)
+                log(f"  {d['gpu']}: pico de {d['vram_pico_mb']} MB de VRAM")
+        lista = [c for c in pendentes if c["n"] in falhas]
+        if not lista or len(lista) == len(pendentes) > 2:  # todas falharam: o erro é do lote, não da cena; repetir gastaria outra passada
+            break
+    return falhas, None
 
 
 def etapa_render(p) -> str:
@@ -462,6 +545,11 @@ def etapa_render(p) -> str:
     if pendentes and _usa_html(p):  # cenas reais da biblioteca: viram vídeo (cena inteira) ou PNG transparente (sobre a filmagem)
         for estilo_bloco in dict.fromkeys(c["estilo"] for c in pendentes):
             _cenas_html(p, [c for c in pendentes if c["estilo"] == estilo_bloco], estilo_bloco)
+        for c in pendentes:
+            if c.get("reserva_html"):  # ficou o desenho nativo: a retomada não a toma por pronta e tenta o estilo de novo
+                res[c["n"]].update(assinatura=res[c["n"]]["assinatura"] + "-reserva", base=res[c["n"]]["base"] + "-reserva")
+
+    falhas, erro_geral = {}, None
 
     if pendentes:
         trabalho = p.caminho("render", "trabalho_gpu.json")
@@ -484,32 +572,45 @@ def etapa_render(p) -> str:
             log("  nenhuma cena bate com o render anterior: todas serão regravadas")
         real = any(c["meio"] not in ("motion", "acabamento") and not c.get("html") for c in pendentes)
         usados = {c["estilo"] for c in pendentes}
-        gravar_json(trabalho, {"edicoes": {s: suave(pacotes.edicao(s, W, H, real)) for s in cfg_bloco if s in usados},
+        job = {"seguir": True, "edicoes": {s: suave(pacotes.edicao(s, W, H, real)) for s in cfg_bloco if s in usados},
                                "legendas": {s: {"legenda": legs[s][0], "fonte": legs[s][1]} for s in legs if s in usados},"ffmpeg": ffmpeg_exe(), "grade": est["grade"], "paleta": est["paleta"],
                                "fontes": fontes, "idioma": do_projeto(p), "legenda": leg, "cenas": pendentes, "mbps": 16, "motion_visual": vis, "largura": W, "altura": H,
                                "edicao": suave(pacotes.edicao(pac, W, H, real)) if ed_cfg else None,
                                "acabamento": acab, "total_quadros": sum(quadros_da_cena(c)[1] for c in cenas),
-                               "avatar": {**av, "arquivo": str(av_arq)} if av_arq and av.get("ligado") else None})
-        log(f"  renderizando {len(pendentes)} cena(s) na GPU (AMF)")
-        saida = rodar_gpu("render_gpu.py", trabalho)
-        for linha in saida.splitlines():
-            if linha.startswith('{"cartao"') and (ct := json.loads(linha)["cartao"])["sobre_figura_pct"] > 0:
-                p.aviso("CARTAO_SOBRE_FIGURA", f"cena {ct['cena'] + 1}: o cartão '{ct['texto']}' cobre {ct['sobre_figura_pct']}% "
-                        "da figura em foco (não havia lugar livre); diminua o texto ou a figura no mapa.")
-            if '"vram_pico_mb"' in linha:
-                d = json.loads(linha)
-                log(f"  {d['gpu']}: pico de {d['vram_pico_mb']} MB de VRAM")
+                               "avatar": {**av, "arquivo": str(av_arq)} if av_arq and av.get("ligado") else None}
+        # disco antes de gravar (auditoria 11/12: o disco enchia no meio, depois de horas de produção, com erro sem causa)
+        precisa = sum(c["quadros"] * (GB_MIN_ACABAMENTO if c["meio"] == "acabamento" else GB_MIN_CENA) for c in pendentes) / FPS / 60
+        livre = shutil.disk_usage(p.pasta).free / 2**30
+        if livre < precisa:
+            raise RuntimeError(f"espaço em disco: o render precisa de ~{precisa:.1f} GB livres e há {livre:.1f} GB em {p.pasta.anchor}. "
+                               "Libere espaço (Ajustes › Projetos e pastas › Limpar render, nos vídeos prontos) e use Retomar, em "
+                               "Fila e pendências.")
+        for c in pendentes:  # o arquivo antigo sai antes: o que existir no fim foi gravado agora
+            Path(c["destino"]).unlink(missing_ok=True)
+        falhas, erro_geral = _gravar_cenas(p, trabalho, job, pendentes)
 
-    refeitas = {c["n"] for c in pendentes}
+    refeitas, ruins = {c["n"] for c in pendentes}, {}
     for c in cenas:  # confere as refeitas; a reaproveitada foi conferida quando nasceu (e a montagem confere o vídeo final)
         if c["n"] not in refeitas:
             continue
         r = res[c["n"]]
+        if not (p.pasta / r["arquivo"]).exists():
+            ruins[c["n"]] = falhas.get(c["n"]) or str(erro_geral or "a cena não foi gravada")
+            continue
         info = conferencia_video.medir(p.pasta / r["arquivo"], r["quadros"], p.aviso)
         if not (info["ok"] and info["quadros"] == r["quadros"] and (info["largura"], info["altura"]) == (W, H)):
-            raise RuntimeError(f"cena {c['n']} inválida: esperado {r['quadros']} quadros {W}x{H}, obtido {info}")
-    lista = [res[c["n"]] for c in cenas]
-    gravar_json(p.caminho("render", "render.json"), lista)
+            ruins[c["n"]] = f"esperado {r['quadros']} quadros {W}x{H}, saiu {info['quadros']} quadros {info['largura']}x{info['altura']}"
+    lista = [res[c["n"]] for c in cenas if c["n"] not in ruins]
+    gravar_json(p.caminho("render", "render.json"), lista)  # as boas ficam guardadas mesmo com falha (auditoria 11/12)
+    falhas_arq = p.caminho("render", "falhas.json")  # as cenas que falharam por elas mesmas na rodada anterior
+    proprias = sorted(n for n, e in ruins.items() if n in falhas or str(e).startswith("esperado "))
+    lote = len(proprias) == len(pendentes) > 2  # todas falharam juntas: o erro é do lote, não da mídia
+    de_novo = [] if lote else [n + 1 for n in proprias if n in set(ler_json(falhas_arq, None) or [])]
+    if ruins:
+        if proprias and not lote:  # a rodada que caiu inteira não apaga a lembrança da cena que já tinha falhado
+            gravar_json(falhas_arq, proprias)
+        raise RuntimeError(_erro_do_render(ruins, proprias, len(lista), lote, de_novo, erro_geral))
+    falhas_arq.unlink(missing_ok=True)
     plano = ler_json(p.caminho("direcao", "plano_ritmo.json"))
     if plano:  # cobertura efetiva: conta o meio que a cena realmente virou depois da mídia
         plano["efetivo"] = cobertura(cenas, sobre, plano["duracao"], {n: m["meio"] for n, m in midia.items()})

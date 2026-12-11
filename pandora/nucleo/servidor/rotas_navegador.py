@@ -24,6 +24,7 @@ Dois caminhos, os dois terminam na pasta temporária do projeto (web.pasta_temp_
 - POST /api/navegador/continuar             (só da extensão) o "Continuar" do painel dela: tira a pausa que o aviso pôs
 - POST /api/navegador/painel                (só da extensão, 0.4.0) o que o painel vê agora: caixa, botão, erro
 - POST /api/navegador/fila/adicionar        (só da extensão, 0.4.0) a lista de prompts do painel entra na fila
+- POST /api/navegador/recusado {fila}       (só da extensão, 0.7.4) o site recusou o prompt: a cena que espera segue na hora
 """
 from __future__ import annotations
 
@@ -116,6 +117,7 @@ AVISOS_VERIFICACAO = {
     "suspeita": "o site acusou atividade incomum na conta: pare de gerar em lote por hoje; para seguir mesmo assim, clique em Iniciar no painel da extensão",
     "limite": "o site avisou de limite: espere o tempo que ele pedir e clique em Iniciar no painel da extensão",
     "parou": "a extensão parou sozinha (pausa de segurança ou 3 falhas seguidas): clique em Iniciar no painel dela",
+    "recusas": "a extensão parou: 8 prompts seguidos recusados pela política do site; confira os pedidos e clique em Iniciar no painel dela",
     "sem_projeto": "a extensão parou: abra o Flow dentro de um projeto e confira se o login do Google está valendo",
 }
 
@@ -128,6 +130,18 @@ def verificacao(tipo: str) -> dict:
     _salvar_config({"navegador_pausado": True, "navegador_verificacao": AVISOS_VERIFICACAO[tipo]})
     navegador_historico.anotar("pausa", site=_CONTATO.get("site") or "", texto=AVISOS_VERIFICACAO[tipo])
     return {"ok": True, "aviso": AVISOS_VERIFICACAO[tipo]}
+
+
+def recusado(dados: dict) -> dict:
+    """A extensão viu o site recusar o prompt (política de conteúdo): a cena que espera este pedido falha na hora, sem os
+    5 min, e a recusa não conta como falha do Flow (revisão 11/12)."""
+    from ..midia.geracao import FILA_EXTERNA
+    fila = str(dados.get("fila") or "")
+    if not re.fullmatch(r"[0-9a-f]{16}", fila):
+        raise ValueError("pedido da fila inválido")
+    if (FILA_EXTERNA / f"{fila}.json").exists():  # a produção ainda espera: o pedido que ela largou não deixa marca
+        (FILA_EXTERNA / f"{fila}.recusado").touch()
+    return {"ok": True}
 
 
 def continuar() -> dict:

@@ -65,17 +65,47 @@ def sem_placa() -> list[str]:
     return [] if placa_ok() else [aviso_placa()]
 
 
-def avisos_do_projeto(entrada: dict) -> list[str]:
-    return sem_placa() + sem_ia_texto() + avisos(entrada)
+def avisos_do_projeto(entrada: dict, memoria: bool = True) -> list[str]:
+    return sem_placa() + sem_ia_texto() + avisos(entrada, memoria)
 
 
-def avisos(entrada: dict) -> list[str]:
+def memoria_curta() -> str:
+    """Aviso de RAM (auditoria 11/12): a gravação pede uns 5,5 GB livres e espera no máximo 45 min por eles; num PC de
+    16 GB o navegador aberto já tira esse espaço. Vazio se a memória dá folga."""
+    import psutil
+    from .. import ram_baixa
+    from ..config import cfg
+    from ..util import ESPERA_RENDER_MAX_S, RAM_FOLGA_GB, RAM_POR_SCRIPT, ram_a_liberar
+    vm, precisa = psutil.virtual_memory(), RAM_POR_SCRIPT["render_gpu.py"]
+    total, uso = vm.total / 2**30, (vm.total - vm.available) / 2**30
+    virgula = lambda x: f"{x:.1f}".replace(".", ",")  # o aviso vai para a tela: vírgula decimal
+    # a conta do ram_curta, dita como ele confere no Gerenciador de Tarefas: além dos GB livres, a folga do PC
+    porque = (f"a gravação precisa de uns {virgula(precisa + RAM_FOLGA_GB)} GB e o PANDORA deixa "
+              f"{100 - int(cfg().get('limite_ram_pct', 80))}% da memória de folga para o PC não travar")
+    if ram_baixa.pouca():  # abaixo do recomendado a gravação não espera 45 min: espera pouco e grava com a ressalva
+        return (f"Com {total:.0f} GB de RAM (abaixo do recomendado), a gravação espera uns {ram_baixa.ESPERA_S // 60} min pela "
+                "memória e grava assim mesmo: o PC pode ficar lento ou travar enquanto grava. Feche os outros programas e as "
+                "abas do navegador que não estiver usando.")
+    if (falta := ram_a_liberar(precisa)) > 0:
+        return (f"Memória RAM cheia agora ({virgula(uso)} de {total:.0f} GB em uso): feche programas ou abas do navegador "
+                f"que somem uns {virgula(max(0.1, falta))} GB ({porque}). Se não houver espaço, a gravação espera até "
+                f"{ESPERA_RENDER_MAX_S // 60} min e para pedindo isso.")
+    if total < 24:
+        return (f"Com {total:.0f} GB de RAM, feche os outros programas e as abas do navegador que não estiver usando "
+                f"enquanto o vídeo grava: {porque}.")
+    return ""
+
+
+def avisos(entrada: dict, memoria: bool = True) -> list[str]:
     out = []
     faltam = [] if entrada.get("animado") else guias_faltando()  # o vídeo animado não passa pela direção
     if faltam:
         out.append(f"{len(faltam)} guia(s) da direção não estão nesta instalação ({', '.join(faltam[:3])}"
                    f"{'…' if len(faltam) > 3 else ''}): a direção roda sem eles e o vídeo sai com menos motion. "
                    "Reinstale o PANDORA para trazer a pasta guias.")
+    ram = memoria_curta() if memoria else ""
+    if ram:
+        out.append(ram)
     if entrada.get("modo") in ("cortes", "recorte"):  # o vídeo é o seu: sem música da biblioteca nem busca de material
         return out
     pasta = sem_musica(entrada)
@@ -94,6 +124,10 @@ def avisos(entrada: dict) -> list[str]:
         if faltam_ch:
             out.append(f"Sem a chave grátis do {' e do '.join(faltam_ch)}, a busca de vídeo real fica fraca e o vídeo sai "
                        "com muita imagem de IA. Pegue a chave em Conexões.")
+    from ..midia.geracao import extensao_parada
+    if (parada := extensao_parada()) and (cfg().get("imagem_ia") or "auto") in ("auto", "externo"):  # só se via no fim, no mapa
+        out.append(f"A extensão do Flow parou ({parada.split(': ', 1)[-1].rstrip('.')}). Sem ela, as cenas de lugar sem foto "
+                   "saem no mapa e as imagens geradas vão para o próximo gerador.")
     if sem_login_nas_imagens():
         out.append("ChatGPT sem login no navegador do PANDORA: as imagens que não vão para a extensão saem do Pollinations "
                    "(mais lento e pior). Entre no ChatGPT em Conexões; é opcional.")

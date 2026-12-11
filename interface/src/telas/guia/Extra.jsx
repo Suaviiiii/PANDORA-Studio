@@ -50,6 +50,11 @@ export default function Extra({ qual }) {
         <small>Quando o título traz o tamanho de uma lista, a pesquisa já sai sabendo, busca os dados de cada item e diz quantos itens ainda faltam. Enquanto faltar item, o PANDORA pesquisa de novo só o que falta, até 3 rodadas a mais (cada uma leva alguns minutos); para antes se uma rodada não trouxer nenhum fato novo. Se mesmo assim o título promete 12 itens e o plano sai com 5 (logo de início ou depois que o diretor devolve o plano), faz mais uma pesquisa e planeja de novo, uma vez por roteiro. Se ainda faltar, a pendência do roteiro mostra os dois números e o título que o plano sugere. Nenhum item é inventado para completar a lista.</small>
         <Fixa />
       </div>
+      <div className="gu-funcao" data-fn="pr_titulo_sem_marcador">
+        <b>Título sem marcador vazio</b>
+        <small>Título com marcador sem preencher, como [X], não vai para a pasta, a descrição nem a capa: a IA preenche com o dado da pesquisa ou o vídeo avisa. Renomear pelo lápis depois do roteiro troca só o nome.</small>
+        <Fixa />
+      </div>
     </>
   );
   if (qual === "producao") return (
@@ -135,6 +140,51 @@ export default function Extra({ qual }) {
         <small>O registro de cada produção (execucao.log, na pasta do projeto) diz com quantos processadores lógicos ela rodou.</small>
         <Fixa />
       </div>
+      <div className="gu-funcao" data-fn="pr_vigia_de_silencio">
+        <b>Produção sem sinal aparece</b>
+        <small>O topo do vídeo, a Produção e o Início mostram há quanto tempo a produção não dá sinal. A IA de linha de comando que fica muda por mais de 10 minutos é encerrada, e a próxima IA da lista assume.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_voz_e_placa_com_prazo">
+        <b>Voz, FFmpeg e placa com prazo</b>
+        <small>Pedido de voz pendurado, revisor da voz que não responde e FFmpeg que não anda são encerrados em vez de segurar o vídeo. O registro diz quem segura a placa de vídeo a cada 5 minutos.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="ce_cota_no_comeco_e_no_fim">
+        <b>Falta de cota reconhecida</b>
+        <small>A falta de cota da IA é lida no erro inteiro, nunca no texto da resposta: a próxima IA da lista assume em vez de repetir o pedido. A IA que não está no PC avisa uma vez por vídeo.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_ram_antes_da_trava">
+        <b>Memória cheia não segura a placa</b>
+        <small>Com a memória (RAM) cheia, a gravação solta a placa de vídeo e espera, no máximo 45 minutos, e então para pedindo para fechar programas. Em PC com menos de 13 GB, espera uns 2 minutos e grava com ressalva. O aviso aparece antes de produzir.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_bancos_com_prazo">
+        <b>Bancos e YouTube com prazo</b>
+        <small>Download de banco de imagens, trecho do YouTube e busca de endereço têm prazo: o que passa dele sai sem segurar a cena, e a busca segue nos outros bancos.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_bancos_tentam_de_novo">
+        <b>Bancos tentam de novo</b>
+        <small>Na falha passageira (rede, servidor fora do ar), o download tenta mais 2 vezes. O limite da chave tira o banco por 1 hora, com aviso; a verificação de robô do YouTube é dita como tal.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_render_cena_ruim_nao_derruba">
+        <b>Cena com defeito não derruba a gravação</b>
+        <small>As cenas boas ficam guardadas e Retomar refaz só as que faltaram; o aviso diz qual cena trocar quando ela falha de novo. O espaço em disco é conferido antes de gravar.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_flow_nao_some_por_uma_falha">
+        <b>Flow não sai por uma falha só</b>
+        <small>Nas cenas de lugar, uma falha do Flow não o tira do bloco, e prompt recusado pelo site não conta. A imagem que chega atrasada fica guardada e entra no próximo pedido igual, sem gastar outra geração.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_geradores_tentam_de_novo">
+        <b>Geradores de imagem tentam de novo</b>
+        <small>Gemini e OpenAI tentam de novo quando o serviço está ocupado e têm o gerador grátis de reserva. O gerador deixado de lado aparece com o motivo.</small>
+        <Fixa />
+      </div>
       <div className="gu-funcao em-breve" data-fn="prod_conferencia_automatica" aria-disabled="true">
         <b>Conferência da produção</b>
         <small>O programa confere sozinho a imagem do lugar e do assunto certos, o ritmo com a narração, a continuidade e os tempos.</small>
@@ -167,6 +217,16 @@ export default function Extra({ qual }) {
       <div className="gu-funcao" data-fn="pr_capa_que_falha_nao_segura_a_entrega">
         <b>Capa que falha não segura a entrega</b>
         <small>Se a capa não sair, o vídeo vai para a pasta do canal assim mesmo, com o arquivo “FALTA A CAPA.txt” dentro e a pendência na tela. Quando a capa sair (Tentar de novo, ou pela tela Miniatura), ela entra na mesma pasta e o aviso some.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_capa_insiste">
+        <b>Capa insiste antes de faltar</b>
+        <small>Até 4 fotos do próprio vídeo passam pela ficha da capa, e a capa tenta de novo 3 vezes depois da entrega (para na verificação de robô).</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="pr_capa_conferida_na_entrega">
+        <b>Capa sem conferência fica marcada</b>
+        <small>A capa que saiu sem a conferência da ficha fica pendente na tela e com o arquivo CONFERIR A CAPA.txt na pasta. A capa ajustada depois da entrega chega à pasta.</small>
         <Fixa />
       </div>
       <div className="gu-funcao em-breve" data-fn="en_guia_de_miniatura" aria-disabled="true">

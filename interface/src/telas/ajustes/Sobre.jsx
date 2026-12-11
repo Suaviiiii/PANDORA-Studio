@@ -6,7 +6,8 @@ import { api } from "../../api.js";
 import { estaFora, foraRespondeu, useFora } from "../../dados.js";
 import { hrefDe } from "../../rota.js";
 import { LINK_COMUNIDADE } from "../../vendas.js";
-import { Cab, Chave, Entra, Opcao } from "./pecas.jsx";
+import { abrirNovidades } from "../../casco/Novidades.jsx";
+import { Cab, Entra, Opcao } from "./pecas.jsx";
 
 export default function Sobre() {
   const [b, setB] = useState(null);
@@ -41,14 +42,14 @@ export default function Sobre() {
         </div>
         {gratis && (
           <Opcao ico={RefreshCw} titulo="Versão nova" data-fn="versao_confere_sozinho"
-            desc={conf ? conf.msg : "O PANDORA confere sozinho, ao abrir e a cada 30 minutos, se há versão nova no GitHub."}>
-            <button type="button" className="bt bt-pequeno" onClick={conferirAgora} disabled={conf && conf.estado === "conferindo"}>Conferir agora</button>
+            desc={(conf ? conf.msg + " " : "O PANDORA confere sozinho, ao abrir e a cada 30 minutos, se há versão nova no GitHub. ")
+              + "Para atualizar, clique em Buscar atualização, na barra da esquerda."}>
+            <div className="fila">
+              <button type="button" className="bt bt-pequeno bt-fantasma" onClick={abrirNovidades} data-fn="versao_notas_o_que_mudou">O que mudou</button>
+              <button type="button" className="bt bt-pequeno" onClick={conferirAgora} disabled={conf && conf.estado === "conferindo"}>Conferir agora</button>
+            </div>
           </Opcao>
         )}
-        <Opcao ico={RefreshCw} titulo="Atualização automática" para="aj-atualizar" breve data-fn="atualizacao_automatica"
-          desc="Quando houver versão nova, o PANDORA instala sozinho, nunca no meio de uma produção.">
-          <Chave id="aj-atualizar" disabled />
-        </Opcao>
         <Opcao ico={BookOpen} titulo="Guia do usuário" desc="O que cada painel faz, quando usar, o passo a passo e os cuidados.">
           <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/guia")}>Abrir o guia</a>
         </Opcao>
@@ -76,6 +77,8 @@ export default function Sobre() {
         )}
         <Opcao titulo="Instalador confere o PC antes de baixar" data-fn="instalar_confere_pc"
           desc="O INSTALAR_PANDORA.bat mede a memória RAM, a memória da placa NVIDIA, se a pasta está no OneDrive e se o caminho é comprido demais. Se algo não serve, ele para e diz por quê, antes de baixar qualquer coisa." />
+        <Opcao titulo="Relatório do PC no fim da instalação" data-fn="relatorio_pc_instalador"
+          desc={<>No fim, o instalador mede o processador, a memória, a placa de vídeo, o disco e o Windows e diz se o PC é recomendado, funciona com ressalvas ou não grava vídeo, com o passo a passo para configurar. Os <span data-fn="relatorio_pc_aplicar">ajustes do Pegar leve</span> podem ser aplicados ali mesmo. O relatório fica salvo em RELATORIO_DO_PC.txt, na pasta do programa; para refazê-lo, use Reparar a instalação, no Conserte o PANDORA.</>} />
         <Opcao titulo="Duas instalações no mesmo PC" data-fn="abrir_em_outra_porta"
           desc="Se a porta 4330 já estiver com outra instalação do PANDORA (ou outro programa), esta abre na porta livre seguinte, mostra o endereço na tela e deixa a outra como está." />
         <Opcao titulo="O que o PC precisa ter antes" data-fn="instalar_dependencias_md"

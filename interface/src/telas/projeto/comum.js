@@ -57,7 +57,12 @@ export const ETAPA_NOME = { plano_personagem: "personagem", cenas_claude: "cenas
   analise: "análise", plano: "plano das cenas", render_recorte: "render", lado_a_lado: "comparação", motor_pessoal: "animação", blocos3d: "animação 3D (Blocos)",
   roteiro: "roteiro", voz: "voz", tempos: "tempos", direcao: "direção", midia: "mídia", legenda: "legenda", render_cenas: "render",
   montagem: "montagem", miniatura: "miniatura", fonte: "vídeo", transcricao: "transcrição", momentos: "cortes", render_cortes: "cortes", animado: "animação" };
-export const frase = p => p.estado === "rodando" ? (ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento"
+const duracaoSinal = s => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`);
+// rodando sem nenhum sinal (arquivo novo, placa ou processador): diz há quanto tempo, para não parecer só lento (auditoria 11/12);
+// vai em toda frase de estado (topo do projeto, Produção, Início), não só na tela Produção
+export const semSinal = p => (!p || p.estado !== "rodando" || !(p.sem_sinal_min >= 10) ? "" : ` · sem sinal há ${duracaoSinal(p.sem_sinal_min * 60)}`
+  + (p.sem_sinal_min >= 45 ? ": pode ter travado (Pausar e depois Continuar retoma de onde parou)" : ""));
+export const frase = p => p.estado === "rodando" ? (ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento" + semSinal(p)
   : p.estado === "falhou" ? "parou em " + (ETAPA_NOME[p.falhou_em] || "uma etapa")
   : p.estado === "pronto" ? "pronto" + (p.minutos ? ` · ${seg(Math.round(p.minutos * 60))}` : "")
   : p.falta ? (ETAPA_NOME[p.falta] || "próxima etapa") + " esperando você" : "rascunho";

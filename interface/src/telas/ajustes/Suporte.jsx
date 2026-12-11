@@ -11,7 +11,7 @@ import { Cab, Entra, Opcao } from "./pecas.jsx";
 import "../../estilo/conversa-nova.css";
 
 // chat de suporte (guia em guias/suporte/agente-suporte.md): olha o PC e explica simples; sem IA, o servidor responde sozinho
-function ChatSuporte({ ir }) {
+export function ChatSuporte({ ir }) {
   const avisar = useAvisar();
   const C = useConversa("/api/chat-area/suporte", { ativa: true, avisar });
   const campoRef = useRef(null);

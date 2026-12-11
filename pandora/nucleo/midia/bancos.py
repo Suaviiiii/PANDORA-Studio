@@ -9,7 +9,7 @@ import threading
 import time
 import urllib.parse
 from itertools import zip_longest
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturoAtrasado
 import requests
 from ..config import cfg
 from ..util import RAIZ, gravar_json, ler_json, log, sha
@@ -140,15 +140,50 @@ def baixar_da_tela(url: str, provedor: str, destino, limite: int = LIMITE_MANUAL
            _ua_wiki() if provedor == "wikimedia" else julgamento.UA)
 
 
+def ler_com_prazo(r, prazo: float, teto: int, destino=None) -> bytes:
+    """O corpo de uma resposta em stream com relógio total e teto de bytes (auditoria 11/12: o timeout do requests vale
+    por leitura; um servidor que pinga bytes segurava a cena sem fim). Estourou: erro, e a cena segue com outro material.
+    Com `destino` (arquivo aberto), grava nele em vez de devolver."""
+    fim, total, partes = time.monotonic() + prazo, 0, []
+    for b in r.iter_content(1 << 16):
+        total += len(b)
+        if total > teto:
+            raise RuntimeError(f"arquivo do banco acima de {teto >> 20} MB")
+        if time.monotonic() > fim:
+            raise RuntimeError(f"o banco ficou lento demais (passou de {prazo:.0f} s)")
+        if destino is None:
+            partes.append(b)
+        else:
+            destino.write(b)
+    return b"".join(partes)
+
+
+IMAGEM_TETO = 80 << 20  # foto de banco (a da Wikimedia pode vir no tamanho original)
+
+
+def _get_imagem(url: str, cab: dict, prazo: int):
+    """GET de uma imagem com prazo total (2x o prazo de leitura) e teto de tamanho; a resposta volta com o corpo lido."""
+    r = requests.get(url, headers=cab, timeout=prazo, stream=True)
+    try:
+        # shortcut: o corpo vai no atributo interno do requests (estável há anos); trocar se a biblioteca mudar
+        r._content = ler_com_prazo(r, 2 * prazo, IMAGEM_TETO) if r.ok else b""
+    finally:
+        try:
+            r.close()  # a conexão volta ao pool mesmo no prazo estourado
+        except Exception:  # noqa: BLE001  resposta sem conexão aberta (já lida)
+            pass
+    return r
+
+
 def _pedir_imagem(url: str, prazo: int):
     """A imagem de um banco, no ritmo dele. Wikimedia: 2 por vez e, na recusa, uma nova tentativa depois do Retry-After."""
     if "wikimedia.org" not in url:
-        r = requests.get(url, headers=julgamento.UA, timeout=prazo)
+        r = _get_imagem(url, julgamento.UA, prazo)
         if r.status_code == 429:  # o banco recusou a rajada: espera um pouco e pede de novo, uma vez
             time.sleep(3)
-            r = requests.get(url, headers=julgamento.UA, timeout=prazo)
+            r = _get_imagem(url, julgamento.UA, prazo)
         return r
-    pedir = lambda: _RITMO_WIKI["imagem"].pedir(lambda: requests.get(url, headers=_ua_wiki(), timeout=prazo))  # noqa: E731
+    pedir = lambda: _RITMO_WIKI["imagem"].pedir(lambda: _get_imagem(url, _ua_wiki(), prazo))  # noqa: E731
     r = pedir()
     return pedir() if r.status_code in (429, 503) else r
 
@@ -608,6 +643,9 @@ def _ligada(nome: str) -> bool:
 _BANCOS: dict[tuple, dict] = {}  # disjuntor por banco: (nome, posição na busca) -> {"falhas": seguidas, "fora_ate": relógio}
 _TRAVA_BANCOS = threading.Lock()
 BANCO_FALHAS, BANCO_PAUSA_S = 2, 300
+LIMITE_PAUSA_S = 3600  # limite por hora da chave (Unsplash: 50 pedidos por hora): 1 h de fora, não 5 min (auditoria 11/12)
+COM_CHAVE = frozenset({"pexels", "pixabay", "unsplash", "europeana"})  # o 403 deles é a chave (limite ou recusada)
+QUEDAS: dict[str, int] = {}  # bancos que caíram nesta mídia (sem o limite da chave): a 2ª chance busca neles de novo
 
 
 def _banco_fora(chave: tuple) -> bool:
@@ -618,17 +656,42 @@ def _banco_falhou(chave: tuple, e: Exception, p) -> None:
     """Banco que falha: UM aviso por queda (na 1ª falha) e, com 2 falhas seguidas, ele fica de fora por 5 min. Antes
     cada busca insistia no banco fora do ar (prazo de 30 s por chamada: 50 a 150 min perdidos num vídeo de 400 planos)
     e gravava um aviso por chamada (até 2.400). Só o Openverse tinha desligamento (13/11)."""
+    resp = getattr(e, "response", None)
+    cod = getattr(resp, "status_code", None)
+    limite = (cod == 429 and chave[0] not in ("wikimedia", "openverse")) or (cod == 403 and chave[0] in COM_CHAVE)
+    ra = str((getattr(resp, "headers", None) or {}).get("Retry-After") or "") if limite else ""
+    pausa = (min(LIMITE_PAUSA_S, max(60, int(ra))) if ra.isdigit() else LIMITE_PAUSA_S) if limite else BANCO_PAUSA_S
     with _TRAVA_BANCOS:
         est = _BANCOS.setdefault(chave, {"falhas": 0, "fora_ate": 0.0, "avisado": False})
         est["falhas"] += 1
-        avisar, pausar = not est["avisado"], est["falhas"] >= BANCO_FALHAS
+        avisar, pausar = not est["avisado"], est["falhas"] >= BANCO_FALHAS or limite
         est["avisado"] = True
         if pausar:
-            est.update(falhas=0, fora_ate=time.time() + BANCO_PAUSA_S)
+            # o limite por hora vale também nos próximos blocos; a chave recusada (403) não: ela pode ter sido trocada
+            est.update(falhas=0, fora_ate=time.time() + pausa, limite=cod == 429)
+            if not limite:
+                QUEDAS[chave[0]] = QUEDAS.get(chave[0], 0) + 1
     if avisar:
-        p.aviso("BANCO_INDISPONIVEL", f"{chave[0]}: {type(e).__name__}: {str(e)[:120]}")
+        p.aviso("BANCO_INDISPONIVEL", (f"{chave[0]}: limite de pedidos da chave atingido (ou a chave foi recusada, HTTP {cod}): "
+                f"fica de fora por ~{pausa // 60} min; se repetir, confira a chave em Conexões e APIs" if chave[0] in COM_CHAVE
+                else f"{chave[0]}: limite de pedidos atingido (HTTP {cod}): fica de fora por ~{pausa // 60} min") if limite
+                else f"{chave[0]}: {type(e).__name__}: {str(e)[:120]}")
     if pausar:
-        log(f"  banco {chave[0]} falhou {BANCO_FALHAS} vezes seguidas: fica de fora por {BANCO_PAUSA_S // 60} min; a busca segue nos outros")
+        log(f"  banco {chave[0]} {'no limite da chave' if limite else f'falhou {BANCO_FALHAS} vezes seguidas'}: fica de fora por "
+            f"{pausa // 60} min; a busca segue nos outros")
+
+
+def _do_acervo(acervo) -> list[dict]:
+    """O acervo da cena, no máximo 60 s. Fila cheia (2 trabalhadores para até 8 cenas) não é queda do banco: a cena segue
+    sem ele, sem contar falha (auditoria 11/12: o aviso "Internet Archive indisponível (TimeoutError)" era falso)."""
+    try:
+        return acervo.result(timeout=60)
+    except FuturoAtrasado:
+        if acervo.done():
+            return acervo.result()  # acabou agora, ou deu o próprio erro de tempo (esse conta como falha do banco)
+        acervo.cancel()
+        log("  Internet Archive lento (fila cheia): esta cena segue sem ele")
+        return []
 
 
 def buscar(cena: dict, p, so: int | None = None) -> list[dict]:
@@ -643,7 +706,7 @@ def buscar(cena: dict, p, so: int | None = None) -> list[dict]:
         q = julgamento.limpar_busca(buscas[k])
         ultima = k == len(buscas) - 1  # a busca mais ampla só roda nas cenas que as outras não resolveram (notas_gpu)
         for i, (nome, fonte) in enumerate((("pexels", lambda: _pexels(q, video)), ("pixabay", lambda: _pixabay(q, video)),
-                                           ("archive", lambda: acervo.result(timeout=60) if acervo and k == 0 else []),
+                                           ("archive", lambda: _do_acervo(acervo) if acervo and k == 0 else []),
                                            ("pexels", lambda: _pexels(q, not video)), ("nasa", lambda: _nasa(q, video)),
                                            ("wikimedia", lambda: _wikimedia(q, esperar=_SEGUNDA[0])),
                                            ("unsplash", lambda: _unsplash(q)),

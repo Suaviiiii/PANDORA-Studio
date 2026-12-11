@@ -139,8 +139,14 @@ def _gerar_bloco(corpo: dict, trab: dict) -> tuple[np.ndarray, int]:
     if trab["cancelar"].is_set():
         raise _Cancelado()
     trab["pedido_atual"] = corpo["pedido_id"]
-    r = requests.post(f"{motor.URL}/v2/gerar_bloco", json=corpo, timeout=3600)
-    trab["pedido_atual"] = None
+    try:
+        r = requests.post(f"{motor.URL}/v2/gerar_bloco", json=corpo, timeout=3600)
+    except requests.Timeout:  # auditoria 11/12: sem cancelar, o pedido seguia na fila do motor e a nova tentativa esperava atrás dele
+        with contextlib.suppress(requests.RequestException):
+            requests.post(f"{motor.URL}/v2/cancelar/{corpo['pedido_id']}", timeout=5)
+        raise RuntimeError("o motor OmniVoice não respondeu em 1 hora; o pedido foi cancelado") from None
+    finally:
+        trab["pedido_atual"] = None
     if r.status_code == 409 or trab["cancelar"].is_set():
         raise _Cancelado()
     if r.status_code != 200:

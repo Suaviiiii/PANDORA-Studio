@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { Castle, Copy, Eye, House, Layers, LifeBuoy, ListTodo, Mic, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Sparkles,SlidersHorizontal, Video, Zap } from "lucide-react";
+import { Castle, Copy, Eye, House, Layers, LifeBuoy, ListTodo, Mic, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Sparkles,SlidersHorizontal, Video, Wrench, Zap } from "lucide-react";
 import { api } from "../api.js";
 import { estaFora, foraRespondeu, useFora } from "../dados.js";
 import PainelListas from "./PainelListas.jsx";
+import { abrirNovidades } from "./Novidades.jsx";
+import { abrirConserte } from "./Conserte.jsx";
 import { hrefDe } from "../rota.js";
 import { lerNavegador } from "../telas/fila/dados.js";
 
@@ -76,7 +78,9 @@ function Rodape({ fila, config, nFila, movimento }) {
       {f.navegador_verificacao && <li><a href={hrefDe("/navegador")} className="lin-aviso">⏸ {f.navegador_verificacao}</a></li>}
       <li>
         {b && b.rotulo ? (
-          <button type="button" className="placa-lin-bt" aria-expanded={verBuild} onClick={() => setVerBuild(!verBuild)} data-fn="rodape_versao" title={b.versao || ""}>
+          // a gratuita não tem MANIFESTO (conferida null): clicar na versão abre O que mudou
+          <button type="button" className="placa-lin-bt" aria-expanded={b.conferida == null ? undefined : verBuild} data-fn="rodape_versao"
+            onClick={() => (b.conferida == null ? abrirNovidades() : setVerBuild(!verBuild))} title={b.conferida == null ? "O que mudou nesta versão" : b.versao || ""}>
             {b.rotulo}{b.conferida == null ? "" : b.conferida ? " · ✓ build conferida" : " · ⚠ versões misturadas"}
           </button>
         ) : <span data-fn="rodape_versao">Versão: ainda não disponível</span>}
@@ -256,6 +260,12 @@ export default function Painel({ fila, config, rota, movimento }) {
         <motion.a {...HOVER} href={hrefDe("/guia")} {...item("/guia")} title="Ajuda" data-fn="barra_ajuda">
           <Mov><LifeBuoy className="ico" /></Mov>Ajuda
         </motion.a>
+        {gratis && (
+          <motion.button {...HOVER} type="button" className="menu-item" onClick={() => abrirConserte()}
+            title="Conserte o PANDORA: confere o seu PC e oferece consertos que você confirma" data-fn="conserte_o_pandora">
+            <Mov><Wrench className="ico" /></Mov>Conserte o PANDORA
+          </motion.button>
+        )}
         {gratis && (
           <motion.button {...HOVER} type="button" className="menu-item" onClick={buscarAtualizacao} disabled={buscando}
             title={atualizacao || (versao && versao.msg) || "Buscar atualização: confere o GitHub e, se houver versão nova, atualiza"} data-fn="buscar_atualizacao_gratis">

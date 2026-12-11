@@ -61,8 +61,12 @@ def criar(etapa: str, sistema: str | None, prompt: str, schema: dict, ferramenta
 def esperar(tid: str, timeout: int) -> dict:
     """Espera a IA guia responder. Avisa no registro se ninguém estiver conectado (a tarefa fica esperando)."""
     arq, resp = PASTA / f"{tid}.json", PASTA / f"{tid}.resposta.json"
-    fim, avisado = time.time() + timeout, False
+    inicio = linha = time.time()
+    fim, avisado = inicio + timeout, False
     while time.time() < fim:
+        if time.time() - linha >= 300:  # de 5 em 5 min no registro: espera longa não parece produção travada (11/12)
+            linha = time.time()
+            log(f"  aguardando a IA guia responder a tarefa {tid} há {(linha - inicio) / 60:.0f} min")
         if resp.exists():
             dados = ler_json(resp)
             t = ler_json(arq, {}) or {}

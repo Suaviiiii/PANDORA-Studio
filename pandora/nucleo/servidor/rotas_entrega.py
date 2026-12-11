@@ -16,7 +16,8 @@ import threading
 import time
 from pathlib import Path
 
-from ..util import PLACAS, TRAVA_GPU, TravaGPU, codificador, exigir_placa, ffmpeg_exe, gravar_json, info_video, ler_json
+from ..util import (PLACAS, TRAVA_GPU, TravaGPU, _matar_arvore, codificador, exigir_placa, ffmpeg_exe, gravar_json, info_video,
+                    ler_json, prazo_video)
 
 QUALIDADES = {"rascunho": "8M", "recomendada": None, "alta": "24M"}  # recomendada = o arquivo da montagem, sem recodificar
 _TAREFAS: dict = {}  # (projeto, tipo) -> {"estado", "mensagem", "progresso", "proc"?}
@@ -103,7 +104,12 @@ def _exportar(t, pasta: Path, d: dict):
                    "-i", str(video), *codificador(x["codec"]), "-b:v", taxa, "-maxrate", taxa, "-c:a", "copy",
                    "-movflags", "+faststart", str(origem)]
             t["proc"] = p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-            err = p.communicate()[1]
+            try:  # prazo (auditoria 11/12): o codificador pendurado segurava a placa sem fim
+                err = p.communicate(timeout=prazo_video(video, vezes=3, minimo=600))[1]
+            except subprocess.TimeoutExpired:
+                _matar_arvore(p)
+                raise RuntimeError("O codificador da placa parou de responder e foi encerrado: tente exportar de novo; "
+                                   "se repetir, reinicie o PC (o driver da placa de vídeo pode ter travado).") from None
             if t.get("cancelar"):
                 raise RuntimeError("Exportação cancelada.")
             if p.returncode:
@@ -121,7 +127,7 @@ def _exportar(t, pasta: Path, d: dict):
         info = info_video(destino)
     rel = ler_json(saida / "relatorio.json") or {}
     esperado = (rel.get("video") or {}).get("duracao") or 0
-    verif = {"decodifica": info["ok"], "duracao_ok": abs(info["duracao"] - esperado) <= 0.1,
+    verif = {"decodifica": info["ok"] and not info.get("sem_decodificar"), "duracao_ok": abs(info["duracao"] - esperado) <= 0.1,
              "resolucao_ok": (info["largura"], info["altura"]) in ((1920, 1080), (1080, 1920)), "tem_audio": info["tem_audio"],
              "creditos": any(a.endswith("creditos e fontes.md") for a in r["arquivos"]) or not x.get("creditos")}
     res = {**r, "verificacao": verif, "info": {k: info[k] for k in ("duracao", "largura", "altura", "fps")}, "quando": time.strftime("%Y-%m-%d %H:%M")}

@@ -665,7 +665,10 @@ def _mapillary(nome: str, cena: dict, n: int = 12) -> list[dict]:
     if not chave:
         return []
     pais = _pais(cena)
-    g = _ponto(nome, cena)  # a cidade, não o departamento nem o homônimo de outro departamento (14/11)
+    try:
+        g = _ponto(nome, cena)  # a cidade, não o departamento nem o homônimo de outro departamento (14/11)
+    except requests.RequestException:  # o geocodificador fora do ar não é queda do Mapillary
+        return []
     if not g:
         return []
     lat, lon, r_ = g["lat"], g["lon"], MAPILLARY_RAIO
@@ -894,6 +897,9 @@ def _regioes_dos_lugares(cenas: list[dict]) -> None:
                 _REGIOES[lugar] = satelite.regiao(lugar, _pais(c))
             except Exception as e:  # rede fora, resposta estranha: a regra do lugar continua valendo só com o nome exato
                 _REGIOES[lugar] = None
+                if satelite.geo_fora():  # uma linha só, em vez de uma por lugar (auditoria 11/12)
+                    log("  geocodificador fora do ar: os lugares seguem sem a região (só com o nome exato)")
+                    break
                 log(f"  região de '{lugar}' não encontrada ({type(e).__name__}: {str(e)[:80]})")
     # O departamento que mais aparece no vídeo desempata o homônimo do mesmo país: "<Lugar>, <País>" é um povoado
     # de outro departamento; o do vídeo é "<Lugar>, <Departamento>". Lugar de outro departamento

@@ -794,7 +794,8 @@
           return {
             ok: false,
             error: err.msg,
-            skipRetry: err.tipo === "politica"
+            skipRetry: err.tipo === "politica",
+            politica: err.tipo === "politica"
           };
         }
 

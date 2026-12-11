@@ -43,7 +43,7 @@ ESQUEMA = {"type": "object", "required": ["resposta"],
            "properties": {"resposta": {"type": "string"}, "retorno": {"type": "boolean"},
                           "acoes": {"type": "array", "items": {"type": "object", "required": ["rotulo", "tipo", "valor"],
                                                                 "properties": {"rotulo": {"type": "string"},
-                                                                               "tipo": {"enum": ["passo", "etapa", "tela"]},
+                                                                               "tipo": {"enum": ["passo", "etapa", "tela", "conserto"]},
                                                                                "valor": {"type": ["string", "integer"]}}}}}}
 
 
@@ -91,16 +91,19 @@ def conversa(pasta: Path) -> dict:
     return {"mensagens": ler_json(_arq(pasta), []) or []}
 
 
-def acoes_validas(acoes) -> list[dict]:
-    """Só ações que a tela sabe fazer; o resto da resposta da IA é descartado."""
+def acoes_validas(acoes, pode: set | None = None) -> list[dict]:
+    """Só ações que a tela sabe fazer; o resto da resposta da IA é descartado. Conserto só da lista fechada (conserto.py)."""
+    from ..conserto import CONSERTOS
     out = []
     for a in acoes or []:
         if not isinstance(a, dict):
             continue
         t, v, r = a.get("tipo"), a.get("valor"), str(a.get("rotulo") or "").strip()[:60]
+        if pode is not None and t not in pode:  # filtra antes do corte em 3: ação que a área descarta não toma a vaga
+            continue
         if t == "passo" and str(v).isdigit() and int(v) < len(PASSOS):
             v = int(v)
-        elif not ((t == "etapa" and v in ETAPAS) or (t == "tela" and v in TELAS)):
+        elif not ((t == "etapa" and v in ETAPAS) or (t == "tela" and v in TELAS) or (t == "conserto" and v in CONSERTOS)):
             continue
         out.append({"rotulo": r or str(v), "tipo": t, "valor": v})
     return out[:3]
@@ -160,9 +163,9 @@ def _conversar(arq: Path, estado: str, texto: str, anexo, projeto=None, area: st
                                             + " Fora de projeto, sugira só ações do tipo 'tela'.")
     t0 = time.time()
     r = llm.perguntar(prompt, ESQUEMA, sistema=sistema, etapa="diretor", projeto=projeto, tentativas=1, timeout=240)
-    acoes = acoes_validas(r.get("acoes"))
-    if area is not None:
-        acoes = [a for a in acoes if a["tipo"] == "tela"]
+    # projeto: passo, etapa e tela; fora de projeto só tela; o suporte também sugere conserto (a tela pede confirmação)
+    pode = {"passo", "etapa", "tela"} if area is None else {"tela", "conserto"} if area == "suporte" else {"tela"}
+    acoes = acoes_validas(r.get("acoes"), pode)
     agora = time.strftime("%Y-%m-%d %H:%M")
     novas = [{"quem": "voce", "texto": texto + (f"\n📎 {nome}" if nome else ""), "t": agora},
              {"quem": "pandora", "texto": str(r.get("resposta") or "").strip()[:3000], "t": agora,

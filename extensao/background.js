@@ -12,11 +12,11 @@ importScripts("adapters.js", "pandora.js");
 
 // espera entre envios: sorteada entre X e Y s que a pessoa escolhe (padrão do estúdio), nunca abaixo de 15 s;
 // abaixo de 30 s só anda com "Estou ciente". Limite por imagem 2,5 min; vídeo 15 min. Pausa a cada 30 entregas seguidas.
-const ESPERA_MIN_S = 15, ESPERA_AVISO_S = 30, TENTATIVAS = 3, FALHAS_PARA_PARAR = 3;
+const ESPERA_MIN_S = 15, ESPERA_AVISO_S = 30, TENTATIVAS = 3, FALHAS_PARA_PARAR = 3, RECUSAS_PARA_PARAR = 8;
 // no Flow: sem a aba do projeto o pedido gastava as 3 tentativas em segundos e a fila parava
 const SEM_PROJETO = "Abra o Flow dentro de um projeto, neste navegador. A extensão segue sozinha quando a aba do projeto estiver aberta.";
 // as paradas que a extensão faz sozinha (3 falhas, pausa de segurança): o Continuar do PANDORA também as tira
-const PAROU = /^(?:\d+ pedidos seguidos sem resultado|Pausa de segurança)/;
+const PAROU = /^(?:\d+ pedidos seguidos sem resultado|\d+ prompts seguidos recusados|Pausa de segurança)/;
 const DEFAULTS = {
   delayMin: 30,
   delayMax: 45,
@@ -551,14 +551,21 @@ async function bombear() {
       s2.currentId = null;
       // 3 pedidos seguidos sem resultado = para e espera a pessoa conferir o site. A entrega recusada porque a produção já
       // tinha desistido do pedido (prazo dela) não conta: o site gerou
-      s2.falhasSeguidas = res && res.ok ? 0 : res && res.vencido ? s2.falhasSeguidas || 0 : (s2.falhasSeguidas || 0) + 1;
-      if (s2.falhasSeguidas >= FALHAS_PARA_PARAR) {
+      // o prompt recusado pela política do site também não conta (auditoria 11/12: 3 recusas paravam a fila da noite):
+      // a cena vai para a reserva e a fila segue; só muitas recusas seguidas param, com o motivo certo
+      const politica = Boolean(res && res.politica);
+      s2.recusasSeguidas = politica ? (s2.recusasSeguidas || 0) + 1 : res && res.ok ? 0 : s2.recusasSeguidas || 0;
+      s2.falhasSeguidas = res && res.ok ? 0 : res && (res.vencido || politica) ? s2.falhasSeguidas || 0 : (s2.falhasSeguidas || 0) + 1;
+      if (s2.falhasSeguidas >= FALHAS_PARA_PARAR || s2.recusasSeguidas >= RECUSAS_PARA_PARAR) {
+        const recusas = s2.recusasSeguidas >= RECUSAS_PARA_PARAR;
         s2.running = false;
-        s2.falhasSeguidas = 0;
-        s2.pausedReason = `${FALHAS_PARA_PARAR} pedidos seguidos sem resultado (${(res && res.error) || "?"}). Confira o site e clique Iniciar.`;
+        s2.pausedReason = recusas
+          ? `${RECUSAS_PARA_PARAR} prompts seguidos recusados pela política do site. Confira os pedidos e clique Iniciar.`
+          : `${FALHAS_PARA_PARAR} pedidos seguidos sem resultado (${(res && res.error) || "?"}). Confira o site e clique Iniciar.`;
+        s2.falhasSeguidas = s2.recusasSeguidas = 0;
         s2.queue = podar(s2.queue);
         await setState(s2);
-        return { fim: true, parou: true };
+        return { fim: true, parou: recusas ? "recusas" : "parou" };
       }
       if (res && res.ok) {
         s2.streak = (s2.streak || 0) + 1;
@@ -577,7 +584,8 @@ async function bombear() {
       });
       if (res && res.halt) await pandoraVerificacao(res.halt);  // o PANDORA pausa a fila dele e mostra o aviso
       if (res && res.semProjeto) await pandoraParou("sem_projeto");  // antes a pausa era calada e a produção esperava 5 min
-      if (parou) await pandoraParou();
+      if (res && res.politica && job.pandora && job.pandora.fila) await pandoraRecusado(job.pandora.fila);  // a cena não espera 5 min
+      if (parou) await pandoraParou(parou === "recusas" ? "recusas" : "parou");
       if (fim) break;
       await pandoraLer();  // o pedido que a produção largou sai antes do próximo envio
       pandoraContar();

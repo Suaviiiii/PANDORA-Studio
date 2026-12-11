@@ -185,7 +185,7 @@ export default function Projeto({ p, id, etapa, children, recarregar }) {
         <div>
           <span className="rotulo">{e.animado ? "Vídeo 100% animado" : "Vídeo longo"} · {ROTULO_ETAPA[etapa] || "Projeto"}</span>
           <div className="titulo-linha">
-            <h1 className="titulo-cursivo">{e.titulo || "Novo vídeo"}</h1>
+            <h1 className="titulo-cursivo">{p.titulo || e.titulo || "Novo vídeo"}</h1>
             <button type="button" className="bt bt-fantasma bt-icone bt-pequeno" aria-label="Renomear o projeto" title="Renomear o projeto"
               onClick={() => setJanela("renomear")}><Pencil className="ico ico-p" /></button>
           </div>
@@ -206,7 +206,7 @@ export default function Projeto({ p, id, etapa, children, recarregar }) {
       {children}
 
       <AnimatePresence>
-        {janela === "renomear" && <JanelaRenomear key="renomear" id={id} titulo={e.titulo} aoFechar={() => setJanela("")} aoSalvo={depoisDeSalvar} />}
+        {janela === "renomear" && <JanelaRenomear key="renomear" id={id} titulo={p.roteiro ? p.titulo || e.titulo : e.titulo} soNome={!!p.roteiro} aoFechar={() => setJanela("")} aoSalvo={depoisDeSalvar} />}
         {janela === "pasta" && <JanelaPasta key="pasta" id={id} pastaAtual={p.pasta || ""} aoFechar={() => setJanela("")} aoSalvo={depoisDeSalvar} />}
       </AnimatePresence>
     </div>
