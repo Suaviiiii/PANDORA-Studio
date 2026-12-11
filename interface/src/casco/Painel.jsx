@@ -23,7 +23,11 @@ const tarefaPlaca = g => { const m = String(g.tarefa || "").match(/^(\w+?)(_gpu)
 const seg = s => { s = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 const lerJeito = () => { try { return localStorage.getItem(CHAVE) === "inteiro" ? "inteiro" : "compacto"; } catch { return "compacto"; } };
 
-const MOVIMENTO = { sistema: ["seguindo o Windows", "sempre"], sempre: ["ligadas", "nunca"], nunca: ["paradas", "sistema"] };
+// a conferência da versão (rotas_atualizacao.conferir_versao): sem resposta é "não conferiu", nunca "atualizado"
+const VERSAO_CURTA = { atualizado: "✓ Atualizado", nova: "Versão nova disponível", sem_conferir: "Não consegui conferir a versão" };
+const SEM_CONFERIR = { estado: "sem_conferir", msg: "Não consegui conferir se há versão nova (o PANDORA não respondeu)." };
+
+const MOVIMENTO = { sistema:["seguindo o Windows", "sempre"], sempre: ["ligadas", "nunca"], nunca: ["paradas", "sistema"] };
 
 function Rodape({ fila, config, nFila, movimento }) {
   const [extra, setExtra] = useState({});
@@ -107,12 +111,21 @@ export default function Painel({ fila, config, rota, movimento }) {
   const temMimico = foraRespondeu() && !estaFora("mimico");
   // só a grátis se atualiza pelo GitHub (o mesmo sinal da tela Sobre); a paga atualiza pelo pacote dela
   const gratis = foraRespondeu() && estaFora("mimico");
+  // a versão é a mais nova publicada? ao abrir e a cada 5 min (o servidor guarda a resposta: GitHub a cada 30 min, 5 se falhou)
+  const [versao, setVersao] = useState(null);
+  const lerVersao = () => api("/api/atualizacao/versao").then(setVersao, () => setVersao(SEM_CONFERIR));
+  useEffect(() => {
+    if (!gratis) return undefined;
+    lerVersao();
+    const t = setInterval(lerVersao, 5 * 60 * 1000);
+    return () => clearInterval(t);
+  }, [gratis]);
   const [atualizacao, setAtualizacao] = useState("");
   const buscando = atualizacao === "Buscando no GitHub…";
   const buscarAtualizacao = () => {
     setJeito("inteiro");  // a resposta só aparece com a barra aberta; sem guardar: ao recarregar volta o jeito escolhido
     setAtualizacao("Buscando no GitHub…");
-    api("/api/atualizacao/buscar", {}).then(r => setAtualizacao(r.msg), e => setAtualizacao(`Não consegui buscar: ${e.message}`));
+    api("/api/atualizacao/buscar", {}).then(r => { setAtualizacao(r.msg); lerVersao(); }, e => setAtualizacao(`Não consegui buscar: ${e.message}`));
   };
   const em = (...ps) => ps.some(x => rota === x || rota.startsWith(x + "/"));
   const item = (...ps) => ({ className: em(...ps) ? "menu-item ativo" : "menu-item", "aria-current": em(...ps) ? "page" : undefined });
@@ -245,11 +258,16 @@ export default function Painel({ fila, config, rota, movimento }) {
         </motion.a>
         {gratis && (
           <motion.button {...HOVER} type="button" className="menu-item" onClick={buscarAtualizacao} disabled={buscando}
-            title={atualizacao || "Buscar atualização: confere o GitHub e, se houver versão nova, atualiza"} data-fn="buscar_atualizacao_gratis">
+            title={atualizacao || (versao && versao.msg) || "Buscar atualização: confere o GitHub e, se houver versão nova, atualiza"} data-fn="buscar_atualizacao_gratis">
             <Mov><RefreshCw className="ico" /></Mov>Buscar atualização
+            {versao && versao.estado === "nova" && <span className="ponto lilas" role="img" aria-label="versão nova disponível" style={{ marginLeft: "auto" }} />}
           </motion.button>
         )}
-        {gratis && atualizacao && <p className="texto-2 so-inteiro painel-aviso" role="status">{atualizacao}</p>}
+        {gratis && (atualizacao || versao) && (
+          <p className="texto-2 so-inteiro painel-aviso" role="status" title={versao ? versao.msg : undefined} data-fn="versao_confere_sozinho">
+            {atualizacao || VERSAO_CURTA[versao.estado] || versao.msg}
+          </p>
+        )}
         <motion.a {...HOVER} href={hrefDe("/ajustes")} {...item("/ajustes")} title="Ajustes" data-fn="barra_ajustes">
           <Mov><SlidersHorizontal className="ico" /></Mov>Ajustes
         </motion.a>

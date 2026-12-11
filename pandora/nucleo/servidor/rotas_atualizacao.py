@@ -4,13 +4,21 @@
 se houver versão nova, avança a pasta até ela (git fetch + merge --ff-only), o mesmo que o ATUALIZAR_PANDORA.bat faz.
 
 - POST /api/atualizacao/buscar  -> {mudou, msg, reinstalar}
+- GET  /api/atualizacao/versao   -> {estado, msg, local, publicada}: a última conferência (refeita a cada 30 min)
+- POST /api/atualizacao/conferir -> o mesmo, conferindo agora
+estado: "atualizado", "nova" ou "sem_conferir". Nunca "atualizado" sem ter lido a versão publicada: sem internet, sem
+resposta do GitHub ou sem número para comparar, a tela diz que não conseguiu conferir.
 Projetos, vozes, configuração e programas instalados ficam fora do git (.gitignore): atualizar não mexe neles. Com
 produção rodando, só avisa que há versão nova: trocar o código no meio estragaria a produção."""
 from __future__ import annotations
 
+import http.client
 import os
+import re
 import subprocess
 import threading
+import time
+import urllib.request
 from pathlib import Path
 
 from ..util import PROGRAMA, rodar_com_prazo
@@ -37,11 +45,63 @@ def _rodando() -> list[str]:
     return vivos or (["aberta pelo terminal"] if terminal else [])
 
 
-def _versao(pasta: Path) -> str:
+def _ler_versao(pasta: Path) -> str:
     try:
         return (pasta / "VERSAO.txt").read_text(encoding="utf-8").splitlines()[0].strip()
     except (OSError, IndexError):
-        return "a versão nova"
+        return ""
+
+
+def _versao(pasta: Path) -> str:
+    return _ler_versao(pasta) or "a versão nova"
+
+
+# só lê o arquivo público da versão (o mesmo que qualquer pessoa vê no GitHub); o pedido não leva nada do PC
+PUBLICADA = "https://raw.githubusercontent.com/Suaviiiii/PANDORA-Studio/main/VERSAO.txt"
+CONFERE_A_CADA_S, TENTA_DE_NOVO_S = 30 * 60, 5 * 60
+_CONFERIDA: dict = {}
+_PARTIDA: dict = {}  # a versão que este servidor carregou: a pasta pode mudar por baixo (Buscar atualização)
+_TRAVA_VERSAO = threading.Lock()
+
+
+def numero_da_versao(texto: str) -> int | None:
+    """O número que a montagem carimba no VERSAO.txt ("PANDORA Gratuito 2026-12-11 · versão 37")."""
+    m = re.search(r"\bversão (\d+)\b", texto or "")
+    return int(m.group(1)) if m else None
+
+
+def _ler_publicada() -> str:
+    ped = urllib.request.Request(PUBLICADA, headers={"User-Agent": "PANDORA"})
+    with urllib.request.urlopen(ped, timeout=10) as r:
+        return r.read(400).decode("utf-8", "replace").splitlines()[0].strip()
+
+
+def conferir_versao(agora: bool = False, pasta: Path = PROGRAMA) -> dict:
+    """Esta pasta é a versão mais nova publicada? A resposta fica guardada: 30 min quando conferiu, 5 quando não deu."""
+    with _TRAVA_VERSAO:
+        r = _CONFERIDA.get("r")
+        if r and not agora and time.time() - _CONFERIDA["quando"] < (CONFERE_A_CADA_S if r["estado"] != "sem_conferir" else TENTA_DE_NOVO_S):
+            return r
+        local = _ler_versao(pasta)
+        partida = _PARTIDA.setdefault(str(pasta), local)
+        r = {"local": local or "sem número", "publicada": None}
+        try:
+            r["publicada"] = pub = _ler_publicada()
+        except (OSError, ValueError, IndexError, http.client.HTTPException):  # sem internet, GitHub fora ou mais de 10 s
+            r.update(estado="sem_conferir", msg="Não consegui conferir se há versão nova (sem internet ou o GitHub não "
+                                                 "respondeu). Confiro de novo daqui a alguns minutos.")
+        else:
+            n_pub, n_local = numero_da_versao(pub), numero_da_versao(local)
+            if n_pub is None:
+                r.update(estado="sem_conferir", msg="A versão publicada ainda não tem número: não dá para comparar.")
+            elif n_local is None or n_pub > n_local:
+                r.update(estado="nova", msg=f"Versão nova disponível: {pub}. Clique em Buscar atualização.")
+            else:
+                r.update(estado="atualizado", msg=f"Atualizado: esta é a versão mais nova publicada ({pub}).")
+                if local != partida:  # a pasta já é a nova, o programa aberto ainda é o antigo
+                    r["msg"] += " Feche o PANDORA e abra de novo para usar a versão nova."
+        _CONFERIDA.update(quando=time.time(), r=r)
+        return r
 
 
 def _buscar(pasta: Path) -> dict:
@@ -70,6 +130,7 @@ def _buscar(pasta: Path) -> dict:
     # o que o instalar.ps1 lê: mudou, a versão nova pede programa, pacote ou voz que esta pasta ainda não tem
     _, pede = _git(pasta, "diff", "--name-only", de, "HEAD", "--", "requirements.txt", "instalador", "INSTALAR_PANDORA.bat",
                    "motor_html/package.json", "motor_html/package-lock.json", "pacotes/vozes-prontas.zip")
+    _CONFERIDA.clear()  # a próxima conferência lê de novo a versão desta pasta
     msg = f"Atualizado para {_versao(pasta)}. Feche o PANDORA e abra de novo para usar a versão nova."
     if pede:
         msg += " Antes de abrir, rode INSTALAR_PANDORA.bat: a versão nova pede programas novos, e ele só baixa o que faltar."
@@ -89,7 +150,15 @@ def buscar(pasta: Path = PROGRAMA) -> dict:
         _TRAVA.release()
 
 
+def GET(partes, dados, h):
+    if partes == ["api", "atualizacao", "versao"]:
+        return conferir_versao()
+    return None
+
+
 def POST(partes, dados, h):
     if partes == ["api", "atualizacao", "buscar"]:
         return buscar()
+    if partes == ["api", "atualizacao", "conferir"]:
+        return conferir_versao(agora=True)
     return None

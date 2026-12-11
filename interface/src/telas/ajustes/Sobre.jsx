@@ -3,7 +3,7 @@
 import { BookOpen, ExternalLink, RefreshCw, ShieldCheck, UserRound, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../../api.js";
-import { estaFora } from "../../dados.js";
+import { estaFora, foraRespondeu, useFora } from "../../dados.js";
 import { hrefDe } from "../../rota.js";
 import { LINK_COMUNIDADE } from "../../vendas.js";
 import { Cab, Chave, Entra, Opcao } from "./pecas.jsx";
@@ -17,6 +17,16 @@ export default function Sobre() {
     return () => { vivo = false; };
   }, []);
   const versao = b ? (b.rotulo || b.versao || "versão de desenvolvimento") : erro ? "versão: ainda não disponível aqui" : "conferindo a versão…";
+  // só a grátis confere o GitHub (rotas_atualizacao.conferir_versao); sem resposta é "não conferiu", nunca "atualizado"
+  useFora();  // redesenha quando o servidor diz o que está fora (abrir direto em Ajustes › Sobre)
+  const gratis = foraRespondeu() && estaFora("mimico");
+  const [conf, setConf] = useState(null);
+  const semConf = () => setConf({ estado: "sem_conferir", msg: "Não consegui conferir se há versão nova (o PANDORA não respondeu)." });
+  useEffect(() => { if (gratis) api("/api/atualizacao/versao").then(setConf, semConf); }, [gratis]);
+  const conferirAgora = () => {
+    setConf({ estado: "conferindo", msg: "Conferindo no GitHub…" });
+    api("/api/atualizacao/conferir", {}).then(setConf, semConf);
+  };
   return (
     <>
       <Cab id="aj-t-sobre" titulo="Sobre" />
@@ -26,12 +36,17 @@ export default function Sobre() {
           <div className="aj-sobre-texto">
             <div className="marca-nome">Pandora</div>
             <div className="texto-2">Estúdio de vídeo com IA, na sua máquina.</div>
-            <div className="fila aj-sobre-selos"><span className={b ? "selo" : "selo selo-breve"} title={b && b.versao ? b.versao : undefined}>{versao}</span>{b && b.conferida === false && <span className="selo selo-atraso">versões misturadas</span>}</div>
+            <div className="fila aj-sobre-selos"><span className={b ? "selo" : "selo selo-breve"} title={b && b.versao ? b.versao : undefined} data-fn="versao_numero_na_tela">{versao}</span>{b && b.conferida === false && <span className="selo selo-atraso">versões misturadas</span>}</div>
           </div>
         </div>
+        {gratis && (
+          <Opcao ico={RefreshCw} titulo="Versão nova" data-fn="versao_confere_sozinho"
+            desc={conf ? conf.msg : "O PANDORA confere sozinho, ao abrir e a cada 30 minutos, se há versão nova no GitHub."}>
+            <button type="button" className="bt bt-pequeno" onClick={conferirAgora} disabled={conf && conf.estado === "conferindo"}>Conferir agora</button>
+          </Opcao>
+        )}
         <Opcao ico={RefreshCw} titulo="Atualização automática" para="aj-atualizar" breve data-fn="atualizacao_automatica"
-          desc="O PANDORA confere se há versão nova e baixa sozinho.">
-          <button type="button" className="bt bt-pequeno" disabled>Conferir atualização</button>
+          desc="Quando houver versão nova, o PANDORA instala sozinho, nunca no meio de uma produção.">
           <Chave id="aj-atualizar" disabled />
         </Opcao>
         <Opcao ico={BookOpen} titulo="Guia do usuário" desc="O que cada painel faz, quando usar, o passo a passo e os cuidados.">
