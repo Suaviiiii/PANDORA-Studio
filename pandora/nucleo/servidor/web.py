@@ -609,7 +609,7 @@ def _rota_extra(metodo: str, partes: list[str], dados: dict, h) -> bool:
     return False
 
 
-# Tipo de vídeo (pedido do Suavi, 06/11): cada classe abre a pré-produção com o seu padrão; a pessoa muda cada campo depois.
+# Tipo de vídeo: cada classe abre a pré-produção com o seu padrão; a pessoa muda cada campo depois.
 # Notícia: material real do assunto com edição por cima, câmera no padrão de hoje. Animação: cenas criadas do zero, câmera dinâmica.
 TIPOS_VIDEO = {
     "noticia": {"tipos": {"video_real": 60, "imagem_real": 40}, "busca": {"origem": "real", "proporcao": "manual", "real_pct": 100}},
@@ -638,7 +638,7 @@ def _novo(d: dict) -> str:
                "chars_alvo": 10000, "voz": "vozlab", "voz_perfil": None, "audio_importado": None, "legenda": "palavra",
                "musica": None, "pesquisa": True, "cortar_silencios": True, "miniatura": True, "idioma": "Português (Brasil)",
                "cta": False, "referencias": [], "skills": {k: True for k in SKILLS},
-               # regra do canal (mistura.REGRA_CANAL): 40% material real da internet, o resto IA, 20% de motion por cima
+               # padrão do estúdio (mistura.REGRA_CANAL): 40% material real da internet, o resto IA, 20% de motion por cima
                "busca": {"origem": "combinacao", "proporcao": "manual", "real_pct": 40, "modo": "padrao", "o_que_ver": "",
                          "so_cc": False, "aceitar_marca": False}}
     from ..producao.ritmo import validar as _ritmo
@@ -646,14 +646,14 @@ def _novo(d: dict) -> str:
     entrada.update(_campos(d))
     if d.get("animado") and not entrada.get("animado"):  # sem isto nasceria um vídeo longo comum, com busca de mídia
         raise ValueError("O vídeo 100% animado não está disponível nesta instalação.")
-    if entrada["formato"] != "9:16" and "ritmo" not in d:  # vídeo longo: painel de montagem com a mesma regra do canal
+    if entrada["formato"] != "9:16" and "ritmo" not in d:  # vídeo longo: painel de montagem com o mesmo padrão
         from ..producao.mistura import ritmo_da_regra  # decisão de 04/11: montagem mais calma nos longos (ritmo lento, abertura 30 s)
         entrada["ritmo"] = ritmo_da_regra({"formato": entrada["formato"]})
-    # Shorts feitos pela interface: capricho Padrão (nível 3, decisão do Suavi, 11/11) e câmera dinâmica; o longo fica no
+    # Shorts feitos pela interface: capricho Padrão (nível 3) e câmera dinâmica; o longo fica no
     # Rápido (os níveis 3 e 4 são só para Shorts). A tela pode mandar outro capricho (Claude PANDORA) ou câmera.
     curto = entrada["formato"] == "9:16" and entrada["modo"] not in ("cortes", "recorte")
     entrada.setdefault("capricho", "padrao" if curto else "rapido")
-    # chave "100% automático" é o padrão (pedido do Suavi, 10/11): o vídeo sai inteiro; "Passo a passo" manda revisao "parar"
+    # chave "100% automático" é o padrão: o vídeo sai inteiro; "Passo a passo" manda revisao "parar"
     entrada.setdefault("revisao", "direto")
     if entrada["revisao"] == "parar" and "blocos_ao_vivo" not in entrada:
         entrada["blocos_ao_vivo"] = "manual"
@@ -934,7 +934,7 @@ def _testar_servico(nome: str) -> dict:
             from ..llm import _exe
             r = subprocess.run([_exe(), "--version"], capture_output=True, text=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return {"ok": r.returncode == 0, "msg": (r.stdout or r.stderr).strip()[:120] or "sem resposta"}
-        if nome in ("entrar_chatgpt", "entrar_flow"):  # abre o navegador do PANDORA para o Suavi fazer login (ele digita, nunca o programa)
+        if nome in ("entrar_chatgpt", "entrar_flow"):  # abre o navegador do PANDORA para a pessoa fazer login (ela digita, nunca o programa)
             from ..midia.geracao import abrir_login
             return {"ok": True, "msg": abrir_login(nome.split("_")[1])}
         if nome in ("flow", "chatgpt"):  # Conferir login: perfil ainda em uso = pede para fechar a janela; livre = confere de verdade

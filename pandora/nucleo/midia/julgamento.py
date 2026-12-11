@@ -303,7 +303,7 @@ def _qc_gpu(grupos: list[tuple], p, ent) -> bool:
     for i, ok in grupos:
         for x, linha in zip(ok, r["itens"].get(str(i), [])):
             x["qc"] = linha
-            # regra do Diretor (13/11): foto de rosto só entra para pessoa citada se a fonte ligar o nome à foto. Um
+            # regra do estúdio: foto de rosto só entra para pessoa citada se a fonte ligar o nome à foto. Um
             # prefeito dos EUA entrou com a legenda de outra autoridade local; sem a ligação, vale o lugar ou o motion
             if i in _CITAM and linha.get("rostos") and not _fonte_cita(x, _CITAM[i]):
                 x["rosto_alheio"] = True
@@ -340,7 +340,7 @@ def notas_gpu(cenas: list[dict], p, usados: set = frozenset()) -> None:
     if de_lugar:  # o acervo do lugar antes das buscas da cena: quem já sai dele com um "certo" nem busca
         geografia._acervos(de_lugar, juntas, p, usados)
         _lote_gpu([(c, juntas[c["n"]]) for c in de_lugar], p, "_lugar", repartir=True)
-    # da busca mais específica para a mais ampla (pedido do Suavi, 10/11): a ampla só roda na cena que a específica
+    # da busca mais específica para a mais ampla: a ampla só roda na cena que a específica
     # não resolveu ("certo" pela GPU); antes a 1ª busca parava em 6 resultados, bons ou não, e a ampla nunca era tentada
     def servida(c):  # cena de lugar que já tem candidata limpa do lugar: o acervo é a busca dela (fotos e vídeos do lugar)
         return c.get("lugar") and any(x.get("nota", 0) >= NOTA_ERRADO and not _problemas_qc(x) and geografia._vale_para_o_lugar(x, c)

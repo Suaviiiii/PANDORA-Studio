@@ -1,6 +1,6 @@
 // PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-// Textos fixos das cenas de motion no idioma do vídeo (pedido do Suavi, 13/11: "NESTA EDIÇÃO" num vídeo em espanhol).
+// Textos fixos das cenas de motion no idioma do vídeo (por exemplo "NESTA EDIÇÃO" num vídeo em espanhol).
 // As cenas escrevem alguns rótulos dentro do próprio HTML, em português. Esta função roda dentro da página, antes dos
 // scripts da cena, e troca esses rótulos na hora de desenhar (canvas 2D) e no texto que já vem no HTML.
 // `rot` = {texto em português: tradução} (motion_pacotes/_comum/rotulos.json, já no idioma do vídeo); "{}" é o pedaço

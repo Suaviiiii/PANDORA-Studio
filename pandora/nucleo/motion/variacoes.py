@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Variações das cenas dos pacotes de motion (pedido do Suavi, 05/11/2026): seguir a RECEITA do estilo, não o modelo à risca.
+"""Variações das cenas dos pacotes de motion: seguir a RECEITA do estilo, não o modelo à risca.
 
 Cada tipo de cena de um pacote (numero, lista, titulo...) pode ter várias versões: a original (cenas/) e as variações
 criadas com o uso. Todas têm os mesmos campos da original.
@@ -22,7 +22,7 @@ from . import pacotes
 from ..config import cfg
 from ..util import RAIZ, gravar_json, ler_json, log
 
-LIMITE_PADRAO = 2   # cenas novas por vídeo (decisão do Suavi, 05/11)
+LIMITE_PADRAO = 2   # cenas novas por vídeo
 MAX_VERSOES = 6     # versões por tipo de cena; daí em diante só alterna e o custo para de crescer
 RODADAS = 1         # correções depois da reprovação no validador
 HISTORICO = 300     # escolhas guardadas por pacote para alternar entre vídeos

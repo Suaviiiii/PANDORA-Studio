@@ -1,6 +1,6 @@
 # Escrita com voz (como cada frase soa no roteiro narrado, português do Brasil)
 
-Fonte: adaptado da skill "escrita-com-voz" do Suavi (uso dele no Claude), que adapta "article-writing" e "brand-voice" do projeto ECC, de affaan-m, licença MIT. Reescrito e reduzido para o roteiro narrado do PANDORA.
+Fonte: adaptado da skill "escrita-com-voz", que adapta "article-writing" e "brand-voice" do projeto ECC, de affaan-m, licença MIT. Reescrito e reduzido para o roteiro narrado do PANDORA.
 
 Este guia cuida de COMO cada frase soa. A estrutura (gancho, ordem dos blocos, fechamento) já foi decidida no plano: não mexa nela. O texto vai ser OUVIDO.
 

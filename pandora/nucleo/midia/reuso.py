@@ -20,7 +20,7 @@ QUADROS_AMOSTRAS = 8
 
 
 def quadros_do_video(dur: float) -> int:
-    """2 quadros a cada ~5 s de vídeo baixado, até as 8 amostras (pedido do Suavi, 12/11)."""
+    """2 quadros a cada ~5 s de vídeo baixado, até as 8 amostras (12/11)."""
     return max(QUADROS_POR_VIDEO, min(QUADROS_AMOSTRAS, round(dur / 2.5)))
 
 
@@ -32,7 +32,7 @@ def _arq_quadros(p) -> Path:
 
 def _guardar_quadros(arq, esc: dict, cena: dict, pasta, p) -> None:
     """Do vídeo baixado (licença livre), os 2 quadros mais nítidos (nitidez medida na GPU) entram no estoque da mídia
-    para cobrir outra cena em vez de buscar ou gerar mais uma imagem (pedido do Suavi, 10/11)."""
+    para cobrir outra cena em vez de buscar ou gerar mais uma imagem."""
     import subprocess
     from ..util import ErroGPU, duracao_midia, ffmpeg_exe, rodar_gpu
     if esc["provedor"] == "youtube" and not esc.get("livre"):
@@ -80,7 +80,7 @@ def _pool_quadros(cena: dict, p, usados: set) -> list[dict]:
 
 def _quadros_primeiro(cenas: list[dict], p, usados: set) -> None:
     """Antes de buscar na internet, as cenas de FOTO tentam o estoque de quadros dos vídeos que este vídeo já baixou
-    (pedido do Suavi, 12/11: 10 min de vídeo baixado rendem muitas fotos boas e poupam a busca). Uma passada só da
+    (10 min de vídeo baixado rendem muitas fotos boas e poupam a busca). Uma passada só da
     placa para todas as cenas; cada quadro serve uma cena; quem ficou sem quadro "certo" e limpo segue para a busca."""
     grupos = []
     for c in cenas:
@@ -211,7 +211,7 @@ def _repetir_do_lugar(cena: dict, avaliados: list[dict], usos_max: int = USOS_MA
         if not esc:
             meu = _FOTOS_DO_LUGAR.get(julgamento._plano(cena.get("item") or cena["lugar"]), {})
             # só a fala da região inteira (abertura, fecho) aceita a foto já aprovada de outro lugar do vídeo. A que herdou
-            # o lugar do TRECHO fica com as dele: foto de outro povoado no trecho de um é falha (Suavi, 24 e 26/11)
+            # o lugar do TRECHO fica com as dele: foto de outro povoado no trecho de um é falha
             todos = cena.get("lugar_herdado") == "regiao" or (geografia._ITENS and not cena.get("item"))
             # `vizinhos`: a vila sem foto livre leva a de um lugar vizinho do vídeo antes da imagem gerada (caso real de 18/11: casas
             # inventadas num povoado com 22 fotos do vizinho, a 8 km, já aprovadas)
@@ -243,7 +243,7 @@ def repetida_na_tela(pasta, n: int, arq) -> tuple[int, str | None]:
 
 
 def _ja_usada(cena: dict, lista: list[dict], avaliados: list[dict], pasta, p, usados: set) -> dict | None:
-    """Último recurso antes do motion (decisão do Suavi, 13/11): material aprovado que um vídeo recente já mostrou, só
+    """Último recurso antes do motion (padrão do estúdio): material aprovado que um vídeo recente já mostrou, só
     quando não há material novo. Numa série sobre o mesmo assunto a regra "nada reciclado" secava o banco: no
     uma lista de lugares 16 planos tinham material bom, já usado nos vídeos anteriores, e caíram na reserva. Vale a mesma régua
     do material novo: a que só a nota da placa aprovou passa antes pela IA."""

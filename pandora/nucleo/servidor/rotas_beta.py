@@ -143,7 +143,7 @@ def conferir_build(raiz: Path = RAIZ) -> dict:
     man, ver = raiz / "MANIFESTO.json", raiz / "VERSAO.txt"
     texto_ver = ver.read_text(encoding="utf-8").strip() if ver.is_file() else ""
     m = ler_json(man, None) if man.is_file() else None
-    if not m:  # PC do Suavi (sem pacote), Beta antiga sem manifesto ou a gratuita (sem manifesto: não há o que conferir)
+    if not m:  # PC de desenvolvimento (sem pacote), Beta antiga sem manifesto ou a gratuita (sem manifesto: não há o que conferir)
         # a montagem da gratuita grava "PANDORA Gratuito AAAA-MM-DD" (montar_free.MARCA)
         d = re.search(r"(\d{4})-(\d{2})-(\d{2})", texto_ver) if texto_ver.startswith("PANDORA Gratuito") else None
         return {"versao": texto_ver or "dev", "rotulo": f"Gratuita · {d[3]}/{d[2]}" if d else None, "conferida": None}

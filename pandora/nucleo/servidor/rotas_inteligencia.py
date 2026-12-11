@@ -18,13 +18,13 @@ LOGIN = {"claude": "claude", "codex": "codex", "antigravity": "antigravity", "op
 
 
 def comando_login(programa: str, exe: str) -> list[str] | str:
-    """A janela de login de cada IA (pedido do Suavi, 11/11). A senha é digitada só nela; o PANDORA nunca vê."""
+    """A janela de login de cada IA. A senha é digitada só nela; o PANDORA nunca vê."""
     if programa == "codex":
         return [exe, "login"]
     if programa == "opencode":
         return [exe, "auth", "login"]
     if programa == "claude":  # o Claude Code entra pelo comando /login dentro dele: a janela já diz o que digitar
-        # texto pronto, não lista: na lista o Python escapa as aspas com \" e o cmd não entende (print do Suavi, 11/11)
+        # texto pronto, não lista: na lista o Python escapa as aspas com \" e o cmd não entende
         return f'cmd /k "echo Para entrar de novo: digite /login e aperte Enter. Depois feche esta janela. & "{exe}""'
     return [exe]
 

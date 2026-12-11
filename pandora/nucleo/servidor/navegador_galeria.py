@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Geração de IA (tela própria, pedido do Suavi, 03/12): o que a extensão entregou de cada site, com a imagem, o prompt e a
+"""Geração de IA (tela própria): o que a extensão entregou de cada site, com a imagem, o prompt e a
 pasta de destino, e as opções de cada site guardadas no PANDORA (a extensão as lê junto com os pedidos).
 Índice em cache/geracao_ia/produzidos.jsonl, cópias das imagens ao lado. Registrar nunca pode derrubar uma entrega."""
 from __future__ import annotations

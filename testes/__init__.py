@@ -1,9 +1,8 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Os testes rodam dentro de uma trava de memória do Windows (Job Object, a mesma de limitar_recursos), com teto de 15%
-da RAM (~4,8 GB): sobra espaço para uma produção rodando ao lado (que tem o teto dela, de 80%). Em 24/11 um teste
-descontrolado chegou a 59 GB, o Windows ficou sem memória para desenhar a tela e o PC apagou três vezes; com o teto,
-o teste cai sozinho e o PC segue."""
+da RAM: sobra espaço para uma produção rodando ao lado (que tem o teto dela, de 80%). Sem o teto, um teste descontrolado
+pode tomar a memória inteira e travar o PC; com ele, o teste cai sozinho e o PC segue."""
 import os
 from pathlib import Path
 from unittest import mock

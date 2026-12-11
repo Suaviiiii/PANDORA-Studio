@@ -40,13 +40,16 @@ por chamada) e devolvem o andamento numa linha; se voltarem com o estado `rodand
 7. Ajustes: `configurar_projeto` (campos da etapa) e `produzir` com `refazer=true` na etapa certa: só o que depende
    da mudança é refeito.
 
-## Mistura do material (regra do canal)
-O vídeo usa muito material REAL da internet (filmagens e fotos com origem e licença conferidas pelo juiz visual),
-o que o diferencia de conteúdo gerado em massa. Regra: **30–50% real**, o resto gerado por IA (Pollinations, OpenAI,
-ChatGPT ou Flow), e **20% ou mais de motion** (por cima da filmagem). Projeto novo já nasce com 40% real e 20% de
-motion; `aplicar_regra_canal` restaura. Depois da etapa `midia`, rode `ver_mistura`: se o real ficou fora da meta,
-diga ao dono quantas cenas caíram na reserva e proponha buscar de novo (em Cenas) antes de renderizar.
-`estimar_creditos` mostra quanto o vídeo vai gastar (regra de três com as medições do Suavi).
+## Mistura do material (padrão do estúdio; quem decide é a pessoa)
+O vídeo mistura material REAL da internet (filmagens e fotos com origem e licença conferidas pelo juiz visual),
+material gerado por IA (Pollinations, OpenAI, ChatGPT ou Flow) e motion por cima da filmagem. Projeto novo nasce com o
+padrão do estúdio, **40% real e 20% de motion**; quem decide a proporção é a pessoa, na tela Direção (no painel de
+montagem; pode ser mais
+real, mais gerado ou outra quantidade de motion), e `aplicar_regra_canal` só volta ao padrão quando ela pedir. Siga
+a escolha dela: nunca refaça cenas nem segure o render para encaixar o vídeo numa faixa. Depois da etapa `midia`, rode
+`ver_mistura`: se o resultado ficou longe da `meta` (o que ela escolheu), diga quantas cenas caíram na reserva e
+pergunte se ela quer buscar de novo (em Cenas) antes de renderizar.
+`estimar_creditos` mostra quanto o vídeo vai gastar (regra de três com as medições dos vídeos já feitos).
 
 ## Como resolver uma tarefa da IA guia
 `pegar_tarefa` devolve `sistema` (seu papel), `pedido` (o que fazer, com as instruções e guias do projeto já

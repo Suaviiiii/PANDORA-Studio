@@ -1,7 +1,7 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Quem escreve o roteiro do vídeo longo: um modelo fixo, chamado pelo nome completo.
-Decisão do Suavi, 04/12: "modelo FIXO, SONNET 5.5 para sempre ser responsável pelo roteiro"."""
+Quem escolhe é o "roteiro_modelo_fixo" do config.json; vazio (o padrão) = a escolha da tela Inteligência."""
 from __future__ import annotations
 
 from .config import cfg, cortes
@@ -25,7 +25,7 @@ def fixo(etapa: str, projeto) -> str:
     if not longo:
         return ""
     v = str(cfg().get("roteiro_modelo_fixo", FIXO) or "")
-    # o config.PADRAO já traz o FIXO: na gratuita ele é tratado como "sem escolha", senão quem não tem o Claude fica sem roteiro
+    # config.json copiado do exemplo antigo ainda traz o FIXO: na gratuita ele vale "sem escolha", senão quem não tem o Claude fica sem roteiro
     return "" if v == FIXO and "turbo" in (cortes().get("fora") or ()) else v
 
 

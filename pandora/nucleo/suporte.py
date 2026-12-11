@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Chat de suporte (sistema anti-burro, pacote 4, pedido do Suavi em 10/12/2026): o PANDORA olha o próprio PC e explica o
+"""Chat de suporte (sistema anti-burro, pacote 4): o PANDORA olha o próprio PC e explica o
 problema em palavras simples.
 
 fatos()     o bloco FATOS que o guia (guias/suporte/agente-suporte.md) espera. Só lê; nunca chama IA e nunca leva chave.

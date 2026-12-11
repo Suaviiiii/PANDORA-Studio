@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""NetWorking: overlays × animações × movimentos (ideia do Suavi, canvas NETWORKING, 12/11/2026).
+"""NetWorking: overlays × animações × movimentos (canvas NETWORKING).
 
 Cada tipo de OVERLAY (A, B, C...: número, título, tarja, lista...) tem o SEU pacote de ANIMAÇÕES de entrada (A1, A2...),
 e cada foto ou vídeo recebe um MOVIMENTO de câmera de uma lista de modelos. Num vídeo, sorteia-se (ou escolhe-se a dedo)

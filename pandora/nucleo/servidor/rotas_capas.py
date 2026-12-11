@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Capas e demonstrações da Biblioteca de Motion (pedido do Suavi, 12/11).
+"""Capas e demonstrações da Biblioteca de Motion.
 
 Cada modelo mostra a SUA capa de verdade: o pôster dele ou, sem pôster, um quadro da própria demonstração (tirado uma
 vez só e guardado em cache/capas_motion). O cartão toca a demonstração ao passar o mouse, se ela já está gravada.

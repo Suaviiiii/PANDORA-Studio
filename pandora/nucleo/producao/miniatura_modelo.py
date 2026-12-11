@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Modelo de capa POR CANAL (pedido do Suavi, 26/11): o guia da miniatura é o método geral; o que vale para um canal sai
+"""Modelo de capa POR CANAL: o guia da miniatura é o método geral; o que vale para um canal sai
 das capas do(s) canal(is) de referência dele.
 
 `modelar` lista os vídeos longos de cada referência (título, visualizações, capa), separa os que foram bem e mal em

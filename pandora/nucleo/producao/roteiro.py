@@ -82,7 +82,7 @@ SISTEMA = (
     "Escreve para ser OUVIDO: frases curtas, ritmo variado, ganchos de retenção, zero clichê de IA "
     "(nada de 'mergulhar', 'jornada', 'no mundo de hoje', 'vale ressaltar'). "
     "Nunca invente fatos, números, datas ou citações: o que não tiver fonte vira pendência. "
-    # regra de funcionamento do PANDORA (Suavi, 18/11), para todo formato: vale mais que qualquer molde ou guia
+    # regra de funcionamento do PANDORA, para todo formato: vale mais que qualquer molde ou guia
     "A narração NUNCA diz de onde veio a informação: nada de 'segundo…', 'de acordo com…', nome de site, Wikipédia, "
     "jornal, órgão, estudo, museu ou 'as fontes dizem'. Afirme o fato direto, como análise própria; a origem fica só "
     "no campo de fontes, que vai para a descrição."
@@ -170,7 +170,7 @@ def _limpar_para_fala(texto: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", texto).strip()
 
 
-# A narração confessando que não conferiu o próprio dado (Suavi, 18/11: nunca passa). Só 1ª pessoa + verbo de conferir:
+# A narração confessando que não conferiu o próprio dado (nunca passa). Só 1ª pessoa + verbo de conferir:
 # "ninguém sabe quem construiu" e "as medições não confirmam" são fato, não confissão.
 # shortcut: lista de frases por idioma (pt, es, en, fr, pl, de, it, ja); idioma novo ou jeito novo de confessar entra aqui.
 _INSEGURA = re.compile("|".join((
@@ -416,7 +416,7 @@ S_TEXTO = {
                        "required": ["ideia", "comeca_com"]}}},
     "required": ["texto_final", "mudancas"],
 }
-# blocos da produção ao vivo (pandora/nucleo/producao/blocos.py): a narração nunca quebra no meio de uma ideia (regra do Suavi, 10/11)
+# blocos da produção ao vivo (pandora/nucleo/producao/blocos.py): a narração nunca quebra no meio de uma ideia
 PEDIDO_IDEIAS = ("Em 'ideias', divida o texto_final por IDEIA, na ordem, cobrindo tudo (cada ideia com 1 a 4 parágrafos; "
                  "nunca corte uma ideia no meio): um rótulo curto e as 6 primeiras palavras dela, copiadas exatamente.")
 

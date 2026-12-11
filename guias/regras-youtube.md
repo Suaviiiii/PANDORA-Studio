@@ -1,7 +1,7 @@
-# Regras para puxar vídeo e imagem do YouTube (Suavi, 05/11/2026)
+# Regras para puxar vídeo e imagem do YouTube (05/11/2026)
 
 Vale para todo o PANDORA.
-São regras de trabalho dele, não uma análise jurídica.
+São regras de trabalho, não uma análise jurídica.
 
 ## Os dois riscos (mesma causa, problemas diferentes)
 | Formato | Risco | Por quê |
@@ -17,7 +17,7 @@ Os dois se previnem do mesmo jeito: **trabalhar muito em cima** do material.
 - Em react, o trecho idêntico pode aparecer, com a reação por cima.
 
 ## Trecho transformado (o normal do PANDORA)
-Exemplo dele: gameplay de Bloodborne no YouTube → vários trechos de até 7 s → montagem de até 28 s.
+Exemplo: gameplay de um jogo no YouTube → vários trechos de até 7 s → montagem de até 28 s.
 Vira trabalho transformado quando:
 1. **remove o áudio original**;
 2. põe **voz própria** e **música própria**;
@@ -35,7 +35,7 @@ No código (`pandora/youtube.py`, modo `fair_use`):
 
 ## Biblioteca NCR ("No Copyright") — uso livre
 - Vídeo ou música do YouTube com **"NCR"**, **"No Copyright"** (ou "Copyright Free") **no título**: o autor liberou o uso.
-  Pode baixar inteiro e usar como quiser (palavra do Suavi; o risco de o autor mentir é dele).
+  Pode baixar inteiro e usar como quiser (o risco de o autor mentir sobre a licença é de quem baixa e usa o vídeo).
 - É a "biblioteca infinita": para um assunto, buscar `<assunto> no copyright` e ficar só com o que tem NCR no título.
 - No código: `youtube.livre_ncr(info)`; a busca de cada cena já inclui essa pesquisa e, em qualquer modo (até no `cc`),
   o vídeo NCR passa sem teto de tempo (só o que a cena pede). O crédito continua indo para `creditos.txt`.

@@ -12,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-VOZ = {"voz"}  # fora da meta (decisão do Suavi, 12/11)
+VOZ = {"voz"}  # fora da meta
 
 
 def medir(raiz: Path) -> dict:

@@ -58,8 +58,8 @@ def pesquisar_em_rodadas(titulo: str, pesquisa: dict, pesquisar_falta) -> dict:
 
 def titulo_vs_itens(titulo: str, plano: dict, so_curta: bool = False) -> str | None:
     """O título promete N itens e o plano do roteiro tem outro número (ex.: "15 lugares…" com
-    dado honesto só para 10; a etapa fechou "ok"). Vira pendência visível antes da voz: o número do título é decisão do
-    Suavi, nunca se completa a lista inventando. `so_curta`: só acusa o plano com MENOS itens que o título (o que uma
+    dado honesto só para 10; a etapa fechou "ok"). Vira pendência visível antes da voz: o número do título é decisão de
+    quem usa, nunca se completa a lista inventando. `so_curta`: só acusa o plano com MENOS itens que o título (o que uma
     nova pesquisa pode resolver)."""
     from ..midia.geografia import MARCA_ITEM
     # os NÚMEROS de item que o plano declara (#10, Nº12, 10位), sem ler o nome: "#10 <nome> y #9 <nome>" e os
@@ -85,5 +85,5 @@ def titulo_vs_itens(titulo: str, plano: dict, so_curta: bool = False) -> str | N
     numeros = numeros_do_titulo(titulo)
     if itens and numeros and itens not in numeros and (not so_curta or itens < min(numeros)):
         return (f"o título promete {', '.join(map(str, sorted(numeros)))} itens e o roteiro tem {itens}: troque o número do "
-                "título ou complete com dado honesto (decisão do Suavi)")
+                "título ou complete com dado honesto (escolha de quem usa)")
     return None

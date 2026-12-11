@@ -41,7 +41,7 @@ PASTA_GUIAS = PROGRAMA / "guias"  # guias próprios, escritos em sala limpa: vã
 
 
 def guia_pacote(rel: str, fora=None) -> Path:
-    """Guia de guias/<rel> (vai no pacote); a cópia de fora (referencias/, só no PC do Suavi) só se o do pacote faltar
+    """Guia de guias/<rel> (vai no pacote); a cópia de fora (referencias/, só no PC de desenvolvimento) só se o do pacote faltar
     (achado 2.7 do teste da Beta 2: a direção rodava sem guia no PC de quem recebia)."""
     dentro = PASTA_GUIAS / rel
     return dentro if dentro.is_file() or fora is None or not Path(fora).is_file() else Path(fora)
@@ -113,7 +113,7 @@ CODIFICADORES_CPU = ("libx264", "libx265", "libvpx", "libvpx-vp9", "libaom-av1",
 
 def run_ffmpeg(args: list[str], *, entrada: bytes | None = None) -> None:
     proibidos = [a for a in args if str(a) in CODIFICADORES_CPU]
-    if proibidos:  # regra do Suavi: vídeo só no codificador da placa (AMF ou NVENC); processador só com permissão dele
+    if proibidos:  # regra do estúdio: vídeo só no codificador da placa (AMF ou NVENC); processador só com permissão da pessoa
         raise ErroGPU(f"codificador de processador {proibidos} bloqueado: use o da placa (util.codificador) ou peça permissão ao dono")
     cmd = [ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", *args]
     p = subprocess.run(cmd, input=entrada, capture_output=True)
@@ -150,14 +150,14 @@ from .nucleos_cpu import mascara_nucleos  # noqa: E402 (a conta mora lá; util.m
 
 def limitar_recursos(nome_job: str = "Local\\PANDORA_limite") -> str:
     """Trava do Windows (Job Object) no próprio PANDORA: ele e tudo que ele abre (Chrome da captura, FFmpeg, Node,
-    Python da GPU) ficam presos a `nucleos_cpu` núcleo(s) do processador (padrão 2: era 1, pedido do Suavi em 02/12;
-    "2 núcleos 4 threads liberados" em 04/12; o trabalho pesado é da placa) e a X% da memória, para o computador não travar.
+    Python da GPU) dividem um teto do processador (`limite_cpu_pct`), podem ficar presos a `nucleos_cpu` núcleo(s)
+    (padrão 0 = sem trava de núcleos; o trabalho pesado é da placa) e a X% da memória, para o computador não travar.
     nome_job: os testes usam um nome próprio, para nunca regravar o teto da produção (a produção divide o padrão)."""
     global _JOB
     from .config import cfg
     cpu, ram = int(cfg().get("limite_cpu_pct", 80)), int(cfg().get("limite_ram_pct", 80))
     teto = 100 if 0 < ram < 100 and ram_baixa.pouca() else ram  # abaixo de 13 GB, 80% não cabe o render: vale a RAM inteira
-    mascara = mascara_nucleos(int(cfg().get("nucleos_cpu", 2)))
+    mascara = mascara_nucleos(int(cfg().get("nucleos_cpu", 0)))
     if os.name != "nt" or _JOB or not (0 < cpu < 100 or 0 < ram < 100 or mascara):
         return ""
     import ctypes
@@ -790,12 +790,12 @@ RAM_POR_SCRIPT["render_gpu.py"] = 5.0  # 4,8 GB medidos em 18/11 (uma gravação
 ESPERA_RENDER_S = 900
 ESPERA_RENDER_MAX_S = 6 * 3600  # teto de segurança: faltar memória não derruba a noite de produção, mas a espera não é eterna
 ESPERA_RAM_S = 20   # o que o PANDORA solta (voz parada, trabalhador leve) devolve a memória em segundos
-RAM_FOLGA_GB = 0.5  # sobra abaixo do limite: a medida do sistema oscila e o PC do Suavi trava logo acima de 25 GB
+RAM_FOLGA_GB = 0.5  # sobra abaixo do limite: a medida do sistema oscila e o PC de referência trava logo acima de 25 GB
 
 
 def ram_curta(precisa_gb: float = RAM_TRABALHADOR_GB) -> bool:
-    """A RAM em uso mais o que o trabalhador pede passa do limite do PC (config limite_ram_pct; 80% = ~25 GB no PC do
-    Suavi, que trava acima disso)?"""
+    """A RAM em uso mais o que o trabalhador pede passa do limite do PC (config limite_ram_pct; 80% = ~25 GB no PC de
+    referência, que trava acima disso)?"""
     import psutil
     from .config import cfg
     vm = psutil.virtual_memory()
@@ -844,7 +844,7 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
     passado o prazo, segue e avisa no registro.
     Só espera se o PANDORA soltou algo (a memória dele volta em segundos). Se quem ocupa a memória são outros programas,
     esperar não adianta: segue na hora. Antes ficava 2 min parado a cada tarefa da placa (12/11: 240 dos 350 s de render
-    e montagem de um bloco de teste; 18 min num vídeo de 30 min; meta do Suavi: 30 min de vídeo em 1 hora)."""
+    e montagem de um bloco de teste; 18 min num vídeo de 30 min; meta: 30 min de vídeo em 1 hora)."""
     precisa = RAM_POR_SCRIPT.get(script, RAM_TRABALHADOR_GB)
     if not ram_curta(precisa):
         return

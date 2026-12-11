@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Preparo (sistema anti-burro, pacote 2, pedido do Suavi em 10/12/2026): o que falta para produzir, em frases para leigo.
+"""Preparo (sistema anti-burro, pacote 2): o que falta para produzir, em frases para leigo.
 
 checar() só LÊ: o registro das chamadas (cadeia_validada.estado) e se os programas existem; nunca chama IA. Testar IA gasta
 um pouquinho da cota dela, então só acontece no clique de quem usa (deixar_tudo_pronto, o teste das telas).

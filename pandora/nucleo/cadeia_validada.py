@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Ordem automática das IAs de texto (sistema anti-burro, pedido do Suavi em 10/12/2026: "Sim, automático").
+"""Ordem automática das IAs de texto (sistema anti-burro).
 
 A primeira IA da função (a escolha da tela ou a exceção do projeto) continua na frente, a menos que tenha falhado nas
 últimas 24 h; entre as reservas, a que já respondeu neste PC vem antes da nunca tentada, e a que falhou vai para o fim.
@@ -63,7 +63,7 @@ def ordenar(cadeia: list[str], manter_primeira: bool = True) -> list[str]:
 
 
 def automatico(area: str, projeto=None) -> bool:
-    """Modo Automático (decisão do Suavi, 10/12/2026): vale quando ninguém escolheu a IA desta função: preset
+    """Modo Automático (padrão do estúdio): vale quando ninguém escolheu a IA desta função: preset
     "pre_selecionado" ou sem preset e sem lista da função. Escolha da pessoa (personalizado, ia_<função>, chave antiga) e
     exceção do projeto continuam mandando. O motion nunca é automático: o Claude forte é a base recomendada (11/12)."""
     from . import llm

@@ -75,7 +75,7 @@ def _esperar_aprovacao(p: Projeto) -> bool:
 
 
 def _miniatura_por_ultimo(p: Projeto, forcar: bool) -> None:
-    """Regra do Suavi (14/11): UMA miniatura, por último, com o vídeo já montado; nunca ao lado da voz, da mídia ou
+    """Regra: UMA miniatura, por último, com o vídeo já montado; nunca ao lado da voz, da mídia ou
     do render (beta F04: a capa segurou a placa e a narração nunca rodou). Falhou: o vídeo já está entregue, a capa vira
     pendência com Ver log e Tentar de novo."""
     try:

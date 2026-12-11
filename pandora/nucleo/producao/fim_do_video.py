@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Conferência do fim (pedido do Suavi, 02/12): todo vídeo que termina se confere sozinho e deixa o relatório de defeitos.
+"""Conferência do fim: todo vídeo que termina se confere sozinho e deixa o relatório de defeitos.
 
 1. A revisão de qualidade (qualidade.py) roda sozinha, só com as medidas (sem IA, sem custo; a placa só entra se o vídeo
    mudou depois do relatório da montagem). O resultado é o mesmo revisao/qualidade.json que a tela de Revisão mostra.

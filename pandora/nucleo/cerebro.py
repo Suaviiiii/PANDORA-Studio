@@ -37,7 +37,7 @@ GUIAS = {
     "escrita_com_voz": {"nome": "Escrita com voz (como cada frase soa)", "funcao": "estilo", "onde": "escrita", "proprio": True,
                         "arquivo": "guias/roteiro/escrita-com-voz.md",
                         "explicacao": "Concreto antes da explicação, prova no lugar de adjetivo, frase para o ouvido e a lista do que apagar "
-                                      "(da skill escrita-com-voz do Suavi, MIT). Na IA econômica liga sozinho."},
+                                      "(da skill escrita-com-voz, MIT). Na IA econômica liga sozinho."},
     "roteiro_longo": {"nome": "Roteiro longo e capítulos", "funcao": "R08", "onde": "plano",
                       "pacote": "guias/roteiro/longo-capitulos.md", "arquivo": "storytelling-skills/skills/long-form-youtube/SKILL.md",
                       "explicacao": "Estrutura de vídeo longo: capítulos, progressão e reengajamento ao longo do vídeo."},

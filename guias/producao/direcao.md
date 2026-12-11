@@ -6,7 +6,7 @@ Você divide a narração em cenas e diz, para cada uma, o que mostrar e como ac
 - Cada cena mostra o que a frase diz, a frase inteira. Plano curto: nenhum plano longo sem contexto novo.
 - Foto parada sempre com movimento (zoom ou deslocamento). Material real em tela cheia na maior parte; cartão e
   moldura só às vezes.
-- Mistura padrão do vídeo longo: 30 a 50% de material real da internet e 20% ou mais de motion, salvo a meta do canal.
+- Mistura: siga a meta que a pessoa escolheu (o padrão do estúdio é 40% de material real e 20% de motion). Não force uma faixa.
 - O sentido da frase manda: "as aves são dinossauros" pede galinha E dinossauro, não um dinossauro sozinho. Metáfora
   nunca vira busca literal ("a estrutura do problema" não é casa de madeira): mostre o assunto real ou use motion.
 - Nada de take de jogo, desenho ou tema fora do assunto da frase, salvo vídeo sobre esse jogo.

@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Conferência da mídia cena a cena ANTES do render (pedido do Suavi, 25/11).
+"""Conferência da mídia cena a cena ANTES do render.
 
 Era o que os chats faziam à mão em todo vídeo longo: abrir uma folha com a mídia escolhida de cada cena, ler a frase e
 a origem da foto, e trocar a que mostrava outro lugar ou outro assunto (5 cenas num vídeo, 76 em outro). O revisor
@@ -111,7 +111,7 @@ def folhas(p, itens: list[tuple[dict, dict]], destino: Path) -> list[tuple[Path,
 
 
 def _modelo_rotina(p) -> str | None:
-    """A conferência de rotina usa o modelo menor da família do Diretor (decisão do Suavi, 25/11). Prova com a mídia
+    """A conferência de rotina usa o modelo menor da família do Diretor. Prova com a mídia
     guardada: Sonnet pegou 73 de 76 (num vídeo) e 28 de 29 (noutro) das trocas à mão; Opus, 75 e 26, por mais que o
     dobro do custo. Outra IA escolhida em "Olhar imagens" vale como está.
     shortcut: só a família Claude tem o par maior/menor aqui; as outras entram quando houver a tabela de famílias."""
@@ -173,7 +173,7 @@ def conferir(p) -> dict:
             guardado[str(v["n"])] = {**v, "chave": _chave(da_folha[v["n"]])}
     vivos = {str(c["n"]): guardado[str(c["n"])] for c, m in itens
              if (guardado.get(str(c["n"])) or {}).get("chave") == _chave(m)}
-    # a imagem gerada do tipo do lugar é a reserva de quem não tem foto dele (Suavi, 26/11): "genérico" não a devolve à
+    # a imagem gerada do tipo do lugar é a reserva de quem não tem foto dele: "genérico" não a devolve à
     # mídia (voltava ao Flow 3 vezes e terminava no mapa); só "errado" (outra paisagem, ponto inventado) volta
     lugar = {c["n"]: bool(c.get("lugar")) and m.get("do_lugar") != "gerada" for c, m in itens}
     # errado sempre volta; "genérico" volta na cena de lugar (material que não prova o lugar não vale: regra do nicho de lugar)
@@ -204,7 +204,7 @@ D = {"type": "object", "properties": {"decisoes": {"type": "array", "items": {"t
 
 
 def diretor(p, teimosas: list[dict], motivos: dict[int, str], cenas: list[dict], midia: dict[int, dict]) -> dict[int, dict]:
-    """O 2.º degrau (pedido do Suavi, 25/11): o Diretor só entra nas cenas que a conferência de rotina recusou em
+    """O 2.º degrau: o Diretor só entra nas cenas que a conferência de rotina recusou em
     todas as voltas, decide a troca como o diretor humano decidia (aceitar a imagem, o dado ou a frase na tela, ou o
     mapa do lugar certo) e sai. É o modelo maior da família, numa chamada por folha de até POR_FOLHA cenas: a cota alta
     só é gasta quando precisa. Sem resposta, a cena fica com a reserva automática. Devolve {cena: decisão}."""

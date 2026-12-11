@@ -4,8 +4,8 @@
 
 Três classes: real (filmagens e fotos da internet com origem conferida, e material próprio), IA (imagem ou vídeo
 gerado: Pollinations, OpenAI, ChatGPT ou Flow importados) e motion. No modo "sobre a filmagem" o motion entra por
-cima: real + IA somam o vídeo todo e o motion é medido à parte (cobertura). Regra do canal: 30–50% real, o resto IA,
-20% ou mais de motion.
+cima: real + IA somam o vídeo todo e o motion é medido à parte (cobertura). Padrão do estúdio: 40% real, o resto IA,
+20% de motion; a pessoa muda no painel, e o aviso compara com o que ela escolheu (a meta do projeto).
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ TOLERANCIA = 10  # pontos percentuais: fora disso, aviso visível
 
 
 def ritmo_da_regra(e: dict) -> dict:
-    """O ritmo da regra do canal, o mesmo na criação (web._novo) e no "aplicar a regra" (auditoria 14/11: no longo o
+    """O ritmo do padrão do estúdio, o mesmo na criação (web._novo) e no "aplicar a regra" (auditoria 14/11: no longo o
     aplicar mexia em campos que o painel de tipos ignora, e os valores antigos do painel continuavam valendo)."""
     from .ritmo import validar
     r = REGRA_CANAL

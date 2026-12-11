@@ -13,7 +13,7 @@ import { cofreAntigo } from "./dados.js";
 import { entrada } from "./comum.js";
 import { erroDe } from "./acoes.js";
 
-// os logins do canal (canal.logins, sem trava por decisão do dono); a senha só aparece no Mostrar daquele login
+// os logins do canal (canal.logins, sem trava: é uma anotação organizada); a senha só aparece no Mostrar daquele login
 export default function Logins({ canal, gravar, recarregar }) {
   const avisar = useAvisar();
   const reduzir = useReducedMotionConfig();

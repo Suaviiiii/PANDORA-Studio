@@ -41,7 +41,7 @@ PASTA_EXTENSAO = PROGRAMA / "extensao"
 # verdade no navegador do cliente; "em conferência" = testado, mas parou de entregar; "ainda não" = pedido, mas ainda sem
 # adaptador (o endereço precisa ser visto antes).
 SITES = [
-    # testado em 03/12 no navegador do Suavi; desde as 20h47 do mesmo dia, 6 pedidos e nenhuma imagem
+    # testado em 03/12 no navegador de referência; desde as 20h47 do mesmo dia, 6 pedidos e nenhuma imagem
     {"id": "flow", "nome": "Flow", "endereco": "https://flow.google.com", "estado": "em conferência"},  # testado em 03/12; sem entrega desde 03/12 à noite (extensão 0.7.3 a conferir)
     {"id": "chatgpt", "nome": "ChatGPT", "endereco": "https://chatgpt.com", "estado": "não testado"},
     {"id": "meta", "nome": "Meta AI (e Vibes)", "endereco": "https://www.meta.ai", "estado": "não testado"},
@@ -250,7 +250,7 @@ def salvar_da_lista(pid: str, pasta: str, corpo: bytes, ext: str) -> str:
 
 
 def esperando_aceite() -> int:
-    """Pedidos de imagem da produção parados porque falta o aceite (15/11: o Suavi não achava a chave)."""
+    """Pedidos de imagem da produção parados porque falta o aceite (a pessoa não achava a chave)."""
     from ..config import cfg
     from ..midia.geracao import FILA_EXTERNA
     # shortcut: conta só a fila da produção, não os pedidos por cena dos projetos (ler todos a cada atualização pesa)

@@ -39,7 +39,7 @@ def credito(faixa: Path) -> str:
 
 
 CLIMAS = ("ambiente", "suspense", "terror", "epica", "triste", "misteriosa", "energia", "calma", "alegre", "corporativa")
-# "Automático": o clima sai do estilo do vídeo. Estilo sem entrada aqui = "ambiente" (pedido do Suavi, 14/11: música de
+# "Automático": o clima sai do estilo do vídeo. Estilo sem entrada aqui = "ambiente" (música de
 # fundo calma, em loop, bem baixa; antes sorteava entre todas e um vídeo saiu com uma valsa sombria da pasta "calma")
 CLIMA_PADRAO = "ambiente"
 MUSICA_REF_DB = -22.0  # volume (RMS, dBFS) a que a faixa é nivelada antes dos dB da música: o de uma valsa sombria e a mediana

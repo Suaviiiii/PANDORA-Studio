@@ -1,9 +1,9 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""IA econômica (pedido do Suavi, 12/11): vídeo longo de vídeo + foto real com pouco motion, com Codex (GPT),
+"""IA econômica: vídeo longo de vídeo + foto real com pouco motion, com Codex (GPT),
 Antigravity (Gemini) e OpenCode no lugar do Claude na maior parte.
 
-A premissa dele: essas IAs executam bem instrução detalhada e explícita, mas não criam bem do zero. Então, QUANDO QUEM
+A premissa: essas IAs executam bem instrução detalhada e explícita, mas não criam bem do zero. Então, QUANDO QUEM
 RESPONDE NÃO É O CLAUDE, o pedido ganha um reforço (`reforco`): um exemplo completo de entrada → saída certa e, no plano do
 roteiro, um MOLDE pronto para preencher (o do canal imitado pelo Mímico, quando o projeto tem; senão um dos três do
 PANDORA). A direção também manda lotes menores (`LOTE_DIRECAO`). O Claude continua recebendo o pedido de sempre.

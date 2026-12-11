@@ -180,7 +180,7 @@ def _cabe_gerada(cena: dict) -> bool:
 
 def _reservar(esc: dict, avaliados: list[dict], cena: dict, usados: set) -> dict | None:
     """As cenas correm juntas: entre escolher e marcar "usado", outra cena podia pegar o mesmo material (material repetido
-    é queixa do Suavi). Quem chega primeiro fica; a outra escolhe de novo, já com o material contado como usado."""
+    é queixa). Quem chega primeiro fica; a outra escolhe de novo, já com o material contado como usado."""
     with _TRAVA_USADOS:
         if (esc["provedor"], esc["id"]) in usados or julgamento._video_cheio(esc, usados):  # o teto conta só aqui, dentro da trava
             esc = julgamento.escolher(avaliados, cena, usados)
@@ -387,7 +387,7 @@ def _reserva_final(cena: dict, pasta, p, res: dict) -> dict:
     return res
 
 
-# ---- 2.º passo da reserva e canal de pessoa famosa (Suavi, 26/11) ----
+# ---- 2.º passo da reserva e canal de pessoa famosa ----
 # "primeiro busca vídeos e imagens reais, se não acha, baixa mídia de outros canais, e se não acha, usa o Flow"
 VARIACOES_PESSOA = ("{} entrevista", "{} melhores momentos", "{} bastidores", "{} interview")
 # shortcut: português e inglês fixos; o idioma do país ou do clube da pessoa vem das buscas da direção (guia direcao.md)
@@ -479,7 +479,7 @@ def destino_da_reserva(r: dict) -> str:
     return "mapa" if r.get("do_lugar") == "mapa" else "motion"
 
 
-# ---- foto certa recusada só pela marca d'água → versão do Flow (Suavi, 26/11; guia marca-dagua.md) ----
+# ---- foto certa recusada só pela marca d'água → versão do Flow (guia marca-dagua.md) ----
 _MARCA_FLOW: dict = {"tentou": set(), "trocou": 0, "falhou": 0}  # nesta mídia (a etapa zera)
 PEDIDO_SIMILAR = ("Create a similar image: a new photograph with the same subject, the same kind of place and a similar "
                   "framing as the reference image. {descricao}. {estilo}, no text, no logo, no watermark")
@@ -615,7 +615,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
                 p.aviso("YOUTUBE_FALHOU", f"cena {cena['n']}: {str(e)[:150]}")
         if (not pre and _PESSOA_DO_VIDEO[0] and (not esc or esc["juiz"]["encaixe"] != "certo") and cfg().get("youtube") and bancos._ligada("youtube")
                 and (extra := _busca_extra(cena)) and extra[0][0] == "pessoa"):
-            # canal de pessoa (Suavi, 26/11): as buscas da direção não acharam a pessoa; uma 2.ª leva diferente, com as
+            # canal de pessoa: as buscas da direção não acharam a pessoa; uma 2.ª leva diferente, com as
             # filmagens fáceis dela (entrevista, melhores momentos, bastidores), antes de desistir
             try:
                 vistos = {(c["provedor"], c["id"]) for c in cands}
@@ -640,7 +640,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
             generico, esc = (None if grave else esc), None
         if _baixar_a_melhor(esc, avaliados or [], cena, pasta, p, usados, res):
             return res
-        # ordem da reserva (Suavi, 26/11): real com reuso permitido → outros canais → imagem gerada → mapa → motion
+        # ordem da reserva: real com reuso permitido → outros canais → imagem gerada → mapa → motion
         res["reserva_passos"] = [f"real: {'nenhum candidato aprovado' if cands else 'nenhum resultado nos bancos'}"]
         if _versao_flow(cena, avaliados or [], pasta, p, est, usados, res):  # a foto certa existe, só tem marca d'água
             return res
@@ -694,7 +694,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
         if "reserva_passos" in res:  # a imagem gerada era a reserva de uma cena de material real
             res["reserva_passos"].append(f"imagem gerada: {res['motivo_reserva'][:120]}")
         if nos_bancos and cena["tipo"] == "ia" and cena.get("busca"):  # reserva: os bancos, com as buscas do diretor
-            # rodízio do Suavi (12/11): foto real → imagem gerada → vídeo real. Sem a imagem gerada, vale o vídeo real
+            # rodízio: foto real → imagem gerada → vídeo real. Sem a imagem gerada, vale o vídeo real
             cena = {**cena, "preferir_video": True}
             cands = bancos.buscar(cena, p)
             avaliados = julgamento.julgar(cena, cands, pasta, p) if cands else []
@@ -722,7 +722,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
             if q and _baixar_escolhida(q, cena, pasta, p, usados, res):
                 log(f"  cena {cena['n']:03d}: reserva em quadro real ({str(q.get('titulo'))[:60]}, cena {q.get('origem_cena')})")
                 return res
-        # último recurso antes do motion: material aprovado que um vídeo recente já mostrou (decisão do Suavi, 13/11)
+        # último recurso antes do motion: material aprovado que um vídeo recente já mostrou (padrão do estúdio)
         rec = reuso._ja_usada(cena, cands or [], avaliados or [], pasta, p, usados)
         rec = rec and _reservar(rec, [], cena, usados)
         if rec and _baixar_escolhida(rec, cena, pasta, p, usados, res):
@@ -749,7 +749,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
                     arq = pasta / "midia.jpg"
                     # semente nova a cada troca à mão: a mesma semente devolvia a mesma imagem no refazer (caso real de 18/11)
                     semente = int(sha(p.pasta.name + str(cena["n"]))[:6], 16) + 1000 * len(cena.get("recusados") or [])
-                    # cena de lugar sem material vai ao Flow (pedido do Suavi, 24/11): o gerador local (já retirado) fazia "casas europeias
+                    # cena de lugar sem material vai ao Flow: o gerador local (já retirado) fazia "casas europeias
                     # inventadas"; sem o Flow, a cena fica no mapa do lugar (nunca imagem inventada)
                     info = geracao.gerar_ia(geografia._prompt_do_tipo(cena), est["prompt_ia"], arq, semente, bancos.RETRATO, importante=True, so_flow=True)
                     p.custo("midia.imagem", {"cena": cena["n"], "tentativa": 0, "provedor": info.get("provedor"), "tokens": 0, "do_tipo": True})

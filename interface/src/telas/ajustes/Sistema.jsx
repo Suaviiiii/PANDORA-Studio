@@ -106,8 +106,8 @@ export default function Sistema() {
           desc="Perceber a placa antiga antes de usá-la, avisar e seguir por um caminho que funcione nela entra numa atualização." />
         <Opcao ico={Cpu} titulo={<>Processador: só organização <span className="selo selo-ok">regra fixa</span></>}
           desc="Se algo pesado precisar do processador, a Pandora para e pergunta antes." data-fn="aj_processador" />
-        <Opcao ico={Cpu} titulo={<>Processador: 2 núcleos (4 threads) <span className="selo selo-ok">regra fixa</span></>}
-          desc="O PANDORA e tudo o que ele abre (navegador, FFmpeg, Blender) ficam presos a 2 núcleos, para o PC não travar. Para mudar: nucleos_cpu no config.json."
+        <Opcao ico={Cpu} titulo={<>Processador: teto de 80% <span className="selo selo-ok">padrão</span></>}
+          desc="O PANDORA e tudo o que ele abre (navegador, FFmpeg, Blender) dividem no máximo 80% do processador, com prioridade abaixo do normal, para o PC não travar. Para prender a poucos núcleos: nucleos_cpu no config.json (0 = sem trava)."
           data-fn="pr_um_nucleo_do_processador" />
       </Entra>
 

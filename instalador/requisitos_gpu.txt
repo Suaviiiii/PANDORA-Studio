@@ -1,5 +1,5 @@
 # Python da placa (runtime/venv_gpu). O PyTorch fica no Python base (um só para os dois ambientes).
-# Versões iguais às que rodam no PANDORA do Suavi (RX 7600).
+# Versões iguais às que rodam no PANDORA de referência (RX 7600).
 transformers==4.57.3
 tokenizers==0.22.2
 accelerate==1.15.0

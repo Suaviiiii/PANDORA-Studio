@@ -104,7 +104,7 @@ PAGINA_DO_PROJETO = "https://github.com/Suaviiiii/PANDORA-Studio"  # quem pede, 
 def _ua_wiki() -> dict:
     """Com 'wikimedia_contato' no config.json (e-mail ou página, escolha do dono do PANDORA) o pedido vai com o contato
     dele e a busca sobe de 10 para 200 por minuto. Sem ele vai a página pública do projeto: sem identificação nenhuma a
-    Wikimedia recusou as 30 imagens do acervo de um vídeo de teste (10/12; a página com a palavra do Suavi)."""
+    Wikimedia recusou as 30 imagens do acervo de um vídeo de teste (10/12)."""
     contato = str(cfg().get("wikimedia_contato") or "").strip()
     return {"User-Agent": f"PANDORA/2.0 ({contato or PAGINA_DO_PROJETO})"}
 

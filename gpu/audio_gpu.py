@@ -23,7 +23,7 @@ import render_gpu  # noqa: E402,F401  (ao importar: espera a GPU dormindo, sem g
 import torch.nn.functional as F
 
 if not torch.cuda.is_available():
-    sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Abortado para não usar o processador.")
+    sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Parado: este passo só roda na placa de vídeo.")
 DEV, SR = "cuda", 48000
 
 

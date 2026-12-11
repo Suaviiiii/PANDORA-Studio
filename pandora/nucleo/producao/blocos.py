@@ -77,7 +77,7 @@ def _ideia(texto: str) -> str:
 
 
 def divisao(p, texto: str) -> list[dict]:
-    """Blocos por IDEIA (regra do Suavi, 10/11): vale a divisão que a direção marcar no roteiro (roteiro.json ->
+    """Blocos por IDEIA: vale a divisão que a direção marcar no roteiro (roteiro.json ->
     "blocos": [{"ideia", "texto"}], somando o roteiro inteiro); sem ela, a reserva por parágrafos. Projeto que já começou
     com a divisão antiga continua nela (trocar refaria a voz dos blocos prontos)."""
     marcados = (ler_json(p.caminho("roteiro.json"), {}) or {}).get("blocos") or []
@@ -192,7 +192,7 @@ def _adiantar_voz(p, partes: list[str], j: int, executar, liberar=None):
     """Voz e tempos do bloco j numa linha ao lado, enquanto o anterior faz direção → montagem: a placa segue com uma
     tarefa pesada por vez (TravaGPU), mas a mídia (rede e IA) do anterior anda junto com a voz deste.
     Com `liberar` (produção automática): a DIREÇÃO e a MÍDIA do bloco j também andam adiantadas, enquanto o anterior
-    renderiza e monta (meta do Suavi, 12/11: 30 min de vídeo em 1 hora; antes cada bloco só começava a preparar
+    renderiza e monta (meta: 30 min de vídeo em 1 hora; antes cada bloco só começava a preparar
     quando o anterior acabava). A mídia espera `liberar`: só busca depois que a do anterior fechou, para não repetir material."""
     import threading
     if j >= len(partes) or ler(p)[j].get("decisao") == "reprovado":  # reprovado ganha semente nova na vez dele
@@ -220,7 +220,7 @@ def _adiantar_voz(p, partes: list[str], j: int, executar, liberar=None):
 
 
 def _so_voz(f, velhas: list[dict]) -> None:
-    """Regerar só a voz (pedido do Suavi, 10/11): o texto é o mesmo, então cada cena guarda as palavras dela (i0, i1).
+    """Regerar só a voz: o texto é o mesmo, então cada cena guarda as palavras dela (i0, i1).
     Os tempos das cenas, do motion por cima e do fim do gancho vão para a voz nova; a direção e a mídia ficam como estavam
     (sem chamada de IA nem imagem nova) e a produção segue da legenda em diante."""
     from .ritmo import CAUDA_S, PRETO_MAX_S, PRETO_MIN_S
@@ -270,7 +270,7 @@ def _so_voz(f, velhas: list[dict]) -> None:
 def _revisar(p, k: int, f, executar, manual: bool) -> dict | None:
     """Revisor visual do bloco gravado (pandora/nucleo/producao/revisor_visual.py). Automático: refaz desde a mídia só os planos que
     outra mídia resolve (sentido, jogo, tela preta, congelado), no máximo revisor_visual.MAX_TENTATIVAS vezes; o resto
-    vira pendência visível. Manual: só revisa; as folhas vão para a tela e o Suavi aprova ou reprova o bloco."""
+    vira pendência visível. Manual: só revisa; as folhas vão para a tela e você aprova ou reprova o bloco."""
     from . import revisor_visual as rv
     res, feitas, perguntou_de_novo = None, [], False
     for _ in range(rv.MAX_TENTATIVAS + 1):

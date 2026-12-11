@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Revisor visual por bloco (pedido do Suavi, 10/11): olha o bloco GRAVADO como ele olharia.
+"""Revisor visual por bloco: olha o bloco GRAVADO como ele olharia.
 
 Tira quadros do vídeo do bloco (decodificação na placa, d3d11va), mede sem IA o que dá para medir (foto parada, plano
 longo, tela preta, vídeo congelado), monta uma folha por minuto com a frase embaixo de cada quadro e pede ao juiz um

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Temporários das ferramentas e dos testes ficam no disco do projeto, nunca no disco do Windows.
 
-Pedido do Suavi (03/12/2026): o SSD do Windows ficou com 18 GB livres; cada conferência deixava ~190 MB na pasta
-temporária do Windows, cada montagem ~45 MB, e nada era apagado (quase 20 GB de sobras). Importar este módulo já vale:
+Cada conferência deixa ~190 MB na pasta temporária e cada montagem ~45 MB, e o Windows não apaga essas sobras
+sozinho: num disco do Windows pequeno elas enchem o disco. Importar este módulo já vale:
 tempfile, TEMP e TMP (os processos filhos herdam) passam a apontar para <disco do projeto>\\temp_pandora, e as sobras com
 mais de 2 dias saem dali. Projeto instalado no próprio disco do Windows: nada muda."""
 import os

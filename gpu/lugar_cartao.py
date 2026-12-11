@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Onde o cartão da figura em foco entra (lote 3 do Suavi): nunca em cima da figura.
+"""Onde o cartão da figura em foco entra (lote 3): nunca em cima da figura.
 
 A placa projeta a máscara da região na tela (no começo e no fim do comentário, por causa da deriva da câmera), reduz e
 manda aqui só a grade de ocupado (alguns milhares de células). Daqui sai o lugar do cartão: a área livre mais longe da

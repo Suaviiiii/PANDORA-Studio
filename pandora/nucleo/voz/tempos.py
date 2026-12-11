@@ -35,7 +35,7 @@ WHISPER_RAM_GB = 4.5  # o trabalhador do Whisper grande ocupa ~4,3 GB de RAM (me
 
 
 def _ram_curta() -> bool:
-    """O PC trava acima do limite de RAM (config limite_ram_pct, 80% = ~25 GB no PC do Suavi). Logo depois da voz o
+    """O PC trava acima do limite de RAM (config limite_ram_pct, 80% = ~25 GB no PC de referência). Logo depois da voz o
     motor ainda segura ~3 GB com o modelo carregado: somado ao Whisper passava do limite (11/11: 25,4 GB). Com a RAM
     curta, o motor parado é solto antes de o Whisper abrir (custa ~20 s para a voz do próximo bloco recarregar)."""
     from ..util import ram_curta

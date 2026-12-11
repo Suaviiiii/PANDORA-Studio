@@ -400,7 +400,7 @@ def _pasta(h, nome: str) -> Path:
 
 
 def skills_do_projeto(e: dict) -> dict:
-    """Passo do roteiro (pedido do Suavi, 12/11): as 3 skills, se estão ligadas e o texto que vai para a IA."""
+    """Passo do roteiro: as 3 skills, se estão ligadas e o texto que vai para a IA."""
     from ..cerebro import nerd_fala, skill
     from ..producao.roteiro import SKILLS_INFO, normalizar_skills
     lig, out = normalizar_skills(e.get("skills")), {}

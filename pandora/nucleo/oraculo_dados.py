@@ -1,11 +1,11 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Dados do Oráculo em disco (decisão do Suavi, 25/11): canais, anexos e o cofre antigo saem do navegador e moram em
+"""Dados do Oráculo em disco: canais, anexos e o cofre antigo saem do navegador e moram em
 DADOS/oraculo_dados, fora do git e dos pacotes. Cada registro é guardado como a tela mandou (o formato é o do Oráculo:
 oraculo/web/model.js). O servidor só cuida de três coisas: nome de arquivo seguro, revisão (duas telas abertas não se
 atropelam) e nunca sobrescrever ao trazer os dados do navegador.
 
-Os logins vão dentro do registro do canal, em texto aberto, por decisão dele ("é só uma anotação organizada"; não propor trava).
+Os logins vão dentro do registro do canal, em texto aberto: é uma anotação organizada, sem trava.
 """
 from __future__ import annotations
 

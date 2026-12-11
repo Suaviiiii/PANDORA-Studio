@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Organizar os projetos (pedido do Suavi, 10/11): pastas só para organizar (ex.: um canal) e excluir um projeto com
+"""Organizar os projetos: pastas só para organizar (ex.: um canal) e excluir um projeto com
 tudo o que ele produziu, mandando para a Lixeira do Windows (dá para recuperar). Renomear usa a rota que já existe
 (POST /api/projetos/<id>/renomear). A pasta fica no projeto.json fora da "entrada": não mexe no que já foi produzido.
 
@@ -115,7 +115,7 @@ def lixeira(caminho: Path) -> None:
         raise ValueError(f"Não consegui mandar para a Lixeira (código {r}). Feche o que estiver aberto da pasta e tente de novo.")
 
 
-PALAVRA = "deletar"  # confirmação da exclusão: uma palavra só, no lugar do nome do vídeo (pedido do Suavi, 12/11)
+PALAVRA = "deletar"  # confirmação da exclusão: uma palavra só, no lugar do nome do vídeo
 
 
 def _comparavel(t) -> str:
@@ -149,7 +149,7 @@ def _gb(pasta: Path) -> float:
 
 
 def fechar(pasta: Path) -> dict:
-    """"Aprovado e fechar projeto" (pedido do Suavi, 17/11): o vídeo aprovado fica só com a exportação completa, a
+    """"Aprovado e fechar projeto": o vídeo aprovado fica só com a exportação completa, a
     pasta saida/ (vídeo final, legendas, miniatura, créditos, roteiro, relatório, outros idiomas), mais os arquivos
     soltos do projeto (ele continua na lista). Todo o resto (voz, mídia baixada, render, montagem, blocos, versões
     antigas) é apagado DE VEZ, sem Lixeira: é para liberar o disco. Refazer depois é produzir de novo."""
@@ -169,7 +169,7 @@ def fechar(pasta: Path) -> dict:
     return {"ok": True, "fechado": p.m["fechado"], "liberado_gb": round(antes - _gb(pasta), 2)}
 
 
-DIAS_PARA_FECHAR = 3  # pedido do Suavi (19/11): vídeo pronto há 3 dias sem o OK dele fecha sozinho
+DIAS_PARA_FECHAR = 3  # vídeo pronto há 3 dias sem o OK da pessoa fecha sozinho
 INICIO_CRONOMETRO = 1795057200.0  # 19/11/2026 00:00 (Brasília): os vídeos que já estavam prontos contam 3 dias a partir daqui
 
 
@@ -182,7 +182,7 @@ def _apagar_dir(sub: Path) -> None:
 
 def juntar_com_entrega(pasta: Path, videos: Path | None = None) -> int:
     """Projeto fechado (nada mais regrava o vídeo): cada .mp4 de saida/ idêntico a um vídeo entregue em 'Vídeos PANDORA'
-    vira um link físico para ele. Os dois caminhos abrem, o disco guarda uma cópia só (pedido do Suavi, 24/11).
+    vira um link físico para ele. Os dois caminhos abrem, o disco guarda uma cópia só.
     Só no fechamento: antes disso a montagem ainda pode regravar o arquivo e mudaria a entrega junto."""
     import hashlib
     import os
@@ -215,7 +215,7 @@ def juntar_com_entrega(pasta: Path, videos: Path | None = None) -> int:
 
 
 def limpar_pesadas(pasta: Path, de_dentro: bool = False) -> float:
-    """Vídeo final conferido (pedido do Suavi, 19/11): apaga DE VEZ render/ e montagem/ e, em blocos/, só os vídeos
+    """Vídeo final conferido: apaga DE VEZ render/ e montagem/ e, em blocos/, só os vídeos
     gravados (.mp4) e os quadros de emenda (.npy). O resto dos blocos fica (blocos.json, direção, voz), porque a versão
     em outro idioma parte deles. Refazer um trecho depois grava as cenas de novo. Volta os GB liberados.
     de_dentro=True: chamada pela própria produção no fim (o execucao.pid é dela mesma)."""
@@ -233,7 +233,7 @@ def limpar_pesadas(pasta: Path, de_dentro: bool = False) -> float:
 
 
 def limpar_render(pasta: Path) -> dict:
-    """Botão "Limpar render" (pedido do Suavi, 26/11): a produção não apaga mais nada sozinha; o render e a montagem
+    """Botão "Limpar render": a produção não apaga mais nada sozinha; o render e a montagem
     de um vídeo pronto só saem por aqui (ou no "Aprovado e fechar")."""
     from .web import _pid_vivo, video_final
     if _pid_vivo(pasta):
@@ -273,7 +273,7 @@ def fechar_vencidos(agora: float | None = None) -> list[str]:
 
 
 def apagar_pasta_e_projetos(nome, confirmacao) -> dict:
-    """Barra lateral › pasta › "Apagar a pasta e os vídeos" (pedido do Suavi): todos os projetos da pasta vão para a
+    """Barra lateral › pasta › "Apagar a pasta e os vídeos": todos os projetos da pasta vão para a
     Lixeira do Windows e a pasta some. Confirma pelo nome da pasta; nada é apagado se algum estiver produzindo."""
     from .web import _pid_vivo
     nome = _nome(nome)

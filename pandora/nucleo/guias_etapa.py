@@ -1,10 +1,10 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Guia (MD) de cada etapa que pede algo a uma IA: o PANDORA é um conjunto de skills (regra do Suavi, 17/11).
+"""Guia (MD) de cada etapa que pede algo a uma IA: o PANDORA é um conjunto de skills (regra do estúdio).
 
 Toda chamada de `llm.perguntar` leva, antes do pedido, o guia geral (guias/producao/geral.md) e o guia da etapa
 (o arquivo do prefixo mais longo do nome da etapa em MAPA). Assim a regra de produto não depende da memória de uma IA
-treinada no PC do Suavi: qualquer IA (Gemini, GPT, modelo local) recebe a mesma instrução. Os guias são curtos
+treinada num PC específico: qualquer IA (Gemini, GPT, modelo local) recebe a mesma instrução. Os guias são curtos
 (testes/test_guias_etapa.py limita o tamanho e falha se uma etapa nova ficar sem guia).
 """
 from __future__ import annotations

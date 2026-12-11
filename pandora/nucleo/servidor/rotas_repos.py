@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Repositórios dos estilos: confere na internet se a cópia local está em dia (pedido do Suavi, 06/11).
+"""Repositórios dos estilos: confere na internet se a cópia local está em dia.
 
 - GET /api/repos/conferir: para cada repositório clonado em cache/repos e referencias, compara o último commit local
   com o do endereço de origem (git ls-remote: só rede, nada baixado). Só avisa; atualizar um estilo é decisão de quem

@@ -23,7 +23,7 @@ from ..util import RAIZ, ler_json, log
 VIDEOS = RAIZ.parent / "Vídeos PANDORA"  # ao lado da pasta do PANDORA: sem caminho fixo, sobrevive a renomear a pasta
 LIMITE = 5000  # caracteres da descrição no YouTube
 # o Windows não aceita estes sinais em nome de pasta. Antes viravam os sinais "largos" (：？), que parecem os comuns mas
-# não são: a pasta não era achada pela busca nem colava certo no YouTube (pedido do Suavi, 26/11). Agora sai texto comum.
+# não são: a pasta não era achada pela busca nem colava certo no YouTube. Agora sai texto comum.
 PROIBIDOS = str.maketrans({'?': '', ':': ' -', '/': '-', chr(92): '-', '*': '', '"': "'", '<': '', '>': '', '|': '-'})
 # pastas entregues antes de 26/11 têm os sinais largos: voltam aos comuns para a nova versão achar a pasta do mesmo vídeo
 LARGOS = str.maketrans({'？': '?', '：': ':', '／': '/', '＼': chr(92), '＊': '*', '＂': '"', '＜': '<', '＞': '>', '｜': '|'})
@@ -264,7 +264,7 @@ def _entregue(canal: str, titulo: str, onde: str = "Pronto para postar") -> Path
 
 
 def capa_que_faltava(p) -> Path | None:
-    """A pasta do MESMO vídeo já entregue sem capa (None se não há). Regra do Suavi (14/11): a capa que falha não
+    """A pasta do MESMO vídeo já entregue sem capa (None se não há). Regra: a capa que falha não
     segura o vídeo. Quando ela sai depois, entra na pasta entregue e o aviso some, sem refazer a entrega."""
     s, e = p.pasta / "saida", p.entrada
     canal, titulo = str(e.get("canal") or ""), p.m.get("nome_exibicao") or e.get("titulo") or ""
@@ -295,7 +295,7 @@ def destino(canal: str, titulo: str) -> Path:
         shutil.move(str(d), str(velha))
         log(f"  entrega anterior com o mesmo título foi para {velha}")
         return d
-    # o número continua contando os vídeos que já foram para "Já postados" (Suavi, 26/11): nunca repete
+    # o número continua contando os vídeos que já foram para "Já postados": nunca repete
     postados = VIDEOS / "Já postados" / f"Canal {canal}"
     todos = existentes + ([d for d in postados.iterdir() if d.is_dir()] if postados.exists() else [])
     nums = [int(m[1]) for d in todos if (m := re.match(r"(\d+) - ", d.name))]

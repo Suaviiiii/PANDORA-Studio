@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Nada reciclado (pedido do Suavi, 11/11): memória da mídia que os últimos vídeos já usaram, ENTRE projetos.
+"""Nada reciclado (11/11): memória da mídia que os últimos vídeos já usaram, ENTRE projetos.
 
 Guarda, por vídeo, os links/arquivos de banco, os vídeos do YouTube e os prompts das imagens geradas, num arquivo local
 (cache/midia_usada.json, fora do git), só dos últimos MAX_VIDEOS vídeos. A busca pula o que está na lista e a geração

@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Requisitos mínimos do PANDORA e o estado da placa de vídeo desta instalação (decisão do dono, 11/12/2026).
+"""Requisitos mínimos do PANDORA e o estado da placa de vídeo desta instalação.
 
 O instalador nunca para por causa da placa: ele grava `placa_compativel` (true/false) e `placa_aviso` (o motivo) no config.json.
 Placa fora do mínimo = instala só o estúdio, abre, avisa na tela e NÃO grava vídeo; nunca passa o trabalho para o processador.

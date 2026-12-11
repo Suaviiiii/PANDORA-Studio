@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Sugestão de 10 estilos de motion para o painel de montagem (aprovada pelo Suavi em 03/11).
+"""Sugestão de 10 estilos de motion para o painel de montagem.
 
 1. O tipo de vídeo, o tema e o começo do roteiro (sem IA) são comparados com as folhas reais de cada pacote pelo
    SigLIP 2 na GPU (gpu/estilos_gpu.py); a impressão digital de cada folha fica em cache.

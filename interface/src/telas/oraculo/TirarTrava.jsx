@@ -6,7 +6,7 @@ import { useAvisar } from "../../casco/avisos.jsx";
 import { decryptAccounts, deriveKey } from "./nucleo.js";
 import { erroDe } from "./acoes.js";
 
-// logins sem trava (decisão do dono): o cofre antigo abre uma última vez e vira a lista do canal, como removeOldLock
+// logins sem trava: o cofre antigo abre uma última vez e vira a lista do canal, como removeOldLock
 export default function TirarTrava({ registro, gravar, recarregar, aoTirada }) {
   const avisar = useAvisar();
   const [senha, setSenha] = useState("");

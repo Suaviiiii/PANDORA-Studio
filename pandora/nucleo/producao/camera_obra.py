@@ -100,7 +100,7 @@ def resolucao_curta(foco: dict | None, w: int, W: int) -> bool:
     return bool(foco) and w / max(1.0, float(foco.get("zoom") or 1.0)) < W
 
 
-# ---- figura em foco (mapa da obra, pandora/nucleo/producao/mapa_obra.py; lote 2 do Suavi, 17/11) ----
+# ---- figura em foco (mapa da obra, pandora/nucleo/producao/mapa_obra.py; lote 2) ----
 # Ordem de cada figura: o quadro em TELA CHEIA parado → zoom lento até a figura → o resto escurece → o balão com o
 # comentário → a luz volta → a câmera volta à tela cheia → a próxima figura. O zoom é o efeito principal: sem salto.
 # Lote 3: zoom e velocidade SUTIS e proporcionais ao passeio (mais longo = viagem mais lenta e um pouco mais perto).
@@ -174,7 +174,7 @@ def janela_cartao(n: int, fps: int = 30) -> tuple[int, int] | None:
     return (q0, q1) if q1 - q0 >= 2 * fps else None
 
 
-# ---- destaque contínuo (Suavi, 18/11: "o destaque fica enquanto fala daquilo"; "zoom in, zoom out o tempo todo") ----
+# ---- destaque contínuo (o destaque fica enquanto se fala daquilo; zoom in e zoom out o tempo todo) ----
 # Um TRECHO = cenas seguidas do próprio quadro com o mesmo assunto (a mesma região, ou o quadro inteiro). A câmera faz UMA
 # viagem lenta até o alvo do trecho e fica lá (só a deriva lenta); de uma região para a outra vai direto, sem passar pela
 # tela cheia, e a luz acompanha (a máscara troca durante a viagem). O quadro inteiro: volta devagar e fica parado.
@@ -195,7 +195,7 @@ def trecho(foco: dict, de: tuple | None, n: int, w: int, h: int, W: int, H: int,
            ate: dict | None = None) -> tuple[list, int]:
     """([zoom, cx, cy] de cada quadro do trecho, quadro da chegada). `de` = onde o trecho anterior parou (None = tela
     cheia, depois de um contexto). parada=True (o quadro inteiro): sem deriva, a câmera fica parada lá. `ate` = passeio
-    por dentro da figura (Suavi, 18/11): depois de chegar em `foco`, a câmera desliza devagar até `ate`, um passeio só
+    por dentro da figura: depois de chegar em `foco`, a câmera desliza devagar até `ate`, um passeio só
     no ritmo do trecho (mesmo zoom, sem vai e volta); sem `ate`, fica com a deriva lenta."""
     alvo = estado(foco, w, h, W, H)
     fim = estado(ate, w, h, W, H) if ate else None

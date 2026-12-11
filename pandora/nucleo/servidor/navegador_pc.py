@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""O navegador de cada PC (pedido do Suavi, 03/12): qual é o padrão, quais aceitam a extensão do Flow e se ela já está
+"""O navegador de cada PC: qual é o padrão, quais aceitam a extensão do Flow e se ela já está
 instalada. Só lê registro e arquivos deste computador; nada vem do pedido da tela, o executável é sempre achado aqui."""
 from __future__ import annotations
 

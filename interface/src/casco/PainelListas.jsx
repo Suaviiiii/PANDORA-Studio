@@ -137,7 +137,7 @@ export default function PainelListas({ fila, temMimico }) {
           <li><a href={hrefDe("/oraculo")} title="Oráculo: canais, conteúdos, agenda, notas e logins" data-fn="oraculo_botao_no_pandora"><Eye className="ico ico-p" />Oráculo</a></li>
           <li><a href={hrefDe("/cidade")} title="Cidade Pandora: as ruas, as casas e o que cada moradora faz agora" data-fn="barra_atalhos_telas"><Castle className="ico ico-p" />Cidade</a></li>
           <li><a href={hrefDe("/cerebro")} data-fn="barra_atalhos_telas"><Sparkles className="ico ico-p" />IA de texto</a></li>
-          {/* sem Mímico no menu da gratuita (palavra dele, 08/12): lá ele só existe como vídeo de demonstração, na vitrine */}
+          {/* sem Mímico no menu da gratuita: lá ele só existe como vídeo de demonstração, na vitrine */}
           {temMimico && <li><a href={hrefDe("/mimico")} data-fn="barra_atalhos_telas"><Copy className="ico ico-p" />Mímico</a></li>}
           <li><a href="#/conexoes" title="Conexões e APIs" data-fn="barra_atalhos_telas"><Plug className="ico ico-p" />Conexões</a></li>
           <li><a href={hrefDe("/inteligencia")} data-fn="barra_atalhos_telas"><Sparkles className="ico ico-p" />Inteligência</a></li>

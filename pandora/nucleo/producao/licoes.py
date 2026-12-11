@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Lições da produção (pedido do Suavi, 25/11): o PANDORA aprende com o próprio trabalho, não só com comentário.
+"""Lições da produção: o PANDORA aprende com o próprio trabalho, não só com comentário.
 
 Duas memórias, as duas desta instalação (fora do git, em biblioteca/):
 1. `licoes/midia_recusada.json`: o material que a conferência da mídia recusou. Foto com marca, pessoa em destaque ou
@@ -33,7 +33,7 @@ def _plano(t) -> str:
 
 
 def _canal(canal) -> str:
-    """Cada canal aprende sozinho (pedido do Suavi, 25/11: um canal não pode mexer no que o outro aprendeu). Vídeo
+    """Cada canal aprende sozinho (um canal não pode mexer no que o outro aprendeu). Vídeo
     sem canal tem a sua própria gaveta e não ensina nada aos canais."""
     from ..memoria_canal import _slug
     return _slug(canal) or "sem-canal"

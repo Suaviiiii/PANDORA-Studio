@@ -109,7 +109,7 @@ try {
         $todos = ($nomes -join " ").ToLower()
         if ($todos -match "nvidia") { $Placa = "nvidia" } elseif ($todos -match "amd|radeon") { $Placa = "amd" }
     }
-    # decisão do dono (11/12/2026): a placa não para mais a instalação. Fora do mínimo, instala só o estúdio e avisa; nunca usa o processador
+    # a placa não para a instalação: fora do mínimo, instala só o estúdio e avisa; nunca usa o processador
     $Compativel = $true; $Motivo = ""; $Antiga = $false; $VramMB = 0
     if ($Placa -notin @("nvidia", "amd")) {
         $Compativel = $false; $Motivo = "o Windows não mostra nenhuma placa NVIDIA nem AMD Radeon neste PC."

@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Guia do usuário (pedido do Suavi, 19/11): um capítulo por painel em guias/usuario/*.md, lido pela tela "Guia do usuário"
+"""Guia do usuário: um capítulo por painel em guias/usuario/*.md, lido pela tela "Guia do usuário"
 e pela faixa "O que esta tela faz" de cada painel. Corrigir o texto é editar o .md, sem mexer no código.
 
 GET /api/guia-usuario  → {"capitulos": [{id, titulo, ordem, faixa, rotas, texto}]}

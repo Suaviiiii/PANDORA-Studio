@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Edição com semente e um botão de intensidade 0–100 (regra do Diretor, 14/11).
+"""Edição com semente e um botão de intensidade 0–100 (regra do estúdio).
 
 A intensidade dá o ritmo, a densidade de motion, as transições e o respiro (não só a força de cada cena). Cada papel tem
 uma cota por minuto e uma distância mínima entre dois iguais; uma janela de diversidade recusa o que repetiria estilo,

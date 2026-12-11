@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Coreografias de imagem (pedido do Suavi, 11/11): a foto não ganha só zoom. Ela ENTRA (desliza, cai, salta, é
+"""Coreografias de imagem: a foto não ganha só zoom. Ela ENTRA (desliza, cai, salta, é
 revelada por máscara), POUSA numa moldura (às vezes com um texto ao lado) e SAI crescendo até a tela cheia.
 
 Tudo aqui é conta simples, sem IA e sem placa: `plano()` escolhe uma coreografia por cena de foto, variando, e

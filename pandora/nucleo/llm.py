@@ -293,7 +293,7 @@ def cadeia_da_area(area: str, projeto=None) -> list[str]:
 # resumir, título curto, traduzir rótulo) e vão para o modelo leve da mesma IA; todo o resto (roteiro, direção, revisão,
 # conserto) vai para o mais forte. Na dúvida, a etapa fica fora daqui.
 TAREFAS_SIMPLES = ("roteiro.tom", "entrega.descricao", "miniatura.texto", "direcao.idioma_da_tela", "mapa_obra.rotulos", "diretor.preferencias")
-CLAUDES = ("fable", "sonnet", "opus", "haiku")  # fable: pedido do Suavi, 03/12 (o programa Claude aceita --model fable)
+CLAUDES = ("fable", "sonnet", "opus", "haiku")  # fable (o programa Claude aceita --model fable)
 
 
 def _leve(m: str, projeto) -> str:
@@ -775,7 +775,7 @@ def modelos_da_conta(ia: str, novo: bool = False) -> list[str]:
 
 
 def _modelo_do_plano(ia: str, escolhido: str, projeto, vale: str = "o padrão do programa. Escolha outro em Conexões.") -> str:
-    """O modelo escolhido, se a conta ainda o tem; senão "" = o padrão do próprio programa (Suavi, 18/11), com aviso."""
+    """O modelo escolhido, se a conta ainda o tem; senão "" = o padrão do próprio programa, com aviso."""
     tem = modelos_da_conta(ia)
     if not escolhido or not tem or escolhido in tem:
         return escolhido

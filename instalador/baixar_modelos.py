@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Baixa os pesos dos modelos das fontes oficiais para runtime/modelos (roda no Python da placa, sem usar a placa).
 Já baixado = pula (pode rodar de novo para continuar um download que caiu).
-B20 (Beta): cada modelo do Hugging Face vem numa revisão fixa (a que roda no PANDORA do Suavi) e cada arquivo
+B20 (Beta): cada modelo do Hugging Face vem numa revisão fixa (a que roda no PANDORA de referência) e cada arquivo
 avulso confere o SHA256 (EasyOCR: o MD5 que o próprio pacote traz). Arquivo diferente é apagado e o download para.
 
 Uso: runtime\\venv_gpu\\Scripts\\python.exe instalador\\baixar_modelos.py

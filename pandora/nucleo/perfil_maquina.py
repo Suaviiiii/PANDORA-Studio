@@ -89,7 +89,7 @@ def recomendar(medida: dict) -> dict:
                              "vale o mais lento")
     if not medida.get("placa_fabricante"):
         avisos.append("Nenhuma placa AMD Radeon ou NVIDIA: o PANDORA não faz o trabalho pesado no processador.")
-    elif vram and vram < 3900:  # piso do produto: placa de 4 GB (GTX 1050 Ti), decisão do dono em 26/11
+    elif vram and vram < 3900:  # piso do produto: placa de 4 GB (GTX 1050 Ti)
         avisos.append(f"Placa com {vram / 1024:.1f} GB: abaixo do mínimo de 4 GB. Voz, legenda e gravação não cabem; nesta máquina o PANDORA instala só o estúdio, sem gravar vídeo.")
     elif vram and vram < 6000:
         avisos.append("Placa com menos de 6 GB: o Whisper pequeno entra no lugar do grande (cabe junto do resto).")

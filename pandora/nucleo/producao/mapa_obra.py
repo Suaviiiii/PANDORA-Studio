@@ -70,7 +70,7 @@ def numerar(brutas: list[dict], pasta: Path, ja: list[dict] | None = None) -> li
 
 
 def desenhar(p, mapa: dict) -> None:
-    """mapa_numerado.jpg: a obra reduzida com a caixa e o número de cada região (para a IA, o Suavi e a conferência).
+    """mapa_numerado.jpg: a obra reduzida com a caixa e o número de cada região (para a IA, quem usa e a conferência).
     Só desenho de linhas e números numa cópia de 1600 px (milissegundos); o recorte pesado é todo na placa."""
     from PIL import Image, ImageDraw, ImageFont
     im = Image.open(arquivo(p, "obra.jpg")).convert("RGB")
@@ -236,7 +236,7 @@ def etapa_mapa_obra(p) -> str:
     obra = p.entrada.get("obra") or {}
     _obter_obra(p, obra)
     mapa = ler(p)
-    if mapa and mapa.get("conferido"):  # o Suavi conferiu: nunca apagar o que ele corrigiu
+    if mapa and mapa.get("conferido"):  # a pessoa conferiu: nunca apagar o que ela corrigiu
         log(f"  mapa da obra conferido à mão: {len(mapa['regioes'])} regiões")
         return gravar(p, mapa)
     log("  mapa da obra: achando figuras e objetos na placa")
@@ -413,8 +413,8 @@ PASSEIO_MIN_S = 4.0  # passeio por dentro da figura só com pelo menos 4 s depoi
 
 
 def passeio_da_regiao(reg: dict, w: int, h: int, W: int, H: int, dur_s: float) -> tuple[dict, dict | None]:
-    """(foco do começo, foco do fim ou None) do passeio por dentro da figura (Suavi, 18/11: "passar da esquerda pra
-    direita, ou cima baixo, mostrando os detalhes"): o zoom faz o lado curto da região encher a janela (com folga) e a
+    """(foco do começo, foco do fim ou None) do passeio por dentro da figura (passeio da esquerda para a
+    direita ou de cima para baixo, mostrando os detalhes): o zoom faz o lado curto da região encher a janela (com folga) e a
     câmera percorre o lado comprido, de cima para baixo (figura alta) ou da esquerda para a direita (grupo largo).
     Região que já cabe inteira de perto: (ela inteira de perto, None), parada com a deriva. Trecho curto: (o foco sutil
     de sempre, None)."""
@@ -487,7 +487,7 @@ MODELOS = {
     "cinejornal": {"nome": "Cinejornal", "pacote": "lemo.newsreel", "fontes": ("Oswald-600.ttf", "OldStandardTT-400.ttf")},
 }
 TEXTOS = tuple(MODELOS)
-TITULOS = ("titulo", "capitulo")  # o único motion que fica no modo figura em foco (pedido do Suavi, lote 2)
+TITULOS = ("titulo", "capitulo")  # o único motion que fica no modo figura em foco (padrão do estúdio)
 
 
 def fontes_do_modelo(modelo: str) -> dict:

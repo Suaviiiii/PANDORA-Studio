@@ -10,10 +10,10 @@
 
 importScripts("adapters.js", "pandora.js");
 
-// espera entre envios: sorteada entre X e Y s que a pessoa escolhe (decisão do Suavi, 24/11), nunca abaixo de 15 s;
+// espera entre envios: sorteada entre X e Y s que a pessoa escolhe (padrão do estúdio), nunca abaixo de 15 s;
 // abaixo de 30 s só anda com "Estou ciente". Limite por imagem 2,5 min; vídeo 15 min. Pausa a cada 30 entregas seguidas.
 const ESPERA_MIN_S = 15, ESPERA_AVISO_S = 30, TENTATIVAS = 3, FALHAS_PARA_PARAR = 3;
-// teste do Suavi no Flow (03/12): sem a aba do projeto o pedido gastava as 3 tentativas em segundos e a fila parava
+// no Flow: sem a aba do projeto o pedido gastava as 3 tentativas em segundos e a fila parava
 const SEM_PROJETO = "Abra o Flow dentro de um projeto, neste navegador. A extensão segue sozinha quando a aba do projeto estiver aberta.";
 // as paradas que a extensão faz sozinha (3 falhas, pausa de segurança): o Continuar do PANDORA também as tira
 const PAROU = /^(?:\d+ pedidos seguidos sem resultado|Pausa de segurança)/;
@@ -27,7 +27,7 @@ const DEFAULTS = {
   useDebugger: true,
   safetyEvery: 30,
   cienteCurto: false,
-  atenderPandora: false,   // atender o PANDORA = enviar sozinho, um por vez (desligado de fábrica, pedido do Suavi 12/11)
+  atenderPandora: false,   // atender o PANDORA = enviar sozinho, um por vez (desligado de fábrica)
   pandoraSite: "flow",
   pandoraProjeto: ""
 };

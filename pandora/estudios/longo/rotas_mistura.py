@@ -3,7 +3,7 @@
 """Rotas da mistura do material (real × IA × motion) e da estimativa de créditos.
 
 - GET  /api/mistura/<projeto>           meta, último medido e estimativa de créditos/tokens
-- POST /api/mistura/<projeto>/regra     aplica a regra do canal (40% real, resto IA, 20% de motion por cima)
+- POST /api/mistura/<projeto>/regra     volta ao padrão do estúdio (40% real, resto IA, 20% de motion por cima)
 - POST /api/creditos/medicao            {recurso, quantidade, custo, unidade, obs}: uma medição para a regra de três
 """
 from __future__ import annotations

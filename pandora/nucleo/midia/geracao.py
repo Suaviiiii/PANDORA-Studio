@@ -65,7 +65,7 @@ def gerar_ia(prompt: str, sufixo: str, destino, semente: int, retrato: bool = Fa
     # gerador escolhido à mão atende todos os planos; o que depende de aba, login ou fila atendida (DE_FORA) cai para o
     # Pollinations (13/11: com "externo" e ninguém lendo a fila, 115 reservas da mídia e 2 de 3 miniaturas falharam)
     ordem = ordem_auto(importante, not so_flow) if escolha == "auto" else [escolha] + (["pollinations"] if escolha in DE_FORA else [])
-    if so_flow:  # cena de lugar sem material: só o Flow; sem ele, nada de imagem inventada (Suavi, 24/11: "as casas erradas")
+    if so_flow:  # cena de lugar sem material: só o Flow; sem ele, nada de imagem inventada (evita casas erradas)
         ordem = [g for g in ordem if g in ("externo", "flow")]  # "flow" escolhido à mão em Conexões também vale
         if not ordem or _FLOW_PAROU[0]:
             raise RuntimeError("Flow indisponível nesta mídia: a cena fica no mapa do lugar")
@@ -193,7 +193,7 @@ _POLLI_PROXIMO = [0.0]    # quando o gerador da internet aceita o próximo pedid
 _POLLI = [0]  # imagens seguidas que falharam no gerador da internet (zera a cada mídia e a cada acerto)
 
 
-NAVEGADOR_IA = RAIZ / "runtime" / "navegador_ia"  # perfil próprio do PANDORA: o Suavi entra uma vez no ChatGPT e no Flow
+NAVEGADOR_IA = RAIZ / "runtime" / "navegador_ia"  # perfil próprio do PANDORA: a pessoa entra uma vez no ChatGPT e no Flow
 _FILA_NAV = threading.Lock()  # uma janela por vez (os dois sites não gostam de abas paralelas na mesma conta)
 
 
@@ -263,7 +263,7 @@ def conferir_login(provedor: str) -> dict:
 
 def gerar_navegador(provedor: str, texto: str, destino, retrato: bool = False, conferir: bool = False,
                     referencia: list | None = None, cortar: bool = True) -> dict:
-    """Imagem pelo ChatGPT ou Google Flow na conta do Suavi (automação do navegador; conta e risco dele, decisão de 03/11).
+    """Imagem pelo ChatGPT ou Google Flow na conta de quem usa (automação do navegador; conta e risco de quem usa).
     conferir=True só abre o site e diz se o perfil está logado (o login é feito fora daqui: abrir_login).
     Verificação de robô: para e avisa, nunca contorna.
     referencia: imagens enviadas junto (folha do personagem); cortar=False guarda a imagem inteira (folha, sem formato de vídeo)."""

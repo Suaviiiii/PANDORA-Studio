@@ -108,7 +108,7 @@ def pedido_omnivoice(texto: str, perfil: str | None, vc: dict | None) -> dict:
             from .omnivoice import vozes
             v = vozes.voz(vc.get("voz_id") or perfil or "") or {}
             corpo["ajustes"] = corpo["ajustes"] or v.get("ajustes") or None
-            if v.get("sem_exclamacao"):  # a exclamação faz essa voz arranhar no agudo (teste do Suavi, 05/11)
+            if v.get("sem_exclamacao"):  # a exclamação faz essa voz arranhar no agudo (teste de escuta)
                 corpo["texto"] = re.sub(r"!+", ".", re.sub(r"\?!+", "?", corpo["texto"]))
         corpo["texto_referencia"] = vc.get("texto_referencia") or None
     elif modo == "design":

@@ -100,7 +100,7 @@ ESTILOS: dict[str, dict] = {
 }
 
 
-# perfil de busca pré-montado por estilo (pedido do Suavi, 10/11): vai para a direção; o "evitar" (em inglês, como
+# perfil de busca pré-montado por estilo: vai para a direção; o "evitar" (em inglês, como
 # as buscas) orienta o 'evitar' de cada cena, que o filtro negativo da GPU usa (midia.negativos)
 PERFIL_BUSCA = {
     "documentario": {"procurar": "lugares, objetos e pessoas reais do assunto, luz natural",

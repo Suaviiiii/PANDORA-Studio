@@ -1154,7 +1154,7 @@ def _propor(p, doc, op, args):
     prop["itens"].append({"op": op, "args": args, "texto": texto})
     gravar_json(p.pasta / ARQ_PROPOSTA, {k: v for k, v in prop.items() if k != "vencida"})
     return {"ok": True, "proposta": True, "itens": [i["texto"] for i in prop["itens"]],
-            "o_que_fazer": "a edição virou proposta: o Suavi aprova ou recusa na linha do tempo"}
+            "o_que_fazer": "a edição virou proposta: você aprova ou recusa na linha do tempo"}
 
 
 def _rascunho(doc, itens):
@@ -1441,7 +1441,7 @@ def previa_trecho(p, quadro: int = 0) -> dict:
 
 
 def ver_quadros(p, tempos_s=None) -> dict:
-    """Até 8 quadros parados do programa (com as edições) numa folha com o tempo escrito, para a IA e o Suavi
+    """Até 8 quadros parados do programa (com as edições) numa folha com o tempo escrito, para a IA e quem usa
     conferirem. Quadros tirados pelo decodificador da placa; placa ocupada ou jogo aberto = pendência, nunca simulado."""
     import subprocess
     from PIL import Image, ImageDraw

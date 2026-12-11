@@ -141,7 +141,7 @@ def _andamento(d: dict) -> str:
 
 DEPOIS_DE = {  # o que fazer quando a produção para depois desta etapa
     "roteiro": "ler_roteiro, conferir e aprovar_roteiro (libera a narração); depois produzir com ate='midia'",
-    "midia": "ver_mistura: se o material real ficou fora da meta, diga ao dono antes de renderizar; depois produzir com ate='miniatura'",
+    "midia": "ver_mistura: se o material ficou longe da meta que a pessoa escolheu, diga a ela antes de renderizar; depois produzir com ate='miniatura'",
 }
 
 
@@ -225,12 +225,12 @@ def t_listar_vozes(busca: str = "", idioma: str = "pt", **_):
 
 def t_ver_mistura(nome: str, **_):
     d = _api(f"/api/mistura/{nome}")
-    return {"meta": d["meta"], "medido": d["medido"], "regra": d["regra"]}
+    return {"meta": d["meta"], "medido": d["medido"], "padrao_do_estudio": {k: d["regra"][k] for k in ("real_pct", "motion_pct")}}
 
 
 def t_aplicar_regra_canal(nome: str, **_):
     _api(f"/api/mistura/{nome}/regra", {})
-    return {"ok": True, "regra": "40% real · resto IA · 20% de motion por cima"}
+    return {"ok": True, "padrao_do_estudio": "40% real · resto IA · 20% de motion por cima"}
 
 
 def t_estimar_creditos(nome: str, **_):
@@ -369,7 +369,7 @@ FERRAMENTAS = {
                      {"busca": {"type": "string"}, "idioma": {"type": "string"}}),
     "ver_mistura": (t_ver_mistura, "Mistura do material por tempo de tela: meta × medido (real da internet, IA, motion) e de onde veio o real.",
                     {"nome": {"type": "string"}}, ["nome"]),
-    "aplicar_regra_canal": (t_aplicar_regra_canal, "Aplica a regra do canal: 40% real, resto IA, 20% de motion por cima.",
+    "aplicar_regra_canal": (t_aplicar_regra_canal, "Volta a mistura ao padrão do estúdio (40% real, resto IA, 20% de motion por cima). Só quando a pessoa pedir.",
                             {"nome": {"type": "string"}}, ["nome"]),
     "estimar_creditos": (t_estimar_creditos, "Estimativa de créditos/tokens do projeto (regra de três com as medições).",
                          {"nome": {"type": "string"}}, ["nome"]),
@@ -432,7 +432,7 @@ TRILHO = {  # ferramenta: (próximo passo, armadilhas)
                         ("aprovar libera a narração (minutos de placa de vídeo): só com o roteiro conferido",
                          "sem o campo texto, vale o roteiro como está")),
     "listar_vozes": ("use o voz_perfil escolhido em criar_projeto ou em configurar_projeto", ()),
-    "ver_mistura": ("material real fora da meta: diga ao dono quantas cenas caíram na reserva antes de renderizar", ()),
+    "ver_mistura": ("longe da meta que a pessoa escolheu: diga quantas cenas caíram na reserva e pergunte se busca de novo", ()),
     "aplicar_regra_canal": ("ver_mistura para conferir", ()),
     "estimar_creditos": ("mostre a estimativa ao dono antes de gastar", ()),
     "linha_ler": ("linha_editar ou linha_aplicar_roteiro; confira com linha_ver_quadros",

@@ -1,7 +1,7 @@
 {
   "modelo_llm": "sonnet",
   "modelo_llm_rapido": "haiku",
-  "roteiro_modelo_fixo": "claude-sonnet-5-5",
+  "roteiro_modelo_fixo": "",
   "claude_exe": null,
   "vozlab_url": "http://127.0.0.1:17493",
   "vozlab_perfil": null,
@@ -30,7 +30,7 @@
   "volume_musica_db": -26,
   "limite_cpu_pct": 80,
   "limite_ram_pct": 80,
-  "nucleos_cpu": 2,
+  "nucleos_cpu": 0,
   "juiz_visual": true,
   "juiz_gpu": true,
   "youtube": true,

@@ -44,7 +44,7 @@ def _espera_sem_giro() -> None:
 
 _espera_sem_giro()
 if not torch.cuda.is_available():
-    sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm/CUDA). Abortado para não usar o processador.")
+    sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm/CUDA). Parado: este passo só roda na placa de vídeo.")
 DEV = "cuda"
 # util.codificador() escolhe pela placa e passa pronto (rodar_gpu); sem ele (worker rodado à mão), o AMF de sempre
 # B13 (Beta): o codificador vem pronto do PANDORA (util.codificador: AMF na AMD, NVENC na NVIDIA); sem ele, não adivinha

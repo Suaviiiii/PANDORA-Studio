@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""O idioma da fala segue o roteiro, nunca a voz (decisão do Suavi, 01/12: "idioma falado seguir o roteiro nunca a voz").
+"""O idioma da fala segue o roteiro, nunca a voz (padrão do estúdio).
 
 A voz escolhida só dá o timbre e o sotaque: voz russa com roteiro em português fala português com sotaque russo. Idioma
 falado diferente do texto faz a fala sair errada. Antes, escolher a voz gravava o idioma DELA em voz_cfg.idioma, que é o

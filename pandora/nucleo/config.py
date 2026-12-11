@@ -8,14 +8,14 @@ from .util import PROGRAMA, RAIZ, ler_json
 PADRAO = {
     "modelo_llm": "sonnet",          # roteiro, direção e juiz visual
     "modelo_llm_rapido": "haiku",    # tarefas simples
-    "roteiro_modelo_fixo": "claude-sonnet-5-5",  # quem escreve o roteiro do vídeo longo, sempre (04/12); "" = a escolha da tela
+    "roteiro_modelo_fixo": "",  # modelo fixo (nome completo) que escreve o roteiro do vídeo longo; "" = a escolha da tela
     "claude_exe": None,
     "vozlab_url": "http://127.0.0.1:17493",
     "vozlab_perfil": None,           # id do perfil de voz no VozLab (python -m pandora vozes)
     "vozlab_motor": "omnivoice",     # "omnivoice" (leve, ~2 GB na GPU, clona a voz do perfil) ou "voicebox" (motor do perfil)
     "vozlab_engine": None,           # só no modo "voicebox": None = motor padrão do perfil
     "edge_voz": "pt-BR-AntonioNeural",
-    # REGRA: nada roda no processador. Tudo pesado vai para a GPU AMD via PyTorch ROCm.
+    # o trabalho pesado vai para a placa de vídeo (na AMD, pelo PyTorch ROCm)
     "python_gpu": str(RAIZ / "runtime" / "venv_gpu" / "Scripts" / "python.exe"),
     # B18: o Whisper dos tempos das palavras (o único que este campo escolhe). A revisão da narração usa outro, menor,
     # dentro do motor de voz (Voz → Ajustes do motor, padrão "small"). Placa de 4 GB: 'openai/whisper-small' aqui também.
@@ -38,10 +38,10 @@ PADRAO = {
     "video_ia": "desligado",         # "externo" = vídeo gerado na conta do usuário pela fila (gasta créditos dele: Veo 3.1 Lite, 10 por vídeo em 12/11)
     "imagem_ia": "auto",             # auto = Flow → ChatGPT → Pollinations (o gerador local saiu em 04/12)
     "pasta_musicas": "",             # músicas locais com licença sua; vazio = sem trilha
-    "volume_musica_db": -26,  # música de fundo bem baixa (pedido do Suavi, 14/11; era -20)
+    "volume_musica_db": -26,  # música de fundo bem baixa, abaixo da narração
     "limite_cpu_pct": 80,            # teto somado do PANDORA e do que ele abre (Chrome, FFmpeg, Node); 100 = sem teto
     "limite_ram_pct": 80,
-    "nucleos_cpu": 2,                # o PANDORA e tudo que ele abre ficam presos a este nº de núcleos (o pesado é da placa); 0 = sem trava. Era 1 (02/12); 2 núcleos/4 threads liberados em 04/12
+    "nucleos_cpu": 0,                # prende o PANDORA e tudo que ele abre a este nº de núcleos do processador; 0 = sem trava (vale o teto acima)
     "juiz_visual": True,
     "juiz_gpu": True,                # SigLIP na GPU dá nota às candidatas; o Claude só vê os casos duvidosos
     # YouTube (yt-dlp): só vídeos Creative Commons ou de canais que você liberar (ex.: "@SeuCanal")

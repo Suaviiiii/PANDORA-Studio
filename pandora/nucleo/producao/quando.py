@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""A IA propõe O QUÊ, o código decide QUANDO (regra do Diretor, 14/11): para motion por cima, cartões e palavras na tela
+"""A IA propõe O QUÊ, o código decide QUANDO (regra do estúdio): para motion por cima, cartões e palavras na tela
 a IA indica só o estilo e a palavra-âncora de cada frase; aqui se calcula a entrada e a saída pela palavra dita.
 
 Choque entre vizinhos, nesta ordem: 1) corta a sobra do anterior (sem passar do tempo de leitura dele); 2) senão atrasa

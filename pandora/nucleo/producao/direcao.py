@@ -197,7 +197,7 @@ REGRAS_SENTIDO = (  # prova dos dinossauros (10/11): "o match do sentido das coi
     "descrevem o que aparece NESSE lugar, com o nome dele (ex.: 'Ouro Preto main square', 'Ouro Preto hillside street'). Nunca peça "
     "uma cena genérica ('small town street', 'hands writing notebook') para cobrir a fala de um lugar com nome. Só fica "
     "sem 'lugar' a fala que não é de lugar nenhum (uma ideia, um número, um objeto).\n")
-# Mídia certa para cada frase (pedido do Suavi, 11/11): o que a fala trata decide entre vídeo e imagem.
+# Mídia certa para cada frase: o que a fala trata decide entre vídeo e imagem.
 REGRA_ASSUNTO = ("- 'assunto': 'especifico' quando a fala trata de UMA pessoa, lugar, evento ou coisa exata (tem nome próprio ou "
                  "é única: 'o Monte St. Helens', 'Karl von Drais'); 'generico' quando é uma categoria ou ideia (uma floresta, "
                  "dinheiro, medo); 'antigo' quando é específico mas de uma época SEM filmagem (antes de ~1900: não existe "

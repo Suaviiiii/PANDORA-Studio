@@ -67,7 +67,7 @@ def main():
     idioma = None if idioma in ("", "auto") else idioma  # None: o Whisper detecta o idioma sozinho
     janela = float(sys.argv[5]) if len(sys.argv) > 5 else JANELA_S  # nova escuta dos tempos: janelas menores
     if not torch.cuda.is_available():
-        sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Abortado para não usar o processador.")
+        sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Parado: este passo só roda na placa de vídeo.")
     dev = "cuda"
     livre, _ = torch.cuda.mem_get_info()
     piso = piso_de_memoria(repo)

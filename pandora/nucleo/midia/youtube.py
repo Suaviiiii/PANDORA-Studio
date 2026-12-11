@@ -4,7 +4,7 @@
 
 Modo 'cc' (padrão): Creative Commons e canais liberados primeiro; trecho de outros canais só na reserva da mídia
 (midia._outros_canais). "Só Creative Commons" de verdade é o `busca.so_cc` do projeto. Modo 'fair_use' (opção do usuário):
-qualquer vídeo, sempre TRANSFORMADO e creditado (regra do Suavi, 05/11 — guias/regras-youtube.md):
+qualquer vídeo, sempre TRANSFORMADO e creditado (guias/regras-youtube.md):
 o PANDORA tira o áudio original, põe voz e música próprias e edita por cima (legenda, motion, moldura);
 assim cada trecho vai até 7 s; somados, até 28 s de um vídeo de origem curto e até 2 min de um de 10 min ou mais
 (teto, não meta). Cópia 100% idêntica (imagem + áudio originais, sem edição) só até 7 s, e só em formato de react.
@@ -61,7 +61,7 @@ FORCAR_CC = False  # o projeto pediu "só clipes com licença Creative Commons" 
 MODO_PROJETO = None  # "cc" | "fair_use" escolhido no projeto; None (projeto antigo) = vale o config.json
 
 
-TRECHO_MAX_S = 7.0        # trecho de outro canal: no máximo 7 s, sem o áudio original (regra do Suavi, reafirmada em 26/11; era 10)
+TRECHO_MAX_S = 7.0        # trecho de outro canal: no máximo 7 s, sem o áudio original (padrão do estúdio)
 TRECHOS_POR_VIDEO = 4     # vídeo de origem curto: 4 trechos de 7 s viram 28 s editados
 TOTAL_CURTO_S = TRECHOS_POR_VIDEO * TRECHO_MAX_S
 TOTAL_LONGO_S = 120.0     # vídeo de origem de 10 min ou mais: até 2 min somados, com MUITA edição (teto, não meta)
@@ -85,7 +85,7 @@ def comercial(info: dict) -> bool:
 
 
 def livre_ncr(info: dict) -> bool:
-    """Título com "NCR" / "No Copyright": o autor liberou o uso total (regra do Suavi; risco dele)."""
+    """Título com "NCR" / "No Copyright": o autor liberou o uso total (o risco de o autor mentir sobre a licença é de quem baixa e usa o vídeo)."""
     return bool(NCR.search(info.get("title") or ""))
 
 

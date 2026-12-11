@@ -1,7 +1,7 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""PC com menos memória RAM que o recomendado para gravar (pedido do Suavi, 11/12/2026, com a foto do aviso do instalador
-num PC de 7,8 GB: "consegue modificar isso também com ressalva?").
+"""PC com menos memória RAM que o recomendado para gravar (aviso do instalador
+num PC de 7,8 GB).
 
 Abaixo de RECOMENDADA_GB a memória que o render pede nunca sobra: em vez de esperar 6 horas e falhar, ele espera pouco (o que
 o PANDORA solta e o alívio dos outros programas) e grava, com o aviso de que o PC pode ficar lento ou travar enquanto grava.

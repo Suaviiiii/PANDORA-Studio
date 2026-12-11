@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Buscar atualização, só na versão grátis (pedido do Suavi, 10/12): o botão da barra da esquerda confere o GitHub e,
+"""Buscar atualização, só na versão grátis: o botão da barra da esquerda confere o GitHub e,
 se houver versão nova, avança a pasta até ela (git fetch + merge --ff-only), o mesmo que o ATUALIZAR_PANDORA.bat faz.
 
 - POST /api/atualizacao/buscar  -> {mudou, msg, reinstalar}

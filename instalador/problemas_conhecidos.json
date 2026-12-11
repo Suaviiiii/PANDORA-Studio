@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "como_ler": "Cada problema: sintoma (o que a pessoa vê), causa, correção (para a pessoa) e acao_da_ia (o que a IA pode fazer). Casa pela medida ('quando': todas as condições valem; campo = caminho nos fatos do diagnóstico; operações igual, diferente, menor, maior, regex, nao_vazio) ou pelo registro da instalação ('log': expressão regular no fim de runtime/instalar.log). Gravidade: bloqueia (não instalar/continuar), atrapalha (consertar antes), aviso (contar à pessoa). Este arquivo é atualizado pelo Suavi a cada versão, a partir do retorno de quem usa: a IA nunca o reescreve no PC da pessoa.",
+  "como_ler": "Cada problema: sintoma (o que a pessoa vê), causa, correção (para a pessoa) e acao_da_ia (o que a IA pode fazer). Casa pela medida ('quando': todas as condições valem; campo = caminho nos fatos do diagnóstico; operações igual, diferente, menor, maior, regex, nao_vazio) ou pelo registro da instalação ('log': expressão regular no fim de runtime/instalar.log). Gravidade: bloqueia (não instalar/continuar), atrapalha (consertar antes), aviso (contar à pessoa). Este arquivo é atualizado a cada versão, a partir do retorno de quem usa: a IA nunca o reescreve no PC da pessoa.",
   "problemas": [
     {
       "id": "sem_placa_compativel",

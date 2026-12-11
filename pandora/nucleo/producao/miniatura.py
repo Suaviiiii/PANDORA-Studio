@@ -1,7 +1,7 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Etapa MINIATURA: UMA capa (imagem + texto legível em tamanho pequeno), composta na GPU, por último, com o vídeo já
-montado (regra do Suavi, 14/11; antes eram 3 propostas em paralelo com a produção).
+montado (antes eram 3 propostas em paralelo com a produção).
 
 Tela 24: funciona com o vídeo (usa o roteiro) ou sozinha (título e briefing da tela). A base pode ser
 imagem gerada (Pollinations) ou uma imagem sua importada (miniatura/propria.*), reaproveitada nas 3 variações.

@@ -476,7 +476,7 @@ def transicoes(ed: dict | None, n_cenas: int) -> list[str | None]:
 
 def intensidade_planos(cenas: list[dict], meios: dict, texto: str, nivel: str) -> dict[int, dict]:
     """Decide, plano real por plano real, quem vai no cartão/moldura do estilo e com que força de cor.
-    Decisão do Suavi (04/11): leve 1 a cada 6, média 1 a cada 3, forte 1 a cada 2. Nunca 2 seguidos; de preferência
+    Padrão: leve 1 a cada 6, média 1 a cada 3, forte 1 a cada 2. Nunca 2 seguidos; de preferência
     abertura de bloco (parágrafo novo) e plano longo. Os outros ficam em tela cheia (no leve, com metade da cor).
     Determinístico (sem sorteio)."""
     import bisect

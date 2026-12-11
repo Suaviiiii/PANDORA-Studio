@@ -54,7 +54,7 @@ CHECKLIST_LUGAR = {
     "câmera de carro": ["a dashcam view of a road from inside a car", "a photo taken through a car windshield with the hood visible"],
 }
 # Foto de rua tirada de dentro do carro (capô, para-brisa, limpador): é do lugar, mas tem cara de amador. É decisão de
-# gosto (o Diretor pergunta ao Suavi): True = sai; para aceitar, troque para False (uma linha). Prova de 17/11: com o
+# questão de gosto: True = sai; para aceitar, troque para False (uma linha). Prova de 17/11: com o
 # piso de 0,15 saem 21 das 320 escolhidas, todas do Mapillary; sem o piso sairiam 36, e as 15 a mais são ruas comuns
 # vistas da pista, sem capô. No conjunto do vídeo de 15/11, 1 das 90 boas.
 CAMERA_DE_CARRO_SAI = True
@@ -363,7 +363,7 @@ def so_vistas(entrada: dict) -> bool:
     """Canal de TEMA: o vídeo fala de um tipo de coisa e cita cidades. Só o plano que mostra a cidade
     exige material dela; objeto, documento e celular vêm do banco, como o molde mede. Quem liga é o molde do
     Mímico: pacote.json com "midia": {"lugar": "vistas"}. Sem isso vale a regra do vídeo de lugar (banco genérico
-    nunca numa cena de lugar; Suavi, 24/11)."""
+    nunca numa cena de lugar)."""
     from ..opcionais import PACOTES, pacote_de
     pid = pacote_de(entrada)
     return bool(pid) and ((ler_json(PACOTES / pid / "pacote.json", {}) or {}).get("midia") or {}).get("lugar") == "vistas"
@@ -643,7 +643,7 @@ def _prompt_do_tipo(cena: dict) -> str:
     buscas, pais = [julgamento.limpar_busca(b) for b in (cena.get("busca") or [])[:3]], _pais(cena)
     # busca que não fala do lugar (um objeto, uma ideia): um tipo de lugar, em rodízio
     base = next((b for b in reversed(buscas) if _cita_lugar({"sobre": b}, cena["lugar"])), TIPOS_DE_LUGAR[cena["n"] % len(TIPOS_DE_LUGAR)])
-    # o gerador inventaria o ponto turístico com o nome do lugar: só a paisagem comum de lá (Suavi, 26/11)
+    # o gerador inventaria o ponto turístico com o nome do lugar: só a paisagem comum de lá
     return (f"{base}{', ' + pais if pais and julgamento._plano(pais) not in julgamento._plano(base) else ''}, documentary photograph of the place, "
             f"natural light, {SEM_MARCO}")
 
@@ -657,7 +657,7 @@ MAPILLARY_LICENCA = "CC BY-SA 4.0"
 
 
 def _mapillary(nome: str, cena: dict, n: int = 12) -> list[dict]:
-    """Fotos de rua do lugar EXATO (Mapillary, pedido do Suavi, 14/11): busca numa área pequena em volta da coordenada
+    """Fotos de rua do lugar EXATO (Mapillary): busca numa área pequena em volta da coordenada
     do lugar (o mesmo geocodificador do mergulho de satélite). CC BY-SA 4.0, crédito obrigatório ao autor. A cobertura
     é falha (no centro de uma cidade não veio nada): sem foto, o acervo segue com os outros bancos. Panorâmica fica de fora
     (sai torta num plano comum)."""
@@ -706,7 +706,7 @@ def _wiki_acervo(consulta: str, rua: str | None, cena: dict) -> list[dict]:
 
 def buscas_de_rua(consulta: str) -> list[str]:
     """Busca do YouTube no acervo do lugar: primeiro o passeio de rua e o vlog (fachada, rua e orla com a cara do lugar,
-    material verídico; Suavi, 24/11), depois o nome do lugar como antes."""
+    material verídico), depois o nome do lugar como antes."""
     return [f"caminando por {consulta}", f"{consulta} walking tour", f"recorrido {consulta}", consulta]
 
 

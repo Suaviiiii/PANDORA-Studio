@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Texto de tela no idioma do vídeo (pedido do Suavi, 15/11: 161 rótulos em português num vídeo em outro idioma e
+"""Texto de tela no idioma do vídeo (161 rótulos em português num vídeo em outro idioma e
 350 em outro, corrigidos à mão).
 
 - `codigo(entrada)`: o idioma do projeto em código curto (pt, es, en, pl, ja; "xx" para os outros).
@@ -64,7 +64,7 @@ def _como(bruto) -> str | None:
 
 
 def codigo(entrada: dict | None, pasta=None) -> str:
-    """A fonte única do idioma da tela (regra do Suavi, 15/11: todo texto do vídeo sai no idioma falado no áudio).
+    """A fonte única do idioma da tela (regra: todo texto do vídeo sai no idioma falado no áudio).
     Ordem: o idioma ESCOLHIDO no projeto ('Polski (język polski)' → 'pl'), o da voz (voz_cfg.idioma), o que o Whisper
     ouviu no áudio (tempos/ ou fonte/whisper.json, campo 'idioma') e só então o idioma padrão do projeto. Sem nada:
     português. Outro idioma: 'xx'."""

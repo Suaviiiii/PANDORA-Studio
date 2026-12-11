@@ -59,7 +59,7 @@ def ouvir(modelo, proc, wav: str, idioma: str):
 def main():
     repo = sys.argv[1] if len(sys.argv) > 1 else "openai/whisper-small"
     if not torch.cuda.is_available():
-        sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Abortado para não usar o processador.")
+        sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Parado: este passo só roda na placa de vídeo.")
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
     proc = WhisperProcessor.from_pretrained(repo)
     modelo = WhisperForConditionalGeneration.from_pretrained(repo, dtype=torch.float16).to("cuda").eval()

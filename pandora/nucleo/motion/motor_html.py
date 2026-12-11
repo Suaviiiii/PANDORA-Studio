@@ -155,7 +155,7 @@ def rotulos(idioma: str) -> dict:
     return {k: v[idioma] for k, v in todos.items() if isinstance(v, dict) and v.get(idioma) and v[idioma] != k}
 
 
-FILAS_HTML = 2  # gravações ao mesmo tempo (o render.mjs já limita as vagas da máquina); SIM do Suavi em 05/11
+FILAS_HTML = 2  # gravações ao mesmo tempo (o render.mjs já limita as vagas da máquina)
 _COR = re.compile(r"\x1b\[[0-9;]*m")
 
 

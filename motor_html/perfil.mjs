@@ -1,7 +1,7 @@
 // PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 // Perfil do navegador de cada gravação: fica na pasta de dados do PANDORA (cache/motor_html_perfis/<pid>), nunca na pasta
-// temporária do Windows (03/12/2026: 33 perfis esquecidos somavam 675 MB no disco do Windows do Suavi).
+// temporária do Windows (03/12/2026: 33 perfis esquecidos somavam 675 MB no disco do Windows).
 // Some quando a gravação termina, dando certo ou não; o que uma gravação morta à força deixou sai na gravação seguinte.
 import fs from "node:fs";
 import path from "node:path";

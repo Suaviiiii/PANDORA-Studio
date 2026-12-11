@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Avaliador 1, o placar (pedido do Suavi, 04/12): os números do vídeo pronto, sem IA e sem placa de vídeo.
+"""Avaliador 1, o placar: os números do vídeo pronto, sem IA e sem placa de vídeo.
 
 Soma o que a produção já gravou (cenas, mídia, motion por cima, vereditos do revisor de cada bloco) e deixa
 conferencia/avaliador.json e conferencia/avaliador.md, só com números: é a régua que compara um vídeo com o outro e

@@ -1,6 +1,6 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Lote de prompts para o Flow (pedido do Suavi, 13/11): o painel copia de uma vez os prompts dos planos que valem o
+"""Lote de prompts para o Flow: o painel copia de uma vez os prompts dos planos que valem o
 Flow, ele cola numa extensão de lote do navegador dele, e as imagens que ela baixar voltam para o plano certo.
 
 Integração só pelo texto copiado (um prompt por parágrafo, separados por linha em branco): nada da extensão de lote entra

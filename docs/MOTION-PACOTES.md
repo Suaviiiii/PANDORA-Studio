@@ -175,7 +175,7 @@ de rodar, **olhe a `folha.jpg`** e compare com o original. Repita até ficar fie
 
 ## Receita e variações (`pandora/nucleo/motion/variacoes.py`) — 05/11/2026
 
-Pedido do Suavi: o pacote é a **receita** do estilo, não um modelo à risca que só troca os textos. Cada tipo de cena
+Regra do estúdio: o pacote é a **receita** do estilo, não um modelo à risca que só troca os textos. Cada tipo de cena
 (`numero`, `rotulo`...) pode ter várias versões, todas com os mesmos campos da original.
 
 ```
