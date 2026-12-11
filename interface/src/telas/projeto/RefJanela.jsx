@@ -14,6 +14,7 @@ export default function RefJanela({ i, inicial, foco, ocupado, aoSalvar, aoFecha
   const [link, setLink] = useState("");
   const [ouvindo, setOuvindo] = useState(false);
   const [passo, setPasso] = useState(null);
+  const [veio, setVeio] = useState("");  // de onde veio o texto do link: "legenda do YouTube" ou "transcrição na placa"
   const [descartar, setDescartar] = useState(false);
   // enquanto ouve: o passo do servidor (baixando, esperando a placa, ouvindo) a cada 2 s, em vez de um botão parado
   useEffect(() => {
@@ -36,11 +37,12 @@ export default function RefJanela({ i, inicial, foco, ocupado, aoSalvar, aoFecha
   const ouvir = async () => {
     const url = link.trim();
     if (!url) { avisar("Cole o link do vídeo primeiro.", "erro"); if (refLink.current) refLink.current.focus(); return; }
-    setOuvindo(true);
+    setOuvindo(true); setVeio("");
     try {
       const r = await ouvirLink(url);
       setTexto(String(r.texto || "").slice(0, 120000));
-      avisar(`Texto do vídeo pronto: ${fmt(r.palavras)} palavras, ${String(r.minutos).replace(".", ",")} min (confira e salve).`);
+      setVeio(r.origem || "");
+      avisar(`Texto do vídeo pronto, veio da ${r.origem}: ${fmt(r.palavras)} palavras, ${String(r.minutos).replace(".", ",")} min (confira e salve).`);
     } catch (er) { avisar(er.message || String(er), "erro"); }
     finally { setOuvindo(false); }
   };
@@ -75,14 +77,15 @@ export default function RefJanela({ i, inicial, foco, ocupado, aoSalvar, aoFecha
             <input id="pp-ref-link" ref={refLink} className="campo" type="url" placeholder="ou o link de um vídeo…" value={link}
               onChange={ev => setLink(ev.target.value)} onKeyDown={ev => { if (ev.key === "Enter" && !ouvindo) ouvir(); }} />
             <button type="button" className="bt bt-pequeno" onClick={ouvir} disabled={ouvindo} data-fn="nv_ouvir_link"
-              title="A Pandora ouve os primeiros 30 min do vídeo na placa de vídeo e escreve o que é falado">
+              title="Usa a legenda do vídeo do YouTube quando ele tem (sem a placa de vídeo); sem legenda, a Pandora ouve os primeiros 30 min na placa de vídeo e escreve o que é falado">
               <Ear className="ico ico-p" />{ouvindo ? "Ouvindo o link…" : "Ouvir o link"}
             </button>
           </div>
           {/* o contador fica fora da região "status": o leitor de tela anuncia a troca de passo, não cada segundo */}
           <span className="pp-dica" data-fn="nv_ouvir_link_andamento">
             <span role="status">{ouvindo && passo && passo.passo ? passo.passo
-              : "Ouvir o link: a Pandora ouve os primeiros 30 min na placa de vídeo e transforma a fala em texto."}</span>
+              : veio ? <span data-fn="nv_ouvir_link_legenda">O texto veio da {veio}.</span>
+              : "Ouvir o link: se o vídeo do YouTube tem legenda, a Pandora usa a legenda, sem a placa de vídeo; sem legenda, ouve os primeiros 30 min na placa e transforma a fala em texto."}</span>
             {ouvindo && passo && passo.passo && <span aria-hidden="true"> · {seg(passo.segundos)}</span>}
           </span>
         </div>

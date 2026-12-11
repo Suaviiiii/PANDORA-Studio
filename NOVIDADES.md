@@ -22,6 +22,8 @@ sozinha depois de cada atualização e quando você clica na versão (no rodapé
   escolher outra IA como principal, testando antes.
 - Na tela Projetos, o vídeo em produção aparece grande no topo, com o botão Cancelar.
 - "Ouvir o link" ficou bem mais rápido, ouve um link por vez e mostra em que passo está.
+- "Ouvir o link" usa primeiro a legenda que o vídeo do YouTube já tem, sem a placa de vídeo (funciona até em PC sem placa
+  compatível). Sem legenda, a placa ouve como antes. A janela diz de onde veio o texto.
 - Antigravity sem cota: o PANDORA percebe, diz quando a cota volta e passa para a IA reserva.
 - Com o GPT (Codex), a produção não fica mais parada no começo: sem acesso à internet, a pesquisa segue com aviso.
 - Motion: o Claude é a IA recomendada; as outras entram de reserva.
