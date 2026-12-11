@@ -34,7 +34,7 @@ export default function TurboLado() {
           <Info className="ico ico-p texto-2" />
         </div>
         <dl className="tb-uso">
-          <div className="tb-uso-item"><dt>Cérebro</dt><dd>{PENDENTE}</dd></div>
+          <div className="tb-uso-item"><dt>IA de texto</dt><dd>{PENDENTE}</dd></div>
           <div className="tb-uso-item"><dt>Pesquisa</dt><dd>{PENDENTE}</dd></div>
           <div className="tb-uso-item"><dt>Narração</dt><dd>{PENDENTE}</dd></div>
           <div className="tb-uso-item"><dt>Cenas montadas</dt><dd>{PENDENTE}</dd></div>

@@ -76,7 +76,7 @@ export function JanelaEstimar({ id, p, cs, prev, aoPrev, aoFechar }) {
           {custo ? <p className={custo.erro ? "dica-erro" : ""}>{custo.texto}</p> : <p className="texto-p">Ainda não calculada nesta visita.</p>}
           {pl && <p className="texto-p">{(pl.takes || []).length} takes no plano da montagem.</p>}
         </div>
-        <p className="texto-p">Tokens do cérebro (direção e conferência): ainda não disponível.</p>
+        <p className="texto-p">Tokens da IA de texto (direção e conferência): ainda não disponível.</p>
         <div className="fila">
           <button type="button" className="bt bt-pequeno" onClick={calcular} disabled={calc}>{calc ? "Calculando…" : prev ? "Calcular de novo" : "Calcular agora"}</button>
           <span className="texto-p">Calcular não gera imagem nem gasta crédito.</span>

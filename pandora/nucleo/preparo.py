@@ -1,0 +1,138 @@
+# PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
+# SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
+"""Preparo (sistema anti-burro, pacote 2, pedido do Suavi em 10/12/2026): o que falta para produzir, em frases para leigo.
+
+checar() só LÊ: o registro das chamadas (cadeia_validada.estado) e se os programas existem; nunca chama IA. Testar IA gasta
+um pouquinho da cota dela, então só acontece no clique de quem usa (deixar_tudo_pronto, o teste das telas).
+Nada é baixado nem instalado sem o clique: instalar_claude abre uma janela VISÍVEL; o GPT (Codex) é só um comando para copiar.
+"""
+from __future__ import annotations
+
+import subprocess
+
+from . import cadeia_validada
+from .caminhos import DADOS, PROGRAMA
+
+CLAUDE_URL = "https://claude.ai/install.ps1"
+# (programa, modelo que o registro conhece, nome na tela, função que acha o programa em llm)
+IAS = (("claude", "claude", "Claude", "_exe"), ("codex", "codex", "GPT (Codex)", "_codex_exe"),
+       ("antigravity", "antigravity", "Antigravity", "_antigravity_exe"), ("opencode", "opencode", "OpenCode", "_opencode_exe"))
+
+
+def _instalada(achar: str) -> bool:
+    from . import llm
+    try:
+        return bool(getattr(llm, achar)())
+    except Exception:  # noqa: BLE001  ausente ou "instalado com defeito": para a pessoa dá no mesmo, falta instalar
+        return False
+
+
+def _ias() -> list[dict]:
+    out = []
+    for prog, modelo, nome, achar in IAS:
+        inst = _instalada(achar)
+        out.append({"programa": prog, "nome": nome, "instalada": inst, "estado": cadeia_validada.estado(modelo) if inst else "ausente"})
+    return out
+
+
+FUNCOES_DO_VIDEO = {"escrita": "escrever o roteiro", "direcao": "dirigir o vídeo"}  # sem IA que responda nelas, nada sai
+
+
+def _funcoes_sem_ia() -> list[str]:
+    """Funções do vídeo longo em que nenhuma IA da ordem de hoje (a escolha da tela vale) respondeu neste PC. IA por chave
+    (API) e a IA guia não têm programa para conferir aqui: escolhidas na tela, valem (a produção avisa se falharem)."""
+    from . import llm
+
+    def serve(m: str) -> bool:
+        achar = cadeia_validada.ACHAR.get(llm.programa(m))
+        # registro antigo de uma IA que já foi desinstalada não conta
+        return not achar or (cadeia_validada.estado(m) == "ok" and _instalada(achar))
+    return [o_que for area, o_que in FUNCOES_DO_VIDEO.items() if not any(serve(m) for m in cadeia_validada.cadeia(area))]
+
+
+def _fica_de_fora(ias: list[dict]) -> str:
+    """Sem o Claude o vídeo longo sai, mas com menos: o que cada IA faz vem de llm.capacidades (em llm.perguntar: sem web a
+    pesquisa responde só com o que o modelo sabe; sem abrir arquivos a conferência de quadros fica pendente; o motion é sempre
+    Opus/Sonnet). Vazio quando o Claude respondeu."""
+    from . import llm
+    ok = [i["programa"] for i in ias if i["estado"] == "ok"]
+    if "claude" in ok:
+        return ""
+    cap = set().union(*(llm.capacidades(p) for p in ok))
+    fora = ((["a pesquisa na internet (o roteiro usa só o que a IA já sabe)"] if "web" not in cap else [])
+            + (["a conferência dos quadros do vídeo pela IA"] if "abrir_arquivos" not in cap else [])
+            + ["os estilos com motion e o vídeo 100% animado (só o Claude faz)"])
+    return "Sem o Claude o vídeo sai, mas fica de fora: " + "; ".join(fora) + "."
+
+
+def _item_ia(ias: list[dict]) -> dict:
+    """Uma IA de texto basta, se a ordem de hoje usa ela no roteiro e na direção; senão o próximo passo, em ordem de esforço."""
+    base = {"id": "ia", "titulo": "IA de texto (escreve o roteiro e dirige o vídeo)", "ias": ias, "passo": None, "fora": ""}
+    sem = _funcoes_sem_ia()
+    if not sem and not any(i["estado"] == "ok" for i in ias):  # só IA por chave ou a IA guia, escolhidas na tela
+        return {**base, "estado": "ok", "msg": "A IA de texto escolhida na tela não é um programa deste PC: vale a escolha."}
+    if any(i["estado"] == "ok" for i in ias):
+        if sem:  # ex.: "Tudo no Claude" escolhido e só o GPT responde
+            return {**base, "estado": "falta", "passo": "escolher",
+                    "msg": f"Sua IA de texto respondeu, mas a escolha de hoje não usa ela para {' e '.join(sem)}. "
+                           "Na tela IA de texto, escolha Automático (recomendado)."}
+        return {**base, "estado": "ok", "fora": _fica_de_fora(ias),
+                "msg": "Sua IA de texto está respondendo. Você só precisa de UMA."}
+    instaladas = [i for i in ias if i["instalada"]]
+    if not instaladas:
+        return {**base, "estado": "falta", "passo": "instalar",
+                "msg": "Nenhuma IA de texto instalada neste computador. Você só precisa de UMA, grátis: usa a sua assinatura, o PANDORA não cobra."}
+    if any(i["estado"] == "nunca" for i in instaladas):
+        return {**base, "estado": "falta", "passo": "testar",
+                "msg": "Já existe uma IA de texto aqui, mas ela ainda não foi testada. O teste gasta um pouquinho da cota dela."}
+    return {**base, "estado": "falta", "passo": "entrar",
+            "msg": "A IA instalada não respondeu: provavelmente o login venceu. Entre na sua conta de novo."}
+
+
+def checar() -> dict:
+    """{"pronto", "itens", "abrir_assistente"}. Sem chamar IA nenhuma."""
+    from .config import cfg
+    item = _item_ia(_ias())
+    pronto = item["estado"] == "ok"
+    return {"pronto": pronto, "itens": [item], "comando_codex": comando_codex(),
+            "abrir_assistente": not pronto and not cfg().get("assistente_ok")}
+
+
+def comando_codex() -> str:
+    """O npm que o PANDORA já traz (runtime\\node), sem instalar Node. Ele grava em %APPDATA%\\npm, onde llm._codex_exe procura."""
+    for base in (DADOS, PROGRAMA):
+        npm = base / "runtime" / "node" / "npm.cmd"
+        if npm.exists():
+            return f'& "{npm}" install -g @openai/codex'
+    return "npm install -g @openai/codex"
+
+
+def instalar_claude() -> dict:
+    """Abre uma janela visível do PowerShell com o instalador oficial. Só é chamada depois da confirmação na tela."""
+    subprocess.Popen(["powershell.exe", "-NoExit", "-NoProfile", "-Command", f"irm {CLAUDE_URL} | iex"],
+                     creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+    return {"ok": True, "msg": "Abri uma janela do PowerShell com o instalador oficial do Claude. Acompanhe por ela; "
+                               "quando terminar, volte aqui e clique em Entrar na minha conta."}
+
+
+def _pegar_leve() -> dict:
+    """O mesmo 'Pegar leve neste PC' da tela Ajustes; devolve o que mudou e como voltar atrás."""
+    from .servidor import rotas_perfil
+    r = rotas_perfil.POST(["api", "perfil-maquina", "aplicar"], {}, None) or {}
+    mudou = r.get("mudou") or {}
+    return {"mudou": [{"chave": k, "antes": a, "depois": d} for k, (a, d) in mudou.items()],
+            "nao_editavel": list((r.get("nao_editavel") or {}).keys()),
+            "desfazer": "Para voltar atrás, ponha cada ajuste de volta no valor 'antes' em Ajustes."}
+
+
+def deixar_tudo_pronto() -> dict:
+    """Pegar leve + teste das IAs (gasta um pouquinho da cota; a tela avisa antes). Só quem respondeu entra no registro."""
+    from . import llm
+    try:
+        leve = _pegar_leve()
+    except Exception as e:  # noqa: BLE001  não medir o PC não impede de testar a IA
+        leve = {"mudou": [], "nao_editavel": [], "erro": f"Não deu para ajustar este PC agora: {e}"}
+    testes = llm.validar()  # cada resposta (ou recusa) é gravada por cadeia_validada.testado
+    resumo = [f"{n}: {'respondeu' if t.get('ok') else 'não respondeu (' + str(t.get('msg'))[:90] + ')'}"
+              for n, t in testes.items() if t.get("instalado") is not False and n != "ia_guia"]
+    return {"pegar_leve": leve, "testes": testes, "resumo": resumo, **checar()}

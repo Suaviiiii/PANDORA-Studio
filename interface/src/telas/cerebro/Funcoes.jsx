@@ -41,7 +41,7 @@ export default function Funcoes({ c, escolhas, mudar, tarefa, setTarefa, aoPrese
       </div>
 
       <LayoutGroup id="cb-presets">
-        <div className="segmentos seg-pilula cb-modo" role="group" aria-label="Jeito de escolher">
+        <div className="segmentos seg-pilula cb-modo" role="group" aria-label="Jeito de escolher" data-fn="ia_ordem_por_validada">
           {Object.keys(ig.presets || {}).map(p => (
             <button key={p} type="button" className={preset === p ? "ativo" : ""} aria-pressed={preset === p} disabled={!!ocupado} onClick={() => aoPreset(p)}>
               {preset === p && pilula}<span className="seg-texto">{PRESET_NOME[p] || p}</span>
@@ -57,7 +57,7 @@ export default function Funcoes({ c, escolhas, mudar, tarefa, setTarefa, aoPrese
       <div className="cb-aviso cb-lilas em-breve" aria-disabled="true" data-fn="ce_cerebro_minimo">
         <span className="cb-aviso-ico"><Info className="ico" aria-hidden="true" /></span>
         <p className="cb-aviso-texto">
-          <strong>Cérebro mínimo: use um modelo de topo para o Diretor <Breve /></strong>
+          <strong>IA de texto mínima: use um modelo de topo para o Diretor <Breve /></strong>
           Ele planeja e confere o vídeo inteiro. Modelo mais fraco só nas funções de rotina. Exceção: um modelo local treinado para o PANDORA.
         </p>
       </div>

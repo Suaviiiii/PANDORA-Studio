@@ -625,10 +625,14 @@ def exe_valido(caminho) -> bool:
         return False
     if p.suffix.lower() in (".cmd", ".bat"):  # atalho do npm: confere o .exe que ele chama, se chamar um
         try:
-            alvos = re.findall(r'%~?dp0%?\\([^"%\r\n]+?\.exe)', p.read_text(encoding="utf-8", errors="replace"), re.I)
+            txt = p.read_text(encoding="utf-8", errors="replace")
         except OSError:
             return False
-        return all(exe_valido(p.parent / a) for a in alvos)
+        alvos = re.findall(r'%~?dp0%?\\([^"%\r\n]+?\.exe)', txt, re.I)
+        # atalho do npm: usa o node.exe ao lado, se houver, senão o node do PATH; sem nenhum dos dois ele não abre
+        node_fora = (re.search(r'IF EXIST "%~?dp0%?\\node\.exe"', txt, re.I) and not (p.parent / "node.exe").exists()
+                     and shutil.which("node"))
+        return all(exe_valido(p.parent / a) for a in alvos if not (node_fora and a.lower() == "node.exe"))
     if p.suffix.lower() not in (".exe", ".com"):
         return True  # programas sem extensão: o próprio sistema resolve
     try:

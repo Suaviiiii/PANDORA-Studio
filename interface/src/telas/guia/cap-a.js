@@ -26,7 +26,7 @@ export const CAP_A = [
       funcoes([
         ["“O que esta tela faz”", "Faixa no topo de cada painel, com “Ver no guia”. Feche em “Fechar esta explicação” e reabra pelo ?."],
         ["Procurar tudo · Ctrl K", "Projetos, blocos, ações, estilos, vozes, telas e os capítulos deste guia."],
-        ["Ações do Procurar", "“Mudar para aprovar automaticamente”, “Trocar o cérebro”, “Trocar a voz”, aprovar o bloco."],
+        ["Ações do Procurar", "“Mudar para aprovar automaticamente”, “Trocar a IA de texto”, “Trocar a voz”, aprovar o bloco."],
         ["Conversa com a Pandora", "Botão no canto de baixo. Cada projeto tem a sua conversa, que fica guardada."],
         ["Anexar arquivo", "Na conversa: .txt .md .srt .vtt .csv .json. “Tirar o anexo” desfaz."],
         ["Ações sugeridas", "A Pandora oferece ir ao passo, abrir a tela ou “Produzir até” uma etapa."],
@@ -35,7 +35,7 @@ export const CAP_A = [
       ]),
       h3("Avisos do rodapé"),
       funcoes([
-        ["Cérebro", "Quem está pensando agora. Mostra “login vencido” quando a conta cai."],
+        ["IA de texto", "Quem está pensando agora. Mostra “login vencido” quando a conta cai."],
         ["Placa de vídeo", "Livre, ou o que está rodando nela."],
         ["Fila", "Quantas tarefas esperam a vez."],
         ["Motor de voz", "Ligado ou desligado."],

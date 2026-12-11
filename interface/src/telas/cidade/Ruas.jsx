@@ -3,15 +3,18 @@
 import { useState } from "react";
 import Janela from "../../casco/Janela.jsx";
 import { useAvisar } from "../../casco/avisos.jsx";
+import { hrefDe } from "../../rota.js";
 import PeFechar from "./PeFechar.jsx";
-import { avisoDeRenomear, nomeDaRua, nomeDoBairro } from "./comum.js";
+import { U, avisoDeRenomear, nomeDaRua, nomeDoBairro } from "./comum.js";
 import { acao, useFazer } from "./dados.js";
 
 const NADA_APAGADO = "Nada é apagado: vídeos, agenda e memória continuam como estão.";
+// a confirmação de guardar como dado puro: a placa da rua ("Tirar do mapa") abre a janela já nela, com o foco nos botões
+const confirmaGuardar = r => ({ titulo: "Tirar do mapa (guardar rua)", texto: `A rua "${r.nome}" some do mapa e fica em Ruas guardadas; dá para trazer de volta.`, guardar: r });
 
 // janela "Ruas": nova rua, renomear, guardar e trazer de volta, registrar no Oráculo, bairros.
 // Tudo o que parece destrutivo passa por uma janela de confirmação (nunca a caixa pronta do navegador).
-export default function Ruas({ dados, recarregar, aoFechar, aoVerRua }) {
+export default function Ruas({ dados, guardar, recarregar, aoFechar, aoVerRua }) {
   const avisar = useAvisar();
   const { ocupado, erro, fazer: fazerBase } = useFazer(recarregar);
   const [feito, setFeito] = useState(""); // a última ação que deu certo, fixa na janela até a próxima ação
@@ -20,7 +23,7 @@ export default function Ruas({ dados, recarregar, aoFechar, aoVerRua }) {
   const [edicao, setEdicao] = useState(null); // { id, texto, registrar }
   const [bairros, setBairros] = useState({}); // id -> texto em edição
   const [novoBairro, setNovoBairro] = useState({}); // bairro antigo -> texto novo
-  const [pendente, setPendente] = useState(null); // { titulo, texto, nomes, rodar }
+  const [pendente, setPendente] = useState(() => (guardar ? confirmaGuardar(guardar) : null)); // { titulo, texto, nomes, rodar | guardar }
   const [avisos, setAvisos] = useState([]);
   const [relatorio, setRelatorio] = useState(null); // resultado de "registrar todas"
   // outra ação do dono limpa os avisos e a confirmação da anterior
@@ -57,7 +60,13 @@ export default function Ruas({ dados, recarregar, aoFechar, aoVerRua }) {
     });
   };
   const pedir = (titulo, texto, rodar, nomes) => setPendente({ titulo, texto, nomes, rodar });
-  const confirmar = () => { const p = pendente; setPendente(null); p.rodar(); };
+  const confirmar = () => {
+    const p = pendente;
+    setPendente(null);
+    if (p.guardar) fazer(async () => { await acao("rua", { acao: "guardar", id: p.guardar.id }); dizer("Rua guardada: saiu do mapa."); if (guardar) aoFechar(); });
+    else p.rodar();
+  };
+  const pedirGuardar = r => setPendente(confirmaGuardar(r));
 
   if (pendente) {
     return (
@@ -146,8 +155,13 @@ export default function Ruas({ dados, recarregar, aoFechar, aoVerRua }) {
                         onClick={() => setEdicao({ id: r.id, texto: r.nome, registrar: false })}>Renomear rua</button>
                     )}
                     <button type="button" className="bt bt-pequeno" data-fn="ci_guardar_rua" disabled={ocupado} aria-label={`Guardar rua: ${r.nome}`}
-                      onClick={() => pedir("Guardar rua", `A rua "${r.nome}" some do mapa e fica em Ruas guardadas; dá para trazer de volta.`, () => rua({ acao: "guardar", id: r.id }, "Rua guardada."))}>Guardar rua</button>
+                      onClick={() => pedirGuardar(r)}>Guardar rua</button>
                     <span className="texto-p ci-nota-botao">tira do mapa; nada é apagado e dá para trazer de volta</span>
+                    {r.origem === "oraculo" && !r.orfa && (
+                      <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/oraculo/ficha?canal=" + U(r.id))} data-fn="ci_apagar_canal_caminho"
+                        aria-label={`Apagar o canal de vez, no Oráculo: ${r.nome}`}>Apagar o canal de vez</a>
+                    )}
+                    {r.origem === "oraculo" && !r.orfa && <span className="texto-p ci-nota-botao">abre o canal no Oráculo, que pede confirmação; os vídeos ficam</span>}
                     <button type="button" className="bt bt-pequeno bt-fantasma" aria-label={`Ver conteúdos: ${quem}`} onClick={() => aoVerRua(r)}>Ver conteúdos</button>
                   </div>
                 )}

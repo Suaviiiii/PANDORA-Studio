@@ -60,7 +60,7 @@ export function OutrasIAs() {
       <div className="cb-aviso cb-lilas em-breve" aria-disabled="true" data-fn="ce_cerebro_de_quem_pediu">
         <span className="cb-aviso-ico"><Info className="ico" aria-hidden="true" /></span>
         <p className="cb-aviso-texto">
-          <strong>O cérebro é quem pediu <Breve /></strong>
+          <strong>A IA de texto é quem pediu <Breve /></strong>
           Quando outra IA começa uma produção, ela é a IA guia: ela mesma escreve, com a cota dela. A sua assinatura só vale aqui no estúdio.
         </p>
       </div>

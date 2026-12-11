@@ -4,9 +4,10 @@ import { ExternalLink } from "lucide-react";
 import { hrefDe } from "../../rota.js";
 import Sinal from "./Sinais.jsx";
 import Chamados from "./Chamados.jsx";
+import { TirarOuApagar } from "./Placas.jsx";
 import { MAX_VIDEOS_RUA, U, dataCurta, estimada, explicacao, hrefDoStudio, nomeDaRua, nomeDoBairro, palavraDoEstado, palavraDoVideo, porBairro, seloDaGuarda } from "./comum.js";
 
-function Placa({ rua }) {
+function Placa({ rua, aoGuardar }) {
   const p = rua.placa || {};
   const px = p.proximo;
   let proximo = "Agenda do Oráculo: não disponível";
@@ -22,6 +23,7 @@ function Placa({ rua }) {
       {rua.origem === "oraculo" && (
         <a className="ci-link" href={hrefDe("/oraculo/ficha?canal=" + U(rua.id))}>Abrir no Oráculo<ExternalLink className="ico ico-p" aria-hidden="true" /></a>
       )}
+      <TirarOuApagar rua={rua} aoGuardar={aoGuardar} />
     </div>
   );
 }
@@ -45,7 +47,7 @@ function Casa({ c, rua, aoFicha }) {
   );
 }
 
-function Rua({ rua, aoFicha }) {
+function Rua({ rua, aoFicha, aoGuardar }) {
   const id = "ci-rua-" + String(rua.id).replace(/[^\w-]/g, "_");
   return (
     <section className="ci-rua" aria-labelledby={id}>
@@ -55,7 +57,7 @@ function Rua({ rua, aoFicha }) {
         {rua.sem_registro && <span className="ci-etiqueta">Só existe nos vídeos</span>}
         {rua.orfa && <span className="ci-etiqueta">Rua órfã: o canal não existe mais no Oráculo</span>}
       </p>
-      <Placa rua={rua} />
+      <Placa rua={rua} aoGuardar={aoGuardar} />
       <ul className="ci-casas" aria-label={`Estado da casa, ${nomeDaRua(rua.nome)}`}>
         {(rua.casas || []).map(c => <Casa key={c.casa} c={c} rua={rua} aoFicha={aoFicha} />)}
       </ul>
@@ -93,7 +95,7 @@ function Avulsos({ a }) {
 }
 
 // "Lista do Reinado": o equivalente completo do mapa, só em texto. aoFicha (opcional) abre a ficha da casa sem vídeo.
-export default function Lista({ dados, aoFicha }) {
+export default function Lista({ dados, aoFicha, aoGuardar }) {
   const grupos = porBairro(dados.ruas);
   const comBairro = grupos.some(g => g.bairro);
   const velho = dados.mapa && dados.mapa.desatualizado;
@@ -104,7 +106,7 @@ export default function Lista({ dados, aoFicha }) {
       {grupos.map(g => (
         <section key={g.titulo} className="ci-bairro" aria-label={comBairro ? (g.bairro ? nomeDoBairro(g.bairro) : "Sem bairro") : "Ruas"}>
           {comBairro && <h3>{g.bairro ? nomeDoBairro(g.bairro) : "Sem bairro"}</h3>}
-          {g.ruas.map(r => <Rua key={r.id} rua={r} aoFicha={aoFicha} />)}
+          {g.ruas.map(r => <Rua key={r.id} rua={r} aoFicha={aoFicha} aoGuardar={aoGuardar} />)}
         </section>
       ))}
       <Avulsos a={dados.avulsos} />

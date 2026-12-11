@@ -47,6 +47,9 @@
     "src/telas/ajustes/pecas.jsx"
    ],
    "funcoes": {
+    "suporte_chat_ajudante": "feito",
+    "suporte_copiar_relatorio": "feito",
+    "nota_grafico_3d": "feito",
     "atualizar_pelo_github": "feito",
     "aviso_windows": "feito",
     "aj_conversa": "feito",
@@ -180,6 +183,7 @@
     "ci_diario_dia": "feito",
     "ci_ficha_casa": "feito",
     "ci_guardar_rua": "feito",
+    "ci_apagar_canal_caminho": "feito",
     "ci_lista_lateral": "feito",
     "ci_mapa_isometrico": "feito",
     "ci_novo_canal": "em_breve",
@@ -459,10 +463,19 @@
     "src/App.jsx",
     "src/casco/Painel.jsx",
     "src/casco/PainelListas.jsx",
-    "src/telas/Inicio.jsx"
+    "src/telas/Inicio.jsx",
+    "src/telas/preparo/FaixaPreparo.jsx",
+    "src/telas/preparo/dados.js"
    ],
    "funcoes": {
+    "suporte_aviso_inicio": "feito",
+    "preparo_faixa_inicio": "feito",
+    "preparo_deixar_tudo_pronto": "feito",
+    "instalar_claude_botao": "feito",
+    "codex_comando_copiar": "feito",
+    "instalador_aviso_ia_final": "feito",
     "barra_marca": "feito",
+    "buscar_atualizacao_gratis": "feito",
     "barra_recolher": "feito",
     "barra_central": "feito",
     "barra_nova_pasta": "feito",
@@ -528,6 +541,9 @@
     "ce_modelo_tarefa": "feito",
     "pr_roteiro_modelo_fixo_sonnet": "feito",
     "ce_validar": "feito",
+    "rotulos_ia_honestos": "feito",
+    "configurar_ia_testa_antes": "feito",
+    "ia_ordem_por_validada": "feito",
     "ce_salvar": "feito",
     "ce_codex": "feito",
     "ce_modelo_claude": "feito",
@@ -553,9 +569,12 @@
     "src/telas/mapa/TurboLado.jsx",
     "src/telas/mapa/TurboProducao.jsx",
     "src/telas/mapa/dados.js",
-    "src/telas/mapa/vitrineDados.js"
+    "src/telas/mapa/vitrineDados.js",
+    "src/telas/preparo/FaixaPreparo.jsx",
+    "src/telas/preparo/dados.js"
    ],
    "funcoes": {
+    "preparo_assistente_automatico": "feito",
     "turbo_producao": "em_breve",
     "turbo_rotinas": "em_breve",
     "turbo_kit_estilo": "em_breve",
@@ -845,7 +864,9 @@
     "aviso_sem_musica": "feito",
     "aviso_sem_login_imagens": "feito",
     "pr_abas_projeto": "feito",
-    "pr_avisos_dobrados": "feito"
+    "pr_avisos_dobrados": "feito",
+    "aviso_antes_de_produzir_sem_ia": "feito",
+    "erro_botao_continuar": "feito"
    }
   },
   "projeto_linha": {
@@ -1122,6 +1143,7 @@
     "vz_favoritas": "feito",
     "vz_clonar": "feito",
     "vz_criar_descricao": "feito",
+    "vz_descricao_passo_guiado": "feito",
     "vz_meus_arquivos": "feito",
     "vz_importar_zip": "feito",
     "vz_importar_banco": "feito",

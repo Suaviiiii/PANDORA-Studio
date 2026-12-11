@@ -14,8 +14,25 @@ export function textoProximo(placa) {
   return `Próximo conteúdo: ${px.titulo}, ${dataCurta(px.data)}${px.hora ? " " + px.hora : ""} — ${px.video ? "vídeo " + px.video.rotulo : "sem vídeo ligado"}`;
 }
 
+// tirar do mapa (só guarda) ou apagar o canal de vez (no Oráculo, com a confirmação de lá): pedido de 10/12, o caminho estava
+// escondido em Mais > Ruas
+export function TirarOuApagar({ rua, aoGuardar }) {
+  return (
+    <span className="ci-linha" data-fn="ci_apagar_canal_caminho">
+      {aoGuardar && (
+        <button type="button" className="bt bt-pequeno" onClick={() => aoGuardar(rua)} aria-label={`Tirar do mapa: ${nomeDaRua(rua.nome)}`}
+          title="Guarda a rua: ela some do mapa, nada é apagado e dá para trazer de volta em Ruas">Tirar do mapa</button>
+      )}
+      {rua.origem === "oraculo" && !rua.orfa && (
+        <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/oraculo/ficha?canal=" + U(rua.id))} aria-label={`Apagar o canal de vez, no Oráculo: ${rua.nome}`}
+          title="Abre a ficha do canal no Oráculo; lá o botão Apagar canal pede confirmação. Os vídeos não são apagados.">Apagar o canal de vez</a>
+      )}
+    </span>
+  );
+}
+
 // placa da rua: o canal, o bairro, as contagens e o próximo conteúdo da agenda
-export function PlacaRua({ rua }) {
+export function PlacaRua({ rua, aoGuardar }) {
   const p = rua.placa || {};
   return (
     <div className="ci-plc ci-plc-rua" role="group" aria-label={`Placa da ${nomeDaRua(rua.nome)}`} tabIndex={0}>
@@ -33,6 +50,7 @@ export function PlacaRua({ rua }) {
         {rua.origem === "oraculo" && (
           <a className="ci-link" href={hrefDe("/oraculo/ficha?canal=" + U(rua.id))}>Abrir no Oráculo<ExternalLink className="ico ico-p" aria-hidden="true" /></a>
         )}
+        <TirarOuApagar rua={rua} aoGuardar={aoGuardar} />
       </span>
     </div>
   );

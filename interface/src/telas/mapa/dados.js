@@ -38,14 +38,14 @@ export const PAGOS = [
 
 export const PASSOS_PA = [
   ["Sua máquina", "Memória e placa"],
-  ["Cérebro", "Quem escreve"],
+  ["IA de texto", "Quem escreve"],
   ["Entrar pela comunidade", "Só na versão Pro"],
   ["Pasta dos projetos", "Onde guardar"],
 ];
 
 export const FALAS = {
   1: "Oi! Que bom ter você aqui. Neste passo eu olho a sua máquina: memória, placa de vídeo e o motor de voz.",
-  2: "Aqui eu testo quem escreve os roteiros. Dá para trocar depois na tela Cérebro.",
+  2: "Aqui eu testo quem escreve os roteiros. Dá para trocar depois na tela IA de texto.",
   3: "Se você é da comunidade, vai entrar aqui para liberar a versão Pro.",
   4: "Último passo: aqui você vai me dizer onde guardo os seus projetos.",
 };

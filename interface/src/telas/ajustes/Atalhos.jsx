@@ -8,7 +8,7 @@ const ATALHOS = [
   [VenetianMask, "Mímico", "Copia o estilo de um vídeo, nunca o texto.", "função paga"],
   [Mic, "Vozes", "Estúdio do motor de voz do PANDORA.", ""],
   [Link2, "Conexões", "Contas, chaves e fontes de imagem.", ""],
-  [Sparkles, "Inteligência", "Cérebro de IA e quem faz cada função.", ""],
+  [Sparkles, "Inteligência", "IA de texto e quem faz cada função.", ""],
   [Smartphone, "Estúdio de Shorts", "Shorts do zero, cortes e personagens.", "função paga"],
   [Coffee, "Marlene", "Página com a descrição e o botão Acessar, que abre o site dela numa aba nova.", "parceria"],
 ];

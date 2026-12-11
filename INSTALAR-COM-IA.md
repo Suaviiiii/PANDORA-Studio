@@ -96,6 +96,7 @@ coisa e sempre que o seu computador ficar abaixo do mínimo.
 | 3. Instalar | Baixa cerca de 10 GB das fontes oficiais e monta o programa. | De 10 minutos a 1 hora, conforme a internet |
 | 4. Ajustar | Calcula os limites certos para a sua máquina (quanta memória usar, qual modelo de legenda) e grava só o que muda. | Menos de 1 minuto |
 | 5. Conferir | Testa a placa, a voz e a gravação do vídeo. Só diz que deu certo depois de ver o resultado. | 1 a 2 minutos |
+| 6. IA de texto | Se não houver Claude nem Codex no PC, avisa e deixa a escolha com você, que só precisa de UMA IA (grátis: usa a sua assinatura). Claude: pelo instalador oficial, `irm https://claude.ai/install.ps1 \| iex`, numa janela do PowerShell que você vê. GPT (Codex): copie o comando que a tela Início mostra, `& "<pasta do PANDORA>\runtime\node\npm.cmd" install -g @openai/codex` (usa o npm do próprio PANDORA, sem instalar Node). Depois, clique em Entrar na minha conta. A IA nunca digita a sua senha. | 2 a 5 minutos |
 
 ## 4. O que a IA nunca faz
 
@@ -242,5 +243,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File instalador\diagnosticar.ps1 
 Sai um `.zip` na área de trabalho (relatório e registros, sem chaves nem senhas). Mostre o caminho: é ele que a
 pessoa usa para pedir ajuda. Instalou? Diga para abrir pelo atalho **PANDORA** na área de trabalho (se já existia um atalho PANDORA de outra
 instalação, o desta leva o nome da pasta entre parênteses, como **PANDORA (PANDORA-Studio)**: o instalador diz o nome no fim). Depois de abrir,
-a pessoa vê a placa em Ajustes > Sistema e confere a IA em Cérebro (botão Validar todas); os vídeos ficam na pasta
+a pessoa vê a placa em Ajustes > Sistema e confere a IA na tela IA de texto (botão Testar minhas IAs); os vídeos ficam na pasta
 `projetos` do PANDORA.

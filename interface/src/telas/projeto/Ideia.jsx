@@ -83,7 +83,7 @@ export default function Ideia({ params, config, fila }) {
     ["Tamanho", e.chars_alvo ? `${fmt(e.chars_alvo)} caracteres` : "ainda não escolhido"],
     ["Duração", e.chars_alvo ? `~${minutos(e.chars_alvo, p)} min (estimativa)` : "—"], ["Estrutura", estruturaDe(e)],
     ["Estilo", e.animado ? "Vídeo 100% animado" : estilo ? nomes[estilo] || "escolhido" : "ainda não escolhido"], ["Capa", e.texto_capa ? `“${e.texto_capa}”` : "a IA escolhe"],
-    ["Cérebro", cerebro || "ainda não disponível"]];
+    ["IA de texto", cerebro || "ainda não disponível"]];
 
   return (
     <Projeto p={p} id={id} etapa="ideia" recarregar={recarregar}>

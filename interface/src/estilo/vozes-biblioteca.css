@@ -135,7 +135,7 @@
 .vb-fila-teste .campo { flex: 1 1 auto; min-width: 0; }
 .vb-atributo { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: var(--e2); min-width: 0; }
 .vb-atributo > label { font-size: 13px; font-weight: 600; }
-.vb-pe-dica { margin-right: auto; align-self: center; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vb-pe-dica { margin-right: auto; align-self: center; min-width: 0; flex: 1 1 14rem; overflow-wrap: anywhere; }
 .vb-opcoes-import { display: grid; gap: var(--e2); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .vb-opcao { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--e1); padding: var(--e2); border-radius: var(--r-medio); border: 1px solid var(--borda); background: var(--vidro-escuro); }
 .vb-opcao strong { font-weight: 600; }

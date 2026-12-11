@@ -270,7 +270,7 @@ APIs externas (serviços de fora) são opcionais. Dá para conectar, com a sua c
 - **IAs por chave:** OpenAI e OpenRouter para o texto; OpenAI e Gemini para as imagens.
 - **Programas de IA no seu PC:** Claude Code, Codex e outros.
 
-### 11. Cérebro: você escolhe qual IA faz cada função
+### 11. IA de texto: você escolhe qual IA faz cada função
 
 Uma IA para escrever, outra para dirigir, outra para olhar as imagens. Você escolhe a principal e a reserva de cada função, ou deixa tudo numa só.
 
@@ -689,7 +689,7 @@ O ajuste não acontece sozinho na instalação. **Com a sua IA:** o `INSTALAR-CO
 
 1. **Baixe.** Pegue o repositório (**Code > Download ZIP**, ou `git clone https://github.com/Suaviiiii/PANDORA-Studio.git`) e descompacte numa pasta fora do OneDrive. Quem preferir pode pedir a uma IA que crie a pasta e instale, com o pedido pronto de [`INSTALAR-COM-IA.md`](INSTALAR-COM-IA.md); o que o computador precisa ter está em [`DEPENDENCIAS.md`](DEPENDENCIAS.md).
 2. **Instale. Com a sua IA (recomendado):** abra o assistente de IA nessa pasta e cole o pedido pronto de [`INSTALAR-COM-IA.md`](INSTALAR-COM-IA.md). **Sem IA:** clique duas vezes em `INSTALAR_PANDORA.bat` e espere (de 10 minutos a 1 hora, conforme a sua internet). Caiu a internet ou deu erro? Rode de novo: ele continua de onde parou.
-3. **Abra.** Use o atalho **PANDORA** na área de trabalho (ou `ABRIR_ESTUDIO.bat`; o endereço aparece na tela, normalmente http://127.0.0.1:4330). Depois de abrir, veja a placa de vídeo em Ajustes > Sistema e confira a sua IA em Cérebro (botão Validar todas). Os vídeos ficam na pasta `projetos`, dentro da pasta do PANDORA.
+3. **Abra.** Use o atalho **PANDORA** na área de trabalho (ou `ABRIR_ESTUDIO.bat`; o endereço aparece na tela, normalmente http://127.0.0.1:4330). Depois de abrir, veja a placa de vídeo em Ajustes > Sistema e confira a sua IA na tela IA de texto (botão Testar minhas IAs). Os vídeos ficam na pasta `projetos`, dentro da pasta do PANDORA.
 
 O repositório traz o código, os estilos de motion e as vozes prontas. Os programas e modelos que fazem o trabalho pesado o instalador baixa, uma vez, das fontes oficiais, para dentro da pasta do PANDORA (tudo fica dentro dela; só o atalho PANDORA, na área de trabalho, fica fora):
 

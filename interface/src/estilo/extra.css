@@ -190,3 +190,10 @@ button.status-placa:hover { border-color: var(--borda-ativa); }
   background: rgba(30, 20, 44, .96); border: 1px solid var(--borda-ativa); box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
 }
 .aviso-rapido.erro { border-color: rgba(240, 128, 110, .55); color: #ffd3cb; }
+
+/* faixa "Falta conectar uma IA" da tela Início (telas/preparo/FaixaPreparo.jsx): usa a base do .aviso-movimento */
+.aviso-movimento.preparo-ok { border-color: rgba(98, 196, 140, .32); background: rgba(98, 196, 140, .08); }
+.preparo-caixa, .preparo-cartoes { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--e1); align-items: center; }
+.preparo-caixa p { flex: 1 1 100%; margin: 0; }
+.preparo-cartao { flex: 1 1 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--e2); border-radius: var(--r-medio); border: 1px solid var(--borda); }
+.preparo-cartao code { display: block; max-width: 100%; overflow-wrap: anywhere; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, .25); font-size: 12px; }

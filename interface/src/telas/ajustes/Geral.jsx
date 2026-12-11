@@ -101,8 +101,8 @@ export default function Geral({ c, listas, projetos, recarregarConfig }) {
 
       <Entra i={2} className="cartao">
         <span className="rotulo">Conversa</span>
-        <Opcao ico={MessageSquare} titulo="Cérebro agora" desc="Quem responde na conversa e dirige a produção. Quem está agora e a troca ficam na tela Cérebro de IA.">
-          <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/inteligencia")} data-fn="aj_conversa">Ver e trocar o cérebro</a>
+        <Opcao ico={MessageSquare} titulo="IA de texto agora" desc="Quem responde na conversa e dirige a produção. Quem está agora e a troca ficam na tela IA de texto.">
+          <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/inteligencia")} data-fn="aj_conversa">Ver e trocar a IA de texto</a>
         </Opcao>
         <Opcao ico={Brain} titulo="Modelo padrão do Claude" para="aj-modelo">
           <select id="aj-modelo" className="campo aj-w-200" value={modelo} onChange={e => trocarModelo(e.target.value)} disabled={ocupado === "modelo"} data-fn="aj_conversa">

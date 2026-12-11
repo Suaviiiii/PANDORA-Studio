@@ -22,7 +22,7 @@ export default function AvisosTeste() {
                 </button>
               )}
               {(a.trocar || []).map(k => (
-                <a key={k} className="bt bt-pequeno bt-principal" href={hrefDe("/cerebro/configurar?ia=" + k)}>Usar o {nomeCer(k)} como cérebro</a>
+                <a key={k} className="bt bt-pequeno bt-principal" href={hrefDe("/cerebro/configurar?ia=" + k)}>Usar o {nomeCer(k)} como IA de texto (grátis: usa a sua assinatura, o PANDORA não cobra)</a>
               ))}
             </div>
           </motion.div>

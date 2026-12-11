@@ -67,11 +67,12 @@ export const lerAjustes = () => api("/api/voz-motor/ajustes");
 export const salvarAjustes = campos => api("/api/voz-motor/ajustes", { campos });
 export const restaurarAjustes = () => api("/api/voz-motor/ajustes/restaurar", {});
 
-// teste curto (acompanharSilencioso da tela atual): resolve quando o áudio fica pronto
-export function esperar(job) {
+// teste curto (acompanharSilencioso da tela atual): resolve quando o áudio fica pronto; aoMudar recebe a situação a cada volta
+export function esperar(job, aoMudar) {
   return new Promise((pronto, falhou) => {
     const t = setInterval(async () => {
       const s = await api(`/api/vozlab/omnivoice/painel/${U(job)}`).catch(e => ({ situacao: "falhou", erro: e.message }));
+      if (aoMudar) aoMudar(s.situacao || "");
       if (s.situacao === "pronto") { clearInterval(t); pronto(s); }
       else if (["falhou", "cancelado"].includes(s.situacao)) { clearInterval(t); falhou(new Error("O teste não saiu: " + (s.erro || s.situacao))); }
     }, 1200);

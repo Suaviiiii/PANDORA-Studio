@@ -21,9 +21,9 @@ export function Login({ k }) {
   return (
     <span className="cb-login">
       <span className={"selo " + cls} title={login && login.msg ? login.msg : undefined}>{txt}</span>
-      <button type="button" className="bt bt-pequeno bt-fantasma" disabled={ocupado} onClick={() => verificarLogin(k)}>Verificar login</button>
-      {login && ["vencido", "erro", "esperando"].includes(login.estado) && (
-        <button type="button" className="bt bt-pequeno" onClick={() => entrar(k, avisar)}>Entrar de novo</button>
+      <button type="button" className="bt bt-pequeno bt-fantasma" disabled={ocupado} onClick={() => verificarLogin(k)} title={ocupado ? "Espere: já estou conferindo." : "Só confere o login que já existe no programa."}>Verificar login</button>
+      {(!login || ["vencido", "erro", "esperando"].includes(login.estado)) && (
+        <button type="button" className="bt bt-pequeno" onClick={() => entrar(k, avisar)} title="Abre o login do próprio programa. Grátis: usa a sua assinatura, o PANDORA não cobra.">Entrar na minha conta</button>
       )}
     </span>
   );
@@ -44,13 +44,14 @@ export default function Contas({ c, recarregar }) {
     finally { setListando(false); }
   };
   const [trocando, setTrocando] = useState(false);
-  // grava o modelo padrão e testa de verdade (pergunta curta): modelo que o plano não tem aparece como ✗ nos avisos
+  // testa de verdade (pergunta curta) e só grava o modelo padrão se ele respondeu: o que o plano não tem fica como estava
   const trocarModelo = async v => {
     setTrocando(true);
     try {
+      const [r] = await confirmar([{ funcao: "escrita", modelo: v, nome: nomeOp(v) }]);
+      if (!r || !r.ok) { avisar(`${nomeOp(v)} não respondeu. Não mudei nada.`, "erro"); return; }
       await api("/api/config", { modelo_llm: v });
       if (recarregar) recarregar();
-      await confirmar([{ funcao: "escrita", modelo: v, nome: nomeOp(v) }]);
     } catch (e) { avisar(e.message, "erro"); } finally { setTrocando(false); }
   };
   const validar = async () => {
@@ -61,8 +62,8 @@ export default function Contas({ c, recarregar }) {
     <section className="cartao" aria-labelledby="cb-titulo-contas" data-fn="ce_validar">
       <div className="cartao-cab">
         <div className="cb-cartao-titulo"><ShieldCheck className="ico" aria-hidden="true" /><h2 className="titulo-secao" id="cb-titulo-contas">Suas contas</h2></div>
-        <button type="button" className="bt bt-pequeno" onClick={validar} disabled={validando} data-fn="ce_validar">
-          <ShieldCheck className="ico ico-p" aria-hidden="true" />{validando ? "Validando…" : "Validar todas"}
+        <button type="button" className="bt bt-pequeno" onClick={validar} disabled={validando} data-fn="ce_validar" title={validando ? "Espere: os testes estão rodando." : "Faz uma pergunta curta a cada IA instalada. Gasta um pouquinho da cota e só roda quando você clica."}>
+          <ShieldCheck className="ico ico-p" aria-hidden="true" />{validando ? "Testando…" : "Testar minhas IAs (gasta um pouquinho da cota)"}
         </button>
       </div>
 
@@ -125,7 +126,7 @@ export default function Contas({ c, recarregar }) {
           <div className="linha-fim"><Breve /></div>
         </div>
       </div>
-      <p className="texto-p cb-nota">Usa o login que já está em cada programa no seu PC e faz um teste curto antes de liberar. A cota que resta os programas não informam. O PANDORA nunca pede nem guarda a sua senha.</p>
+      <p className="texto-p cb-nota">Usa o login que já está em cada programa no seu PC. É grátis: usa a sua assinatura, o PANDORA não cobra. O teste é curto, gasta um pouquinho da cota e só roda quando você clica. A cota que resta os programas não informam. O PANDORA nunca pede nem guarda a sua senha.</p>
     </section>
   );
 }

@@ -68,7 +68,7 @@ export default function Ajustes({ query, fila, config = SEM, ir }) {
             exit={reduzir ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: FACIL }}>
             <div className="aj-faixa">
               <Info className="ico" aria-hidden="true" />
-              <p className="aj-faixa-texto"><strong>O que esta tela faz:</strong> aqui ficam as escolhas que valem para a Pandora toda: pastas, cérebro, placa de vídeo, projetos e o que ela aprendeu com você.<a href={hrefDe("/guia")}>Ver no guia</a></p>
+              <p className="aj-faixa-texto"><strong>O que esta tela faz:</strong> aqui ficam as escolhas que valem para a Pandora toda: pastas, IA de texto, placa de vídeo, projetos e o que ela aprendeu com você.<a href={hrefDe("/guia")}>Ver no guia</a></p>
               <button type="button" className="bt bt-icone bt-pequeno bt-fantasma" aria-label="Fechar esta explicação" title="Fechar esta explicação" onClick={() => mostrarFaixa(false)}>
                 <X className="ico ico-p" />
               </button>
@@ -81,7 +81,7 @@ export default function Ajustes({ query, fila, config = SEM, ir }) {
         <nav className="aj-nav" aria-label="Seções dos ajustes">
           {item("geral")}
           <a className="aj-item" href={hrefDe("/conexoes")}><Link2 className="ico" aria-hidden="true" /><span>Conexões</span></a>
-          <a className="aj-item" href={hrefDe("/inteligencia")}><Sparkles className="ico" aria-hidden="true" /><span>Cérebro de IA</span></a>
+          <a className="aj-item" href={hrefDe("/inteligencia")}><Sparkles className="ico" aria-hidden="true" /><span>IA de texto</span></a>
           {item("aprendeu")}
           {item("projetos")}
           <hr />
@@ -103,7 +103,7 @@ export default function Ajustes({ query, fila, config = SEM, ir }) {
               {secao === "sistema" && <Sistema />}
               {secao === "atalhos" && <Atalhos />}
               {secao === "sobre" && <Sobre />}
-              {secao === "suporte" && <Suporte />}
+              {secao === "suporte" && <Suporte ir={ir} />}
             </motion.section>
           </AnimatePresence>
         </div>

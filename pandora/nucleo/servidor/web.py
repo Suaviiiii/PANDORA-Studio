@@ -132,7 +132,7 @@ def _detalhe(pasta: Path) -> dict:
     d["automatico"] = automatico(Projeto(pasta))  # a chave "100% automático / Passo a passo"
     from ..motion.motion_estilos import usa_navegador
     d["usa_navegador"] = usa_navegador(d["entrada"])  # motor HTML: as perguntas antes de produzir avisam do processador
-    from ..producao.antes_de_produzir import avisos as antes
+    from ..producao.antes_de_produzir import avisos_do_projeto as antes
     d["antes_de_produzir"] = antes(d["entrada"])  # o que vai faltar no vídeo (guias, música, chaves, login): na mesma pergunta
     voz = ler_json(pasta / "audio" / "voz.json")
     d["voz"] = {k: voz.get(k) for k in ("provedor", "perfil", "voz_nome", "duracao", "lufs", "silencio_removido_s")} if voz else None

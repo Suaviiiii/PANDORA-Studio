@@ -42,6 +42,26 @@ def sem_login_nas_imagens() -> bool:
     return "chatgpt" in midia.geracao.sem_login_recente() or not (midia.geracao.NAVEGADOR_IA / "perfil").exists()
 
 
+SEM_IA = "Nenhuma IA de texto pronta"  # a tela procura este começo para pôr o botão que leva à tela Início (Projeto.jsx, PdJanelas.jsx)
+
+
+def sem_ia_texto() -> list[str]:
+    """O aviso do topo quando nenhuma IA de texto respondeu neste PC (preparo.checar nunca chama IA). Só aviso: o servidor
+    não recusa a produção, porque quem usa só Antigravity ou OpenCode não pode ficar trancado."""
+    from .. import preparo
+    try:
+        c = preparo.checar()
+    except Exception:  # noqa: BLE001  o aviso nunca derruba a leitura do projeto
+        return []
+    if c["pronto"]:
+        return []
+    return [f"{SEM_IA}. {c['itens'][0]['msg']} Na tela Início, a faixa do topo leva você até ela passo a passo."]
+
+
+def avisos_do_projeto(entrada: dict) -> list[str]:
+    return sem_ia_texto() + avisos(entrada)
+
+
 def avisos(entrada: dict) -> list[str]:
     out = []
     faltam = [] if entrada.get("animado") else guias_faltando()  # o vídeo animado não passa pela direção

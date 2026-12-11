@@ -30,6 +30,8 @@
   "aviso_sem_musica": "feito",
   "aviso_sem_login_imagens": "feito",
   "pr_abas_projeto": "feito",
-  "pr_avisos_dobrados": "feito"
+  "pr_avisos_dobrados": "feito",
+  "aviso_antes_de_produzir_sem_ia": "feito",
+  "erro_botao_continuar": "feito"
  }
 }

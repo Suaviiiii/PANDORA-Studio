@@ -16,7 +16,7 @@ import AvisoGoogle from "./conexoes/AvisoGoogle.jsx";
 import { estaFora } from "../dados.js";
 import { hrefDe } from "../rota.js";
 
-const ABAS = [["Geral", hrefDe("/ajustes")], ["Conexões", ""], ["Cérebro de IA", hrefDe("/inteligencia")], ["Placa de vídeo", hrefDe("/ajustes?secao=sistema")], ["Pastas e arquivos", hrefDe("/ajustes")], ["Conta e Turbo", "/conta"]];
+const ABAS = [["Geral", hrefDe("/ajustes")], ["Conexões", ""], ["IA de texto", hrefDe("/inteligencia")], ["Placa de vídeo", hrefDe("/ajustes?secao=sistema")], ["Pastas e arquivos", hrefDe("/ajustes")], ["Conta e Turbo", "/conta"]];
 const ATALHOS = [["s-fontes", "Fontes", Imagem], ["s-navegador", "Navegador", Globe], ["s-chaves", "Serviços por chave", KeyRound], ["s-quem", "Quem atende", ArrowLeftRight], ["s-motores", "Motores no PC", Cpu], ["s-ias", "Outras IAs", Plug]];
 const CHAVE_FAIXA = "pandora.faixa.conexoes";
 const COR_SITE = { testado: "selo-ok", "não testado": "selo-atraso", "em conferência": "selo-atraso" };

@@ -35,7 +35,7 @@ export default function PrimeiraAbertura({ ir, config }) {
 
         <div className="pa-mapa" role="note">
           <Info className="ico ico-p" />
-          <span>Este assistente confere a placa, testa o seu cérebro e grava a pasta dos vídeos. O que faltar aparece em aviso. Depois, a máquina fica em Ajustes › Sistema e o cérebro na tela Cérebro.</span>
+          <span>Este assistente confere a placa, testa a sua IA de texto e grava a pasta dos vídeos. O que faltar aparece em aviso. Depois, a máquina fica em Ajustes › Sistema e a IA de texto na tela IA de texto.</span>
           <a href={hrefDe("/ajustes")} className="bt bt-pequeno" data-fn="primeira_abertura">Ajustar agora<ArrowRight className="ico ico-p" /></a>
         </div>
 

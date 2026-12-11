@@ -308,7 +308,14 @@ try {
     Write-Host ""
     $abrir = if ($NomeAtalho) { "Abra pelo atalho '$NomeAtalho' na área de trabalho." } else { "Abra por ABRIR_ESTUDIO.bat, nesta pasta." }
     Write-Host "✓ PANDORA instalada ($gb GB). $abrir" -ForegroundColor Green
-    Write-Host "  Depois de abrir, veja a placa em Ajustes > Sistema e confira a sua IA em Cérebro (Validar todas)."
+    Write-Host "  Depois de abrir, veja a placa em Ajustes > Sistema e confira a sua IA na tela IA de texto (Testar minhas IAs)."
+    # sem IA de texto o PANDORA abre mas não escreve roteiro: avisa agora, em vez de a pessoa descobrir no meio do primeiro vídeo
+    $temIA = (Get-Command claude -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $env:USERPROFILE ".local\bin\claude.exe")) -or
+             (Get-Command codex -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $env:APPDATA "npm\codex.cmd"))
+    if (-not $temIA) {
+        Write-Host ""
+        Write-Host "PRONTO, FALTA 1 COISA: conectar uma IA de texto. Abra o PANDORA: a tela Inicio mostra o botao que resolve." -ForegroundColor Yellow
+    }
     Stop-Transcript | Out-Null
     exit 0
 } catch {

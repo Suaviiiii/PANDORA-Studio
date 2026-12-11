@@ -65,10 +65,10 @@ export function Faixa({ aberta, aoFechar, children }) {
   );
 }
 
-const ABAS = [["/cerebro", "Quem vai ser o cérebro"], ["/inteligencia", "Quem faz cada função"], ["/conexoes/cerebros", "Contas e chaves"]];
+const ABAS = [["/cerebro", "Qual IA de texto"], ["/inteligencia", "Quem faz cada função"], ["/conexoes/cerebros", "Contas e chaves"]];
 export function AbasCerebro({ atual }) {
   return (
-    <nav className="abas aba-desliza" aria-label="Seções do cérebro">
+    <nav className="abas aba-desliza" aria-label="Seções da IA de texto">
       {ABAS.map(([c, t]) => (
         <a key={c} href={hrefDe(c)} className={"aba" + (c === atual ? " ativo" : "")} aria-current={c === atual ? "page" : undefined}>
           {c === atual && <motion.span layoutId="cb-aba-risco" className="aba-risco" />}{t}
@@ -82,7 +82,7 @@ export function AbasCerebro({ atual }) {
 export function ErroCarga({ erro, aoTentar }) {
   return (
     <div className="cb-aviso cb-coral" role="alert">
-      <p className="cb-aviso-texto"><strong>Não deu para carregar o cérebro</strong>{erro}</p>
+      <p className="cb-aviso-texto"><strong>Não deu para carregar a IA de texto</strong>{erro}</p>
       <button type="button" className="bt bt-pequeno" onClick={aoTentar}>Tentar de novo</button>
     </div>
   );

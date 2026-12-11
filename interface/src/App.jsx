@@ -13,6 +13,7 @@ import { casar, useRota } from "./rota.js";
 import { useMovimento } from "./movimento.js";
 import { avisarLigado } from "./telas/ajustes/dados.js";
 import { AVATAR } from "./casco/conversa/dados.js";
+import { api } from "./api.js";
 
 const ENTRADA = {
   initial: { opacity: 0, y: 8 },
@@ -55,6 +56,13 @@ export default function App() {
   const config = useConfig();
   const mov = useMovimento();
   const fora = useFora();
+  // instalação nova sem nenhuma IA respondendo: leva ao assistente UMA vez (a marca assistente_ok fica no config, como o assistente já grava)
+  const levado = useRef(false);
+  useEffect(() => {
+    if (levado.current || caminho !== "/") return;
+    levado.current = true;
+    api("/api/preparo").then(p => p.abrir_assistente && api("/api/beta/concluir", {}).then(() => ir("/primeira-abertura"))).catch(() => {});
+  }, [caminho, ir]);
   // para as peças do casco: depois de mexer num vídeo, reler a fila também avisa a tela aberta (useProjeto ouve "pandora:mudou")
   // "Avisar quando terminar" (Ajustes > Geral): o mesmo aviso do Windows da tela anterior (app.js avisarFim)
   const antes = useRef(null);

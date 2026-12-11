@@ -89,7 +89,7 @@ function limites(m) {
 }
 
 // a aba Mapa: a imagem desenhada, as casas como botões pelo polígono, as moradoras e as placas por cima
-export default function Mapa({ dados, aoFicha, aoNovaRua, aoAvulsos, slotZoom, slotMais, slotAvisos }) {
+export default function Mapa({ dados, aoFicha, aoGuardar, aoNovaRua, aoAvulsos, slotZoom, slotMais, slotAvisos }) {
   const mp = dados.mapa || {};
   const m = useMapa(mp);
   const calmo = useReducedMotionConfig();
@@ -323,7 +323,7 @@ export default function Mapa({ dados, aoFicha, aoNovaRua, aoAvulsos, slotZoom, s
           <div className="ci-cena" style={{ "--z": ze, width: px(m.largura), height: px(m.altura) }}>
             <img key={tentativa} className="ci-mapa-img" src={m.imagem} width={m.largura} height={m.altura} alt="Desenho isométrico do Reinado: uma rua por canal, nove casas por rua. As casas são botões por cima do desenho." draggable="false" onError={() => setSemImg(true)} />
             {desenhadas.map(([r, x]) => (
-              <CamadaRua key={r.id} rua={r} mrua={x} largura={m.largura} escala={ze >= 2 ? 2 : 1} forja={r.id === donaId ? forja : null} calmo={calmo} aoFicha={aoFicha} outras={outras}
+              <CamadaRua key={r.id} rua={r} mrua={x} largura={m.largura} escala={ze >= 2 ? 2 : 1} forja={r.id === donaId ? forja : null} calmo={calmo} aoFicha={aoFicha} aoGuardar={aoGuardar} outras={outras}
                 chamados={chamadosPorRua.get(r.id) || SEM_CHAMADOS} />
             ))}
             {m.lote && (

@@ -87,7 +87,7 @@ export default function EmBreve() {
           <Cartao Icone={UserRound} nome="Personagens" frase="A folha de expressões de cada personagem, onde ele vale e quando aparece com ou sem." i={9}>
             <Acao pro={fora.includes("shorts")} vitrine="#/personagens" data-fn="personagens_tela">Abrir os personagens</Acao>
           </Cartao>
-          <Cartao Icone={Sparkles} nome="Assistente da primeira vez" frase="Confere a máquina, testa o cérebro e grava a pasta dos vídeos." i={10}>
+          <Cartao Icone={Sparkles} nome="Assistente da primeira vez" frase="Confere a máquina, testa a IA de texto e grava a pasta dos vídeos." i={10}>
             <a href={hrefDe("/primeira-abertura")} className="bt bt-pequeno" data-fn="primeira_abertura_nova">Começar</a>
           </Cartao>
         </ul>

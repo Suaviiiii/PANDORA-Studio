@@ -6,7 +6,7 @@
   "/primeira-abertura": "src/telas/mapa/PrimeiraAbertura.jsx",
   "/em-breve": "src/telas/mapa/EmBreve.jsx"
  },
- "arquivos": [
+ "arquivos": ["src/telas/preparo/FaixaPreparo.jsx", "src/telas/preparo/dados.js", 
   "src/telas/mapa/dados.js",
   "src/telas/mapa/Turbo.jsx",
   "src/telas/mapa/TurboProducao.jsx",
@@ -19,7 +19,7 @@
   "src/estilo/mapa.css",
   "src/estilo/vitrine.css"
  ],
- "funcoes": {
+ "funcoes": {"preparo_assistente_automatico": "feito", 
   "turbo_producao": "em_breve",
   "turbo_rotinas": "em_breve",
   "turbo_kit_estilo": "em_breve",

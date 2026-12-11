@@ -63,7 +63,7 @@ const Casa = memo(function Casa({ rua, c, mc, chamado, forja, calmo, emFoco, set
 });
 
 // as casas, as moradoras, os sinais e as placas de UMA rua, por cima do mapa (todas as medidas vêm do JSON do mapa)
-export default memo(function CamadaRua({ rua, mrua, chamados, forja, calmo, aoFicha, largura, escala, outras }) {
+export default memo(function CamadaRua({ rua, mrua, chamados, forja, calmo, aoFicha, aoGuardar, largura, escala, outras }) {
   const [foco, setFoco] = useState(null);
   const lista = [...(mrua.casas || []), { ...mrua.portao, chave: "guarda" }];
   const mais = [...chamados].sort((a, b) => (GRAVIDADE[a.gravidade] ?? 9) - (GRAVIDADE[b.gravidade] ?? 9));
@@ -76,7 +76,7 @@ export default memo(function CamadaRua({ rua, mrua, chamados, forja, calmo, aoFi
           <polygon points={pts} />
         </svg>
       )}
-      <div className="ci-flutua ci-flutua-rua" style={ponto(mrua.placa_nome)}><PlacaRua rua={rua} /></div>
+      <div className="ci-flutua ci-flutua-rua" style={ponto(mrua.placa_nome)}><PlacaRua rua={rua} aoGuardar={aoGuardar} /></div>
       {lista.map(mc => {
         const c = (rua.casas || []).find(x => x.casa === mc.chave);
         if (!c || !mc.caixa || !mc.moradora) return null;

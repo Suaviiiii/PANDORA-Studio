@@ -58,7 +58,7 @@ function Rodape({ fila, config, nFila, movimento }) {
   return (
     <ul className="placa-linhas">
       <li>
-        <a href={hrefDe("/inteligencia")} data-fn="rodape_cerebro" title={selo ? selo.detalhe || selo.texto || "" : "Inteligência"}>Cérebro: {selo ? selo.curto : "ainda não disponível"}</a>
+        <a href={hrefDe("/inteligencia")} data-fn="rodape_cerebro" title={selo ? selo.detalhe || selo.texto || "" : "Inteligência"}>IA de texto: {selo ? selo.curto + (selo.testada === false ? " - não testada" : "") : "ainda não disponível"}</a>
         {extra.vencidos && extra.vencidos.length > 0 && <> · <a href={hrefDe("/conexoes/cerebros")} className="lin-aviso" data-fn="rodape_cerebro" title={extra.vencidos.join(", ")}>login vencido</a></>}
       </li>
       <li>Placa de vídeo: {g.ocupada ? `${tarefaPlaca(g)} · há ${seg(g.desde_s)}` : fila.dados ? "livre" : "ainda não disponível"}</li>

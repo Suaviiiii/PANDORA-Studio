@@ -58,6 +58,7 @@ export default function Cidade({ query, ir }) {
     </>
   );
   const verFicha = useCallback((rua, c) => setJanela({ tipo: "casa", rua, casa: c.casa }), []);
+  const guardarRua = useCallback(rua => setJanela({ tipo: "ruas", guardar: rua }), []); // a janela Ruas abre já na confirmação
   const irPara = k => { setMais(false); ir("/cidade?aba=" + k); };
   const verAvulsos = () => { irPara("lista"); setTimeout(() => document.getElementById("ci-avulsos")?.scrollIntoView({ block: "start" }), 150); };
   const teclas = ev => {
@@ -113,13 +114,13 @@ export default function Cidade({ query, ir }) {
           ))}
         </div>
         <div className="ci-zoom-slot" ref={setSlotZoom} />
-        <button type="button" className="bt bt-pequeno" aria-expanded={mais} aria-controls="ci-mais" onClick={() => setMais(v => !v)} title="Mais opções: Ruas, Diário do dia, legenda e ajuda"><Ellipsis className="ico ico-p" aria-hidden="true" />Mais</button>
+        <button type="button" className="bt bt-pequeno" aria-expanded={mais} aria-controls="ci-mais" onClick={() => setMais(v => !v)} title="Mais opções: Ruas (canais: criar, renomear, tirar do mapa ou apagar), Diário do dia, legenda e ajuda"><Ellipsis className="ico ico-p" aria-hidden="true" />Mais</button>
       </div>
       {mais && (
         <div id="ci-mais" className="ci-mais" role="region" aria-label="Mais opções da Cidade" onKeyDown={ev => { if (ev.key === "Escape") setMais(false); }}>
           <p className="subtitulo">Cada rua é um canal, cada casa é uma etapa da produção, cada moradora é o rosto de uma etapa.</p>
           <div className="ci-acoes">
-            <button type="button" className="bt bt-pequeno" onClick={() => { setMais(false); setJanela({ tipo: "ruas" }); }}>Ruas</button>
+            <button type="button" className="bt bt-pequeno" onClick={() => { setMais(false); setJanela({ tipo: "ruas" }); }}>Ruas (canais)</button>
             <button type="button" className="bt bt-pequeno" onClick={() => { setMais(false); setJanela({ tipo: "diario" }); }}>Diário do dia</button>
           </div>
           {(dados.chamados || []).length > 0 && conta && <p className="texto-p">Chamados: {conta}</p>}
@@ -138,8 +139,8 @@ export default function Cidade({ query, ir }) {
             <button type="button" className="bt" onClick={() => setJanela({ tipo: "ruas" })}><Plus className="ico ico-p" aria-hidden="true" />Nova rua (novo canal)</button>
           </div>
         )}
-        {aba === "lista" && <Lista dados={dados} aoFicha={verFicha} />}
-        {aba === "mapa" && !vazio && <Mapa dados={dados} recarregar={recarregar} aoFicha={verFicha} aoNovaRua={() => setJanela({ tipo: "ruas" })} aoAvulsos={verAvulsos} slotZoom={slotZoom} slotMais={slotMais} slotAvisos={slotAvisos} />}
+        {aba === "lista" && <Lista dados={dados} aoFicha={verFicha} aoGuardar={guardarRua} />}
+        {aba === "mapa" && !vazio && <Mapa dados={dados} recarregar={recarregar} aoFicha={verFicha} aoGuardar={guardarRua} aoNovaRua={() => setJanela({ tipo: "ruas" })} aoAvulsos={verAvulsos} slotZoom={slotZoom} slotMais={slotMais} slotAvisos={slotAvisos} />}
         {aba === "painel" && <PainelMoradoras dados={dados} aoFicha={verFicha} />}
       </div>
       {janela && janela.tipo === "chamados" && (
@@ -148,7 +149,7 @@ export default function Cidade({ query, ir }) {
         </Janela>
       )}
       {janela && janela.tipo === "casa" && <FichaCasa rua={janela.rua} casa={janela.casa} aoFechar={fechar} />}
-      {janela && janela.tipo === "ruas" && <Ruas dados={dados} recarregar={recarregar} aoFechar={fechar} aoVerRua={r => setJanela({ tipo: "rua", rua: r })} />}
+      {janela && janela.tipo === "ruas" && <Ruas key={janela.guardar ? "guardar-" + janela.guardar.id : "ruas"} dados={dados} guardar={janela.guardar} recarregar={recarregar} aoFechar={fechar} aoVerRua={r => setJanela({ tipo: "rua", rua: r })} />}
       {janela && janela.tipo === "rua" && <FichaRua rua={janela.rua} recarregar={recarregar} aoFechar={fechar} />}
       {janela && janela.tipo === "diario" && <Diario dados={dados} aoFechar={fechar} />}
     </div>

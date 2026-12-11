@@ -26,8 +26,8 @@ export function PainelConversa({ id, config, ir, aoProduziu, lado, ...resto }) {
           : <>Tudo o que você escrever aqui é sobre <strong>este vídeo</strong>: a Pandora lê o roteiro, as cenas e o estado da produção dele,
             responde e sugere o próximo passo. Nada roda sem o seu clique.</>}</p>
         <div className="conversa-cab-linha">
-          <a className="chip" href={hrefDe("/inteligencia")} title={selo && selo.detalhe ? selo.detalhe : "Trocar o cérebro"}>
-            <Sparkles className="ico" />Cérebro: <strong>{cerebro}</strong><ChevronDown className="ico seta" />
+          <a className="chip" href={hrefDe("/inteligencia")} title={selo && selo.detalhe ? selo.detalhe : "Trocar a IA de texto"}>
+            <Sparkles className="ico" />IA de texto: <strong>{cerebro}</strong><ChevronDown className="ico seta" />
           </a>
           {!lado && <span className="conversa-contexto"><Eye className="ico ico-p" /><span>Nada roda sem o seu clique</span></span>}
         </div>

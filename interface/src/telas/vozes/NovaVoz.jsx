@@ -23,6 +23,8 @@ export default function NovaVoz({ modoInicial, refInicial, v, mudar, som, aoFech
   const [fraseDesc, setFraseDesc] = useState(FRASE);
   const [ocupado, setOcupado] = useState("");
   const [jobDesc, setJobDesc] = useState(null);
+  const [situacao, setSituacao] = useState(""); // andamento do teste da voz descrita (painel do motor)
+  const [erroDesc, setErroDesc] = useState(""); // o último teste que não saiu fica escrito na janela, não só no aviso
   const [arrastando, setArrastando] = useState(false);
   const arquivo = useRef(null);
   const uma = useRef(false);
@@ -57,13 +59,15 @@ export default function NovaVoz({ modoInicial, refInicial, v, mudar, som, aoFech
     if (!descricao) { avisar("Descreva a voz.", "erro"); return; }
     const dsc = descricao;
     setOcupado("ouvir");
+    setErroDesc("");
+    setSituacao("");
     try {
       const r = await gerar({ modo: "design", instrucao: dsc, texto: fraseDesc.trim() || FRASE, idioma: "pt", ajustes: v.ajustes, pausas: null });
       avisar("Gerando a voz descrita…");
-      await esperar(r.id);
+      await esperar(r.id, setSituacao);
       setJobDesc({ id: r.id, descricao: dsc });
       som.tocar("teste:" + r.id, urlJob(r.id));
-    } catch (e) { erroAviso(e); } finally { setOcupado(""); }
+    } catch (e) { setErroDesc(e.message || String(e)); erroAviso(e); } finally { setOcupado(""); setSituacao(""); }
   };
   const salvar = async () => {
     setOcupado("salvar");
@@ -79,18 +83,33 @@ export default function NovaVoz({ modoInicial, refInicial, v, mudar, som, aoFech
   };
 
   const pode = modo === "clonar" ? !!ref && permissao && !transcrevendo : !!jobDesc;
+  // sem teste ainda, o botão principal faz o passo que falta (ouvir) em vez de ficar apagado sem dizer por quê (pedido de 10/12)
+  const mudou = !!jobDesc && jobDesc.descricao !== descricao;
+  const ouvirPrimeiro = modo === "descrever" && (!jobDesc || mudou);
+  const esperandoPlaca = ocupado === "ouvir" && situacao === "aguardando a placa";
   const dica = modo === "clonar"
     ? (!ref ? "Escolha um áudio de 10 a 30 s." : !permissao ? "Confirme que pode usar esta voz." : transcrevendo ? "Esperando a transcrição…" : "Pronta para salvar.")
-    : (jobDesc ? "Gostou? Salve na biblioteca." : "Ouça a voz descrita primeiro (▶ Ouvir).");
+    : esperandoPlaca ? "Esperando a placa de vídeo: outra tarefa está usando (um vídeo em produção, por exemplo). O teste sai quando ela liberar."
+      : ocupado === "ouvir" ? "Gerando a voz descrita na placa de vídeo…"
+        : erroDesc ? `${erroDesc} Clique em ${ouvirPrimeiro ? "Ouvir a voz primeiro" : "Gerar outra"} para tentar de novo.`
+          : mudou ? "A descrição mudou: ouça a voz nova antes de salvar (Ouvir a voz primeiro)."
+          : jobDesc ? "Gostou? Salve na biblioteca. Não gostou? Mude a descrição e clique em Gerar outra."
+            : "Para salvar, primeiro ouça a voz: clique em Ouvir a voz primeiro.";
 
   const pe = (
     <>
       <input ref={arquivo} type="file" accept="audio/*" hidden onChange={ev => { enviar(ev.target.files[0]); ev.target.value = ""; }} />
       <span className="texto-p vb-pe-dica" role="status">{dica}</span>
       <button type="button" className="bt bt-fantasma" onClick={aoFechar}>Cancelar</button>
-      <button type="button" className="bt bt-principal" disabled={!pode || ocupado === "salvar"} onClick={salvar}>
-        <Check className="ico" aria-hidden="true" />{ocupado === "salvar" ? "Salvando…" : "Salvar na biblioteca"}
-      </button>
+      {ouvirPrimeiro ? (
+        <button type="button" className="bt bt-principal" disabled={ocupado === "ouvir"} onClick={ouvirDesc} data-fn="vz_descricao_passo_guiado">
+          <Sparkles className="ico" aria-hidden="true" />{esperandoPlaca ? "Esperando a placa…" : ocupado === "ouvir" ? "Gerando na placa…" : "Ouvir a voz primeiro"}
+        </button>
+      ) : (
+        <button type="button" className="bt bt-principal" disabled={!pode || ocupado === "salvar" || ocupado === "ouvir"} onClick={salvar}>
+          <Check className="ico" aria-hidden="true" />{ocupado === "salvar" ? "Salvando…" : "Salvar na biblioteca"}
+        </button>
+      )}
     </>
   );
 
@@ -191,8 +210,8 @@ export default function NovaVoz({ modoInicial, refInicial, v, mudar, som, aoFech
               <label className="vb-campo-rot" htmlFor="vb-frase-desc">Frase de teste</label>
               <div className="vb-fila-teste">
                 <input className="campo" id="vb-frase-desc" value={fraseDesc} onChange={ev => setFraseDesc(ev.target.value)} />
-                <button type="button" className="bt bt-pequeno" disabled={ocupado === "ouvir"} onClick={ouvirDesc} title="Gera a voz descrita na placa de vídeo e toca">
-                  <Sparkles className="ico ico-p" aria-hidden="true" />{ocupado === "ouvir" ? "Gerando na placa…" : jobDesc ? "Gerar outra" : "Ouvir"}
+                <button type="button" className="bt bt-pequeno" disabled={!!ocupado} onClick={ouvirDesc} title="Gera a voz descrita na placa de vídeo e toca">
+                  <Sparkles className="ico ico-p" aria-hidden="true" />{esperandoPlaca ? "Esperando a placa…" : ocupado === "ouvir" ? "Gerando na placa…" : jobDesc ? "Gerar outra" : "Ouvir"}
                 </button>
               </div>
               {jobDesc && (

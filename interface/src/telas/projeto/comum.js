@@ -27,6 +27,8 @@ export const FAIXA = {
   entrega: "o vídeo pronto, para conferir e baixar."
 };
 
+// começo do aviso que o servidor escreve em pandora/nucleo/producao/antes_de_produzir.py (SEM_IA)
+export const SEM_IA = "Nenhuma IA de texto pronta";
 export const fmt = n => Number(n || 0).toLocaleString("pt-BR");
 export const seg = s => { s = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 // minutos estimados pela fala da voz (cpm do projeto); o áudio final dá o tempo real

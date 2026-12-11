@@ -58,7 +58,7 @@ import T54 from "./vozes/Historico.jsx";
 // endereço, componente e a cerca do CSS dele (classes e-<arquivo>, postas no <main> pelo App)
 export const ROTAS = [
   ["/", T2, ""],
-  ["/ajustes", T4, "e-ajustes"],
+  ["/ajustes", T4, "e-ajustes e-conversa-nova"],
   ["/aprendeu", T5, "e-aprendeu"],
   ["/bibliotecas", T7, "e-bibliotecas"],
   ["/bibliotecas/motion", T1, "e-estilos"],

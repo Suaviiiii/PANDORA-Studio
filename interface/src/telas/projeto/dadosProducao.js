@@ -65,7 +65,7 @@ export function andamento(p, B) {
   const T = p.tempo;  // tempo estimado neste PC: a barra anda pelo tempo, não por etapa
   if (T && T.total_s) {
     frac = T.feito_s / T.total_s;
-    if (T.restante_s > 30) txt += ` · faltam ~${duracao(T.restante_s)}${T.atrasada ? ` (a etapa ${T.atrasada} passou da previsão: placa ocupada ou rede lenta)` : T.inicial ? " (estimativa inicial: acerta depois do 1º vídeo neste PC)" : ""}`;
+    if (T.restante_s > 30) txt += ` · faltam ~${duracao(T.restante_s)}${T.atrasada ? ` (a etapa ${T.atrasada} passou da previsão: ${T.atrasada_ia ? "a IA de texto está demorando a responder; não precisa fechar nada" : "placa ocupada ou rede lenta"})` : T.inicial ? " (estimativa inicial: acerta depois do 1º vídeo neste PC)" : ""}`;
   }
   return { txt, frac };
 }

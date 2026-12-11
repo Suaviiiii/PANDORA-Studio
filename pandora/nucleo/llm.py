@@ -22,7 +22,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import roteiro_modelo
+from . import cadeia_validada, roteiro_modelo
 from .config import cfg
 from .util import RAIZ, exe_valido, log, rodar_com_prazo
 
@@ -93,8 +93,10 @@ def _codex_exe() -> str:
     """O codex.exe de verdade (o codex.cmd do npm passa pelo cmd.exe, que estraga acentos nos caminhos)."""
     c = cfg().get("codex_exe")
     if not c:
-        npm = Path(os.environ.get("APPDATA", "")) / "npm" / "node_modules" / "@openai" / "codex"
-        c = next((str(x) for x in npm.glob("node_modules/@openai/codex-win32-*/vendor/*/bin/codex.exe")), None) or shutil.which("codex")
+        w = shutil.which("codex")  # npm noutra pasta (nvm, prefixo trocado): o codex.exe fica ao lado do atalho
+        pastas = [Path(os.environ.get("APPDATA", "")) / "npm"] + ([Path(w).parent] if w else [])
+        c = next((str(x) for p in pastas for x in (p / "node_modules" / "@openai" / "codex").glob(
+            "node_modules/@openai/codex-win32-*/vendor/*/bin/codex.exe")), None) or w
     if not _conferido(c, "Codex"):
         raise ErroAusente("Codex CLI não encontrado. Instale com 'npm i -g @openai/codex' e entre com 'codex login'.")
     return c
@@ -167,8 +169,10 @@ ANTIGAS = {"escrita": "roteiro", "direcao": "direcao", "motion": "direcao", "vis
 # projeto ou chave antiga leva o motion para outra IA (Codex, Haiku, Antigravity, OpenCode, APIs): cadeia_da_area filtra.
 MOTION_SO = ("opus", "sonnet")
 PRESETS = {
+    # Automático (10/12): a ordem é só o ponto de partida; cadeia_validada põe na frente quem já respondeu neste PC. O Codex é a
+    # última reserva onde ele consegue (texto e imagem anexada; sem web nem arquivos): quem só tem o GPT também produz.
     "pre_selecionado": {"escrita": ["claude", "codex"], "direcao": ["codex", "claude"], "motion": ["opus", "sonnet"],
-                        "busca": ["claude", "agente"], "visao": ["claude"], "mimico": ["claude"], "diretor": ["claude"]},
+                        "busca": ["claude", "agente"], "visao": ["claude", "codex"], "mimico": ["claude"], "diretor": ["claude", "codex"]},
     "tudo_claude": {**{a: ["claude"] for a in ("escrita", "direcao", "busca", "visao", "mimico", "diretor")}, "motion": ["opus", "sonnet"]},
     # Codex e o Claude mais leve na frente; o Sonnet fica de reserva
     "economizar": {"escrita": ["codex", "sonnet"], "direcao": ["codex", "haiku"], "motion": ["sonnet", "opus"],
@@ -263,7 +267,7 @@ def capacidades(modelo: str) -> set[str]:
 
 def area_da_etapa(etapa: str, precisa: set[str] = frozenset()) -> str:
     area = ETAPA_AREA.get(etapa) or AREAS.get(etapa.split(".")[0], "")
-    return "visao" if precisa & {"imagens", "abrir_arquivos"} and area not in ("mimico", "diretor") else area
+    return "visao" if precisa & {"imagens", "abrir_arquivos"} and area not in ("mimico", "diretor", "motion") else area
 
 
 def cadeia_da_area(area: str, projeto=None) -> list[str]:
@@ -273,7 +277,10 @@ def cadeia_da_area(area: str, projeto=None) -> list[str]:
     proj = (projeto.entrada.get("modelos") or {}) if projeto is not None else {}
     escolhida = proj.get(area) or (proj.get(antiga) if antiga else None)
     velho = c.get(f"modelo_{antiga}") if antiga else None
-    cad = ["agente"] if velho == "agente" else (_lista(c.get(f"ia_{area}")) or _lista(velho) or [c["modelo_llm"]])
+    # de fábrica (sem preset, sem lista, sem chave antiga): o Claude na frente como sempre e o GPT de reserva onde ele faz (10/12)
+    fabrica = None if area == "motion" else (PRESETS.get(c.get("ia_preset") or "", {}).get(area) or ["claude"] + [
+        m for m in PRESETS["pre_selecionado"].get(area, []) if m not in ("claude", "agente")])
+    cad = ["agente"] if velho == "agente" else (_lista(c.get(f"ia_{area}")) or _lista(velho) or _lista(fabrica) or [c["modelo_llm"]])
     if escolhida:
         cad = [escolhida] + cad
     cad = list(dict.fromkeys(c["modelo_llm"] if m == "claude" else m for m in cad))
@@ -315,7 +322,7 @@ def pela_tarefa(cadeia: list[str], etapa: str, projeto=None) -> list[str]:
 
 
 def modelo_da_area(etapa: str, projeto=None) -> str:
-    return cadeia_da_area(area_da_etapa(etapa), projeto)[0]
+    return cadeia_validada.cadeia(area_da_etapa(etapa), projeto)[0]
 
 
 def nome_ia(modelo: str) -> str:
@@ -336,7 +343,7 @@ def selo_cerebro(projeto=None) -> dict:
     aparecem assim: "Opus no roteiro e na direção · Sonnet no resto" (antes mostrava só o do Diretor)."""
     from .config import cortes
     fora = set(cortes().get("fora") or [])
-    por = {a: cadeia_da_area(a, projeto)[0] for a in FUNCOES
+    por = {a: cadeia_validada.cadeia(a, projeto)[0] for a in FUNCOES
            if a not in SEM_ETAPA and a not in fora and (a != "diretor" or cfg().get("ia_diretor"))}
     conta = {}
     for m in por.values():
@@ -344,19 +351,19 @@ def selo_cerebro(projeto=None) -> dict:
     resto = max(conta, key=lambda m: (conta[m], m == por.get("diretor")))  # empate: o do Diretor
     if len(conta) == 1:
         curto = f"Claude {_curto(resto)}" if programa(resto) == "claude" else nome_ia(resto)
-        texto = f"{curto} é o cérebro"
+        texto = f"{curto} é a IA de texto"
     else:
         def juntar(l):
             return l[0] if len(l) < 2 else ", ".join(l[:-1]) + " e " + l[-1]
         outros = [f"{_curto(m)} " + juntar([ROTULO_AREA[a] for a, x in por.items() if x == m]) for m in conta if m != resto]
         curto = " · ".join(outros + [f"{_curto(resto)} no resto"])
-        texto = f"Cérebro: {curto}"
+        texto = f"IA de texto: {curto}"
     linhas = [f"{FUNCOES[a].split(' (')[0]}: {_curto(m)}" for a, m in por.items()]
     from .producao.revisor_visual import modelo_revisor
     rev = modelo_revisor(projeto)
     if rev and rev != por.get("visao"):
         linhas.append(f"Revisão visual final: {_curto(rev)}")
-    return {"texto": texto, "curto": curto, "modelo": resto, "por_area": por, "detalhe": "\n".join(linhas)}
+    return {"texto": texto, "curto": curto, "modelo": resto, "testada": cadeia_validada.estado(resto) == "ok", "por_area": por, "detalhe": "\n".join(linhas)}
 
 
 def _avisar(projeto, codigo: str, msg: str) -> None:
@@ -370,20 +377,25 @@ _LOGIN_VENCEU = re.compile(r"fail(ed|ure)? to authenticate|authentication (faile
                            r"oauth (session|token)[^.\n]{0,40}(expired|revoked|invalid)|session expired|token (has )?expired|"
                            r"not (logged|signed) in|log ?in required|unauthori[sz]ed|\b401\b|sem login", re.I)
 ARQ_LOGIN = RAIZ / "cache" / "ia_login.json"
+_TRAVA_LOGIN = threading.Lock()  # chamadas em paralelo (blocos, revisor) gravam o mesmo registro
 _ARQ_LOGIN_DE_VERDADE = ARQ_LOGIN
 
 
-def marcar_login(ia: str, ok: bool) -> None:
+def marcar_login(ia: str, ok: bool, campo: str = "sem_login") -> None:
     """Guarda a hora da última resposta de cada IA e da última recusa por login (o rodapé do estúdio mostra a verdade)."""
     from .util import gravar_json, ler_json
     import sys
     if "unittest" in sys.modules and ARQ_LOGIN == _ARQ_LOGIN_DE_VERDADE:
         return  # teste com IA falsa não mexe no registro de verdade (o teste do registro troca o arquivo)
     try:
-        d = ler_json(ARQ_LOGIN, {}) or {}
-        d.setdefault(ia, {})["ok" if ok else "sem_login"] = time.time()
-        ARQ_LOGIN.parent.mkdir(parents=True, exist_ok=True)
-        gravar_json(ARQ_LOGIN, d)
+        with _TRAVA_LOGIN:
+            try:
+                d = ler_json(ARQ_LOGIN, {}) or {}
+            except ValueError:  # registro quebrado: começa de novo
+                d = {}
+            d.setdefault(ia, {})["ok" if ok else campo] = time.time()  # "falhou": a ordem automática (cadeia_validada) usa
+            ARQ_LOGIN.parent.mkdir(parents=True, exist_ok=True)
+            gravar_json(ARQ_LOGIN, d)
     except OSError:
         pass  # só um aviso de tela: nunca derruba a produção
 
@@ -419,30 +431,29 @@ def perguntar(
     precisa = precisa_de(ferramentas, imagens)
     area = area_da_etapa(etapa, precisa)
     modelo = modelo or roteiro_modelo.fixo(etapa, projeto) or None  # roteiro do vídeo longo: modelo fixo, acima da tela e sem reserva
-    escolhida = [modelo] if modelo else cadeia_da_area(area, projeto)
+    escolhida = [modelo] if modelo else cadeia_validada.cadeia(area, projeto)  # quem respondeu na frente (no automático)
     cadeia = escolhida if modelo else pela_tarefa(escolhida, etapa, projeto)
-    trocados = set(cadeia) - set(escolhida)  # postos pela chave "Escolher o modelo pela tarefa": qualquer falha passa adiante
     capazes = [m for m in cadeia if precisa <= capacidades(m)]
     if not capazes:
         if precisa - {"web"}:
             raise ErroLLM(f"'{etapa}' precisa {'gravar arquivos' if 'escrever' in precisa else 'olhar imagens'}: nenhuma IA de "
                           f"'{FUNCOES.get(area, area)}' faz isso. Escolha o Claude Code para essa função.")
-        capazes = cadeia[:1]  # só falta a web: responde com o conhecimento do modelo (o provedor registra o aviso)
+        capazes = cadeia[:1]  # só falta a web: responde com o conhecimento do modelo (o provedor de API já avisa)
+        if not _provedor(capazes[0]): _avisar(projeto, "IA_SEM_WEB", f"{nome_ia(capazes[0])} não pesquisa na internet: '{etapa}' usa só o que a IA já sabe")
     if capazes[0] != cadeia[0]:
         log(f"  {nome_ia(cadeia[0])} não faz {', '.join(sorted(precisa))}: '{etapa}' vai para {nome_ia(capazes[0])}")
     erros = []
 
-    def chamar(i, m):
+    def chamar(i, m, prazo=timeout):
         if i and m == "agente":
             from . import ia_guia
             if not ia_guia.estado()["conectada"]:  # reserva que ninguém atende ficaria esperando horas
                 raise ErroAusente("nenhuma IA guia conectada pelo MCP")
         try:
             from .economica import reforco  # IA que não é o Claude recebe molde e exemplo completo no pedido
-            r = _um(m, prompt + reforco(etapa, m, projeto), schema, sistema, ferramentas, pasta, tentativas, timeout, projeto, etapa, imagens)
+            r = _um(m, prompt + reforco(etapa, m, projeto), schema, sistema, ferramentas, pasta, tentativas, prazo, projeto, etapa, imagens)
         except Exception as e:
-            if _LOGIN_VENCEU.search(str(e)):
-                marcar_login(nome_ia(m), False)
+            cadeia_validada.anotar(m, e)
             raise
         marcar_login(nome_ia(m), True)
         return r
@@ -454,7 +465,7 @@ def perguntar(
             continue
         try:
             try:
-                r = chamar(i, m)
+                r = chamar(i, m, cadeia_validada.prazo(m, capazes[i + 1:], timeout))
             except ErroTempo:
                 if prox:
                     raise
@@ -463,7 +474,7 @@ def perguntar(
             _LENTAS.pop(m, None)
             return r
         except ErroLLM as e:
-            if not isinstance(e, (ErroCota, ErroAusente)) and not (m in trocados and prox):
+            if not prox and not isinstance(e, (ErroCota, ErroAusente)):  # com reserva, até o erro comum passa a vez (10/12)
                 raise
             cota, tempo = isinstance(e, ErroCota), isinstance(e, ErroTempo)
             if tempo:
@@ -472,8 +483,9 @@ def perguntar(
                 if conta[0] >= LENTA_VEZES:
                     conta[:] = [0, time.time() + LENTA_FORA_S]
             erros.append(f"{nome_ia(m)}: {str(e)[:200]}")
+            o_que = "sem cota" if cota else "não respondeu no prazo" if tempo else "indisponível" if isinstance(e, ErroAusente) else "deu erro"
             _avisar(projeto, "IA_COTA" if cota else "IA_AUSENTE",
-                    f"{nome_ia(m)} {'sem cota' if cota else 'não respondeu no prazo' if tempo else 'indisponível'} em '{etapa}' "
+                    f"{nome_ia(m)} {o_que} em '{etapa}' "
                     f"({motivo(e) if cota else str(e)[:160]})" + (f"; {nome_ia(prox)} assumiu" if prox else ""))
             roteiro_modelo.parar_sem_cota(cota and m == roteiro_modelo.fixo(etapa, projeto), nome_ia(m), etapa, motivo(e))
     raise ErroLLM(f"Nenhuma IA de '{FUNCOES.get(area, area or 'padrão')}' conseguiu responder em '{etapa}': " + " | ".join(erros))
@@ -680,7 +692,7 @@ def programa(modelo: str) -> str:
 
 def confirmar(funcao: str, modelo: str | None = None) -> dict:
     """Teste real e curtíssimo da IA principal da função, com o login do PC. Nunca finge: sem resposta é ✗."""
-    m = modelo or (cadeia_da_area(funcao) or [cfg()["modelo_llm"]])[0]
+    m = modelo or (cadeia_validada.cadeia(funcao) or [cfg()["modelo_llm"]])[0]
     m = cfg()["modelo_llm"] if m == "claude" else m
     papel, ia, prog = PAPEIS.get(funcao, funcao), nome_ia(m), programa(m)
     out = {"funcao": funcao, "papel": papel, "modelo": m, "ia": ia, "programa": prog}
@@ -692,7 +704,8 @@ def confirmar(funcao: str, modelo: str | None = None) -> dict:
             if not ia_guia.estado()["conectada"]:
                 raise ErroAusente("nenhuma IA guia conectada pelo MCP (abra o Antigravity com o plugue do PANDORA)")
         else:
-            _um(m, 'Teste de conexão do PANDORA. Responda {"ok": true}.', s, None, None, None, 1, 240, None, "validar", None)
+            cadeia_validada.testado(m, lambda: _um(m, 'Teste de conexão do PANDORA. Responda {"ok": true}.', s, None, None, None, 1, 240,
+                                                   None, "validar", None))
         seg = round(time.time() - t0, 1)
         txt = str(seg).replace(".", ",")
         return {**out, "ok": True, "segundos": seg, "msg": f"✓ {ia} confirmado como {papel}! (respondeu em {txt} s)"}
@@ -721,7 +734,8 @@ def validar() -> dict:
     for nome, modelo in (("claude", cfg().get("modelo_llm_rapido") or "haiku"), ("codex", "codex"), ("antigravity", "antigravity"), ("opencode", "opencode")):
         t0 = time.time()
         try:
-            _um(modelo, 'Teste de conexão. Responda {"ok": true}.', s, None, None, None, 1, 180, None, "validar", None)
+            cadeia_validada.testado(modelo, lambda: _um(modelo, 'Teste de conexão. Responda {"ok": true}.', s, None, None, None, 1, 180,
+                                                        None, "validar", None))
             out[nome] = {"ok": True, "instalado": True, "msg": f"respondeu em {time.time() - t0:.1f} s"}
         except ErroAusente as e:
             out[nome] = {"ok": False, "instalado": False, "msg": str(e)}

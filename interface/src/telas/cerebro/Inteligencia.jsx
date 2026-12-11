@@ -15,8 +15,8 @@ import "../../estilo/cerebro.css";
 function BotaoGeral({ k, pr, agora }) {
   const nome = nomeCer(k), on = agora === k;
   return pr[k]
-    ? <a className={"bt bt-pequeno" + (on ? " cb-geral-on" : "")} aria-current={on ? "true" : undefined} href={hrefDe("/cerebro/configurar?ia=" + k)} title="Uma IA para tudo (o Claude fica de reserva)"><IaIco k={k} />{nome}</a>
-    : <button type="button" className="bt bt-pequeno" disabled title={`${nome} não encontrado neste PC`}><IaIco k={k} />{nome}</button>;
+    ? <a className={"bt bt-pequeno" + (on ? " cb-geral-on" : "")} aria-current={on ? "true" : undefined} href={hrefDe("/cerebro/configurar?ia=" + k)} title={`Usar o ${nome} para tudo: testa antes de mudar (gasta um pouquinho da cota). Grátis: usa a sua assinatura, o PANDORA não cobra. O Claude fica de reserva.`}><IaIco k={k} />{nome}</a>
+    : <button type="button" className="bt bt-pequeno" disabled title={`${nome} não encontrado neste PC: instale o programa e faça o login nele`}><IaIco k={k} />{nome}</button>;
 }
 
 export default function Inteligencia({ config, ir }) {
@@ -50,7 +50,7 @@ export default function Inteligencia({ config, ir }) {
       const { dirMudou, testes } = await gravar(c, corpo);
       mexeu.current = false;
       config.recarregar();
-      if (dirMudou) avisar("Diretor trocado: o selo do cérebro já mudou.");
+      if (dirMudou) avisar("Diretor trocado: o selo da IA de texto já mudou.");
       const res = await confirmar(testes);
       if (!testes.length) avisar("Salvo. Nenhuma IA principal mudou, então nada foi testado.");
       if (continuar && res.every(r => r.ok)) ir("/");
@@ -75,7 +75,7 @@ export default function Inteligencia({ config, ir }) {
     <div className="cb-col">
       <header className="topo-tela">
         <div className="cb-titulo-bloco">
-          <span className="rotulo">Ajustes · Cérebro de IA</span>
+          <span className="rotulo">Ajustes · IA de texto</span>
           <h1 className="titulo-cursivo">Personalizar inteligência</h1>
           <p className="subtitulo">Escolha qual IA pensa em cada parte do trabalho. Se ela falhar, a reserva assume sozinha.</p>
         </div>
@@ -90,7 +90,7 @@ export default function Inteligencia({ config, ir }) {
             ) : (
               <motion.span key="bt" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <button type="button" className="bt bt-fantasma" onClick={() => setRestaurar(true)} disabled={!temPadrao || !!ocupado}
-                  title={temPadrao ? "Volta para o pré-selecionado (troca as suas escolhas)" : "O servidor não trouxe o padrão"}>
+                  title={ocupado ? "Espere: ainda estou salvando e testando." : temPadrao ? "Volta para o Automático (troca as suas escolhas)" : "Desligado: o servidor não trouxe o padrão."}>
                   <Undo2 className="ico" aria-hidden="true" />{ocupado === "restaurar" ? "Restaurando…" : "Restaurar padrão"}
                 </button>
               </motion.span>
@@ -110,19 +110,19 @@ export default function Inteligencia({ config, ir }) {
         <div className="cb-escolha">
           <span className="cb-funcao-ico"><Brain className="ico" aria-hidden="true" /></span>
           <div className="cb-escolha-texto">
-            <h2 className="titulo-secao" id="cb-titulo-quem">Quem vai ser o cérebro?</h2>
-            <p className="texto-p">Uma IA para tudo (o Claude fica de reserva). Cérebro agora: <strong>{agora === "personalizar" ? "cada função com a sua IA (abaixo)" : nomeCer(agora)}</strong></p>
+            <h2 className="titulo-secao" id="cb-titulo-quem">Qual IA de texto você vai usar?</h2>
+            <p className="texto-p">Uma IA para tudo (o Claude fica de reserva). IA de texto agora: <strong>{agora === "personalizar" ? "cada função com a sua IA (abaixo)" : nomeCer(agora)}</strong></p>
           </div>
           <a className="bt" href={hrefDe("/cerebro")} data-fn="ce_escolher">Escolher outro</a>
         </div>
-        <div className="cb-geral" role="group" aria-label="Cérebro geral">
+        <div className="cb-geral" role="group" aria-label="IA de texto geral">
           <BotaoGeral k="claude" pr={pr} agora={agora} />
           <span className="cb-cel" data-fn="ce_codex"><BotaoGeral k="codex" pr={pr} agora={agora} /></span>
           <BotaoGeral k="antigravity" pr={pr} agora={agora} />
           <span className="cb-cel" data-fn="ce_opencode"><BotaoGeral k="opencode" pr={pr} agora={agora} /></span>
         </div>
         <div className="cb-breve-mini em-breve" aria-disabled="true">
-          <Plug className="ico ico-p" aria-hidden="true" /><span className="reticencias">Programa de IA aberto como cérebro</span><Breve />
+          <Plug className="ico ico-p" aria-hidden="true" /><span className="reticencias">Programa de IA aberto como IA de texto</span><Breve />
         </div>
       </section>
 

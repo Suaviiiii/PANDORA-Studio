@@ -6,7 +6,7 @@ import Janela from "../../casco/Janela.jsx";
 import { normal } from "./dados.js";
 
 // as ações dependem de um projeto aberto: aqui ficam no lugar, desligadas
-const ACOES = [["Mudar para aprovar automaticamente", Check], ["Trocar o cérebro", Brain], ["Trocar a voz", Mic], ["Aprovar o bloco", Check]];
+const ACOES = [["Mudar para aprovar automaticamente", Check], ["Trocar a IA de texto", Brain], ["Trocar a voz", Mic], ["Aprovar o bloco", Check]];
 
 export default function Procurar({ capitulos, aoFechar, aoIr }) {
   const [busca, setBusca] = useState("");

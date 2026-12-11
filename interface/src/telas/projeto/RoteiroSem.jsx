@@ -42,7 +42,7 @@ export default function RoteiroSem({ p, id, ocupado, aoEscrever, aoColar, aoMudo
           <FileText className="ico ico-p" />Já tenho o texto
         </button>
       </div>
-      <p className="texto-p">O cérebro escreve com tudo acima. Você lê, aprova ou pede mudança na conversa.</p>
+      <p className="texto-p">A IA de texto escreve com tudo acima. Você lê, aprova ou pede mudança na conversa.</p>
       <RoteiroNerd p={p} id={id} desligado={!!ocupado} aoMudou={aoMudou} aoLer={aoLerNerd} />
     </section>
   );

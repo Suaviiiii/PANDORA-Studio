@@ -5,7 +5,9 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotionConfig } from "mo
 import { ArrowLeft, BookOpen, Check, Film, CircleHelp as HelpCircle, Info, MessageCircle, Pencil, TriangleAlert as AlertTriangle, X } from "lucide-react";
 import { hrefDe } from "../rota.js";
 import { U } from "../projeto.js";
-import { ETAPAS, ETAPA_NOME, FAIXA, ROTULO_ETAPA, TRILHA_DE, feitoDe, frase, loginDoErro, resumoFeito, subDe, useNomesEstilo } from "../telas/projeto/comum.js";
+import { ETAPAS, ETAPA_NOME, FAIXA, ROTULO_ETAPA, SEM_IA, TRILHA_DE, feitoDe, frase, loginDoErro, resumoFeito, subDe, useNomesEstilo } from "../telas/projeto/comum.js";
+import { retomar } from "../telas/projeto/dadosProducao.js";
+import { useAvisar } from "./avisos.jsx";
 import ProjetoMenu, { JanelaPasta, JanelaRenomear } from "./ProjetoMenu.jsx";
 import "../estilo/projeto.css";
 
@@ -54,6 +56,13 @@ export function Trilha({ p, id, etapa, animado }) {
 }
 
 function AvisosProjeto({ p }) {
+  const avisar = useAvisar();
+  const [retomando, setRetomando] = useState(false);
+  const continuar = async () => {
+    setRetomando(true);
+    try { await retomar(p.nome); avisar("Produção retomada de onde parou."); } catch (e) { avisar(e.message || String(e), "erro"); }
+    finally { setRetomando(false); }
+  };
   const extra = (p.avisos || []).map(a => (typeof a === "string" ? a : (a && (a.texto || a.mensagem)) || "")).filter(Boolean);
   const antes = p.antes_de_produzir || [];
   const falhou = p.estado === "falhou", login = falhou && loginDoErro(p.erro);
@@ -65,12 +74,16 @@ function AvisosProjeto({ p }) {
         <div className="proj-aviso erro" role="alert">
           <AlertTriangle className="ico ico-p" />
           <div>
-            {login ? <p>O login do {login} venceu, por isso a produção parou. Entre de novo e depois continue (ou troque o cérebro).</p>
+            {login ? <p>O login do {login} venceu, por isso a produção parou. Entre de novo e depois continue (ou troque a IA de texto).</p>
               : <p>Parou em {ETAPA_NOME[p.falhou_em] || "uma etapa"}: {p.erro || "erro sem detalhe"}</p>}
+            <div className="fila">
+              <button type="button" className="bt bt-pequeno bt-principal" disabled={retomando} onClick={continuar} data-fn="erro_botao_continuar"
+                title="Retoma a produção da etapa que parou, sem refazer o que já ficou pronto. Usa a placa de vídeo e a IA.">{retomando ? "Retomando…" : "Continuar de onde parou"}</button>
+            </div>
             {login && (
               <div className="fila">
                 <a className="bt bt-pequeno" href={hrefDe("/conexoes/cerebros")}>Entrar de novo no {login}</a>
-                <a className="bt bt-fantasma bt-pequeno" href={hrefDe("/inteligencia")}>Trocar o cérebro</a>
+                <a className="bt bt-fantasma bt-pequeno" href={hrefDe("/inteligencia")}>Trocar a IA de texto</a>
               </div>
             )}
           </div>
@@ -85,7 +98,7 @@ function AvisosProjeto({ p }) {
               // os avisos "sem música" e "sem login das imagens" são linhas desta lista, escritas pelo servidor
               <div className="proj-aviso" data-fn="aviso_sem_musica">
                 <Info className="ico ico-p" />
-                <div><p><strong>Antes de produzir, confira:</strong></p><ul data-fn="aviso_sem_login_imagens">{antes.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                <div><p><strong>Antes de produzir, confira:</strong></p><ul data-fn="aviso_sem_login_imagens">{antes.map((x, i) => <li key={i}>{x}{x.startsWith(SEM_IA) && <> <a className="bt bt-pequeno" href={hrefDe("/")} data-fn="aviso_antes_de_produzir_sem_ia">Conectar uma IA de texto</a></>}</li>)}</ul></div>
               </div>
             )}
             {extra.map((x, i) => <div key={i} className="proj-aviso"><Info className="ico ico-p" /><p>{x}</p></div>)}

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Info } from "lucide-react";
 import Janela from "../../casco/Janela.jsx";
 import { useAvisar } from "../../casco/avisos.jsx";
-import { seg } from "./comum.js";
+import { hrefDe } from "../../rota.js";
+import { SEM_IA, seg } from "./comum.js";
 import { DESDE, corrigirCena, lerRevisao, navegador, revisar, trocarCena } from "./dadosProducao.js";
 import { DoisToques } from "./PdPecas.jsx";
 import PedidoCena from "../linha/PedidoCena.jsx";
@@ -22,7 +23,7 @@ export function JanelaRetomar({ p, titulo, texto, ocupado, aoFechar, aoConfirmar
       {antes.length > 0 && (
         <div className="proj-aviso pd-antes" data-fn="conferencia_antes_produzir">
           <Info className="ico ico-p" />
-          <div><p><strong>Antes de produzir, confira:</strong></p><ul>{antes.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+          <div><p><strong>Antes de produzir, confira:</strong></p><ul>{antes.map((x, i) => <li key={i}>{x}{x.startsWith(SEM_IA) && <> <a className="bt bt-pequeno" href={hrefDe("/")} data-fn="aviso_antes_de_produzir_sem_ia">Conectar uma IA de texto</a></>}</li>)}</ul></div>
         </div>
       )}
     </Janela>

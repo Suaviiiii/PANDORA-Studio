@@ -15,7 +15,7 @@ export const CER = {
 export const OPS_IA = [["claude", "Claude"], ["fable", "Claude Fable"], ["sonnet", "Claude Sonnet"], ["opus", "Claude Opus"], ["haiku", "Claude Haiku"], ["codex", "Codex"],
   ["antigravity", "Antigravity"], ["opencode", "OpenCode"], ["agente", "IA guia (MCP)"], ["openai", "OpenAI"], ["openrouter", "OpenRouter"], ["local", "Modelo local"]];
 export const PAPEL = { escrita: "Roteirista", direcao: "Diretor de cena", motion: "Motion", busca: "Busca de mídia", visao: "Olhar imagens", mimico: "Mímico", diretor: "Diretor" };
-export const PRESET_NOME = { pre_selecionado: "★ Pré-selecionado (recomendado)", tudo_claude: "Tudo no Claude", economizar: "Economizar cotas", economica: "IA econômica (GPT, Gemini e OpenCode na frente)" };
+export const PRESET_NOME = { pre_selecionado: "Automático (recomendado): quem respondeu neste PC vai na frente", tudo_claude: "Tudo no Claude", economizar: "Economizar cotas", economica: "IA econômica (GPT, Gemini e OpenCode na frente)" };
 // uma IA para tudo: motion fica fora, é sempre do Opus ou do Sonnet (o servidor também barra)
 export const PARA = { codex: ["escrita", "direcao", "busca", "visao", "diretor"], antigravity: ["escrita", "direcao", "busca", "diretor"],
   opencode: ["escrita", "direcao", "busca", "diretor"] };

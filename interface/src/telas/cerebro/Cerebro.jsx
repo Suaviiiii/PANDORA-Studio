@@ -47,16 +47,16 @@ export default function Cerebro({ config }) {
     <div className="cb-col">
       <header className="topo-tela">
         <div className="cb-titulo-bloco">
-          <span className="rotulo">Ajustes · Cérebro de IA</span>
-          <h1 className="titulo-cursivo">Quem vai ser o cérebro?</h1>
-          <p className="subtitulo">É quem pensa, escreve o roteiro, cria o código do motion e organiza a produção. Dá para trocar depois.</p>
+          <span className="rotulo">Ajustes · IA de texto</span>
+          <h1 className="titulo-cursivo">Qual IA de texto você vai usar?</h1>
+          <p className="subtitulo">É quem pensa, escreve o roteiro, cria o código do motion e organiza a produção. Dá para trocar depois. É grátis: usa a sua assinatura, o PANDORA não cobra.</p>
         </div>
       </header>
 
       <AbasCerebro atual="/cerebro" />
 
       <LayoutGroup id="cb-cerebros">
-        <div className="cb-cerebros" role="group" aria-label="Quem vai ser o cérebro" data-fn="ce_escolher">
+        <div className="cb-cerebros" role="group" aria-label="Qual IA de texto você vai usar" data-fn="ce_escolher">
           <CartaoIa k="claude" on={escolhido === "claude"} i={0} {...props} />
           <div className="cb-cel" data-fn="ce_codex"><CartaoIa k="codex" on={escolhido === "codex"} i={1} {...props} /></div>
           <CartaoIa k="antigravity" on={escolhido === "antigravity"} i={2} {...props} />
@@ -77,9 +77,9 @@ export default function Cerebro({ config }) {
         {!pronto ? (
           <a className="bt bt-principal" href={hrefDe("/inteligencia")} data-fn="ce_do_meu_jeito">Personalizar inteligência</a>
         ) : pr[escolhido] ? (
-          <a className="bt bt-principal" href={hrefDe("/cerebro/configurar?ia=" + escolhido)}>Usar o {nome} como cérebro</a>
+          <a className="bt bt-principal" href={hrefDe("/cerebro/configurar?ia=" + escolhido)} data-fn="rotulos_ia_honestos">Usar o {nome} como IA de texto (grátis: usa a sua assinatura, o PANDORA não cobra)</a>
         ) : (
-          <button type="button" className="bt bt-principal" disabled title={`${nome} não encontrado neste PC: instale o programa e faça o login nele`}>Usar o {nome} como cérebro</button>
+          <button type="button" className="bt bt-principal" disabled title={`${nome} não encontrado neste PC: instale o programa e faça o login nele`}>Usar o {nome} como IA de texto (grátis: usa a sua assinatura, o PANDORA não cobra)</button>
         )}
       </div>
       {soApp && <p className="texto-p cb-nota cb-nota-coral">{soApp}</p>}

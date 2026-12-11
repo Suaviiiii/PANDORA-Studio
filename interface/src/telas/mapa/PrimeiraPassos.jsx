@@ -10,6 +10,7 @@ import { useAvisar } from "../../casco/avisos.jsx";
 import { escolherPasta, gbDaPlaca, num, usePerfil } from "../ajustes/dados.js";
 import { entrar, lojaLogin, useLoja } from "../cerebro/dados.js";
 import { useEntrada } from "./dados.js";
+import FaixaPreparo from "../preparo/FaixaPreparo.jsx";
 
 // undefined: ainda lendo; null: falta (vira pendência na tela); texto: o que foi achado
 const situacao = v => (v === undefined ? <span className="texto-p mp-pendente">conferindo…</span>
@@ -88,18 +89,19 @@ function Cerebro({ config }) {
   const login = r && r.abrir && logins[r.abrir];
   return (
     <>
-      <Cab n={2} titulo="Cérebro" texto="Quem pesquisa e escreve os roteiros. Usa a sua própria conta de IA.">
-        <a href={hrefDe("/inteligencia")} className="bt bt-fantasma bt-pequeno">Trocar em Cérebro<ArrowRight className="ico ico-p" /></a>
+      <Cab n={2} titulo="IA de texto" texto="Quem pesquisa e escreve os roteiros. Usa a sua própria conta de IA.">
+        <a href={hrefDe("/inteligencia")} className="bt bt-fantasma bt-pequeno">Trocar a IA de texto<ArrowRight className="ico ico-p" /></a>
       </Cab>
       <div className="linhas pa-linhas">
         <div className="linha">
           <span className="pa-item-ico"><Brain className="ico" /></span>
-          <div className="linha-texto"><p className="linha-titulo">Cérebro de hoje</p><p className="linha-meta">{ig ? ig.selo.texto : "conferindo…"}</p></div>
+          <div className="linha-texto"><p className="linha-titulo">IA de texto de hoje</p><p className="linha-meta">{ig ? ig.selo.texto : "conferindo…"}</p></div>
           <button type="button" className="bt bt-pequeno" onClick={testar} disabled={!!(r && r.testando)} data-fn="primeira_abertura_nova">
-            {r && r.testando ? "Testando…" : r ? "Testar de novo" : "Testar o cérebro"}
+            {r && r.testando ? "Testando…" : r ? "Testar de novo" : "Testar a IA de texto"}
           </button>
         </div>
       </div>
+      <div data-fn="preparo_assistente_automatico"><FaixaPreparo /></div>
       {r && !r.testando && <Resultado r={r} />}
       {r && r.abrir && (
         <div className="fila">

@@ -65,6 +65,13 @@ export default function Sistema() {
         <p className="aj-aviso"><Info className="ico ico-p" aria-hidden="true" /><span>Medido ao abrir esta tela; o botão mede de novo. O ajuste sozinho na instalação entra numa atualização.</span></p>
       </Entra>
 
+      <Entra i={1} className="cartao" data-fn="nota_grafico_3d">
+        <span className="rotulo">Como ver a placa trabalhando</span>
+        <p className="aj-opcao-desc">No Gerenciador de Tarefas (Ctrl+Shift+Esc), aba Desempenho, o gráfico "3D" da placa não mostra o trabalho de IA e pode ficar quase parado
+          mesmo com tudo funcionando. Troque um dos gráficos para "Cuda" (ou "Compute_0") e outro para "Video Encode", e olhe durante a Voz e o Render.
+          Na etapa Direção a placa fica parada mesmo: só a IA de texto trabalha.</p>
+      </Entra>
+
       <Entra i={1} className="cartao">
         <span className="rotulo">Pegar leve neste PC</span>
         <p className="aj-opcao-desc">O PANDORA mede este computador, recomenda com o porquê e só grava quando você aperta o botão.</p>

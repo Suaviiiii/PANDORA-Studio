@@ -55,7 +55,7 @@ export default function JanelaProcurar({ fila, ir, aoFechar }) {
       pergunta: `Aprovar o bloco ${esp + 1}? A montagem dele segue.`, sim: "Sim, aprovar" }] : []),
     ...(id && proj && !proj.automatico ? [{ tipo: "auto", nome: "Mudar para aprovar automaticamente", sub: "100% automático neste vídeo",
       pergunta: "Mudar este vídeo para 100% automático? Os próximos blocos são aprovados sozinhos.", sim: "Sim, mudar" }] : []),
-    { tipo: "link", nome: "Trocar o cérebro", caminho: "/inteligencia", sub: "Inteligência" },
+    { tipo: "link", nome: "Trocar a IA de texto", caminho: "/inteligencia", sub: "Inteligência" },
     { tipo: "link", nome: "Trocar a voz", caminho: id ? `/p/${U(id)}/voz` : "/voz", sub: id ? "voz deste vídeo" : "Voz" },
   ].filter(a => bate(a.nome));
   const gBlocos = t ? blocos.map((b, k) => ({ nome: `Bloco ${k + 1}${b.ideia ? " · " + b.ideia : ""}`, caminho: `/p/${U(id)}/producao?b=${k + 1}`, sub: ESTADO_BLOCO(b) }))

@@ -3,14 +3,15 @@
  "rotas": {
   "/": "src/telas/Inicio.jsx"
  },
- "arquivos": [
+ "arquivos": ["src/telas/preparo/FaixaPreparo.jsx", "src/telas/preparo/dados.js", 
   "src/App.jsx",
   "src/casco/Painel.jsx",
   "src/casco/PainelListas.jsx",
   "src/telas/Inicio.jsx"
  ],
- "funcoes": {
+ "funcoes": {"suporte_aviso_inicio": "feito", "preparo_faixa_inicio": "feito", "preparo_deixar_tudo_pronto": "feito", "instalar_claude_botao": "feito", "codex_comando_copiar": "feito", "instalador_aviso_ia_final": "feito", 
   "barra_marca": "feito",
+  "buscar_atualizacao_gratis": "feito",
   "barra_recolher": "feito",
   "barra_central": "feito",
   "barra_nova_pasta": "feito",

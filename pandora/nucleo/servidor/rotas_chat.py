@@ -7,7 +7,8 @@
 - GET  /api/placa               quem está na placa de vídeo (painel "Placa")
 - GET  /api/chat/<projeto>      conversa do projeto (projetos/<id>/conversa.json)
 - POST /api/chat/<projeto>      {texto, anexo?}: a IA da função "diretor" responde; ações sugeridas só rodam com o clique
-- GET/POST /api/chat-area/<area>   conversa fora de projeto (mimico, voz, geral) em conversas/<area>.json; anexo = {nome, texto}
+- GET/POST /api/chat-area/<area>   conversa fora de projeto (mimico, voz, geral, suporte) em conversas/<area>.json; anexo = {nome, texto}
+- GET  /api/suporte/relatorio   {texto}: os fatos do PC para colar na comunidade (suporte.py; sem IA, sem segredo)
 - GET  /api/preferencias        regras que o PANDORA aprendeu com o retorno do dono (pandora/nucleo/preferencias.py)
 - POST /api/preferencias        {texto, projeto?, cena?}: o comentário vira (ou não) uma regra; /remover {id} desfaz
 - GET  /api/procurar?q=         busca sem IA: projetos, Mímico, estilos de motion e vozes
@@ -125,7 +126,8 @@ def _estado(pasta: Path) -> str:
 ANEXO_MAX = 30_000  # caracteres de um anexo que vão na pergunta (regra 3: só quando você anexa)
 # conversa fora de projeto: a tela onde ela acontece e o que a Pandora sabe dela
 AREAS = {"mimico": "o Mímico (estudar o estilo de edição de um vídeo e virar um estilo da Biblioteca de Motion)",
-         "voz": "a Voz (narrar texto, clonar vozes e ajustar o motor OmniVoice)", "geral": "o estúdio PANDORA em geral"}
+         "voz": "a Voz (narrar texto, clonar vozes e ajustar o motor OmniVoice)", "geral": "o estúdio PANDORA em geral",
+         "suporte": "o suporte do PANDORA (ajuda de quem tem problema; ver pandora/nucleo/suporte.py)"}
 
 
 def _anexo(anexo) -> tuple[str, str]:
@@ -142,17 +144,19 @@ def _anexo(anexo) -> tuple[str, str]:
 
 
 def _conversar(arq: Path, estado: str, texto: str, anexo, projeto=None, area: str | None = None) -> dict:
-    from .. import llm
+    from .. import llm, suporte
     texto = (texto or "").strip()[:4000]
+    if area == "suporte":  # quem pede ajuda às vezes cola a chave junto: ela não vai para a IA nem fica gravada
+        texto = suporte.limpo(texto)
     nome, conteudo = _anexo(anexo)
     if not texto and not nome:
         raise ValueError("Escreva alguma coisa para a Pandora.")
     antes = ler_json(arq, []) or []
     hist = "\n".join(f"{'Criador' if m['quem'] == 'voce' else 'Pandora'}: {m['texto'][:600]}" for m in antes[-CONTEXTO:])
-    titulo = "ESTADO DO PROJETO" if area is None else f"TELA: {AREAS[area]}"
+    titulo = "ESTADO DO PROJETO" if area is None else "FATOS" if area == "suporte" else f"TELA: {AREAS[area]}"
     prompt = (f"{titulo}\n{estado}\n\nCONVERSA ATÉ AQUI\n{hist or '(início)'}\n\nCRIADOR AGORA\n{texto or '(mandou um anexo)'}"
               + (f"\n\nANEXO ({nome}){' (cortado)' if len(conteudo) >= ANEXO_MAX else ''}\n{conteudo}" if nome else ""))
-    sistema = SISTEMA if area is None else (SISTEMA.replace("use só o estado do projeto abaixo", "use só o que está abaixo")
+    sistema = SISTEMA if area is None else suporte.sistema() if area == "suporte" else (SISTEMA.replace("use só o estado do projeto abaixo", "use só o que está abaixo")
                                             + " Fora de projeto, sugira só ações do tipo 'tela'.")
     t0 = time.time()
     r = llm.perguntar(prompt, ESQUEMA, sistema=sistema, etapa="diretor", projeto=projeto, tentativas=1, timeout=240)
@@ -163,7 +167,7 @@ def _conversar(arq: Path, estado: str, texto: str, anexo, projeto=None, area: st
     novas = [{"quem": "voce", "texto": texto + (f"\n📎 {nome}" if nome else ""), "t": agora},
              {"quem": "pandora", "texto": str(r.get("resposta") or "").strip()[:3000], "t": agora,
               "acoes": acoes, "ia": llm.nome_ia(llm.modelo_da_area("diretor")), "segundos": round(time.time() - t0, 1)}]
-    if r.get("retorno") and texto:
+    if r.get("retorno") and texto and area != "suporte":  # queixa de suporte não vira preferência de produção
         novas.append(_aprendido(texto, arq.parent if area is None else None, agora))
     with _TRAVA:
         arq.parent.mkdir(parents=True, exist_ok=True)
@@ -205,6 +209,9 @@ def _estado_area(area: str) -> str:
         est = [_resumo(d) for d in mimico.PASTA.glob("*") if d.is_dir() and not d.name.startswith("_") and (d / "estado.json").exists()]
         return "Estudos do Mímico: " + ("; ".join(f"{e['nome']} ({'rodando' if e['rodando'] else e['etapa'] or 'parado'}{': ' + e['erro'] if e['erro'] else ''})"
                                                     for e in sorted(est, key=lambda x: -x["atualizado"])[:8]) or "nenhum ainda")
+    if area == "suporte":
+        from .. import suporte
+        return suporte.fatos()
     return "(sem projeto aberto)"
 
 
@@ -213,7 +220,23 @@ def conversa_area(area: str) -> dict:
 
 
 def responder_area(area: str, texto: str, anexo=None) -> dict:
-    return _conversar(_arq_area(area), _estado_area(area), texto, anexo, area=area)
+    from ..llm import ErroLLM
+    arq = _arq_area(area)
+    try:
+        return _conversar(arq, _estado_area(area), texto, anexo, area=area)
+    except ErroLLM:
+        if area != "suporte":
+            raise
+        # quem pede ajuda muitas vezes está sem IA: responde sem ela, dizendo isso, e grava as duas mensagens
+        from .. import suporte
+        agora = time.strftime("%Y-%m-%d %H:%M")
+        nome = _anexo(anexo)[0]
+        novas = [{"quem": "voce", "texto": suporte.limpo((texto or "").strip()[:4000]) + (f"\n📎 {nome}" if nome else ""), "t": agora},
+                 {"quem": "pandora", "texto": suporte.sem_ia(texto, nome), "t": agora, "acoes": [], "ia": suporte.SEM_IA}]
+        with _TRAVA:
+            arq.parent.mkdir(parents=True, exist_ok=True)
+            gravar_json(arq, ((ler_json(arq, []) or []) + novas)[-MAX_GUARDADAS:])
+        return {"mensagens": novas}
 
 
 def anotar(pasta: Path, texto: str, quem: str = "pandora") -> dict:
@@ -438,6 +461,9 @@ def GET(partes, dados, h):
         return conversa(_pasta(h, partes[2]))
     if len(partes) == 3 and partes[:2] == ["api", "chat-area"]:
         return conversa_area(partes[2])
+    if partes == ["api", "suporte", "relatorio"]:
+        from .. import suporte
+        return {"texto": suporte.relatorio()}
     if partes == ["api", "preferencias"]:
         from .. import preferencias
         return preferencias.listar()

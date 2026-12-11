@@ -29,6 +29,7 @@ PADRAO = {  # miniatura: segundos fixos (não cresce com o vídeo; 1 capa desde 
 FIXAS = {"miniatura"}
 FATOR_CEREBRO = {"opencode": 6.7, "antigravity": 3.8}  # × Claude Sonnet: direção (OpenCode) e juiz de imagem (Gemini), 10/11
 AREA_DA_ETAPA = {"roteiro": "escrita", "direcao": "direcao"}  # etapas cujo tempo é quase todo a resposta da IA
+ETAPAS_DE_IA = (*AREA_DA_ETAPA, "cenas_claude")  # atrasou aqui = a IA de texto demorando, nunca a placa (caso de 10/12)
 RECENTES = 12        # só os vídeos mais recentes: o PANDORA fica mais rápido com o tempo
 _CACHE: dict = {}    # (taxas, quando): a tela pergunta a cada poucos segundos; o histórico muda devagar
 
@@ -79,8 +80,8 @@ def _fator(etapa: str, p) -> float:
     area = AREA_DA_ETAPA.get(etapa)
     if not area:
         return 1.0
-    from .llm import cadeia_da_area
-    return FATOR_CEREBRO.get(cadeia_da_area(area, p)[0].split(":")[0], 1.0)
+    from .cadeia_validada import cadeia
+    return FATOR_CEREBRO.get(cadeia(area, p)[0].split(":")[0], 1.0)
 
 
 def estimar(p) -> dict:
@@ -112,7 +113,7 @@ def estimar(p) -> dict:
         linhas.append({"etapa": etapa, "s": round(s), "estado": estado, "amostras": n})
     total = feito + restante
     return {"total_s": round(total), "restante_s": round(restante), "feito_s": round(feito), "minutos_video": round(minutos, 1),
-            "inicial": inicial, "atrasada": atrasada, "etapas": linhas}
+            "inicial": inicial, "atrasada": atrasada, "atrasada_ia": atrasada in ETAPAS_DE_IA, "etapas": linhas}
 
 
 CAPRICHO_INFO = {  # o que a tela mostra de cada capricho (achado T031); o dinheiro não é medido: a IA vai pela assinatura

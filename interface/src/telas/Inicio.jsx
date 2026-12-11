@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { AlignLeft, ArrowUp, ChevronDown, Clapperboard, ExternalLink, Film, Info, Play, Plus, Scissors, Shapes, Smartphone, Sparkles, Video } from "lucide-react";
+import { AlignLeft, ArrowUp, ChevronDown, Clapperboard, ExternalLink, Film, Info, LifeBuoy, Play, Plus, Scissors, Shapes, Smartphone, Sparkles, Video } from "lucide-react";
 import { api } from "../api.js";
 import { abrirAtual, hrefDe } from "../rota.js";
 import AVATAR from "../estilo/marca/pandorinha-avatar.png";
+import FaixaPreparo from "./preparo/FaixaPreparo.jsx";
 
 const CURVA = [0.2, 0.7, 0.2, 1];
 const CASCATA = { initial: "fora", animate: "dentro", variants: { dentro: { transition: { staggerChildren: 0.04 } } } };
@@ -191,6 +192,12 @@ export default function Inicio({ fila, config }) {
 
   return (
     <div className="inicio-col">
+      <FaixaPreparo />
+      <div className="aviso-movimento" data-fn="suporte_aviso_inicio">
+        <LifeBuoy className="ico ico-p" aria-hidden="true" />
+        <span>{"Problemas com o PANDORA? Converse com o chat do PANDORA, que olha o seu PC e explica o que pode estar errado."}</span>
+        <a className="bt bt-pequeno" href={hrefDe("/ajustes?secao=suporte")}>Abrir o chat de suporte</a>
+      </div>
       <h1 className="titulo-cursivo">O que vamos criar hoje?</h1>
 
       <section className="pedido" aria-label="Novo pedido">
@@ -217,7 +224,7 @@ export default function Inicio({ fila, config }) {
               </div>
             </LayoutGroup>
             <a className="chip" href={hrefDe("/inteligencia")} title={selo ? selo.detalhe || selo.texto || "" : "Inteligência"}>
-              <Sparkles className="ico" />Cérebro: <strong>{selo ? selo.curto : "ainda não disponível"}</strong><ChevronDown className="ico seta" />
+              <Sparkles className="ico" />IA de texto: <strong>{selo ? selo.curto : "ainda não disponível"}</strong><ChevronDown className="ico seta" />
             </a>
           </div>
 

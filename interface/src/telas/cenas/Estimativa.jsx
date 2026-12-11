@@ -31,7 +31,7 @@ export default function Estimativa({ p, cenas, config, aoFechar }) {
         ) : (
           <p className="texto-p">Planeje as cenas na Direção visual para ter a conta por cena.</p>
         )}
-        <p className="texto-p">Roteiro: {t.caracteres ? `${fmt(t.caracteres)} caracteres` : "ainda sem roteiro"}. O cérebro gasta tokens para escrever o roteiro e o juiz visual gasta ao conferir cada material.</p>
+        <p className="texto-p">Roteiro: {t.caracteres ? `${fmt(t.caracteres)} caracteres` : "ainda sem roteiro"}. A IA de texto gasta tokens para escrever o roteiro e o juiz visual gasta ao conferir cada material.</p>
         <p className="cn-pendencia" role="status">Quanto custa cada imagem gerada e cada token: ainda não disponível. O PANDORA ainda não devolve esses preços.</p>
       </div>
     </Janela>

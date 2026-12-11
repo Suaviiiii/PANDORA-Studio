@@ -131,12 +131,12 @@ export default function PainelListas({ fila, temMimico }) {
         <ul>
           <li><a href={hrefDe("/novo/longo")} title="Novo vídeo" data-fn="barra_novo_video"><Plus className="ico ico-p" />Novo vídeo</a></li>
           <li><a href="#procurar" role="button" onClick={procurar} title="Procurar projetos, blocos, ações, estilos, vozes e telas" data-fn="barra_procurar"><Search className="ico ico-p" />Procurar · Ctrl K</a></li>
-          <li><a href="#procurar" role="button" onClick={procurar} title="Aprovar o bloco, mudar para aprovar automaticamente, trocar o cérebro e trocar a voz" data-fn="barra_procurar_acoes"><Search className="ico ico-p" />Ações rápidas · Ctrl K</a></li>
+          <li><a href="#procurar" role="button" onClick={procurar} title="Aprovar o bloco, mudar para aprovar automaticamente, trocar a IA de texto e trocar a voz" data-fn="barra_procurar_acoes"><Search className="ico ico-p" />Ações rápidas · Ctrl K</a></li>
           <li><a href={hrefDe("/bibliotecas")} title="Motores, músicas e sons" data-fn="barra_atalhos_telas"><Layers className="ico ico-p" />Bibliotecas</a></li>
           <li><a href={hrefDe("/bibliotecas/motion")} data-fn="barra_atalhos_telas"><Layers className="ico ico-p" />Bibliotecas de motion</a></li>
           <li><a href={hrefDe("/oraculo")} title="Oráculo: canais, conteúdos, agenda, notas e logins" data-fn="oraculo_botao_no_pandora"><Eye className="ico ico-p" />Oráculo</a></li>
           <li><a href={hrefDe("/cidade")} title="Cidade Pandora: as ruas, as casas e o que cada moradora faz agora" data-fn="barra_atalhos_telas"><Castle className="ico ico-p" />Cidade</a></li>
-          <li><a href={hrefDe("/cerebro")} data-fn="barra_atalhos_telas"><Sparkles className="ico ico-p" />Cérebro</a></li>
+          <li><a href={hrefDe("/cerebro")} data-fn="barra_atalhos_telas"><Sparkles className="ico ico-p" />IA de texto</a></li>
           {/* sem Mímico no menu da gratuita (palavra dele, 08/12): lá ele só existe como vídeo de demonstração, na vitrine */}
           {temMimico && <li><a href={hrefDe("/mimico")} data-fn="barra_atalhos_telas"><Copy className="ico ico-p" />Mímico</a></li>}
           <li><a href="#/conexoes" title="Conexões e APIs" data-fn="barra_atalhos_telas"><Plug className="ico ico-p" />Conexões</a></li>
