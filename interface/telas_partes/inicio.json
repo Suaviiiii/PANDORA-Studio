@@ -9,7 +9,7 @@
   "src/casco/PainelListas.jsx",
   "src/telas/Inicio.jsx"
  ],
- "funcoes": {"suporte_aviso_inicio": "feito", "preparo_faixa_inicio": "feito", "preparo_deixar_tudo_pronto": "feito", "instalar_claude_botao": "feito", "codex_comando_copiar": "feito", "instalador_aviso_ia_final": "feito", 
+ "funcoes": {"suporte_aviso_inicio": "feito", "preparo_faixa_inicio": "feito", "preparo_placa_fora_do_minimo": "feito", "preparo_deixar_tudo_pronto": "feito", "instalar_claude_botao": "feito", "codex_comando_copiar": "feito", "instalador_aviso_ia_final": "feito", 
   "barra_marca": "feito",
   "buscar_atualizacao_gratis": "feito",
   "barra_recolher": "feito",

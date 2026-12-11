@@ -139,9 +139,10 @@ export default function Painel({ fila, config, rota, movimento }) {
   const f = fila.dados, g = (f && f.gpu) || {};
   const nFila = f ? (f.projetos || []).filter(p => p.estado === "rodando").length + (f.tarefas || []).length + (f.mimico || []).length : 0;
   const semResposta = fila.erro && !f;
-  const ponto = semResposta ? "ponto atraso" : g.ocupada ? "ponto lilas" : "ponto";
+  const ponto = semResposta || g.fora_do_minimo ? "ponto atraso" : g.ocupada ? "ponto lilas" : "ponto";
   const estado = semResposta ? <><strong>Sem resposta</strong> · tentando de novo</>
     : !f ? <><strong>Carregando</strong> · conferindo a placa</>
+    : g.fora_do_minimo ? <><strong>Placa fora do mínimo</strong> · só o estúdio</>
     : g.ocupada ? <><strong>Pandora trabalhando</strong> · {tarefaPlaca(g)}</>
     : <><strong>Pandora pronta</strong> · placa livre</>;
 
@@ -219,7 +220,7 @@ export default function Painel({ fila, config, rota, movimento }) {
 
       <div className="placa-bloco">
         <button type="button" className="status-placa" aria-expanded={placaAberta} aria-controls="placa-detalhes"
-          onClick={() => setPlacaAberta(a => !a)} title={fila.erro || "Placa de vídeo: livre ou o que roda nela"} data-fn="rodape_placa">
+          onClick={() => setPlacaAberta(a => !a)} title={fila.erro || g.aviso || "Placa de vídeo: livre ou o que roda nela"} data-fn="rodape_placa">
           <span className={ponto}></span>
           <span>{estado}</span>
         </button>

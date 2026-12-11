@@ -36,6 +36,15 @@ export default function FaixaPreparo() {
   };
   const ia = (p.itens || []).find(i => i.id === "ia") || {};
   const alvo = (ia.ias || []).find(i => i.instalada && i.estado !== "ok");
+  // placa fora do mínimo (o instalador gravou): vem antes de tudo e nunca some atrás do "tudo pronto"
+  const placa = (p.itens || []).find(i => i.id === "placa");
+  const faixaPlaca = placa && (
+    <section className="aviso-movimento preparo" role="alert" aria-label="A placa de vídeo" data-fn="preparo_placa_fora_do_minimo">
+      <TriangleAlert className="ico ico-p" aria-hidden="true" />
+      <span><strong>{placa.titulo}</strong> {placa.msg}</span>
+      <a className="bt bt-pequeno bt-principal" href={hrefDe("/ajustes?secao=sistema")}>Ver os requisitos</a>
+    </section>
+  );
 
   if (p.pronto) return (
     <div className="aviso-movimento preparo-ok" role="status" data-fn="preparo_faixa_inicio">
@@ -43,16 +52,20 @@ export default function FaixaPreparo() {
     </div>
   );
 
+  if (ia.estado === "ok") return faixaPlaca; // IA respondendo; se não é a placa, p.pronto já foi tratado acima
+
   // a IA respondeu, mas a escolha da tela manda o roteiro ou a direção para outra: o conserto é escolher o Automático
   if (ia.passo === "escolher") return (
+    <>{faixaPlaca}
     <section className="aviso-movimento preparo" aria-label="O que falta para produzir" data-fn="preparo_faixa_inicio">
       <TriangleAlert className="ico ico-p" aria-hidden="true" />
       <span><strong>Falta escolher a IA de texto</strong> {ia.msg}</span>
       <a className="bt bt-pequeno bt-principal" href={hrefDe("/inteligencia")}>Abrir IA de texto</a>
-    </section>
+    </section></>
   );
 
   return (
+    <>{faixaPlaca}
     <section className="aviso-movimento preparo" aria-label="O que falta para produzir" data-fn="preparo_faixa_inicio">
       <TriangleAlert className="ico ico-p" aria-hidden="true" />
       <span><strong>Falta conectar uma IA</strong> <span data-fn="instalador_aviso_ia_final">O PANDORA está instalado, mas falta conectar uma IA de texto para escrever e dirigir os vídeos.</span> {OFERTA}</span>
@@ -109,6 +122,6 @@ export default function FaixaPreparo() {
           </div>
         </div>
       )}
-    </section>
+    </section></>
   );
 }

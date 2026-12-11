@@ -22,7 +22,7 @@ from typing import Callable
 
 import numpy as np
 
-from ...util import PROGRAMA, RAIZ, acusar_memoria_voz, log, python_gpu, sha
+from ...util import PROGRAMA, RAIZ, acusar_memoria_voz, exigir_placa, log, python_gpu, sha
 from . import motor, revisao
 
 TENTATIVAS_MOTOR = 3
@@ -59,6 +59,7 @@ class Ouvinte:
         self.modelo, self.proc = modelo, None
 
     def _abrir(self):
+        exigir_placa()  # placa fora do mínimo: falha na hora
         env = dict(os.environ, PYTHONIOENCODING="utf-8", TRANSFORMERS_VERBOSITY="error", PYTHONWARNINGS="ignore",
                    HF_HUB_DISABLE_SYMLINKS_WARNING="1")
         self.proc = subprocess.Popen([python_gpu(), str(PROGRAMA / "gpu" / "revisor_gpu.py"), self.modelo], env=env,

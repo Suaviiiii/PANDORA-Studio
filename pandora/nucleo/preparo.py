@@ -89,13 +89,22 @@ def _item_ia(ias: list[dict]) -> dict:
             "msg": "A IA instalada não respondeu: provavelmente o login venceu. Entre na sua conta de novo."}
 
 
+def _item_placa() -> dict:
+    """Placa fora do mínimo (o instalador gravou placa_compativel=false): o estúdio abre, mas nenhum vídeo sai. Vem antes da IA."""
+    from .requisitos import aviso_placa
+    return {"id": "placa", "titulo": "Esta placa de vídeo não grava vídeo no PANDORA", "estado": "falta", "passo": "requisitos",
+            "msg": aviso_placa(), "ias": [], "fora": ""}
+
+
 def checar() -> dict:
-    """{"pronto", "itens", "abrir_assistente"}. Sem chamar IA nenhuma."""
+    """{"pronto", "itens", "abrir_assistente"}. Sem chamar IA nenhuma. "pronto" só com a placa dentro do mínimo e a IA respondendo."""
     from .config import cfg
+    from .requisitos import placa_ok
     item = _item_ia(_ias())
-    pronto = item["estado"] == "ok"
-    return {"pronto": pronto, "itens": [item], "comando_codex": comando_codex(),
-            "abrir_assistente": not pronto and not cfg().get("assistente_ok")}
+    ia_ok = item["estado"] == "ok"
+    placa = [] if placa_ok() else [_item_placa()]
+    return {"pronto": ia_ok and not placa, "itens": placa + [item], "comando_codex": comando_codex(),
+            "abrir_assistente": not ia_ok and not cfg().get("assistente_ok")}
 
 
 def comando_codex() -> str:

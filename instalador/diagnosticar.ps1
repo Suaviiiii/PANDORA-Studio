@@ -204,7 +204,7 @@ function Familia([string]$n) {
     if ($n -match "Intel") { return "integrada" }
     return "outra"
 }
-$COMPATIVEIS = @("rtx", "gtx16", "gtx10", "rx7000", "rx9000")
+$COMPATIVEIS = @("rtx", "gtx16", "gtx10", "nvidia_antiga", "rx7000", "rx9000")  # nvidia_antiga: o instalador só reprova por driver e memória (PyTorch CUDA 12.6)
 $HSA_POR_MODELO = @{ "RX 7600" = "11.0.0" }  # o mesmo de pandora/nucleo/util.py: só a RX 7600 foi medida
 
 function Por([object]$o, [string]$k, $v) { $o | Add-Member -NotePropertyName $k -NotePropertyValue $v -Force }
@@ -223,6 +223,8 @@ function Derivar($f) {
         $dig = "$($g.driver_windows)" -replace "\D", ""
         if ($gpu.fabricante -eq "nvidia" -and $dig.Length -ge 5) { $u = $dig.Substring($dig.Length - 5); $gpu.driver_nvidia = [double]("$($u.Substring(0, 3)).$($u.Substring(3))") }
     }
+    # driver NVIDIA velho também tira a placa da lista (o instalador faz só o estúdio, como nos outros casos fora do mínimo)
+    if ($gpu.fabricante -eq "nvidia" -and $gpu.driver_nvidia -and $gpu.driver_nvidia -lt 551.76) { $gpu.compativel = $false }
     Por $f "gpu" ([pscustomobject]$gpu)
 
     $esperado = $null
@@ -306,8 +308,11 @@ function Casar($f) {
 function Caminho($f, $achados) {
     $bloq = @($achados | Where-Object { $_.gravidade -eq "bloqueia" })
     $cmd = "powershell -NoProfile -ExecutionPolicy Bypass -File instalador\instalar.ps1 -Placa $($f.gpu.fabricante)"
+    # placa fora do mínimo: o instalador sozinho (sem -Placa) faz a instalação leve, só o estúdio; -Placa força a completa, só para testar
+    if (-not $f.gpu.compativel) { $cmd = "powershell -NoProfile -ExecutionPolicy Bypass -File instalador\instalar.ps1" }
     if ($bloq.Count) { return [ordered]@{ acao = "parar"; placa = $null; comando = $null; motivo = "resolver antes: " + (($bloq | ForEach-Object { $_.id }) -join ", ") } }
     if ($f.instalacao.estado -eq "instalado") { return [ordered]@{ acao = "conferir"; placa = $f.gpu.fabricante; comando = "$cmd -SoConferir"; motivo = "já instalado: só conferir" } }
+    if (-not $f.gpu.compativel) { return [ordered]@{ acao = "instalar"; placa = $null; comando = $cmd; motivo = "placa fora do mínimo: explique os requisitos, pergunte e instale só o estúdio (o instalador faz isso sozinho; não grava vídeo nesta placa)" } }
     $m = if ($f.gpu.familia -in @("nvidia_antiga", "gtx10")) { "NVIDIA antiga: o instalador usa o PyTorch CUDA 12.6" } else { "instalar para $($f.gpu.nome)" }
     return [ordered]@{ acao = "instalar"; placa = $f.gpu.fabricante; comando = $cmd; motivo = $m }
 }
@@ -317,7 +322,7 @@ function Texto($f, $achados, $cam) {
     $sim = { param($b) if ($b) { "✓" } else { "✗" } }
     $l = @("", "PANDORA · diagnóstico da instalação ($($f.quando))", "")
     $g = $f.gpu
-    $l += "  Placa de vídeo: $(if ($g.nome) { $g.nome } else { 'nenhuma' }) · $($g.vram_gb) GB · driver $(if ($g.driver_nvidia) { $g.driver_nvidia } else { $g.driver_windows })  $(& $sim $g.compativel) $(if ($g.compativel) { 'compatível' } else { 'fora do mínimo (AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti 4 GB ou superior)' })"
+    $l += "  Placa de vídeo: $(if ($g.nome) { $g.nome } else { 'nenhuma' }) · $($g.vram_gb) GB · driver $(if ($g.driver_nvidia) { $g.driver_nvidia } else { $g.driver_windows })  $(& $sim $g.compativel) $(if ($g.compativel) { 'compatível' } else { 'fora do mínimo (AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti 4 GB ou superior, driver 551.76+): o PANDORA instala só o estúdio, sem gravar vídeo' })"
     $l += "  Processador: $($f.cpu.nome) · $($f.cpu.nucleos) núcleos   Memória: $($f.ram_gb) GB   Disco $($f.disco.letra) $($f.disco.livre_gb) GB livres"
     $l += "  Windows: $($f.windows.nome) (build $($f.windows.build))"
     $pr = foreach ($p in $f.programas.PSObject.Properties) {

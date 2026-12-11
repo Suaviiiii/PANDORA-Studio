@@ -77,11 +77,26 @@ def _disco() -> str:
     return f"Espaço livre no disco da pasta do programa: {_gb(shutil.disk_usage(PROGRAMA).free)}"
 
 
+def _item_ia(p: dict) -> dict:
+    """O item da IA de texto no preparo (o da placa, quando existe, vem antes dele)."""
+    itens = p.get("itens") or [{}]
+    return next((i for i in itens if i.get("id") == "ia"), itens[0])
+
+
+def _placa_compativel() -> list[str]:
+    from .requisitos import placa_ok
+    from .config import cfg
+    if placa_ok():
+        return ["Placa compatível: sim"]
+    return [f"Placa compatível: não ({cfg().get('placa_aviso') or 'fora dos requisitos mínimos'}); o PANDORA instalou só o estúdio e não grava vídeo nesta placa"]
+
+
 def _preparo() -> list[str]:
     from . import preparo
     p = preparo.checar()
-    item = (p.get("itens") or [{}])[0]
-    out = [f"IA de texto no PANDORA: {'pronta' if p.get('pronto') else 'NÃO pronta'}; passo que falta: {item.get('passo') or 'nenhum'}",
+    item = _item_ia(p)
+    pronta = bool(p.get("pronto")) or item.get("estado") == "ok"
+    out = [f"IA de texto no PANDORA: {'pronta' if pronta else 'NÃO pronta'}; passo que falta: {item.get('passo') or 'nenhum'}",
            f"Situação: {item.get('msg') or ''}"]
     out += [f"IA {i['nome']}: {'instalada' if i['instalada'] else 'não instalada'}, estado {i['estado']} ({ESTADO_IA.get(i['estado'], i['estado'])})"
             for i in item.get("ias") or []]
@@ -122,7 +137,7 @@ def fatos() -> str:
     if time.time() - _cache[0] < _CACHE_S:
         return _cache[1]
     linhas = ["FATOS (lidos neste computador agora)"]
-    for nome, ler in (("versão e Windows", _versao_linhas), ("placa e memória", _pc), ("disco", lambda: [_disco()]),
+    for nome, ler in (("versão e Windows", _versao_linhas), ("placa e memória", _pc), ("placa compatível", _placa_compativel), ("disco", lambda: [_disco()]),
                       ("IAs de texto", _preparo), ("IAs de hoje", _ias_de_hoje), ("vídeos", _videos)):
         try:
             linhas += ler()
@@ -151,10 +166,12 @@ def sem_ia(texto: str = "", anexo: str = "") -> str:
     try:
         from . import preparo
         p = preparo.checar()
-        item = (p.get("itens") or [{}])[0]
+        item = _item_ia(p)
         passo, msg = item.get("passo"), item.get("msg") or ""
+        from .requisitos import aviso_placa, placa_ok
+        placa_ruim = "" if placa_ok() else aviso_placa()
     except Exception:  # noqa: BLE001
-        passo, msg = None, ""
+        passo, msg, placa_ruim = None, "", ""
     passos = {
         "instalar": "1. Na tela Início, procure a faixa \"Falta conectar uma IA\" e clique em Resolver.\n"
                     "2. Clique em Instalar o Claude (ou, se prefere o ChatGPT, em Copiar comando e cole numa janela do PowerShell).\n"
@@ -166,6 +183,8 @@ def sem_ia(texto: str = "", anexo: str = "") -> str:
         "escolher": "1. Abra a tela IA de texto.\n2. Escolha Automático (recomendado).",
     }
     como = passos.get(passo or "", "Não achei um passo certo aqui. Olhe os fatos abaixo e cole o relatório na comunidade.")
+    if placa_ruim:  # a placa vem primeiro: sem ela, conectar a IA não faz o vídeo sair
+        como = f"Primeiro, a placa de vídeo: {placa_ruim}\n\nDepois, para a IA de texto escrever os roteiros:\n{como}"
     return ("Esta é uma resposta automática, sem IA. Nenhuma IA de texto está respondendo agora, então eu não consegui pensar "
             "sobre a sua mensagem" + (f" nem ler o anexo {anexo}" if anexo else "") + ". Eu só consigo olhar o seu PC.\n\n"
             f"O que falta: {msg or 'não consegui ler o que falta.'}\n\nO que fazer\n{como}\n\n"

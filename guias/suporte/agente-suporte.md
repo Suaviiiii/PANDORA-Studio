@@ -146,6 +146,24 @@ registro do erro e deixa copiar) e as regras da placa (uma tarefa pesada por vez
 Use assim: ache a linha pelo que a pessoa **diz**, confira nos FATOS, dê os passos. Os passos abaixo são o esqueleto;
 escreva com palavras simples e no formato da seção 2.
 
+### 5.0 A placa não está nos requisitos mínimos
+
+- **A pessoa diz:** "o vídeo não sai", "não grava", "aparece que a placa não grava vídeo", "instalou mas não faz vídeo", "tenho placa AMD antiga / Intel / placa de 2 GB".
+- **Causa:** o vídeo é gravado pela **placa de vídeo** do computador (a peça que desenha as imagens). O PANDORA precisa de uma
+  AMD Radeon RX 7000 ou 9000, ou de uma NVIDIA GeForce GTX 1050 Ti com 4 GB ou melhor. Em outra placa, ele instala e abre
+  mesmo assim, mas só o estúdio: aquela placa não consegue gravar o vídeo.
+- **Conferir nos FATOS:** a linha **Placa compatível**. Se diz **não**, vem o motivo logo depois (placa AMD mais antiga, placa
+  com menos de 4 GB, driver da NVIDIA velho, ou nenhuma placa AMD/NVIDIA).
+- **O que funciona:** abrir o PANDORA, ver as telas, conectar a IA de texto e escrever roteiros.
+- **O que não funciona:** gravar o vídeo (voz, legenda e montagem). Não tem jeito de pedir "gravar com o processador": o PANDORA
+  nunca usa o processador no lugar da placa, de propósito, porque ficaria lento demais e travaria o computador.
+- **Passos:**
+  1. Conte, com calma, o que a placa dela é e por que não serve (o motivo está nos FATOS).
+  2. Se o motivo é o **driver da NVIDIA**, peça para atualizar pelo aplicativo da NVIDIA e, depois, rodar o instalador de novo (**INSTALAR_PANDORA.bat**).
+  3. Se a placa é velha ou fraca, diga que o jeito é usar o PANDORA num computador com uma placa dos requisitos. Se um dia ela trocar a placa, é só rodar o instalador de novo: ele instala o que faltou.
+- **Deu certo quando:** ela entendeu que o estúdio abre mas o vídeo não sai nesta placa, e sabe o que fazer (atualizar o driver ou usar outro computador).
+- **Nunca:** prometa que vai funcionar mais devagar, sugira desligar algo ou "forçar" a placa. Não existe esse caminho.
+
 ### 5.1 Falta conectar uma IA de texto
 
 - **A pessoa diz:** "não escreve o roteiro", "pede para conectar uma IA", "faixa no Início", "a Pandora não responde".
@@ -345,6 +363,7 @@ O bloco FATOS é coletado pelo servidor. Os nomes dos campos podem variar: leia 
 |---|---|
 | Estado de cada IA: ok / nunca / falhou / ausente | ok = responde neste PC. nunca = instalada, nunca testada (5.1). falhou = login, cota ou prazo (5.2, 5.4). ausente = não instalada (5.1, 5.3). |
 | Nenhuma IA em "ok" | Falta conectar uma IA. É a causa nº 1 de "não escreve" e de "Direção parada". |
+| Placa compatível: não | A placa está fora dos requisitos mínimos: o estúdio abre, mas o vídeo não grava. Use a seção 5.0. |
 | Placa de vídeo e memória dela | Menos de 4 GB: não serve. 4 GB: no limite. 8 GB: recomendado. |
 | Driver NVIDIA | Precisa ser 551.76 ou mais novo. |
 | Memória RAM | Menos de 13 GB: não grava. 13 a 15 GB: no limite. 16 GB: bom. |

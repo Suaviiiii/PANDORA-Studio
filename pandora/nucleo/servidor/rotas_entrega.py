@@ -171,8 +171,9 @@ def _fila() -> dict:
     from ..util import soltar_trava_orfa
     soltar_trava_orfa()  # dono morto = placa livre (T038)
     dono = ler_json(TRAVA_GPU / "dono.json") if TRAVA_GPU.exists() else None
+    from ..requisitos import aviso_placa, placa_ok
     return {"projetos": ps, "tarefas": tarefas,
-            "gpu": {"ocupada": bool(dono), "tarefa": (dono or {}).get("tarefa"), "quem": (dono or {}).get("projeto"),
+            "gpu": {"fora_do_minimo": not placa_ok(), "aviso": None if placa_ok() else aviso_placa(), "ocupada": bool(dono), "tarefa": (dono or {}).get("tarefa"), "quem": (dono or {}).get("projeto"),
                     "desde_s": round(time.time() - float(dono.get("inicio") or time.time())) if dono else None}}
 
 

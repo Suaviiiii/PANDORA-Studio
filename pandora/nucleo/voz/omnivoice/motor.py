@@ -17,7 +17,7 @@ from pathlib import Path
 import requests
 
 from ...config import cfg
-from ...util import MODELOS_HUB, PROGRAMA, RAIZ, RUNTIME, TRAVA_GPU, hsa_override, log, placa
+from ...util import MODELOS_HUB, PROGRAMA, RAIZ, RUNTIME, TRAVA_GPU, exigir_placa, hsa_override, log, placa
 
 URL = "http://127.0.0.1:17495"
 MOTOR_DIR = PROGRAMA / "omnivoice_motor"
@@ -93,6 +93,7 @@ def _encerrar_copias() -> int:
 def ligar(espera_s: float = 90) -> dict:
     if saude():
         return {"status": "already_running", "message": "O motor OmniVoice já está ligado."}
+    exigir_placa()  # placa fora do mínimo: o motor de voz nem sobe
     if not instalado():
         raise RuntimeError(status()["message"])
     TRAVA_LIGAR.parent.mkdir(parents=True, exist_ok=True)

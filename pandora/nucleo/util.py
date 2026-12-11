@@ -265,6 +265,7 @@ def hsa_override() -> str | None:
 
 
 def exigir_placa() -> str:
+    from .requisitos import exigir_placa_ok; exigir_placa_ok()  # placa fora do mínimo: falha na hora, sem tentar de novo
     p = placa()
     if not p:
         raise ErroGPU("SEM_PLACA: nenhuma placa de vídeo compatível encontrada (AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti 4 GB ou superior). "
@@ -283,7 +284,6 @@ def codificador(codec: str = "h264") -> list[str]:
 
 def python_gpu() -> str:
     from .config import cfg
-
     exe = cfg()["python_gpu"]
     if not exe or not Path(exe).is_file():
         raise ErroGPU(f"Python com o PyTorch da placa (ROCm na AMD, CUDA na NVIDIA) não encontrado em {exe} (config 'python_gpu'). "

@@ -8,16 +8,17 @@ instala, ajusta os números do programa para a sua máquina e confere o resultad
 
 | Peça | Mínimo | O que acontece abaixo disso |
 |---|---|---|
-| Placa de vídeo | NVIDIA GTX 1050 Ti com 4 GB ou melhor, ou AMD RX 7000 / 9000 | Placa integrada, Intel ou nenhuma: **a instalação para**. NVIDIA GTX 9 ou AMD RX 6000: a IA avisa do risco e só continua com o seu "sim". |
-| Memória da placa | 4 GB | Menos de 4 GB: **não instala**. As imagens geradas vêm sempre de serviços de fora, em qualquer placa. Menos de 6 GB: a legenda passa para o modelo pequeno. De 6 a 7,5 GB: funciona; o programa só avisa para usar a legenda no modelo pequeno e preferir vídeos mais curtos. |
-| Programa da placa NVIDIA (driver) | 551.76 ou mais novo | A IA pede para **você** atualizar e espera. Ela não instala driver sozinha. |
+| Placa de vídeo | NVIDIA GTX 1050 Ti com 4 GB ou melhor, ou AMD RX 7000 / 9000 (recomendado) | Placa fora da lista (integrada, Intel, AMD mais antiga como RX 5000/6000, NVIDIA mais antiga): o PANDORA **instala e abre, mas só o estúdio**: telas e roteiros. O vídeo não grava e o PANDORA avisa isso na tela. A IA explica e pergunta antes. |
+| Memória da placa | 4 GB | Menos de 4 GB: instala só o estúdio, como acima (o vídeo não grava). As imagens geradas vêm sempre de serviços de fora, em qualquer placa. Menos de 6 GB: a legenda passa para o modelo pequeno. De 6 a 7,5 GB: funciona; o programa só avisa para usar a legenda no modelo pequeno e preferir vídeos mais curtos. |
+| Programa da placa NVIDIA (driver) | 551.76 ou mais novo | Mais velho: o PANDORA instala só o estúdio. A IA pede para **você** atualizar o driver e roda o instalador de novo. Ela não instala driver sozinha. |
 | Memória RAM | 16 GB (com 13 GB grava, mas no limite) | Menos de 13 GB: o vídeo não grava. A IA avisa e pergunta se você quer instalar mesmo assim. |
 | Disco livre | 25 GB livres para instalar (a instalação ocupa cerca de 15 GB), mais 10 GB para os vídeos | Menos de 25 GB: **a instalação para** até você liberar espaço. |
 | Windows | 10 ou 11, de 64 bits | Windows de 32 bits ou muito antigo: **não instala**. |
 | Onde fica a pasta | Fora do OneDrive, com caminho curto (ex.: `C:\PANDORA`) | A IA pede para mover a pasta antes de instalar. |
 
-Todo o trabalho pesado roda na **placa de vídeo**. O PANDORA nunca usa o processador como plano B: sem placa
-compatível ele para e avisa.
+Todo o trabalho pesado roda na **placa de vídeo**. O PANDORA nunca usa o processador como plano B: numa placa fora
+dos requisitos ele instala só o estúdio, abre e avisa na tela que o vídeo não grava. Se você trocar a placa ou atualizar
+o driver, é só rodar o instalador de novo: ele instala o resto.
 
 > **PC abaixo ou no limite do mínimo? Você ainda pode tentar a voz pela API gratuita do Google.**
 > A narração pode vir do Google Text-to-Speech em vez do motor de voz da sua placa: **1 milhão de caracteres por mês
@@ -123,7 +124,8 @@ Leia, antes de qualquer comando:
 
 Regras que não mudam:
 
-1. **Trabalho pesado nunca no processador.** Sem placa compatível, pare. Nunca proponha `device="cpu"`, `libx264`,
+1. **Trabalho pesado nunca no processador.** Placa fora dos requisitos: explique os requisitos e que o vídeo não grava nela;
+   o instalador faz sozinho a instalação só do estúdio (sem `-Placa`), com o "sim" da pessoa. Nunca proponha `device="cpu"`, `libx264`,
    `-hwaccel none` nem "plano B no processador". O processador só faz o inevitável (baixar, descompactar, instalar
    pacotes): diga isso à pessoa antes de instalar.
 2. **Nunca mexa na segurança do Windows**: antivírus, Windows Defender, SmartScreen, firewall, controle de conta
@@ -190,9 +192,9 @@ Quando o computador não bate o mínimo:
 
 | O diagnóstico diz | O que você faz |
 |---|---|
-| `bloqueia` (sem placa compatível, placa com menos de 4 GB, disco com menos de 25 GB, Windows de 32 bits) | Não instale. Explique o motivo em uma ou duas frases e diga o que a pessoa precisa trocar ou liberar. A voz por API não destrava estes casos (a legenda e a gravação do vídeo continuam na placa): não a ofereça como saída. |
+| `bloqueia` (disco com menos de 25 GB, Windows de 32 bits, versão misturada...) | Não instale. Explique o motivo em uma ou duas frases e diga o que a pessoa precisa trocar ou liberar. |
+| `aviso` de placa fora dos requisitos (sem placa compatível, placa com menos de 4 GB, driver NVIDIA velho, AMD mais antiga que a RX 7000) | Explique os requisitos e que o vídeo não grava nesta placa; a voz por API não resolve (a legenda e a gravação continuam na placa). Pergunte se a pessoa quer instalar só o estúdio e, com o "sim", rode o instalador **sem `-Placa`**. Só use `-Placa` se ela quiser testar a instalação completa sabendo disso. |
 | Placa de 4 a 8 GB, memória RAM de 13 a 16 GB, placa AMD RX 7000 ou 9000 que não é a RX 7600, ou a voz local não liga na conferência | Além do que as linhas abaixo mandam, conte a alternativa da **voz por API** (quadro logo depois desta tabela). É a pessoa que decide, cria a chave e cola. |
-| `aviso` de placa fora do mínimo | Explique o risco e só continue com o "sim" da pessoa. |
 | Memória RAM abaixo de 13 GB (`limite_ram_pct = None`) | Diga que o vídeo não vai gravar nesta máquina e que o recomendado é 16 GB. Não existe ajuste que resolva, a voz por API também não resolve, e não proponha rodar no processador. |
 | Memória RAM de 13 a 16 GB | Avise para fechar o navegador e outros programas enquanto o vídeo grava. Para a memória RAM a recomendação não grava nada (veja a tabela de adaptação, logo abaixo). |
 | Placa com menos de 6 GB | Aplique a recomendação (ela grava o modelo de legenda pequeno) e avise que vídeos longos demoram mais. |

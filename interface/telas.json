@@ -470,6 +470,7 @@
    "funcoes": {
     "suporte_aviso_inicio": "feito",
     "preparo_faixa_inicio": "feito",
+    "preparo_placa_fora_do_minimo": "feito",
     "preparo_deixar_tudo_pronto": "feito",
     "instalar_claude_botao": "feito",
     "codex_comando_copiar": "feito",

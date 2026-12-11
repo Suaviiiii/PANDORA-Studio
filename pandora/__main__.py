@@ -128,6 +128,7 @@ _LIMITE_DITO: list = []  # a linha do processador sai uma vez por processo (exec
 
 
 def _executar(p: Projeto, forcar: str | None, ate: str | None) -> None:
+    from .nucleo.requisitos import exigir_placa_ok
     log(f"Projeto: {p.pasta}")
     if not _LIMITE_DITO:
         from .nucleo.nucleos_cpu import afinidade_atual
@@ -139,6 +140,8 @@ def _executar(p: Projeto, forcar: str | None, ate: str | None) -> None:
     em_blocos = blocos.ligado(p, ate)
     for nome in ordem:
         forcando = forcando or nome == forcar
+        if nome != "roteiro":  # placa fora do mínimo: o roteiro sai (é da IA de texto); a 1ª etapa da placa para com o aviso
+            exigir_placa_ok()
         if nome == "miniatura":  # sempre a última da ordem: só chega aqui com o vídeo montado
             if p.entrada.get("miniatura", True):
                 _miniatura_por_ultimo(p, forcar in ("roteiro", "miniatura"))  # a capa depende só do roteiro

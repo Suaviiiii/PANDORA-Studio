@@ -53,13 +53,20 @@ def sem_ia_texto() -> list[str]:
         c = preparo.checar()
     except Exception:  # noqa: BLE001  o aviso nunca derruba a leitura do projeto
         return []
-    if c["pronto"]:
+    ia = next((i for i in c["itens"] if i.get("id") != "placa"), None)  # o item da placa (se houver) vem antes e tem aviso próprio
+    if ia is None or ia.get("estado") == "ok":
         return []
-    return [f"{SEM_IA}. {c['itens'][0]['msg']} Na tela Início, a faixa do topo leva você até ela passo a passo."]
+    return [f"{SEM_IA}. {ia['msg']} Na tela Início, a faixa do topo leva você até ela passo a passo."]
+
+
+def sem_placa() -> list[str]:
+    """Placa fora do mínimo (instalação leve): o vídeo não grava. Só aviso, como os outros; a produção falha clara na hora."""
+    from ..requisitos import aviso_placa, placa_ok
+    return [] if placa_ok() else [aviso_placa()]
 
 
 def avisos_do_projeto(entrada: dict) -> list[str]:
-    return sem_ia_texto() + avisos(entrada)
+    return sem_placa() + sem_ia_texto() + avisos(entrada)
 
 
 def avisos(entrada: dict) -> list[str]:

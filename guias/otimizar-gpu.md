@@ -5,7 +5,7 @@ sozinho no fim; use este guia para conferir de novo, depois de trocar de placa o
 
 ## Regras que não mudam
 - **Todo trabalho pesado vai para a placa de vídeo.** Nunca trocar a placa pelo processador: nada de `libx264`,
-  `libx265`, `device="cpu"`, `-hwaccel none` nem "plano B no processador". Sem placa compatível, o PANDORA para e avisa.
+  `libx265`, `device="cpu"`, `-hwaccel none` nem "plano B no processador". Sem placa compatível, o vídeo não sai.
 - **Uma tarefa pesada por vez** (trava da placa). Com jogo aberto, a placa é do jogador: o ajuste espera o jogo fechar.
 - **Só se mexe no `config.json`** (chave `perfil_gpu`). Não editar o código do PANDORA para ajustar a placa.
 - O ajuste vale para a placa que foi medida. Trocou de placa: rode de novo.

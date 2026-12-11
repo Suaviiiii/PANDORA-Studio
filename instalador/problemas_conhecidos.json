@@ -4,32 +4,32 @@
   "problemas": [
     {
       "id": "sem_placa_compativel",
-      "gravidade": "bloqueia",
-      "sintoma": "Nenhuma placa de vídeo compatível (só placa integrada, Intel, ou nenhuma).",
-      "causa": "O PANDORA faz todo o trabalho pesado na placa de vídeo e nunca no processador.",
-      "correcao": "Precisa de uma NVIDIA GeForce GTX 1050 Ti de 4 GB ou superior (GTX 10 com 4 GB ou mais, GTX 16, RTX) ou AMD Radeon RX 7000/9000. Se a placa existe e não aparece, instale o driver dela pelo site do fabricante e rode o diagnóstico de novo.",
-      "acao_da_ia": "Pare: não instale. Mostre as placas que o Windows vê (fatos.gpus). Nunca proponha rodar no processador.",
-      "precisa_permissao": false,
-      "quando": [{"campo": "gpu.familia", "regex": "^(integrada|outra|nenhuma)$"}]
+      "gravidade": "aviso",
+      "sintoma": "Nenhuma placa de vídeo da lista (só placa integrada, Intel, ou nenhuma).",
+      "causa": "O vídeo é gravado pela placa de vídeo, e o PANDORA nunca passa esse trabalho para o processador. O PANDORA pede uma NVIDIA GeForce GTX 1050 Ti com 4 GB ou melhor, ou uma AMD Radeon RX 7000/9000.",
+      "correcao": "O PANDORA instala e abre mesmo assim, mas só o estúdio (telas e roteiros): neste computador o vídeo não sai. Para gravar vídeo é preciso uma placa dos requisitos. Se a placa existe e não aparece, instale o driver dela pelo site do fabricante e rode o diagnóstico de novo.",
+      "acao_da_ia": "Explique os requisitos em palavras simples (placa, memória da placa, driver) e mostre as placas que o Windows vê (fatos.gpus). Pergunte se a pessoa quer instalar só o estúdio e, com o sim, rode o instalador normal, sem -Placa: ele faz a instalação leve sozinho. Nunca use -Placa nesta placa, a não ser que a pessoa queira testar sabendo que o vídeo não vai gravar. Nunca proponha rodar no processador.",
+      "precisa_permissao": true,
+      "quando": [{"campo": "gpu.familia", "regex": "^(integrada|nenhuma)$"}]
     },
     {
       "id": "placa_fora_do_minimo",
       "gravidade": "aviso",
-      "sintoma": "A placa é NVIDIA GTX 9 (ou mais antiga) ou AMD RX 6000: abaixo do mínimo.",
-      "causa": "O mínimo é a GTX 1050 Ti de 4 GB (ou RX 7000/9000 na AMD). Na NVIDIA antiga o instalador usa o PyTorch CUDA 12.6; na RX 6000 o ROCm do Windows pode não funcionar.",
-      "correcao": "Dá para tentar, sabendo que pode falhar. Se a placa não for usada, o PANDORA para e avisa (nunca joga o trabalho no processador).",
-      "acao_da_ia": "Explique o risco e pergunte se a pessoa quer tentar mesmo assim. Só instale com o sim dela.",
+      "sintoma": "A placa é AMD RX 6000, RX 5000 ou outra AMD fora da lista, ou outra placa não reconhecida: abaixo do mínimo. (GeForce antiga com 4 GB ou mais e driver novo entra: o instalador usa o PyTorch CUDA 12.6.)",
+      "causa": "O mínimo é a GTX 1050 Ti de 4 GB na NVIDIA ou a RX 7000/9000 na AMD. O ROCm do Windows que o instalador baixa só traz código para a RX 7000/9000 (e Ryzen AI): nas placas AMD mais antigas o PyTorch não roda e o vídeo não grava.",
+      "correcao": "O PANDORA instala e abre mesmo assim, mas só o estúdio: esta placa não grava vídeo e o PANDORA nunca usa o processador no lugar dela. Depois de trocar a placa, rode o instalador de novo.",
+      "acao_da_ia": "Explique os requisitos e que esta placa não grava vídeo. Pergunte se a pessoa quer instalar só o estúdio e, com o sim, rode o instalador normal, sem -Placa (instalação leve). Só use -Placa nvidia ou -Placa amd se ela quiser testar a instalação completa sabendo que o vídeo provavelmente não vai gravar.",
       "precisa_permissao": true,
-      "quando": [{"campo": "gpu.familia", "regex": "^(nvidia_antiga|rx6000)$"}]
+      "quando": [{"campo": "gpu.familia", "regex": "^(rx6000|outra)$"}]
     },
     {
       "id": "placa_com_menos_de_4gb",
-      "gravidade": "bloqueia",
+      "gravidade": "aviso",
       "sintoma": "A placa de vídeo tem menos de 4 GB de memória.",
       "causa": "A voz, a legenda e a gravação do vídeo rodam na placa e não cabem em menos de 4 GB.",
-      "correcao": "O PANDORA precisa de uma placa de 4 GB ou mais (GTX 1050 Ti para cima). Não há ajuste que resolva.",
-      "acao_da_ia": "Pare: não instale. Diga a memória medida (fatos.gpu.vram_gb). Nunca proponha rodar no processador.",
-      "precisa_permissao": false,
+      "correcao": "O PANDORA instala e abre mesmo assim, mas só o estúdio: com menos de 4 GB o vídeo não grava e não há ajuste que resolva. Para gravar é preciso uma placa de 4 GB ou mais (GTX 1050 Ti para cima).",
+      "acao_da_ia": "Diga a memória medida (fatos.gpu.vram_gb) e explique em palavras simples. Pergunte se a pessoa quer instalar só o estúdio; com o sim, rode o instalador normal, sem -Placa. Nunca proponha rodar no processador.",
+      "precisa_permissao": true,
       "quando": [{"campo": "gpu.familia", "regex": "^(rtx|gtx16|gtx10|nvidia_antiga|rx7000|rx9000|rx6000)$"}, {"campo": "gpu.vram_gb", "menor": 3.9}]
     },
     {
@@ -44,11 +44,11 @@
     },
     {
       "id": "driver_nvidia_antigo",
-      "gravidade": "bloqueia",
+      "gravidade": "aviso",
       "sintoma": "Driver da NVIDIA mais velho que o 551.76.",
       "causa": "O codificador de vídeo da placa (NVENC) e o PyTorch CUDA 12.8 precisam do driver 551.76 ou mais novo.",
-      "correcao": "Atualize o driver pela NVIDIA App (Game Ready ou Studio), reinicie se ela pedir e rode o diagnóstico de novo.",
-      "acao_da_ia": "Peça para a pessoa atualizar o driver ela mesma. Não baixe nem instale driver.",
+      "correcao": "Atualize o driver pela NVIDIA App (Game Ready ou Studio), reinicie se ela pedir e rode o diagnóstico de novo. Sem atualizar, o PANDORA instala só o estúdio e o vídeo não grava.",
+      "acao_da_ia": "Explique que com este driver o vídeo não grava e peça para a pessoa atualizar o driver ela mesma, de preferência antes de instalar. Se ela não quiser atualizar agora, pergunte e rode o instalador normal (instalação leve, só o estúdio); depois de atualizar, rodar o instalador de novo instala o resto. Não baixe nem instale driver.",
       "precisa_permissao": true,
       "quando": [{"campo": "gpu.fabricante", "igual": "nvidia"}, {"campo": "gpu.driver_nvidia", "menor": 551.76}]
     },
@@ -88,7 +88,7 @@
       "sintoma": "PyTorch e torchvision não combinam (erro 'operator torchvision::nms does not exist'), o PyTorch é o de processador ou é de outra placa.",
       "causa": "Um pacote puxou outra versão do PyTorch por cima da que o instalador pôs, ou uma instalação anterior deixou o par errado.",
       "correcao": "Tirar o PyTorch errado e rodar o instalador de novo (ele baixa o par certo).",
-      "acao_da_ia": "Veja fatos.torch.problema. Se o PyTorch está dentro de runtime\\venv_gpu ou runtime\\venv_omnivoice: runtime\\<ambiente>\\Scripts\\python.exe -m pip uninstall -y torch torchvision torchaudio. Se é o da base: runtime\\python312\\python.exe -m pip uninstall -y torch torchvision torchaudio. Depois rode o instalador de novo (sem -SoConferir).",
+      "acao_da_ia": "ANTES DE TUDO: se fatos.gpu.compativel for falso ou a config tiver placa_compativel falso, a placa está fora da lista e isto NÃO é um PyTorch desencontrado: não desinstale nem reinstale nada, explique os requisitos à pessoa (problemas sem_placa_compativel ou placa_fora_do_minimo). Só então: veja fatos.torch.problema. Se o PyTorch está dentro de runtime\\venv_gpu ou runtime\\venv_omnivoice: runtime\\<ambiente>\\Scripts\\python.exe -m pip uninstall -y torch torchvision torchaudio. Se é o da base: runtime\\python312\\python.exe -m pip uninstall -y torch torchvision torchaudio. Depois rode o instalador de novo (sem -SoConferir).",
       "precisa_permissao": false,
       "quando": [{"campo": "torch.problema", "nao_vazio": true}],
       "log": "torchvision::nms does not exist|Couldn't load custom C\\+\\+ ops|has requirement torch==|requires torch==|PyTorch [^\\r\\n]*SEM PLACA"
@@ -97,12 +97,22 @@
       "id": "disco_pouco_instalar",
       "gravidade": "bloqueia",
       "sintoma": "Pouco espaço no disco para instalar (menos de 25 GB livres).",
-      "causa": "A instalação baixa ~10 GB e ocupa ~15 GB (pede 25 GB livres), mais o espaço dos vídeos.",
+      "causa": "A instalação completa baixa ~10 GB e ocupa ~15 GB (pede 25 GB livres), mais o espaço dos vídeos. A instalação só do estúdio (placa fora do mínimo) pede uns 8 GB.",
       "correcao": "Libere espaço nesse disco ou descompacte o PANDORA numa pasta de outro disco com mais espaço.",
       "acao_da_ia": "Mostre o espaço livre de cada disco (Get-PSDrive -PSProvider FileSystem). Não apague nada da pessoa.",
       "precisa_permissao": false,
-      "quando": [{"campo": "disco.livre_gb", "menor": 25}, {"campo": "instalacao.estado", "diferente": "instalado"}],
+      "quando": [{"campo": "gpu.compativel", "igual": true}, {"campo": "disco.livre_gb", "menor": 25}, {"campo": "instalacao.estado", "diferente": "instalado"}],
       "log": "No space left on device|not enough space on the disk|There is not enough space|\\[Errno 28\\]|espaço insuficiente"
+    },
+    {
+      "id": "disco_pouco_instalar_leve",
+      "gravidade": "bloqueia",
+      "sintoma": "Pouco espaço no disco para instalar só o estúdio (menos de 8 GB livres).",
+      "causa": "A placa está fora do mínimo, então o instalador põe só o estúdio, que pede uns 8 GB livres (mais o espaço dos vídeos, que esta placa não grava).",
+      "correcao": "Libere espaço nesse disco ou descompacte o PANDORA numa pasta de outro disco com mais espaço.",
+      "acao_da_ia": "Mostre o espaço livre de cada disco (Get-PSDrive -PSProvider FileSystem). Não apague nada da pessoa.",
+      "precisa_permissao": false,
+      "quando": [{"campo": "gpu.compativel", "igual": false}, {"campo": "disco.livre_gb", "menor": 8}, {"campo": "instalacao.estado", "diferente": "instalado"}]
     },
     {
       "id": "disco_pouco_videos",
