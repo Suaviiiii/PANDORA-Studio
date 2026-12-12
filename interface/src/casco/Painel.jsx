@@ -161,6 +161,7 @@ export default function Painel({ fila, config, rota, movimento }) {
     : !f ? <><strong>Carregando</strong> · conferindo a placa</>
     : g.fora_do_minimo ? <><strong>Placa fora do mínimo</strong> · só o estúdio</>
     : g.ocupada ? <><strong>Pandora trabalhando</strong> · {tarefaPlaca(g)}</>
+    : g.pc_fraco ? <><strong>Modo PC fraco</strong> · grava devagar</>
     : <><strong>Pandora pronta</strong> · placa livre</>;
 
   return (

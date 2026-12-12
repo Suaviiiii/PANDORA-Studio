@@ -78,7 +78,7 @@ export default function Sobre() {
         <Opcao titulo="Instalador confere o PC antes de baixar" data-fn="instalar_confere_pc"
           desc="O INSTALAR_PANDORA.bat mede a memória RAM, a memória da placa NVIDIA, se a pasta está no OneDrive e se o caminho é comprido demais. Se algo não serve, ele para e diz por quê, antes de baixar qualquer coisa." />
         <Opcao titulo="Relatório do PC no fim da instalação" data-fn="relatorio_pc_instalador"
-          desc={<>No fim, o instalador mede o processador, a memória, a placa de vídeo, o disco e o Windows e diz se o PC é recomendado, funciona com ressalvas ou não grava vídeo, com o passo a passo para configurar. Os <span data-fn="relatorio_pc_aplicar">ajustes do Pegar leve</span> podem ser aplicados ali mesmo. O relatório fica salvo em RELATORIO_DO_PC.txt, na pasta do programa; para refazê-lo, use Reparar a instalação, no Conserte o PANDORA.</>} />
+          desc={<>No fim, o instalador mede o processador, a memória, a placa de vídeo, o disco e o Windows e diz se o PC é recomendado, funciona com ressalvas ou grava devagar (modo PC fraco), com o passo a passo para configurar. Os <span data-fn="relatorio_pc_aplicar">ajustes do Pegar leve</span> podem ser aplicados ali mesmo. O relatório fica salvo em RELATORIO_DO_PC.txt, na pasta do programa; para refazê-lo, use Reparar a instalação, no Conserte o PANDORA.</>} />
         <Opcao titulo="Duas instalações no mesmo PC" data-fn="abrir_em_outra_porta"
           desc="Se a porta 4330 já estiver com outra instalação do PANDORA (ou outro programa), esta abre na porta livre seguinte, mostra o endereço na tela e deixa a outra como está." />
         <Opcao titulo="O que o PC precisa ter antes" data-fn="instalar_dependencias_md"

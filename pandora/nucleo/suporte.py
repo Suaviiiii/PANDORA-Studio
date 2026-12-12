@@ -87,8 +87,12 @@ def _item_ia(p: dict) -> dict:
 def _placa_compativel() -> list[str]:
     from .requisitos import placa_ok
     from .config import cfg
+    from .pc_fraco import gravador, ligado
     if placa_ok():
         return ["Placa compatível: sim"]
+    if ligado():
+        return [f"Placa compatível: não ({cfg().get('placa_aviso') or 'fora dos requisitos mínimos'}); modo PC fraco ligado: "
+                f"calcula no processador (2 núcleos) e grava no {gravador()['nome']}"]
     return [f"Placa compatível: não ({cfg().get('placa_aviso') or 'fora dos requisitos mínimos'}); o PANDORA instalou só o estúdio e não grava vídeo nesta placa"]
 
 
@@ -176,8 +180,9 @@ def sem_ia(texto: str = "", anexo: str = "") -> str:
         p = preparo.checar()
         item = _item_ia(p)
         passo, msg = item.get("passo"), item.get("msg") or ""
+        from .pc_fraco import ligado
         from .requisitos import aviso_placa, placa_ok
-        placa_ruim = "" if placa_ok() else aviso_placa()
+        placa_ruim = "" if placa_ok() or ligado() else aviso_placa()  # no modo PC fraco o vídeo sai: a placa não vem primeiro
     except Exception:  # noqa: BLE001
         passo, msg, placa_ruim = None, "", ""
     passos = {

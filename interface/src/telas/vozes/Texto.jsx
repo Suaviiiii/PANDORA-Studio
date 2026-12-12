@@ -7,7 +7,7 @@ import { IDIOMAS, durVoz, fmt, useFecharFora } from "./comum.js";
 const EXEMPLOS = [["Frase curta", "Petra foi esculpida direto na rocha, no sul da Jordânia."],
   ["Duas frases", "Petra foi esculpida direto na rocha por um povo de mercadores, os nabateus. Por séculos, só os beduínos da região sabiam onde ela ficava."]];
 
-export default function Texto({ v, mudar, texto, aoTexto, cpm, campoRef, erro }) {
+export default function Texto({ v, mudar, texto, aoTexto, cpm, campoRef, erro, nota }) {
   const interna = useRef(null); const campo = campoRef || interna;
   const menu = useRef(null);
   useFecharFora(menu);
@@ -47,7 +47,7 @@ export default function Texto({ v, mudar, texto, aoTexto, cpm, campoRef, erro })
           </div>
           <span className="caixa-contagem" aria-live="polite"><strong>{fmt(n)}</strong> / 50.000 caracteres com espaços · ~{durVoz(n, cpm)}</span>
         </div>
-        <p className="texto-p caixa-nota">Divide em blocos de 220 caracteres; se o PC cair, gerar de novo continua do bloco onde parou.</p>
+        <p className="texto-p caixa-nota">{nota || "Divide em blocos de 220 caracteres; se o PC cair, gerar de novo continua do bloco onde parou."}</p>
       </section>
 
       <section className="cartao compacto audio-arquivo" aria-label="Narração de um arquivo de vídeo">

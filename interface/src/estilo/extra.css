@@ -192,6 +192,9 @@ button.status-placa:hover { border-color: var(--borda-ativa); }
 .aviso-rapido.erro { border-color: rgba(240, 128, 110, .55); color: #ffd3cb; }
 
 /* faixa "Falta conectar uma IA" da tela Início (telas/preparo/FaixaPreparo.jsx): usa a base do .aviso-movimento */
+/* cartão "IMPORTANTE: leia as configurações" (telas/preparo/CartaoConfiguracoes.jsx): lilás, para não parecer erro */
+.aviso-movimento.leia-config { border-color: rgba(203, 163, 255, .35); background: rgba(203, 163, 255, .08); }
+.leia-config-links { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--e1); }
 .aviso-movimento.preparo-ok { border-color: rgba(98, 196, 140, .32); background: rgba(98, 196, 140, .08); }
 .preparo-caixa, .preparo-cartoes { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--e1); align-items: center; }
 .preparo-caixa p { flex: 1 1 100%; margin: 0; }

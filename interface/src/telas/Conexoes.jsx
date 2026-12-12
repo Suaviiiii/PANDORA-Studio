@@ -12,6 +12,7 @@ import FlowPassos from "./conexoes/FlowPassos.jsx";
 import { ha } from "./conexoes/flowPassos.js";
 import JanelaChave from "./conexoes/JanelaChave.jsx";
 import OutrasIAs from "./conexoes/OutrasIAs.jsx";
+import AvisoGemini from "./conexoes/AvisoGemini.jsx";
 import AvisoGoogle from "./conexoes/AvisoGoogle.jsx";
 import { estaFora } from "../dados.js";
 import { hrefDe } from "../rota.js";
@@ -211,7 +212,7 @@ export default function Conexoes({ config: casco }) {
           <span className="rotulo grupo-rotulo">IAs por chave</span>
           <div className="cx-fn" data-fn="cx_ias_api">
             <div className="cx-fn" data-fn="cx_openai_qualidade">{linha("openai", 7)}</div>
-            {linha("gemini", 8)}{linha("openrouter", 9)}{linha("groq", 10)}
+            <div className="cx-fn" data-fn="tempos_gemini"><div className="cx-fn" data-fn="cx_voz_gemini">{linha("gemini", 8)}</div></div>{linha("openrouter", 9)}<div className="cx-fn" data-fn="tempos_groq">{linha("groq", 10)}</div>
           </div>
         </div>
       </section>
@@ -238,10 +239,11 @@ export default function Conexoes({ config: casco }) {
                 <td><Seletor campo="juiz_visual" valor={String(config.juiz_visual !== false)} rotulo="Juiz visual" aoMudar={mudar} /></td></tr>
             </tbody>
           </table>
-          {["google_tts", "elevenlabs"].includes(config.voz_motor) && (
-            <p className="texto-p">Com {config.voz_motor === "google_tts" ? "o Google" : "a ElevenLabs"}, cada projeto escolhe a voz na etapa Voz. Se o projeto não tiver voz escolhida, a produção para e mostra um aviso; nunca troca de voz sozinha.</p>
+          {["google_tts", "elevenlabs", "gemini_tts"].includes(config.voz_motor) && (
+            <p className="texto-p">Com {{ google_tts: "o Google", gemini_tts: "o Gemini" }[config.voz_motor] || "a ElevenLabs"}, cada projeto escolhe a voz na etapa Voz. Se o projeto não tiver voz escolhida, a produção para e mostra um aviso; nunca troca de voz sozinha.</p>
           )}
           {config.voz_motor === "google_tts" && <AvisoGoogle />}
+          {config.voz_motor === "gemini_tts" && <AvisoGemini />}
           <div className="fila cx-espaco">
             <a className="bt bt-pequeno" href={hrefDe("/inteligencia")} title="Roteiro, direção, busca e as outras funções">Trocar quem faz cada função</a>
             <a className="bt bt-fantasma bt-pequeno" href={hrefDe("/conexoes/cerebros")}>IAs conectadas</a>

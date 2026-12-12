@@ -65,6 +65,9 @@ def _placa() -> dict:
                                                 "Rodar o instalador de novo mede a placa."}
     if placa_ok():
         return {"estado": "ok", "msg": "A placa de vídeo está dentro do mínimo para gravar vídeo."}
+    from .pc_fraco import ligado
+    if ligado():  # grava devagar, no processador: não é defeito, é o modo
+        return {"estado": "atencao", "msg": aviso_placa()}
     return {"estado": "problema", "msg": aviso_placa() + " Isso não se conserta pelo PANDORA: é a placa (ou o driver) do PC."}
 
 
@@ -86,15 +89,17 @@ def _existe(rel: str) -> bool:
 
 
 def faltando() -> list[str]:
-    """O que o instalador põe e não está aqui. Sem placa dentro do mínimo ele instala só o estúdio (sem placa e sem voz)."""
+    """O que o instalador põe e não está aqui. Sem placa dentro do mínimo ele instala o modo PC fraco (sem a voz local)."""
+    from .pc_fraco import ligado
     from .requisitos import placa_ok
     partes = {"o Python do PANDORA": "runtime/python312/python.exe", "o Node (motor das animações)": "runtime/node/node.exe",
               "o navegador sem janela (motor das animações)": "runtime/ms-playwright",
               "os pacotes do motor das animações": "motor_html/node_modules",
               "a biblioteca de animação dos estilos": "motion_pacotes/_vendor/gsap.min.js"}
+    if placa_ok() or ligado():  # no modo PC fraco o mesmo ambiente calcula no processador
+        partes["o ambiente da placa de vídeo"] = "runtime/venv_gpu/Scripts/python.exe"
     if placa_ok():
-        partes.update({"o ambiente da placa de vídeo": "runtime/venv_gpu/Scripts/python.exe",
-                       "o ambiente da voz": "runtime/venv_omnivoice/Scripts/python.exe"})
+        partes["o ambiente da voz"] = "runtime/venv_omnivoice/Scripts/python.exe"
     falta = [nome for nome, rel in partes.items() if not _existe(rel)]
     try:
         from .util import ffmpeg_exe

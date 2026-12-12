@@ -5,7 +5,7 @@ sozinho no fim; use este guia para conferir de novo, depois de trocar de placa o
 
 ## Regras que não mudam
 - **Todo trabalho pesado vai para a placa de vídeo.** Nunca trocar a placa pelo processador: nada de `libx264`,
-  `libx265`, `device="cpu"`, `-hwaccel none` nem "plano B no processador". Sem placa compatível, o vídeo não sai.
+  `libx265`, `device="cpu"`, `-hwaccel none` nem "plano B no processador". Sem placa compatível, o instalador liga o modo PC fraco.
 - **Uma tarefa pesada por vez** (trava da placa). Com jogo aberto, a placa é do jogador: o ajuste espera o jogo fechar.
 - **Só se mexe no `config.json`** (chave `perfil_gpu`). Não editar o código do PANDORA para ajustar a placa.
 - O ajuste vale para a placa que foi medida. Trocou de placa: rode de novo.
@@ -49,7 +49,7 @@ real, para o codificador não segurar o render); se nenhum chegar lá, o mais r�
 "perfil_gpu": {"placa": "nvidia", "args": ["-preset", "p5", "-tune", "hq", "-rc", "vbr"], "fps": {"p7": 0, "p5": 0, "p4": 0}}
 ```
 O quadro de teste é desenhado pelo FFmpeg (um pouco de processador, por 4 s); a codificação é toda na placa.
-A IA pode ajustar à mão só dentro disto: presets `p1`–`p7`, `-tune hq|ll|ull`, `-rc vbr|cbr`. Nada fora da placa.
+A IA pode ajustar à mão só dentro disto: presets `p1`–`p7`, `-tune hq|ll|ull`, `-rc vbr|cbr`.
 
 ## Passo 3 — Conferir e contar
 - Rode o Passo 1 de novo: tudo ✓.

@@ -22,9 +22,7 @@ import torch
 import render_gpu  # noqa: E402,F401  (ao importar: espera a GPU dormindo, sem girar um núcleo)
 import torch.nn.functional as F
 
-if not torch.cuda.is_available():
-    sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Parado: este passo só roda na placa de vídeo.")
-DEV, SR = "cuda", 48000
+DEV, SR = render_gpu.DEV, 48000  # "cpu" só no modo PC fraco; fora dele, sem placa o render_gpu já parou com ERRO_GPU
 
 
 def ler(caminho, mono=False):

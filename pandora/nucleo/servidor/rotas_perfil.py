@@ -8,11 +8,7 @@ Nada é gravado sem a pessoa apertar o botão.
 """
 from __future__ import annotations
 
-import time
-
-from .. import perfil_maquina
-
-CHAVE_DATA = "perfil_maquina_em"
+from .. import pc_fraco, perfil_maquina
 
 
 def _situacao():
@@ -24,8 +20,9 @@ def _situacao():
     # o mesmo filtro de aplicar(): só conta o que a tela grava e ainda não está igual, para o botão saber se há o que fazer
     falta = {k: [atual.get(k), v] for k, v in rec["valores"].items()
              if v is not None and atual.get(k) != v and k in CONFIG_EDITAVEL}
-    return {"medida": medida, "recomendado": rec, "aplicado_em": atual.get(CHAVE_DATA) or None, "a_ajustar": falta,
-            "onedrive": _no_onedrive()}
+    return {"medida": medida, "recomendado": rec, "aplicado_em": atual.get(perfil_maquina.CHAVE_DATA) or None, "a_ajustar": falta,
+            "onedrive": _no_onedrive(),
+            "pc_fraco": pc_fraco.gravador()["nome"] if pc_fraco.ligado() else None}  # 11/12: a tela mostra o modo e onde grava
 
 
 def _no_onedrive():
@@ -43,9 +40,5 @@ def GET(partes, dados, h):
 def POST(partes, dados, h):
     if partes != ["api", "perfil-maquina", "aplicar"]:
         return None
-    from .web import CONFIG_EDITAVEL, _salvar_config
-    feito = perfil_maquina.aplicar(perfil_maquina.recomendar(perfil_maquina.medir()))
-    # a data vai pelo mesmo caminho de aplicar(), que só grava chave editável pela tela
-    if CHAVE_DATA in CONFIG_EDITAVEL:
-        _salvar_config({CHAVE_DATA: time.strftime("%d/%m/%Y %H:%M")})
+    feito = perfil_maquina.pegar_leve()  # a regra mora no núcleo; a rota só recebe e devolve
     return {**_situacao(), **feito}

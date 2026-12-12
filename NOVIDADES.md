@@ -8,19 +8,36 @@ sozinha depois de cada atualização e quando você clica na versão (no rodapé
 - Número de versão: o PANDORA mostra a versão em uso e confere sozinho, ao abrir e de tempos em tempos, se existe uma
   mais nova. A barra da esquerda diz "Atualizado", "Versão nova disponível" ou que não deu para conferir.
 - Janela "O que mudou": esta janela, com as notas de cada atualização.
+- Cartão "IMPORTANTE: leia as configurações" na tela Início, com atalhos para o passo a passo, Ajustes, IA de texto,
+  Vozes e Conexões. Some quando você clica em "Já li".
+- Guia renovado: capítulos novos (Antes de começar, Vídeo 100% animado, Cidade Pandora, Geração de IA e Manter o
+  PANDORA em dia) e os antigos atualizados com a voz por API, o modo PC fraco e o que fazer quando a produção para.
+  O botão "Ver no guia" das telas agora abre o capítulo certo.
 - Botão "Conserte o PANDORA", na barra da esquerda: confere o seu PC (placa, IA de texto, programas, disco, memória e
   versão) sem mudar nada e oferece consertos que só rodam quando você clica em Fazer. O chat de suporte vem junto e
   pode sugerir o conserto certo.
 - Relatório do PC no fim da instalação (e do "Reparar a instalação"): mede processador, memória, placa de vídeo, disco
-  e Windows, diz se o PC é recomendado, funciona com ressalvas ou não grava vídeo e mostra o passo a passo para
+  e Windows, diz se o PC é recomendado, funciona com ressalvas ou grava devagar (modo PC fraco) e mostra o passo a passo para
   configurar. Os ajustes que não pedem chave podem ser aplicados ali mesmo. Fica salvo em RELATORIO_DO_PC.txt, na
   pasta do PANDORA.
+- Modo PC fraco: o PANDORA grava vídeo em PC sem placa de vídeo compatível. O instalador liga o modo sozinho e avisa.
+  O vídeo sai com a mesma qualidade (1080p, 30 quadros por segundo), só que bem mais devagar: a montagem roda no
+  processador, sempre preso a 2 núcleos para o PC não travar, e o arquivo é gravado no chip de vídeo do PC (AMD,
+  NVIDIA, Intel ou o do Windows) ou, sem nenhum, no processador. A voz grátis do Google (Gemini, chave em
+  aistudio.google.com/apikey) narra e marca os tempos da legenda; outra voz por chave ou um áudio seu também servem.
+  Sem a chave do Gemini, os tempos saem do Groq (outra chave grátis), do Whisper pequeno no processador ou, por
+  último, das pausas da narração (com aviso).
+  Ficam de fora no modo, com aviso: a voz local, o juiz que confere as imagens, a sugestão de estilos de motion e o
+  mapa da obra de arte.
+- Tela Vozes: escolha entre "Voz local" e "Voz por API" (cole o texto do roteiro e ouça a voz por chave).
 - O PANDORA reconhece o GPT (Codex) instalado pelo comando da tela Início. Antes, o comando o instalava num lugar onde o
   PANDORA não procurava; quem já tinha rodado o comando antigo também passa a ser reconhecido.
 - Quem só tem o app do Claude (o de conversar) vê na tela Início que falta o Claude Code e como instalar.
 - Quando a IA para a produção (sem cota, login vencido ou sem resposta), uma janela mostra o que aconteceu e deixa
   escolher outra IA como principal, testando antes.
 - Na tela Projetos, o vídeo em produção aparece grande no topo, com o botão Cancelar.
+- Produção em blocos: a tela Produção diz o que está sendo feito agora ("Bloco 1 de 10 · Mídia: 12 de 18 cenas
+  prontas"), em vez de ficar em "0 de 10" até o primeiro bloco inteiro terminar.
 - "Ouvir o link" ficou bem mais rápido, ouve um link por vez e mostra em que passo está.
 - "Ouvir o link" usa primeiro a legenda que o vídeo do YouTube já tem, sem a placa de vídeo (funciona até em PC sem placa
   compatível). Sem legenda, a placa ouve como antes. A janela diz de onde veio o texto.

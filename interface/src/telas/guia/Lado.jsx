@@ -13,7 +13,7 @@ export default function Lado() {
         <dl className="gu-kv">
           <div><dt>Placa de vídeo</dt><dd className="gu-pendente">ainda não disponível</dd></div>
           <div><dt>Sistema da placa</dt><dd className="gu-pendente">ainda não disponível</dd></div>
-          <div><dt>Narração</dt><dd>Motor de voz do PANDORA</dd></div>
+          <div><dt>Narração</dt><dd>Voz local do PANDORA ou voz por API</dd></div>
           <div><dt>Processador</dt><dd>Só organização</dd></div>
         </dl>
         <button type="button" className="bt bt-pequeno gu-largo" disabled aria-disabled="true" data-fn="si_perfil_da_maquina">

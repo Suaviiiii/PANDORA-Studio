@@ -69,7 +69,7 @@ export default function Topo({ total, nFila, aoNovaPasta, arquivados, nArq, aoAr
             <div className="faixa" role="note">
               <CircleHelp className="ico" />
               <p><strong>O que esta tela faz:</strong> todos os seus vídeos, {fora("shorts") ? "longos" : "longos e Shorts"}, com o estado de cada um. Clique no nome para abrir; no ⋯ ficam pasta, renomear e excluir. Pastas só organizam (um canal, uma série): cada vídeo continua com a própria conversa, que começa do zero.</p>
-              <span className="fila em-breve" aria-disabled="true">Ver no guia<span className="selo selo-breve">em breve</span></span>
+              <a className="bt bt-fantasma bt-pequeno" data-fn="guia_ver_no_guia" title="Abrir o capítulo do guia sobre esta tela" href={hrefDe("/guia?cap=cap-ajustes")}>Ver no guia</a>
               <button type="button" className="bt bt-fantasma bt-icone bt-pequeno" onClick={() => mostrar(false)} aria-label="Fechar esta explicação" title="Fechar esta explicação">
                 <X className="ico" />
               </button>

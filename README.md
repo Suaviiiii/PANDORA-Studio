@@ -652,14 +652,14 @@ O PANDORA **não foi testado numa grande variedade de computadores**. Por isso e
 | Peça | O que precisa |
 |---|---|
 | Sistema | Windows 10 ou 11, 64 bits |
-| Placa de vídeo (recomendada) | NVIDIA GTX 1050 Ti com 4 GB ou melhor (driver 551.76 ou mais novo) ou AMD Radeon RX 7000/9000. Sem ela o PANDORA instala e abre, mas não grava vídeo |
+| Placa de vídeo (recomendada) | NVIDIA GTX 1050 Ti com 4 GB ou melhor (driver 551.76 ou mais novo) ou AMD Radeon RX 7000/9000. Sem ela o PANDORA instala no modo PC fraco: grava no processador, bem mais devagar |
 | Memória | no mínimo 4 GB na placa de vídeo (VRAM) e 16 GB de RAM; veja os três perfis, logo abaixo |
 | Disco livre | 25 GB livres para instalar (a instalação ocupa cerca de 15 GB) e mais 10 GB para os vídeos (de preferência num SSD) |
 | Internet | para baixar cerca de 10 GB na instalação |
 | Pasta | fora do OneDrive, com caminho curto (ex.: `C:\PANDORA`) |
 | IA de texto | um assistente de IA no PC, com a sua conta (ex.: Claude Code ou Codex): escreve roteiro e direção |
 
-Todo o trabalho pesado roda na **placa de vídeo**. Numa placa fora da tabela o PANDORA instala só o estúdio, abre e avisa na tela que aquela placa não grava vídeo: ele nunca joga o trabalho pesado no processador. Duas partes ficam no processador: a captura dos quadros dos estilos de motion, feita por um navegador sem janela, e o desenho do mapa da Cidade (de 10 segundos a cerca de 1 minuto, em 2 núcleos). No Vídeo 100% animado o navegador desenha e codifica o vídeo na placa de vídeo; só a lógica das cenas usa um pouco do processador.
+Todo o trabalho pesado roda na **placa de vídeo**. Numa placa fora da tabela o PANDORA instala no **modo PC fraco**: grava o vídeo no processador, sempre preso a 2 núcleos para o PC não travar, bem mais devagar (um vídeo de 10 minutos leva horas), com a mesma qualidade; a voz vem da voz grátis do Google (Gemini, com uma chave grátis do Google AI Studio) ou de um áudio seu. Fora desse modo, duas partes ficam no processador: a captura dos quadros dos estilos de motion, feita por um navegador sem janela, e o desenho do mapa da Cidade (de 10 segundos a cerca de 1 minuto, em 2 núcleos). No Vídeo 100% animado o navegador desenha e codifica o vídeo na placa de vídeo; só a lógica das cenas usa um pouco do processador.
 
 ### Três perfis de computador
 
@@ -683,7 +683,7 @@ O ajuste não acontece sozinho na instalação. **Com a sua IA:** o `INSTALAR-CO
 > 2. **No PANDORA:** abra **Conexões**, vá em **Vozes por API**, abra **Google Text-to-Speech**, cole a chave e salve. Depois clique em **Testar**, no mesmo cartão.
 > 3. **No vídeo:** na etapa **Voz**, em **Quem narra**, escolha **Google · API** e a voz.
 >
-> **O que ela não resolve:** a voz por API tira da placa **só a narração**; a legenda e a gravação do vídeo continuam nela. Por isso o PANDORA ainda precisa de uma placa NVIDIA ou AMD da tabela acima: numa placa fora da tabela o PANDORA instala só o estúdio e o vídeo não grava; com menos de 13 GB de memória RAM o instalador avisa e segue, e com pouco disco ele para. Fish Audio e ElevenLabs conectam do mesmo jeito, com a sua chave.
+> **O que ela não resolve:** a voz por API tira da placa **só a narração**; a legenda e a gravação do vídeo continuam nela. Por isso o PANDORA ainda pede uma placa NVIDIA ou AMD da tabela acima: numa placa fora da tabela o PANDORA instala no modo PC fraco e grava bem mais devagar; com menos de 13 GB de memória RAM o instalador avisa e segue, e com pouco disco ele para. Fish Audio e ElevenLabs conectam do mesmo jeito, com a sua chave.
 
 ## Como instalar e abrir, em 3 passos
 

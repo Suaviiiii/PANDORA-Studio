@@ -42,6 +42,7 @@ PADRAO = {
     "limite_cpu_pct": 80,            # teto somado do PANDORA e do que ele abre (Chrome, FFmpeg, Node); 100 = sem teto
     "limite_ram_pct": 80,
     "nucleos_cpu": 0,                # prende o PANDORA e tudo que ele abre a este nº de núcleos do processador; 0 = sem trava (vale o teto acima)
+    "modo_pc_fraco": False,          # o instalador liga num PC sem placa compatível: grava no processador, em 2 núcleos (pc_fraco.py)
     "juiz_visual": True,
     "juiz_gpu": True,                # SigLIP na GPU dá nota às candidatas; o Claude só vê os casos duvidosos
     # YouTube (yt-dlp): só vídeos Creative Commons ou de canais que você liberar (ex.: "@SeuCanal")

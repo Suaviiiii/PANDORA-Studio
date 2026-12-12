@@ -39,7 +39,7 @@ export const motorDe = (e, padrao) => e.voz || padrao || "vozlab";
 export function quemNarra(e, padrao) {
   if (e.audio_importado) return "pronta";
   const m = motorDe(e, padrao);
-  return m === "edge" ? "nuvem" : ["fish", "elevenlabs", "google_tts"].includes(m) ? "api" : "motor";
+  return m === "edge" ? "nuvem" : ["fish", "elevenlabs", "google_tts", "gemini_tts"].includes(m) ? "api" : "motor";
 }
 export function notaQuem(e, padrao) {
   const q = quemNarra(e, padrao), m = motorDe(e, padrao);
@@ -47,6 +47,7 @@ export function notaQuem(e, padrao) {
   if (q === "nuvem") return "O texto do roteiro vai para um serviço da Microsoft pela internet · voz pronta, sem clonar · não usa a placa para narrar.";
   if (m === "fish") return "A Fish Audio narra na nuvem com a voz escolhida. Sem chave, sem crédito ou fora do prazo vira pendência; nunca troca de voz sozinho.";
   if (m === "elevenlabs") return "A ElevenLabs narra com uma voz da sua conta. Sem chave ou sem crédito vira pendência; nunca troca de voz sozinho.";
+  if (m === "gemini_tts") return "O Gemini narra com uma voz pronta do Google, pela chave grátis do Google AI Studio (no plano grátis o Google usa o texto). Sem chave ou com a cota do dia no fim vira pendência; nunca troca de voz sozinho.";
   if (m === "google_tts") return "O Google narra com uma voz dele, cobrada na sua conta do Google Cloud. Sem chave, sem cobrança ativa ou no limite de uso vira pendência; nunca troca de voz sozinho.";
   return "Narra na sua placa de vídeo, sem internet, com a voz escolhida.";
 }
@@ -56,8 +57,9 @@ export function nomeVoz(e, padrao) {
   if (m === "edge") return "Voz da nuvem (Edge TTS)";
   if (m === "elevenlabs") return (e.voz_eleven || {}).nome ? `${e.voz_eleven.nome} (ElevenLabs)` : "";
   if (m === "google_tts") return (e.voz_google || {}).id ? `${e.voz_google.nome || e.voz_google.id} (Google)` : "";
+  if (m === "gemini_tts") return (e.voz_gemini || {}).id ? `${e.voz_gemini.id} (Gemini)` : "";
   const n = (e.voz_painel || {}).voz_nome || vozAtual(e) || "";
   return n && m === "fish" ? `${n} (Fish Audio)` : n;
 }
-export const PROVEDOR = { vozlab_omnivoice: "OmniVoice na placa", fish_audio: "Fish Audio (API)", elevenlabs: "ElevenLabs (API)", google_tts: "Google (API)", edge_tts: "Edge TTS", importado: "áudio importado" };
+export const PROVEDOR = { vozlab_omnivoice: "OmniVoice na placa", fish_audio: "Fish Audio (API)", elevenlabs: "ElevenLabs (API)", google_tts: "Google (API)", gemini_tts: "Gemini (API)", edge_tts: "Edge TTS", importado: "áudio importado" };
 export const amostraVoz = id => `/api/vozlab/profiles/${U(id)}/sample-audio`;

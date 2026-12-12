@@ -8,14 +8,15 @@ import { roteiroLiberado } from "./comum.js";
 export const vozAtual = e => (e.voz_painel && e.voz_painel.voz_id) || (e.voz_cfg && e.voz_cfg.voz_id) || null;
 // quem narra: o projeto escolhe; sem escolha vale o padrão de Conexões (voz_motor)
 export const motorDe = (e, padrao) => e.voz || padrao || "vozlab";
-export const MOTORES = [["vozlab", "Local · placa de vídeo"], ["fish", "Fish Audio · API"], ["elevenlabs", "ElevenLabs · API"], ["google_tts", "Google · API"]];
-export const AVISO_MOTOR = { vozlab: "O OmniVoice da placa vai narrar.", fish: "A Fish Audio vai narrar.", elevenlabs: "A ElevenLabs vai narrar.", google_tts: "A voz do Google vai narrar." };
+export const MOTORES = [["vozlab", "Local · placa de vídeo"], ["gemini_tts", "Gemini · grátis"], ["fish", "Fish Audio · API"], ["elevenlabs", "ElevenLabs · API"], ["google_tts", "Google · API"]];
+export const AVISO_MOTOR = { vozlab: "O OmniVoice da placa vai narrar.", fish: "A Fish Audio vai narrar.", elevenlabs: "A ElevenLabs vai narrar.", google_tts: "A voz do Google vai narrar.", gemini_tts: "A voz do Gemini vai narrar." };
 export const notaMotor = m => m === "fish"
   ? "A Fish Audio narra na nuvem com a voz escolhida abaixo (a mesma amostra da biblioteca). Sem chave, sem crédito ou fora do prazo vira pendência; nunca troca de voz sozinho."
   : m === "elevenlabs" ? "A ElevenLabs narra com uma voz da sua conta. Sem chave ou sem crédito vira pendência; nunca troca de voz sozinho."
   : m === "google_tts" ? "O Google narra com uma das vozes dele em português do Brasil. Sem chave, sem cobrança ativa ou no limite de uso vira pendência; nunca troca de voz sozinho."
-  : "O OmniVoice narra na sua placa de vídeo, sem internet, com a voz escolhida abaixo. Se a sua placa não roda o motor de voz, escolha uma voz por API acima (Fish Audio, ElevenLabs ou Google).";
-export const PROVEDOR = { vozlab_omnivoice: "OmniVoice na placa", fish_audio: "Fish Audio (API)", elevenlabs: "ElevenLabs (API)", google_tts: "Google (API)", edge_tts: "Edge TTS", importado: "áudio importado" };
+  : m === "gemini_tts" ? "O Gemini narra com uma das vozes prontas do Google, pela chave grátis do Google AI Studio, sem a placa de vídeo. Sem chave ou com a cota do dia no fim vira pendência; nunca troca de voz sozinho."
+  : "O OmniVoice narra na sua placa de vídeo, sem internet, com a voz escolhida abaixo. Se a sua placa não roda o motor de voz, escolha uma voz por API acima (a do Gemini é grátis).";
+export const PROVEDOR = { vozlab_omnivoice: "OmniVoice na placa", fish_audio: "Fish Audio (API)", elevenlabs: "ElevenLabs (API)", google_tts: "Google (API)", gemini_tts: "Gemini (API)", edge_tts: "Edge TTS", importado: "áudio importado" };
 export const blocosDe = texto => String(texto || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
 export const inicial = n => ((String(n || "").match(/[\p{L}\p{N}]/u) || ["?"])[0]).toUpperCase();
 export const amostraDe = id => `/api/vozlab/profiles/${U(id)}/sample-audio`;
@@ -36,8 +37,9 @@ export async function carregarVozes() {
 }
 export const carregarEleven = () => api("/api/voz/elevenlabs/vozes");
 export const carregarGoogle = () => api("/api/voz/google/vozes");
-// vozes da conta (ElevenLabs) ou do serviço (Google): o projeto guarda {id, nome} em voz_eleven ou voz_google
-export const CONTA = { elevenlabs: ["voz_eleven", "ElevenLabs"], google_tts: ["voz_google", "Google"] };
+export const carregarGemini = () => api("/api/voz/gemini/vozes");
+// vozes da conta (ElevenLabs) ou do serviço (Google, Gemini): o projeto guarda {id, nome} em voz_eleven, voz_google ou voz_gemini
+export const CONTA = { elevenlabs: ["voz_eleven", "ElevenLabs"], google_tts: ["voz_google", "Google"], gemini_tts: ["voz_gemini", "Gemini"] };
 
 // busca sem acento por nome, descrição, idioma e gênero; sem busca, a escolhida, as favoritas e o idioma do projeto vêm primeiro
 export function ordenarVozes(e, vozes, favs, busca, todas) {
@@ -78,6 +80,7 @@ export function usarVoz(id, e, v) {
 }
 export const usarEleven = (id, vozId, nome) => configurar(id, { voz: "elevenlabs", voz_eleven: { id: vozId, nome } });
 export const usarGoogle = (id, vozId, nome) => configurar(id, { voz: "google_tts", voz_google: { id: vozId, nome } });
+export const usarGemini = (id, vozId) => configurar(id, { voz: "gemini_tts", voz_gemini: { id: vozId, nome: vozId } });
 export const usarNuvem = id => configurar(id, { voz: "edge" });
 // o servidor confere chave, crédito e prazo na escolha: o erro aparece aqui, nunca na produção calada
 export const mudarMotor = (id, m) => configurar(id, { voz: m });
@@ -85,7 +88,7 @@ export const mudarMotor = (id, m) => configurar(id, { voz: m });
 // antes de narrar grava a voz como a produção espera; zera o áudio importado
 function configVoz(id, e, padrao) {
   const m = motorDe(e, padrao);
-  if (["edge", "elevenlabs", "google_tts"].includes(m)) return configurar(id, { voz: m, audio_importado: null, cortar_silencios: e.cortar_silencios !== false, alinhamento: "roteiro" });
+  if (["edge", "elevenlabs", "google_tts", "gemini_tts"].includes(m)) return configurar(id, { voz: m, audio_importado: null, cortar_silencios: e.cortar_silencios !== false, alinhamento: "roteiro" });
   return configurar(id, { voz: m === "fish" ? "fish" : "vozlab", voz_cfg: e.voz_cfg || { modo: "clone", origem: (e.voz_painel || {}).origem || "biblioteca", voz_id: vozAtual(e) },
     ...(e.voz_painel ? { voz_painel: e.voz_painel } : {}), audio_importado: null, cortar_silencios: e.cortar_silencios !== false,
     alinhamento: "roteiro", voz_fonte: "omni", voz_perfil: vozAtual(e) });

@@ -67,6 +67,28 @@ export function ListaBiblioteca({ e, bib, busca, aoBusca, aoRecarregar, tocando,
   );
 }
 
+// as 30 vozes prontas do Gemini (falam o idioma do roteiro): sem amostra para ouvir, porque cada amostra gastaria a cota grátis
+export function ListaGemini({ e, gemini, aoRecarregar, ocupado, aoUsar }) {
+  if (!gemini) return <p className="voz-nota" role="status">carregando as vozes do Gemini…</p>;
+  if (gemini.erro) {
+    return (
+      <div className="voz-nota erro" role="alert">
+        <p>{gemini.erro} <a className="link-p" href={hrefDe("/conexoes")}>Abrir Conexões</a></p>
+        <button type="button" className="bt bt-pequeno" onClick={aoRecarregar}>Tentar de novo</button>
+      </div>
+    );
+  }
+  const atual = (e.voz_gemini || {}).id;
+  return (
+    <motion.ul className="linhas encaixe voz-lista" variants={CASCATA} initial="hidden" animate="show">
+      {(gemini.vozes || []).map(v => (
+        <LinhaVoz key={v.id} nome={v.nome} meta="voz pronta do Google · fala o idioma do roteiro" url=""
+          on={v.id === atual} ocupado={ocupado} chave={"ge:" + v.id} aoUsar={() => aoUsar(v)} />
+      ))}
+    </motion.ul>
+  );
+}
+
 // vozes do Google em português do Brasil (Chirp 3 HD primeiro): sem amostra para ouvir, porque cada amostra gastaria cota
 export function ListaGoogle({ e, google, aoRecarregar, ocupado, aoUsar }) {
   if (!google) return <p className="voz-nota" role="status">carregando as vozes do Google…</p>;

@@ -51,13 +51,23 @@ export function blocoParaVer(bs) {
   return esp >= 0 ? esp : bs.map(b => b.estado === "pronto").lastIndexOf(true);
 }
 
+// o que roda agora (relato de 11/12: 15 min de mídia e a tela em "0 de 10", que só sobe com o bloco inteiro pronto)
+export function fazendoAgora(p, B) {
+  const a = B && B.andamento;
+  if (!a || !p || p.estado !== "rodando") return "";
+  const cenas = !a.de ? "" : a.cena ? `: ${Math.min(a.cena, a.de)} de ${a.de} cenas prontas` : `: buscando o material das ${a.de} cenas`;
+  return `${a.adiantado ? "Adiantando o bloco" : "Bloco"} ${a.bloco} de ${B.blocos.length} · ${NOME_PROD[a.etapa] || a.etapa}${cenas}`;
+}
+
 const duracao = s => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`);
 export function andamento(p, B) {
   if (comBlocos(B)) {
     const bs = B.blocos, T = total(p, B), feito = bs.filter(aprovado).reduce((a, b) => a + b._dur, 0);
     const k = [bs.findIndex(b => b.estado === "pronto" && !b.decisao), bs.findIndex(b => b.estado === "produzindo"), bs.findIndex(b => b.estado === "falhou")].find(x => x >= 0);
     const o = k == null ? "" : bs[k].estado === "pronto" ? "esperando você" : bs[k].estado === "produzindo" ? "produzindo" : "parou";
-    return { txt: `${k == null ? `${bs.length} blocos` : `Bloco ${k + 1} de ${bs.length} ${o}`} · ${seg(feito)} de ~${seg(T)} montados${semSinal(p)}`, frac: T ? feito / T : 0 };
+    const agora = fazendoAgora(p, B), base = k == null ? `${bs.length} blocos` : `Bloco ${k + 1} de ${bs.length} ${o}`;
+    const linha = agora && o !== "esperando você" ? agora : [base, agora].filter(Boolean).join(" · ");  // o bloco que espera o seu OK continua dito
+    return { txt: `${linha} · ${seg(feito)} de ~${seg(T)} montados${semSinal(p)}`, frac: T ? feito / T : 0 };
   }
   const lista = prodDe(p), ok = lista.filter(e => st(p, e) === "ok").length;
   let txt = `${B && B.modo && !B.ligado && lista === PROD ? "Este projeto produz inteiro (Shorts, narração importada ou já narrado inteiro) · " : ""}${ok} de ${lista.length} etapas · ${frase(p)}`;

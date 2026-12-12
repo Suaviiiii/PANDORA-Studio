@@ -356,10 +356,12 @@ def _erro_do_render(ruins: dict, proprias: list[int], guardadas: int, lote: bool
 def _gravar_cenas(p, trabalho, job: dict, pendentes: list[dict]) -> tuple[dict, Exception | None]:
     """O lote na placa cena a cena (auditoria 11/12): a cena que falha não derruba as outras e tem mais uma tentativa,
     só dela. Devolve ({cena: erro} das que falharam de novo, o erro do trabalhador inteiro ou None)."""
+    from .. import pc_fraco
     lista, falhas = pendentes, {}
+    onde = f"no processador, gravando no {pc_fraco.gravador()['nome']}" if pc_fraco.ligado() else "na GPU (AMF)"
     for volta in range(2):  # cena que falhou: mais uma tentativa, só dela
         gravar_json(trabalho, {**job, "cenas": lista})
-        log(f"  renderizando {len(lista)} cena(s) na GPU (AMF)" + (" (nova tentativa das que falharam)" if volta else ""))
+        log(f"  renderizando {len(lista)} cena(s) {onde}" + (" (nova tentativa das que falharam)" if volta else ""))
         try:
             saida = rodar_gpu("render_gpu.py", trabalho)
         except ErroGPU as e:  # o trabalhador inteiro caiu: as cenas que já saíram ficam guardadas

@@ -8,9 +8,10 @@ janelas curtas) e tons com envelope.
 """
 import math
 
+import render_gpu  # o mesmo aparelho do render (o processador só no modo PC fraco)
 import torch
 
-DEV, SR = "cuda", 48000
+DEV, SR = render_gpu.DEV, 48000
 
 
 def _t(d):

@@ -223,7 +223,7 @@ function Derivar($f) {
         $dig = "$($g.driver_windows)" -replace "\D", ""
         if ($gpu.fabricante -eq "nvidia" -and $dig.Length -ge 5) { $u = $dig.Substring($dig.Length - 5); $gpu.driver_nvidia = [double]("$($u.Substring(0, 3)).$($u.Substring(3))") }
     }
-    # driver NVIDIA velho também tira a placa da lista (o instalador faz só o estúdio, como nos outros casos fora do mínimo)
+    # driver NVIDIA velho também tira a placa da lista (o instalador liga o modo PC fraco, como nos outros casos fora do mínimo)
     if ($gpu.fabricante -eq "nvidia" -and $gpu.driver_nvidia -and $gpu.driver_nvidia -lt 551.76) { $gpu.compativel = $false }
     Por $f "gpu" ([pscustomobject]$gpu)
 
@@ -308,11 +308,11 @@ function Casar($f) {
 function Caminho($f, $achados) {
     $bloq = @($achados | Where-Object { $_.gravidade -eq "bloqueia" })
     $cmd = "powershell -NoProfile -ExecutionPolicy Bypass -File instalador\instalar.ps1 -Placa $($f.gpu.fabricante)"
-    # placa fora do mínimo: o instalador sozinho (sem -Placa) faz a instalação leve, só o estúdio; -Placa força a completa, só para testar
+    # placa fora do mínimo: o instalador sozinho (sem -Placa) faz a instalação do modo PC fraco; -Placa força a completa, só para testar
     if (-not $f.gpu.compativel) { $cmd = "powershell -NoProfile -ExecutionPolicy Bypass -File instalador\instalar.ps1" }
     if ($bloq.Count) { return [ordered]@{ acao = "parar"; placa = $null; comando = $null; motivo = "resolver antes: " + (($bloq | ForEach-Object { $_.id }) -join ", ") } }
     if ($f.instalacao.estado -eq "instalado") { return [ordered]@{ acao = "conferir"; placa = $f.gpu.fabricante; comando = "$cmd -SoConferir"; motivo = "já instalado: só conferir" } }
-    if (-not $f.gpu.compativel) { return [ordered]@{ acao = "instalar"; placa = $null; comando = $cmd; motivo = "placa fora do mínimo: explique os requisitos, pergunte e instale só o estúdio (o instalador faz isso sozinho; não grava vídeo nesta placa)" } }
+    if (-not $f.gpu.compativel) { return [ordered]@{ acao = "instalar"; placa = $null; comando = $cmd; motivo = "placa fora do mínimo: explique os requisitos e o modo PC fraco (grava, bem mais devagar; a voz vem por chave ou de um áudio), pergunte e instale (o instalador liga o modo sozinho)" } }
     $m = if ($f.gpu.familia -in @("nvidia_antiga", "gtx10")) { "NVIDIA antiga: o instalador usa o PyTorch CUDA 12.6" } else { "instalar para $($f.gpu.nome)" }
     return [ordered]@{ acao = "instalar"; placa = $f.gpu.fabricante; comando = $cmd; motivo = $m }
 }

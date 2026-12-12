@@ -219,3 +219,7 @@
 .guia-grade h2 { font-size: 15px; font-weight: 600; margin-bottom: var(--e1); }
 .guia-grade p { font-size: 13px; color: var(--texto-2); }
 .guia-grade b { color: var(--texto); font-weight: 600; }
+
+/* voz local ou voz por API (o modo PC fraco começa na API) */
+.vozes-modo { max-width: 360px; margin-bottom: var(--e2); }
+.voz-api { display: grid; gap: var(--e2); align-content: start; }

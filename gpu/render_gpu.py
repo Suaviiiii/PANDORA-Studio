@@ -9,7 +9,7 @@ legenda. A conversão RGB→NV12 também é feita na GPU e o FFmpeg só recebe
 quadros prontos para o codificador de hardware (h264_amf). Decodificação de
 vídeo usa d3d11va (GPU). A CPU apenas rasteriza cada texto/palavra UMA vez
 (vira textura na GPU) e decodifica o JPEG de cada cena uma vez.
-Sem GPU → aborta. Não existe caminho de CPU.
+Sem GPU → aborta; só o modo PC fraco (pandora/nucleo/pc_fraco.py) manda calcular no processador, limitado.
 """
 from __future__ import annotations
 
@@ -44,9 +44,12 @@ def _espera_sem_giro() -> None:
 
 
 _espera_sem_giro()
-if not torch.cuda.is_available():
+# modo PC fraco (11/12): o PANDORA manda calcular no processador (PANDORA_DISPOSITIVO), preso a 2 núcleos e 4 threads
+DEV = "cpu" if os.environ.get("PANDORA_DISPOSITIVO") == "cpu" else "cuda" if torch.cuda.is_available() else ""
+if not DEV:
     sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm/CUDA). Parado: este passo só roda na placa de vídeo.")
-DEV = "cuda"
+if DEV == "cpu":
+    torch.set_num_threads(int(os.environ.get("PANDORA_THREADS") or 4))
 # util.codificador() escolhe pela placa e passa pronto (rodar_gpu); sem ele (worker rodado à mão), o AMF de sempre
 # B13 (Beta): o codificador vem pronto do PANDORA (util.codificador: AMF na AMD, NVENC na NVIDIA); sem ele, não adivinha
 CODIFICADOR = json.loads(os.environ["PANDORA_CODIFICADOR"]) if os.environ.get("PANDORA_CODIFICADOR") else None
@@ -88,7 +91,7 @@ def nv12(img: torch.Tensor) -> bytes:
     global _PINNED
     q = nv12_gpu(img)
     if _PINNED is None:
-        _PINNED = torch.empty(q.shape, dtype=torch.uint8, pin_memory=True)
+        _PINNED = torch.empty(q.shape, dtype=torch.uint8, pin_memory=DEV == "cuda")
     _PINNED.copy_(q)
     return _PINNED.numpy().tobytes()
 
@@ -1576,7 +1579,7 @@ def main():
     FFMPEG = job["ffmpeg"]
     IDIOMA = job.get("idioma") or "pt"
     W, H = int(job.get("largura") or W), int(job.get("altura") or H)  # vídeo longo 16:9 ou Shorts 9:16
-    livre, total = torch.cuda.mem_get_info()
+    livre, total = torch.cuda.mem_get_info() if DEV == "cuda" else (2**40, 2**40)  # no processador vale o teto de RAM
     if livre < 1.5 * 2**30:
         sys.exit(f"ERRO_VRAM: só {livre // 2**20} MB livres na GPU (VozLab/OmniVoice usando?). Abortado.")
     torch.manual_seed(0)
@@ -1705,8 +1708,8 @@ def main():
             import traceback
             traceback.print_exc()
             print(json.dumps({"falhou": c["n"], "erro": f"{type(e).__name__}: {str(e)[:300]}"}), flush=True)
-    print(json.dumps({"vram_pico_mb": int(torch.cuda.max_memory_allocated() / 2**20),
-                      "gpu": torch.cuda.get_device_name(0)}), flush=True)
+    print(json.dumps({"vram_pico_mb": int(torch.cuda.max_memory_allocated() / 2**20) if DEV == "cuda" else 0,
+                      "gpu": torch.cuda.get_device_name(0) if DEV == "cuda" else "processador"}), flush=True)
 
 
 

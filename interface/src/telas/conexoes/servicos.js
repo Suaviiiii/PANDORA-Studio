@@ -38,7 +38,7 @@ export const GRUPOS = [
   ["Pagas (opcional)", [
     {id: "openai", nome: "OpenAI", q: "texto e imagens pela API oficial · cobrado na sua conta", chave: "openai_chave", testes: ["openai"], url: "https://platform.openai.com/api-keys",
      extra: [["openai_modelo", "Modelo de texto", "gpt-4.1"], ["openai_qualidade_imagem", "Qualidade da imagem (muda o custo)", "medium", ["low", "medium", "high"]]]},
-    {id: "gemini", nome: "Gemini", q: "imagens pela API do Google · cobrado na sua conta", chave: "gemini_chave", url: "https://aistudio.google.com/apikey",
+    {id: "gemini", nome: "Gemini", q: "imagens, a Voz do Gemini e os tempos da legenda (Gemini Transcribe) · chave grátis do Google AI Studio; no plano grátis o Google usa o que recebe", chave: "gemini_chave", url: "https://aistudio.google.com/apikey",
      extra: [["gemini_modelo_imagem", "Modelo de imagem", "gemini-2.5-flash-image"]], testes: ["gemini"]},
     {id: "openrouter", nome: "OpenRouter", q: "texto por vários modelos · cobrado na sua conta", chave: "openrouter_chave", testes: ["openrouter"], url: "https://openrouter.ai/keys",
      extra: [["openrouter_modelo", "Modelo", "anthropic/claude-sonnet-4.5"]]},
@@ -47,7 +47,7 @@ export const GRUPOS = [
      rot: "⟳ Conferir login", entrar: "entrar_flow", manual: true, site: "https://flow.google.com"},
     {id: "chatgpt", nome: "ChatGPT", q: "sua conta · entre na janela que o PANDORA abre, não no seu navegador de sempre", testes: ["chatgpt"],
      rot: "⟳ Conferir login", entrar: "entrar_chatgpt", manual: true, site: "https://chatgpt.com"},
-    {id: "groq", nome: "Groq", q: "transcrição · ligação ainda não construída", chave: "groq_chave", testes: ["groq"], pendente: true, url: "https://console.groq.com/keys"},
+    {id: "groq", nome: "Groq", q: "transcrição · a legenda no modo PC fraco (chave grátis)", chave: "groq_chave", testes: ["groq"], url: "https://console.groq.com/keys"},
     {id: "ai33", nome: "AI33", q: "voz · ligação ainda não construída", chave: "ai33_chave", testes: ["ai33"], pendente: true, url: "https://ai33.pro"},
     {id: "heygen", nome: "HeyGen", q: "avatares · ligação ainda não construída", chave: "heygen_chave", testes: ["heygen"], pendente: true, url: "https://app.heygen.com/settings?nav=API"}]]];
 
@@ -60,7 +60,7 @@ export const OPS = {
   imagem_ia: [["auto", "Automático: Flow → ChatGPT → Pollinations"], ["pollinations", "Pollinations (grátis)"], ["flow", "Google Flow (sua conta)"],
               ["chatgpt", "ChatGPT (sua conta)"], ["openai", "OpenAI (sua chave)"], ["gemini", "Gemini (sua chave)"],
               ["externo", "Extensão do navegador (sua conta nos sites)"], ["desligado", "Desligado"]],
-  voz_motor: [["vozlab", "Local: OmniVoice na placa"], ["fish", "Fish Audio (API)"], ["elevenlabs", "ElevenLabs (API)"], ["google_tts", "Google Text-to-Speech (API)"], ["edge", "Edge TTS (nuvem)", "voz_nuvem"]],
+  voz_motor: [["vozlab", "Local: OmniVoice na placa"], ["fish", "Fish Audio (API)"], ["elevenlabs", "ElevenLabs (API)"], ["google_tts", "Google Text-to-Speech (API)"], ["gemini_tts", "Gemini (grátis, chave do Google AI Studio)"], ["edge", "Edge TTS (nuvem)", "voz_nuvem"]],
   youtube: [["off", "Desligado"], ["cc", "Creative Commons primeiro; outros canais só na reserva (até 7 s, sem o áudio)"], ["fair_use", "Uso justo: até 7 s, sem o áudio, transformado"]],
   juiz_visual: [["true", "Claude olha as imagens"], ["false", "Desligado"]],
 };

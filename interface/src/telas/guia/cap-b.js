@@ -48,7 +48,7 @@ export const CAP_B = [
       ]),
       funcoes([
         ["Suas músicas", "Da pasta escolhida. “Trocar a pasta em Ajustes”."],
-        ["Ouvir todas", "Toca as músicas em sequência e retoma."],
+        ["Ouvir todas", "Toca as músicas em sequência e retoma.", "breve"],
         ["Presença da trilha", "Quanto a música aparece sob a voz."],
         ["Licença a conferir", "Aviso nas faixas sem licença confirmada."],
         ["Efeitos sonoros", "Um Evento no instante da ação, ou “Sugerir com moderação”."],
@@ -59,17 +59,27 @@ export const CAP_B = [
   {
     id: "cap-vozes", grupo: "Vozes e Oráculo", titulo: "Vozes", ico: Mic, tela: ["/voz", "Abrir Vozes"],
     meta: "Narrar, clonar, biblioteca",
-    faz: "A narração é feita pelo **motor de voz do PANDORA**, no seu computador, sem limite de uso. Aqui ficam a biblioteca, a clonagem e os ajustes.",
+    faz: "A narração pode ser **local** (o motor de voz do PANDORA, na placa de vídeo do seu computador, sem limite de uso) ou **por API** (o texto vai pela internet ao Google e volta narrado, sem usar a placa). Aqui ficam a biblioteca, a clonagem e os ajustes da voz local.",
     quando: "Para narrar um texto solto, trocar a voz ou criar uma voz nova.",
     blocos: [
       h3("Passo a passo"),
       passos([
         "Cole o **Texto para narrar** (até 50.000 caracteres). O contador mostra o tempo estimado. Para testar, use “Frase curta” ou “Duas frases”.",
-        "Escolha a voz (se não tiver, escolha uma voz na Biblioteca primeiro), o **Idioma do texto** e as **Pausas**: curtas, padrão, longas ou do modelo.",
-        "Clique em **Ouvir uma frase antes** e depois em **Gerar a narração**.",
-        "Use **Baixar o áudio** (WAV ou MP3) ou **Usar num projeto**.",
+        "No topo da tela, escolha **Voz local** (a placa de vídeo narra) ou **Voz por API** (o texto vai pela internet ao Google). Num PC no modo PC fraco a tela já abre em Voz por API.",
+        "Na voz local, escolha a voz (se não tiver, escolha uma voz na Biblioteca primeiro), o **Idioma do texto** e as **Pausas**: curtas, padrão, longas ou do modelo.",
+        "Na voz local, clique em **Ouvir uma frase antes** e depois em **Gerar a narração**. Na voz por API, escolha o serviço e a voz e clique em **Gerar a narração**.",
+        "Use **Baixar o áudio** (WAV ou MP3) ou **Usar num projeto**. Na voz por API o botão é **Baixar o áudio (WAV)**; para narrar um vídeo com ela, escolha a mesma voz na etapa Voz do projeto.",
       ]),
       figura("vozes", "Ouça uma frase antes de gerar o texto inteiro."),
+      h3("Voz local ou Voz por API"),
+      funcoes([
+        ["Voz local", "O motor de voz do PANDORA narra na placa de vídeo do seu computador. Não precisa de internet nem tem limite de uso."],
+        ["Voz por API", "O texto colado vai pela internet ao Google e volta narrado, sem usar a placa de vídeo."],
+        ["Gemini · grátis", "Usa a chave grátis do Google AI Studio (Conexões › Gemini) e 30 vozes prontas, que falam o idioma do texto. A tela mostra o aviso: no plano grátis o Google usa o texto e o áudio enviados para melhorar os produtos dele, e pessoas podem revisar. A cota grátis é pequena, e o limite da sua conta aparece em **Ver o limite da sua conta**; quando ela acaba, a narração para com um aviso e volta no dia seguinte. O Google exige 18 anos ou mais."],
+        ["Google Cloud · avançado", "Vozes do Google Text-to-Speech, cobradas na sua conta do Google Cloud. A tela mostra o aviso de cobrança."],
+        ["Voz", "Lista para escolher a voz do serviço. Não há amostra para ouvir, porque cada amostra gastaria a cota."],
+        ["Gerar a narração", "Na voz por API o botão diz “Narrando pela internet…” enquanto trabalha; no fim mostra a voz, o tempo do áudio e o player."],
+      ]),
       h3("Biblioteca e vozes novas"),
       funcoes([
         ["Biblioteca de vozes", "Procurar, filtrar, Limpar filtros e Ouvir a amostra."],
@@ -94,7 +104,7 @@ export const CAP_B = [
         ["Usar esta narração num projeto", "Leva o áudio para um vídeo."],
         ["Motor de voz", "“Carregar agora” ou “Liberar a placa”."],
       ]),
-      h3("Ajustes do motor"),
+      h3("Ajustes do motor (só na voz local)"),
       funcoes([
         ["Passos", "Rápido, Equilibrado ou Estúdio. Mais passos = mais limpo e mais lento."],
         ["Velocidade, CFG e duração", "Ritmo e firmeza da voz."],
@@ -105,7 +115,7 @@ export const CAP_B = [
         ["Ajustes nativos do modelo (avançado)", "Temperaturas e penalidade."],
         ["Restaurar o padrão de fábrica", "E Salvar."],
       ], "vozes"),
-      nota("", "Cuidados", "O motor de voz ocupa a placa. Quando não estiver narrando, use “Liberar a placa” para soltar a memória."),
+      nota("", "Cuidados", "O motor de voz local ocupa a placa. Quando não estiver narrando, use “Liberar a placa” para soltar a memória. No modo PC fraco a voz local não roda: o PANDORA avisa “Isto só roda na placa de vídeo” e indica a voz do Gemini, outra voz por chave ou um áudio seu."),
     ],
   },
 ];

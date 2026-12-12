@@ -11,6 +11,7 @@
   "src/telas/guia/cap-a.js",
   "src/telas/guia/cap-b.js",
   "src/telas/guia/cap-c.js",
+  "src/telas/guia/cap-d.js",
   "src/estilo/guia.css"
  ],
  "funcoes": {

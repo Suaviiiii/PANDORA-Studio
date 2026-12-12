@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Etapa TEMPOS: instante de cada palavra na narração final.
 
-O Whisper (PyTorch ROCm, na GPU AMD) reconhece palavras com tempo. Como já
+O Whisper (PyTorch ROCm, na GPU AMD) reconhece palavras com tempo. No modo PC fraco (pandora/nucleo/pc_fraco.py), o
+Gemini e o Groq pela internet (voz/gemini.py, voz/groq.py), depois o Whisper pequeno no processador limitado e, se nada
+disso ouvir, os tempos pelas pausas da narração (estimar_pelas_pausas). Como já
 conhecemos o texto certo (o roteiro), alinhamos as palavras do roteiro às
 reconhecidas por correspondência de sequência; o texto exibido é sempre o do
 roteiro, e o tempo é o real. Palavras sem par recebem tempo interpolado e ficam
@@ -57,9 +59,21 @@ def _soltar_voz() -> bool:
 
 
 def reconhecer(audio_path, destino, idioma: str = "pt", janela: float | None = None) -> list[dict]:
-    """Whisper na GPU AMD (PyTorch ROCm). Nunca na CPU."""
-    modelo = cfg()["whisper_modelo"]
-    log(f"  Whisper '{modelo}' na GPU (primeira vez baixa o modelo)")
+    """Whisper na GPU AMD (PyTorch ROCm). No modo PC fraco: o Gemini e o Groq (chaves grátis), um depois do outro; sem as
+    chaves, se os dois falharem ou na segunda escuta (janela curta, coisa do Whisper local), o Whisper pequeno no
+    processador, preso a 2 núcleos."""
+    from .. import pc_fraco
+    from . import gemini, groq
+    fraco = pc_fraco.ligado()
+    for nome, servico in ((("Gemini", gemini), ("Groq", groq)) if fraco and not janela else ()):
+        if servico.chave():
+            try:
+                return servico.transcrever(audio_path, destino, idioma)
+            except Exception as e:  # noqa: BLE001  rede, cota ou chave: segue para a próxima transcrição
+                log(f"  {nome}: {str(e)[:200]}; tentando a próxima transcrição")
+    modelo = pc_fraco.WHISPER if fraco else cfg()["whisper_modelo"]
+    log(f"  Whisper '{modelo}' " + ("no processador, modo PC fraco (2 núcleos; uns minutos)" if fraco else "na GPU")
+        + " (primeira vez baixa o modelo)")
     idioma = idioma if idioma and idioma != "auto" else "auto"  # voz_cfg aceita "auto"; o Whisper detecta sozinho
     args = ("whisper_gpu.py", audio_path, destino, modelo, idioma, *([str(janela)] if janela else []))
     if _placa_pequena() or _ram_curta():
@@ -246,12 +260,86 @@ def sem_tempos(taxa: float, ouvidas: list[dict], wav) -> str:
             "escolha outra voz e clique em Narrar de novo.")
 
 
+def _silabas(w: str) -> int:
+    return max(1, len(re.findall(r"[aeiouyáàâãéêíóôõúü]+", w.lower())))  # grupos de vogais: quase as sílabas
+
+
+def _falas(wav) -> list[tuple[float, float]]:
+    """Trechos com voz na narração: energia de 20 ms acima de -30 dB do pico; pausa de 0,25 s ou mais separa."""
+    import numpy as np
+    import soundfile as sf
+    a, sr = sf.read(str(wav), dtype="float32", always_2d=True)
+    n = max(1, int(sr * 0.02))
+    e = np.sqrt((a.mean(1)[: len(a) // n * n].reshape(-1, n) ** 2).mean(1))
+    voz = e > max(float(e.max(initial=0)) * 0.0316, 1e-4)
+    trechos: list[list[float]] = []
+    for k in np.flatnonzero(voz):
+        ini = float(k) * 0.02
+        if trechos and ini - trechos[-1][1] < 0.25:
+            trechos[-1][1] = ini + 0.02
+        else:
+            trechos.append([ini, ini + 0.02])
+    return [(round(a0, 3), round(a1, 3)) for a0, a1 in trechos]
+
+
+def estimar_pelas_pausas(texto: str, wav, duracao: float) -> list[dict]:
+    """Tempos pelas pausas, sem transcrição (último recurso do modo PC fraco): as palavras ocupam só o tempo com voz, na
+    proporção das sílabas, e o fim de cada frase (. ! ? ; :) vai para a pausa real mais perto. Ficam 'estimada'."""
+    roteiro = texto.split()
+    falas = _falas(wav) or [(0.0, float(duracao))]
+    marcos, s = [], 0.0  # (tempo de fala acumulado, fim da fala, começo da próxima) em cada pausa
+    for (a0, a1), prox in zip(falas, falas[1:] + [None]):
+        s += a1 - a0
+        if prox:
+            marcos.append((s, a1, prox[0]))
+    total, pesos = s, [_silabas(w) for w in roteiro]
+
+    def real(x: float, depois: bool) -> float:  # tempo de fala → tempo do áudio; na pausa: o fim (False) ou a volta (True)
+        acc = 0.0
+        for a0, a1 in falas:
+            if x < acc + (a1 - a0) or (x == acc + (a1 - a0) and not depois):
+                return a0 + x - acc
+            acc += a1 - a0
+        return falas[-1][1]
+    ancoras, k0, s0, livres = [(0, 0.0)], 0, 0.0, list(marcos)
+    for k, w in enumerate(roteiro[:-1]):
+        if not re.search(r"[.!?…;:]['\"”»)]?$", w):
+            continue
+        esperado = s0 + (total - s0) * sum(pesos[k0:k + 1]) / max(1, sum(pesos[k0:]))
+        perto = min((m for m in livres if m[0] > s0), key=lambda m: abs(m[0] - esperado), default=None)
+        if perto and abs(perto[0] - esperado) < 1.5:
+            ancoras.append((k + 1, perto[0]))
+            livres = [m for m in livres if m[0] > perto[0]]
+            k0, s0 = k + 1, perto[0]
+    ancoras.append((len(roteiro), total))
+    saida = []
+    for (i, x0), (j, x1) in zip(ancoras, ancoras[1:]):
+        tot, acc = max(1, sum(pesos[i:j])), x0
+        for k in range(i, j):
+            fim = x1 if k == j - 1 else acc + (x1 - x0) * pesos[k] / tot  # a última cai certinho na âncora
+            saida.append({"t": roteiro[k], "ini": round(real(acc, True), 3), "fim": round(real(fim, False), 3), "origem": "estimada"})
+            acc = fim
+    return saida
+
+
 def etapa_tempos(p) -> str:
     texto = ler_json(p.caminho("roteiro.json"))["texto"]
     voz = ler_json(p.caminho("audio", "voz.json"))
     from ..idioma_tela import codigo  # sem idioma da voz: o do projeto; idioma que o PANDORA não conhece, o Whisper detecta
     idioma = (p.entrada.get("voz_cfg") or {}).get("idioma") or {"xx": "auto"}.get(c := codigo(p.entrada), c)
-    rec = reconhecer(p.caminho("audio", "narracao.wav"), p.caminho("tempos", "whisper.json"), idioma)
+    try:
+        rec = reconhecer(p.caminho("audio", "narracao.wav"), p.caminho("tempos", "whisper.json"), idioma)
+    except Exception as e:  # noqa: BLE001  modo PC fraco sem nenhuma transcrição: os tempos pelas pausas, com aviso
+        from ..pc_fraco import ligado
+        if not ligado() or p.entrada.get("alinhamento") == "transcricao" or sem_espaco(idioma):
+            raise
+        log(f"  nenhuma transcrição respondeu ({str(e)[:160]}); tempos pelas pausas da narração")
+        p.aviso("TEMPOS_PELAS_PAUSAS", "Nenhuma transcrição respondeu: os tempos da legenda saíram das pausas da narração "
+                "(a frase acerta; o destaque por palavra pode adiantar ou atrasar um pouco). Ponha a chave do Gemini em Conexões "
+                "e refaça os tempos para ficar exato.")
+        return _gravar_tempos(p, crescentes(dentro_do_audio(estimar_pelas_pausas(texto, p.caminho("audio", "narracao.wav"),
+                                                                                  float(voz["duracao"])), float(voz["duracao"]))),
+                              voz, idioma)
     if p.entrada.get("alinhamento") == "transcricao":  # áudio pronto que não lê o roteiro: vale o que foi falado
         pal = [{"t": w["t"], "ini": w["ini"], "fim": w["fim"], "origem": "reconhecida"} for w in rec]
         if not pal:
@@ -274,6 +362,12 @@ def etapa_tempos(p) -> str:
     if taxa > 0.15:
         p.aviso("TEMPOS_FRACOS", f"{taxa:.0%} das palavras tiveram tempo estimado; a narração pode ter "
                 "pulado ou trocado trechos do roteiro. Ouça antes de publicar.")
+    return _gravar_tempos(p, pal, voz, idioma)
+
+
+def _gravar_tempos(p, pal: list[dict], voz: dict, idioma: str) -> str:
+    estimadas = sum(1 for w in pal if w["origem"] == "estimada")
+    taxa = estimadas / max(1, len(pal))
     dados = {"duracao": voz["duracao"], "palavras": pal, "frases": frases(pal, idioma),
              "qualidade": {"total": len(pal), "estimadas": estimadas, "taxa_estimada": round(taxa, 3)}}
     gravar_json(p.caminho("tempos", "tempos.json"), dados)

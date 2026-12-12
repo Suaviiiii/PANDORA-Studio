@@ -3,6 +3,7 @@
 """Rotas da produção em blocos ao vivo (pandora/nucleo/producao/blocos.py), para a interface ligar.
 
 - GET  /api/blocos/<projeto>                   modo e lista dos blocos (estado, decisão, prévia, tempo)
+                                                e "andamento": o bloco e a etapa que rodam agora (na mídia, as cenas prontas)
 - POST /api/blocos/<projeto>/modo              {modo: "manual" | "automatico" | null}  (null = produção inteira, como antes)
 - POST /api/blocos/<projeto>/automatico        {ligado}: a chave "100% automático / Passo a passo" (roteiro, blocos e
                                                 montagem); vale na próxima porta e, parado esperando, retoma sozinho
@@ -57,6 +58,49 @@ def chave(pasta, nome: str, ligado: bool) -> dict:
     return {"ok": True, "automatico": ligado, "seguiu": bool(seguiu)}
 
 
+# a ordem das etapas do vídeo (pandora/__main__.py, ETAPAS): com duas rodando no mesmo bloco, vale a mais adiante
+ORDEM = ("voz", "tempos", "direcao", "cenas_claude", "midia", "render_cenas", "legenda", "montagem", "miniatura", "animado")
+
+
+def _cenas_prontas(pasta) -> tuple[int, int]:
+    """Cenas com mídia pronta para a direção de agora. Na refação ou na retomada o midia.json guarda as entradas da
+    rodada anterior até cada cena ser refeita: só conta a entrada cuja assinatura bate com a cena (etapa_midia)."""
+    from ...nucleo.util import ler_json, sha
+    cenas = ler_json(pasta / "direcao" / "cenas.json", []) or []
+    assinatura = {c.get("n"): sha(repr(c)) for c in cenas}
+    prontas = sum(1 for r in ler_json(pasta / "midia" / "midia.json", []) or []
+                  if r.get("assinatura") and assinatura.get(r.get("n")) == r["assinatura"])
+    return prontas, len(cenas)
+
+
+def _andamento(p, bs: list) -> dict | None:
+    """O que roda agora na produção em blocos. Relato de 11/12 (Discord): 15 min de mídia e a tela em "0 de 10", porque o
+    contador só sobe com o bloco inteiro pronto. Vem da etapa marcada "rodando" no bloco; na mídia, das cenas prontas
+    contra as da direção. O bloco da fila principal vem antes dos adiantados (voz e mídia do próximo correm ao lado)."""
+    from ...nucleo.util import ler_json
+    achados = []
+    for k, b in enumerate(bs):
+        pasta = p.pasta / b["pasta"]
+        try:
+            etapas = (ler_json(pasta / "projeto.json", {}) or {}).get("etapas") or {}
+        except (OSError, ValueError):  # um arquivo preso ou defeituoso num bloco não derruba a lista de blocos
+            continue
+        rodando = [e for e, r in etapas.items() if (r or {}).get("status") == "rodando"]
+        if rodando:
+            e = max(rodando, key=lambda x: ORDEM.index(x) if x in ORDEM else -1)
+            achados.append((b.get("estado") != "produzindo", k, e, pasta))
+    if not achados:
+        return None
+    adiantado, k, e, pasta = min(achados)
+    a = {"bloco": k + 1, "etapa": e, **({"adiantado": True} if adiantado else {})}
+    if e == "midia":
+        try:
+            a["cena"], a["de"] = _cenas_prontas(pasta)
+        except (OSError, ValueError):
+            pass
+    return a
+
+
 def GET(partes, dados, h):
     if len(partes) == 3 and partes[:2] == ["api", "blocos"]:
         p = Projeto(h._projeto(partes[2]))
@@ -70,7 +114,8 @@ def GET(partes, dados, h):
                 b["revisao"]["refeitos"] = sum(1 for c in cenas if c.get("revisor_tentativas"))
             t = None if t is None or b.get("duracao") is None else t + b["duracao"]
         restante = blocos.previsao(bs)
-        return {"modo": blocos.modo(p), "ligado": blocos.ligado(p), "blocos": bs, "total_s": t, "restante_min": restante}
+        return {"modo": blocos.modo(p), "ligado": blocos.ligado(p), "blocos": bs, "total_s": t, "restante_min": restante,
+                "andamento": _andamento(p, bs)}
     return None
 
 

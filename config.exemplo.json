@@ -31,6 +31,7 @@
   "limite_cpu_pct": 80,
   "limite_ram_pct": 80,
   "nucleos_cpu": 0,
+  "modo_pc_fraco": false,
   "juiz_visual": true,
   "juiz_gpu": true,
   "youtube": true,

@@ -263,8 +263,7 @@ def previa_legenda(lc: dict) -> Path:
 
 def previa_mixagem(pasta: Path) -> Path:
     """Ouvir mixagem (tela 26): os primeiros 30 s da narração com a música e os ajustes atuais, mixados na GPU."""
-    import json
-    from .montagem import _escolher_musica
+    from .montagem import _escolher_musica, passo_mixar
     from ..util import rodar_gpu, run_ffmpeg
     p = Projeto(pasta)
     voz = pasta / "audio" / "narracao.wav"
@@ -278,11 +277,7 @@ def previa_mixagem(pasta: Path) -> Path:
     trecho, mus, saida = d / "previa_voz.wav", d / "previa_musica.wav", d / "previa_mix.wav"
     run_ffmpeg(["-i", str(voz), "-t", "30", "-c:a", "pcm_s16le", str(trecho)])  # só recorta e decodifica
     run_ffmpeg(["-i", str(musica), "-t", "30", "-vn", "-c:a", "pcm_s16le", str(mus)])
-    mc = p.entrada.get("musica_cfg") or {}
-    opcoes = {k: mc[k] for k in ("voz_db", "reduzir_na_fala", "sobe_nas_pausas", "primeiro_minuto", "entrada_s", "saida_s") if k in mc}
-    from .montagem import MUSICA_REF_DB
-    opcoes["nivelar_db"] = MUSICA_REF_DB  # a prévia soa como o vídeo final
-    rodar_gpu("audio_gpu.py", "mixar", trecho, mus, saida, str(mc.get("musica_db", -26)), json.dumps(opcoes))
+    rodar_gpu("audio_gpu.py", *passo_mixar(p, trecho, mus, saida))  # a mesma mistura do vídeo final
     return saida
 
 

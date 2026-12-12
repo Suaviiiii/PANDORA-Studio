@@ -2,7 +2,7 @@
 # (só o atalho da área de trabalho fica fora da pasta; nada no registro): Python, PyTorch da placa, FFmpeg com NVENC e AMF, Node, navegador sem janela e
 # modelos. Pode rodar de novo: o que já está pronto é pulado e um download que caiu continua de onde parou.
 # Downloads e instalação de pacotes usam o processador (inevitável); nada pesado roda aqui.
-# A placa de vídeo NÃO para a instalação (11/12/2026): fora dos requisitos, instala só o estúdio ("leve") e avisa; nunca usa o processador.
+# A placa de vídeo NÃO para a instalação (11/12/2026): fora dos requisitos, instala no modo PC fraco ("leve": grava no processador limitado) e avisa.
 # Uso: INSTALAR_PANDORA.bat   (teste: -Placa nvidia|amd força a placa; -SoConferir só confere uma instalação pronta)
 param([string]$Placa = "", [switch]$SoConferir)
 
@@ -34,17 +34,19 @@ function Mostrar-Requisitos([string]$motivo, [bool]$leve) {
     Write-Host "    O que o PANDORA pede: Windows 10 ou 11 de 64 bits; placa AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti com 4 GB ou melhor" -ForegroundColor Yellow
     Write-Host "    (na NVIDIA, driver 551.76 ou mais novo); 16 GB de memória RAM (com menos de 13 GB grava devagar e o PC pode travar); 25 GB livres no disco." -ForegroundColor Yellow
     if ($leve) {
-        Write-Host "    O que acontece agora: a instalação segue e põe só o estúdio (as telas e os roteiros, com a sua IA de texto). Esta placa não grava vídeo," -ForegroundColor Yellow
-        Write-Host "    e o PANDORA nunca passa esse trabalho para o processador. Depois de trocar a placa ou atualizar o driver, rode o instalador de novo: ele instala o resto." -ForegroundColor Yellow
+        Write-Host "    O que acontece agora: a instalação segue no MODO PC FRACO. O PANDORA grava vídeo sem a placa, no chip de vídeo do PC e no processador" -ForegroundColor Yellow
+        Write-Host "    (sempre limitado a 2 núcleos, para o PC não travar), bem mais devagar: um vídeo de 10 minutos leva de 1 a 3 horas. A voz local não roda aqui:" -ForegroundColor Yellow
+        Write-Host "    narre com uma voz por chave (Google, ElevenLabs ou Fish). Depois de trocar a placa ou atualizar o driver, rode o instalador de novo: ele instala o resto." -ForegroundColor Yellow
     } else {
         Write-Host "    Instalação completa pedida com -Placa (teste): ela pode não gravar vídeo nesta placa." -ForegroundColor Yellow
     }
 }
-# grava no config.json se a placa serve (placa_compativel) e por que não (placa_aviso); o estúdio lê isto para avisar na tela
+# grava no config.json se a placa serve (placa_compativel) e por que não (placa_aviso); o estúdio lê isto para avisar na tela.
+# Placa fora do mínimo = modo PC fraco ligado e o juiz de imagens (só da placa) desligado (pandora/nucleo/pc_fraco.py, 11/12)
 function Gravar-Placa([bool]$compat, [string]$motivo) {
     $env:PANDORA_INST_COMPAT = if ($compat) { "1" } else { "0" }
     $env:PANDORA_INST_AVISO = $(if ($compat) { "" } else { $motivo })
-    Rodar $PyMain @("-c", "import json,os,pathlib,sys; a=pathlib.Path(sys.argv[1]); c=json.loads(a.read_text(encoding='utf-8')) if a.exists() else {}; c.update(beta=True, placa=sys.argv[2], placa_compativel=os.environ.get('PANDORA_INST_COMPAT')=='1', placa_aviso=os.environ.get('PANDORA_INST_AVISO','')); a.write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding='utf-8')", (Join-Path $Raiz "config.json"), $Placa)
+    Rodar $PyMain @("-c", "import json,os,pathlib,sys; a=pathlib.Path(sys.argv[1]); c=json.loads(a.read_text(encoding='utf-8')) if a.exists() else {}; c.update(beta=True, placa=sys.argv[2], placa_compativel=os.environ.get('PANDORA_INST_COMPAT')=='1', placa_aviso=os.environ.get('PANDORA_INST_AVISO',''), modo_pc_fraco=os.environ.get('PANDORA_INST_COMPAT')!='1', juiz_gpu=os.environ.get('PANDORA_INST_COMPAT')=='1', **({'voz_motor': 'gemini_tts'} if os.environ.get('PANDORA_INST_COMPAT')!='1' and c.get('voz_motor', 'vozlab')=='vozlab' else {})); a.write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding='utf-8')", (Join-Path $Raiz "config.json"), $Placa)
 }
 function Pasta-Do-Atalho([string]$lnk) {  # pasta de trabalho de um atalho ("" se não existe ou está vazia)
     if (-not (Test-Path -LiteralPath $lnk)) { return "" }
@@ -66,6 +68,9 @@ $Resumo = @{
     "torch-2.9.1+cu126-cp312-cp312-win_amd64.whl" = "f2f1c68c7957ed8b6b56fc450482eb3fa53947fb74838b03834a1760451cf60f"
     "torchvision-0.24.1+cu126-cp312-cp312-win_amd64.whl" = "54c1902bad62bd113f66dd3cc0368aa4d0005837100d3ab9dc823aebf945ead0"
     "torchaudio-2.9.1+cu126-cp312-cp312-win_amd64.whl" = "7ba65b9bdf3fb124689c8f9050ff2cd0697f8083dd5e64b47a75e7b797418448"
+    "torch-2.9.1+cpu-cp312-cp312-win_amd64.whl" = "a4e06b4f441675d26b462123c8a83e77c55f1ec8ebc081203be2db1ea8054add"
+    "torchvision-0.24.1+cpu-cp312-cp312-win_amd64.whl" = "af904a34b563c302fa4583a4746f3108bafdc5823a67c912d6023a8fe9b01c51"
+    "torchaudio-2.9.1+cpu-cp312-cp312-win_amd64.whl" = "53dd3155b794019e8de2dc49d044f410e6bce081d23a0e6548c156f37dfc9d0d"
     "rocm_sdk_core-7.2.1-py3-none-win_amd64.whl" = "f68989d48df71cbfc3cb68bf705dc37c0f56e9666feddb59a1a0f5ff7539fe1c"
     "rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl" = "c7fe0b0731af8896093ff69e11496830d3cb6a4aed73e895c60b7cbdc200be92"
     "rocm-7.2.1.tar.gz" = "9084902eaa69213a00a90784ad89e6e5fe73c702df0cc6cc3a70d777c7a6142b"
@@ -109,7 +114,7 @@ try {
         $todos = ($nomes -join " ").ToLower()
         if ($todos -match "nvidia") { $Placa = "nvidia" } elseif ($todos -match "amd|radeon") { $Placa = "amd" }
     }
-    # a placa não para a instalação: fora do mínimo, instala só o estúdio e avisa; nunca usa o processador
+    # a placa não para a instalação: fora do mínimo, instala no modo PC fraco e avisa
     $Compativel = $true; $Motivo = ""; $Antiga = $false; $VramMB = 0
     if ($Placa -notin @("nvidia", "amd")) {
         $Compativel = $false; $Motivo = "o Windows não mostra nenhuma placa NVIDIA nem AMD Radeon neste PC."
@@ -157,16 +162,17 @@ try {
         Write-Host "  AMD (ROCm + AMF), $VramMB MB de memória na placa"
         $env:ROCM_SDK_TARGET_FAMILY = "custom"  # única família do ROCm no Windows: evita o aviso "offload-arch" a cada import do torch
     }
-    # Leve = só o estúdio: sem PyTorch, sem ambientes da placa e sem modelos (a pessoa pode rodar de novo depois de trocar a placa)
-    # -SoConferir de uma instalação completa que já existe (feita com -Placa) continua conferindo tudo
-    $Leve = (-not $Compativel) -and (-not $forcada) -and -not ($SoConferir -and (Test-Path $PyGpu))
+    # Leve = modo PC fraco: PyTorch do processador, sem a voz local e, dos modelos, só os detectores de cabeça (rodar de novo depois de trocar a placa)
+    # -SoConferir de uma instalação completa que já existe (feita com -Placa) continua conferindo tudo; a marca é a voz
+    # local, porque o modo PC fraco também cria o venv_gpu
+    $Leve = (-not $Compativel) -and (-not $forcada) -and -not ($SoConferir -and (Test-Path $PyVoz))
     if (-not $Compativel) { Mostrar-Requisitos $Motivo $Leve }
     Write-Host "  O que já existe no seu PC:"
     Mostrar-Existente
     $livre = [math]::Round((Get-PSDrive ($Raiz.Substring(0, 1))).Free / 1GB, 1)
-    $precisoGB = if ($Leve) { 8 } else { 25 }
+    $precisoGB = if ($Leve) { 10 } else { 25 }
     if (-not $SoConferir -and $livre -lt $precisoGB) {
-        Parar "Só $("{0:N1}" -f $livre) GB livres no disco $($Raiz.Substring(0, 1)):. A instalação $(if ($Leve) { 'só do estúdio' } else { 'completa' }) precisa de uns $precisoGB GB (mais o espaço dos vídeos)."
+        Parar "Só $("{0:N1}" -f $livre) GB livres no disco $($Raiz.Substring(0, 1)):. A instalação $(if ($Leve) { 'do modo PC fraco' } else { 'completa' }) precisa de uns $precisoGB GB (mais o espaço dos vídeos)."
     }
     # atalho da área de trabalho: o PANDORA.lnk de outra instalação não é tocado (nome alternativo); -SoConferir só procura o que existe
     $Mesa = [Environment]::GetFolderPath("Desktop")
@@ -209,11 +215,10 @@ try {
         Rodar $PyBase @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--disable-pip-version-check", "--no-warn-script-location", "--upgrade", "pip")
 
         # ------------------------------------------------------------ 3. PyTorch da placa, um só no Python base
-        Passo 3 $(if ($Leve) { "PyTorch da placa" } else { "PyTorch para $Placa (o maior download: ~2,7 GB na NVIDIA, ~2 GB na AMD)" })
-        if ($Leve) { Write-Host "  (pulado: esta placa não grava vídeo no PANDORA, então o PyTorch de ~2 GB não é baixado)" }
-        else {
-        if ($Placa -eq "nvidia") {
-            $cu = if ($Antiga) { "cu126" } else { "cu128" }  # mesmas versões; só a variante CUDA muda
+        Passo 3 $(if ($Leve) { "PyTorch do processador (modo PC fraco, ~200 MB)" } else { "PyTorch para $Placa (o maior download: ~2,7 GB na NVIDIA, ~2 GB na AMD)" })
+        if ($Leve -or $Placa -eq "nvidia") {
+            # mesmas versões; só a variante muda (CUDA na NVIDIA; no modo PC fraco, a do processador)
+            $cu = if ($Leve) { "cpu" } elseif ($Antiga) { "cu126" } else { "cu128" }
             $sufixo = $cu
             $base = "https://download.pytorch.org/whl/$cu"
             $rodas = @("torch-2.9.1%2B$cu-cp312-cp312-win_amd64.whl", "torchvision-0.24.1%2B$cu-cp312-cp312-win_amd64.whl",
@@ -235,17 +240,15 @@ try {
             Rodar $PyBase (@("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check") + $arqs)
         }
 
-        }  # fim do passo 3 completo
-
         # ------------------------------------------------------------ 4. ambientes do PANDORA
         Passo 4 "Ambientes do PANDORA (interface, placa e voz)"
         Write-Host "  instalando o ambiente principal (interface e ferramentas)…"
         $null = Garantir-Venv $PyBase (Join-Path $Raiz ".venv")  # F05: sem pip é consertado ou recriado
         Rodar $PyMain @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "-r", (Join-Path $Raiz "requirements.txt"))
-        if ($Leve) { Write-Host "  (pulado: os ambientes da placa, da voz e dos rostos só servem a quem grava vídeo; esta placa não grava)" }
-        else {
-        foreach ($v in @(@{py = $PyGpu; dir = "venv_gpu"; req = "requisitos_gpu.txt"; msg = "instalando o ambiente da placa de vídeo (legenda, rostos e texto nas imagens)…"},
-                         @{py = $PyVoz; dir = "venv_omnivoice"; req = "requisitos_omnivoice.txt"; msg = "instalando o ambiente da voz (é o mais demorado: pode levar vários minutos e não está travado)…"})) {
+        if ($Leve) { Write-Host "  (modo PC fraco: o ambiente da voz local é pulado; ela só roda na placa)" }
+        $Ambientes = @(@{py = $PyGpu; dir = "venv_gpu"; req = "requisitos_gpu.txt"; msg = $(if ($Leve) { "instalando o ambiente de cálculo (cenas, áudio e legenda no processador)…" } else { "instalando o ambiente da placa de vídeo (legenda, rostos e texto nas imagens)…" })})
+        if (-not $Leve) { $Ambientes += @{py = $PyVoz; dir = "venv_omnivoice"; req = "requisitos_omnivoice.txt"; msg = "instalando o ambiente da voz (é o mais demorado: pode levar vários minutos e não está travado)…"} }
+        foreach ($v in $Ambientes) {
             Write-Host "  $($v.msg)"
             # --system-site-packages: os dois enxergam o PyTorch do Python base (economiza ~5 GB)
             $null = Garantir-Venv $PyBase (Join-Path $RT $v.dir) -Sistema
@@ -255,7 +258,6 @@ try {
         Rodar $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "facenet-pytorch==2.6.0")
         # detecção de cabeças na placa (DirectML: AMD e NVIDIA); pasta própria para não brigar com outro ONNX Runtime
         Rodar $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "--upgrade", "--target", (Join-Path $RT "ort_dml"), "onnxruntime-directml==1.24.4")
-        }  # fim dos ambientes da placa
 
         # ------------------------------------------------------------ 5. Node + motor HTML + navegador sem janela
         Passo 5 "Node, motor HTML e navegador sem janela"
@@ -291,11 +293,11 @@ try {
 
         # ------------------------------------------------------------ 6. modelos
         Passo 6 "Modelos de IA (voz, legenda, juiz visual, rostos e texto nas imagens) — ~7 GB"
-        if ($Leve) { Write-Host "  (pulado: os modelos de IA (~8 GB) só servem a quem grava vídeo; esta placa não grava)" }
-        else {
-            $env:PYTHONIOENCODING = "utf-8"
-            Rodar $PyGpu @((Join-Path $PSScriptRoot "baixar_modelos.py"))
-        }
+        $env:PYTHONIOENCODING = "utf-8"
+        if ($Leve) {
+            Write-Host "  (modo PC fraco: só os detectores de cabeça, 4 MB; a voz local e o juiz de imagens são da placa. Sem a chave do Gemini ou do Groq, a legenda baixa o Whisper pequeno, ~1 GB, no primeiro vídeo)"
+            Rodar $PyGpu @((Join-Path $PSScriptRoot "baixar_modelos.py"), "--leve")
+        } else { Rodar $PyGpu @((Join-Path $PSScriptRoot "baixar_modelos.py")) }
 
         # ------------------------------------------------------------ 7. configuração (sem chaves: cada amigo usa o login da própria IA)
         Passo 7 "Configuração"
@@ -322,8 +324,16 @@ try {
     # ---------------------------------------------------------------- 8. conferência dos dois ambientes (conflito de versão)
     Passo 8 "Conferindo os ambientes e ajustando para a sua placa"
     $SemPlaca = $false  # só vira verdadeiro numa instalação completa forçada (-Placa) em que a placa não responde
-    if ($Leve) {
-        Write-Host "  (instalação só do estúdio: os ambientes da placa, o PyTorch, o codificador de vídeo e o ajuste da placa não foram instalados nem conferidos)"
+    if ($Leve) {  # modo PC fraco: o ambiente de cálculo abre o PyTorch do processador, e o FFmpeg acha o chip que grava
+        $ErrorActionPreference = "Continue"
+        $saida = (& $PyGpu -m pip check 2>&1 | Out-String)
+        $ErrorActionPreference = "Stop"
+        $ruins = @($saida -split "`r?`n" | Where-Object { $_ -and $_ -notmatch "^facenet-pytorch|No broken requirements" })
+        if ($ruins.Count) { throw "conflito de versão em $PyGpu :`n$($ruins -join "`n")" }
+        Rodar $PyGpu @("-c", "import torch, transformers, cv2; torch.ones(8).sum()")
+        Push-Location $Raiz
+        try { Rodar $PyMain @("-c", "from pandora.nucleo.pc_fraco import gravador; print('  ✓ modo PC fraco: o vídeo grava no', gravador()['nome'])") }
+        finally { Pop-Location }
     } else {
         foreach ($py in @($PyGpu, $PyVoz)) {
             $ErrorActionPreference = "Continue"  # no PowerShell 5.1, texto do pip no canal de erro viraria exceção
@@ -350,7 +360,7 @@ try {
         if ($SemPlaca) {
             $Motivo = "$Motivo O PyTorch instalado não conseguiu rodar nesta placa."
             if (-not $SoConferir) { Gravar-Placa $false $Motivo }
-            Write-Host "  ⚠ o PyTorch não roda nesta placa: o estúdio vai avisar que ela não grava vídeo." -ForegroundColor Yellow
+            Write-Host "  ⚠ o PyTorch não roda nesta placa: o PANDORA liga o modo PC fraco (grava no processador, bem mais devagar)." -ForegroundColor Yellow
         } else {
             $enc = if ($Placa -eq "nvidia") { "h264_nvenc" } else { "h264_amf" }
             $ff = (& $PyMain -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())").Trim()
@@ -366,7 +376,7 @@ try {
     if ($SoConferir) {  # auditoria do amigo: só conferir não mexe no ajuste da placa (a otimização usa a placa)
         Write-Host "  (só conferindo: o ajuste da placa não roda; para refazer, rode o instalador sem -SoConferir)"
     } elseif ($Leve -or $SemPlaca) {
-        Write-Host "  (o ajuste da placa não roda: esta placa não grava vídeo no PANDORA)"
+        Write-Host "  (o ajuste da placa não roda: esta placa não grava vídeo no PANDORA; o modo PC fraco grava sem ela)"
     } else {
         Push-Location $Raiz
         try { Rodar $PyMain @("-m", "pandora", "gpu", "otimizar") } finally { Pop-Location }
@@ -382,13 +392,13 @@ try {
     Write-Host ""
     $abrir = if ($NomeAtalho) { "Abra pelo atalho '$NomeAtalho' na área de trabalho." } else { "Abra por ABRIR_ESTUDIO.bat, nesta pasta." }
     if ($SemPlaca) {
-        Write-Host "✓ PANDORA instalada ($gb GB), mas o PyTorch não roda nesta placa: o estúdio abre e escreve roteiros, não grava vídeo. $abrir" -ForegroundColor Green
+        Write-Host "✓ PANDORA instalada ($gb GB), mas o PyTorch não roda nesta placa: ela fica no modo PC fraco (grava no processador, bem mais devagar). $abrir" -ForegroundColor Green
         Mostrar-Requisitos $Motivo $false
     } elseif (-not $Leve) {
         Write-Host "✓ PANDORA instalada ($gb GB). $abrir" -ForegroundColor Green
         Write-Host "  Depois de abrir, veja a placa em Ajustes > Sistema e confira a sua IA na tela IA de texto (Testar minhas IAs)."
     } else {
-        Write-Host "✓ PANDORA instalada (só o estúdio): ele abre e escreve roteiros, mas esta placa não grava vídeo ($gb GB). $abrir" -ForegroundColor Green
+        Write-Host "✓ PANDORA instalada no modo PC fraco ($gb GB): grava vídeo no processador, bem mais devagar. $abrir" -ForegroundColor Green
         Mostrar-Requisitos $Motivo $true
     }
     # sem IA de texto o PANDORA abre mas não escreve roteiro: avisa agora, em vez de a pessoa descobrir no meio do primeiro vídeo

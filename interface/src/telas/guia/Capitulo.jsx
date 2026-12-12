@@ -26,7 +26,7 @@ function Funcao({ item }) {
     <div className={breve ? "gu-funcao em-breve" : "gu-funcao"} aria-disabled={breve ? "true" : undefined}>
       <b>{b}</b><small>{s}</small>
       {breve && <span className="selo selo-breve">em breve</span>}
-      {marca === "turbo" && TURBO}
+      {marca === "turbo" && (estaFora("turbo") ? PRO : TURBO)}
       {estaFora(marca?.pro) && PRO}
     </div>
   );
@@ -49,7 +49,7 @@ function Bloco({ b }) {
     return (
       <div className={"gu-nota" + (NOTA_CLASSE[b.tipo] || "")}>
         <Ico className="ico" />
-        <div><strong>{b.titulo}</strong>{rico(b.texto)}{b.turbo && <><br />{TURBO}</>}</div>
+        <div><strong>{b.titulo}</strong>{rico(b.texto)}{b.turbo && <><br />{estaFora("turbo") ? PRO : TURBO}</>}</div>
       </div>
     );
   }
@@ -78,7 +78,7 @@ function Bloco({ b }) {
 export default function Capitulo({ c, n, escondido, atraso, reduz }) {
   const Ico = c.ico;
   return (
-    <motion.section className="cartao gu-cap" id={c.id} aria-labelledby={"t-" + c.id} hidden={escondido}
+    <motion.section className="cartao gu-cap" id={c.id} data-fn={c["data-fn"]} aria-labelledby={"t-" + c.id} hidden={escondido}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={reduz ? { duration: 0 } : { duration: 0.35, delay: atraso }}>
       <div className="gu-cap-cab">
         <span className="gu-cap-ico"><Ico className="ico" /></span>

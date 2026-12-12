@@ -382,8 +382,7 @@ def efeitos_de(ev: dict) -> list[dict]:
 def som(p, proj: Path) -> tuple[Path, Path | None]:
     """A narração com a música de fundo do projeto (a mesma escolha do vídeo longo) e os efeitos sonoros das cenas,
     mixados na placa. O que não entrar vira aviso: o vídeo sai com a voz, nunca se perde por causa do som."""
-    from ..config import cfg
-    from .montagem import MUSICA_REF_DB, _escolher_musica
+    from .montagem import _escolher_musica, passo_mixar
     voz = audio = p.caminho("audio", "narracao.wav")
     passos, musica = [], None
     try:
@@ -391,12 +390,8 @@ def som(p, proj: Path) -> tuple[Path, Path | None]:
         if musica:
             mus_wav = proj / "audio" / "musica.wav"
             run_ffmpeg(["-i", str(musica), "-vn", "-c:a", "pcm_s16le", str(mus_wav)])  # só decodifica
-            mc = p.entrada.get("musica_cfg") or {}
-            opcoes = {k: mc[k] for k in ("voz_db", "reduzir_na_fala", "sobe_nas_pausas", "primeiro_minuto", "entrada_s", "saida_s") if k in mc}
-            opcoes["nivelar_db"] = MUSICA_REF_DB
             com_musica = proj / "audio" / "mix_musica.wav"
-            passos.append(["mixar", str(audio), str(mus_wav), str(com_musica),
-                           str(mc.get("musica_db", p.entrada.get("volume_musica_db", cfg()["volume_musica_db"]))), json.dumps(opcoes)])
+            passos.append(passo_mixar(p, audio, mus_wav, com_musica))
             audio = com_musica
         ev = _ponte(proj, "eventos").get("eventos") or {}
         gravar_json(proj / "audio" / "events.json", ev)

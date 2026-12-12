@@ -48,9 +48,9 @@ export default function Topo({ p, id }) {
             <div className="au-explica">
               <Info className="ico" />
               <p><strong>O que esta tela faz:</strong> acerta o volume da narração e da música, os efeitos sonoros, e liga ou desliga a legenda antes da montagem final.</p>
-              <button type="button" className="bt bt-fantasma bt-pequeno" disabled aria-disabled="true">
-                <BookOpen className="ico ico-p" />Ver no guia<span className="selo selo-breve">em breve</span>
-              </button>
+              <a className="bt bt-fantasma bt-pequeno" data-fn="guia_ver_no_guia" title="Abrir o capítulo do guia sobre esta tela" href={hrefDe("/guia?cap=cap-sons")}>
+                <BookOpen className="ico ico-p" />Ver no guia
+              </a>
               <button type="button" className="bt bt-icone bt-pequeno bt-fantasma" aria-label="Fechar esta explicação" title="Fechar esta explicação"
                 onClick={() => mudar(false)}><X className="ico ico-p" /></button>
             </div>

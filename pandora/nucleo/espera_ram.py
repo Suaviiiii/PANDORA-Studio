@@ -1,14 +1,80 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
-"""Espera de memória do render fora da trava da placa (auditoria 11/12). Os nomes continuam valendo em util
-(util.esperar_memoria_do_render, util._RamCurta, util._RESSALVA); os de util entram na hora da chamada, e o
-mock.patch dos testes em util.ram_curta e util.maiores_programas continua valendo."""
+"""A RAM do PC: quanto falta soltar, o alívio da memória parada dos outros programas e a espera do render fora da trava
+da placa (auditoria 11/12). Saiu de util.py, que tem teto de linhas (revisão de 11/12: nada espremido para caber).
+util reexporta tudo (util.ram_curta, util.esperar_memoria_do_render...); esperar_memoria_do_render lê os nomes de util
+na hora da chamada, para o mock.patch dos testes em util.ram_curta e util.maiores_programas continuar valendo."""
 from __future__ import annotations
 
+import os
 import threading
 import time
 
 from . import ram_baixa
+from .caminhos import DADOS
+
+RAM_TRABALHADOR_GB = 4.5  # um trabalhador da placa ocupa até ~4,3 GB de RAM (Whisper grande, medido em 11/11)
+RAM_POR_SCRIPT: dict[str, float] = {}
+RAM_POR_SCRIPT["render_gpu.py"] = 5.0  # 4,8 GB medidos em 18/11 (uma gravação levou o PC de 22 para 26,9 GB)
+# O render é o maior e o único que NÃO abre com a RAM curta: em 18/11 abriu com 23 GB em uso e o PC foi à tela preta, com
+# 3 produções perdidas. Espera a memória baixar (outra produção saindo da etapa pesada) e, se não baixar, falha alto.
+ESPERA_RENDER_S = 300  # uma linha no registro a cada 5 min: quem olha a tela vê que espera memória, não que travou
+ESPERA_RENDER_MAX_S = 45 * 60  # auditoria 11/12: eram 6 h paradas; num PC de 16 GB com o navegador aberto a memória não volta
+ESPERA_RAM_S = 20   # o que o PANDORA solta (voz parada, trabalhador leve) devolve a memória em segundos
+RAM_FOLGA_GB = 0.5  # sobra abaixo do limite: a medida do sistema oscila e o PC de referência trava logo acima de 25 GB
+
+
+def ram_a_liberar(precisa_gb: float = RAM_TRABALHADOR_GB) -> float:
+    """Quantos GB faltam soltar para o trabalhador caber (0 se cabe): a RAM em uso mais o que ele pede não pode passar
+    do limite do PC (config limite_ram_pct, 80%: o resto é a folga que evita o PC travar)."""
+    import psutil
+    from .config import cfg
+    vm = psutil.virtual_memory()
+    a_mais = (vm.total - vm.available) + (precisa_gb + RAM_FOLGA_GB) * 2**30 - vm.total * int(cfg().get("limite_ram_pct", 80)) / 100
+    return max(0.0, a_mais / 2**30)
+
+
+def ram_curta(precisa_gb: float = RAM_TRABALHADOR_GB) -> bool:
+    """A RAM em uso mais o que o trabalhador pede passa do limite do PC?"""
+    return ram_a_liberar(precisa_gb) > 0
+
+
+def aliviar_ram() -> float:
+    """Pede ao Windows a memória PARADA dos outros programas (navegador, chats, editores sem uso há pouco). Não fecha
+    nada: o programa recarrega o que precisar. Era o alívio que o Diretor fazia à mão quando o render não abria (26/11:
+    de 20,2 para 16,6 GB). Só mexe em quem está parado e nunca no PANDORA nem no que ele abriu. Devolve os GB soltos."""
+    if os.name != "nt":
+        return 0.0
+    import ctypes
+    import psutil
+    eu = psutil.Process()
+    nossos = {eu.pid} | {x.pid for x in eu.parents()} | {x.pid for x in eu.children(recursive=True)}
+    raiz = str(DADOS).lower()  # a pasta do PANDORA (util.RAIZ)
+    outros = []
+    for pr in psutil.process_iter(["pid", "exe"]):
+        if pr.info["pid"] in nossos or pr.info["pid"] < 8 or str(pr.info["exe"] or "").lower().startswith(raiz):
+            continue
+        try:
+            pr.cpu_percent(None)  # 1ª leitura: zera o contador; a 2ª, logo abaixo, diz quem está parado
+            outros.append(pr)
+        except psutil.Error:
+            pass
+    time.sleep(0.5)
+    antes = psutil.virtual_memory().available
+    k32 = ctypes.windll.kernel32
+    for pr in outros:
+        try:
+            if pr.cpu_percent(None) >= 1:  # trabalhando (jogo, render de outro programa): não se mexe
+                continue
+        except psutil.Error:
+            continue
+        h = k32.OpenProcess(0x0100 | 0x0400, False, pr.pid)  # PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION
+        if h:  # sem permissão (programa do sistema) volta 0: fica como está
+            k32.K32EmptyWorkingSet(h)
+            k32.CloseHandle(h)
+    return round(max(0, psutil.virtual_memory().available - antes) / 2**30, 1)
+
+
 
 
 class _RamCurta(Exception):

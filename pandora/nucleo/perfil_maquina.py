@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 import re
 import shutil
+import time
 
 from .util import RAIZ, RAM_FOLGA_GB, RAM_POR_SCRIPT
 
@@ -88,9 +89,9 @@ def recomendar(medida: dict) -> dict:
                              f"{medida.get('fisicos') or '?'} núcleos contra {REFERENCIA['fisicos']} (x{max(1.0, f_cpu):.1f}, até x2): "
                              "vale o mais lento")
     if not medida.get("placa_fabricante"):
-        avisos.append("Nenhuma placa AMD Radeon ou NVIDIA: o PANDORA não faz o trabalho pesado no processador.")
+        avisos.append("Nenhuma placa AMD Radeon ou NVIDIA: só o modo PC fraco grava, no processador e bem mais devagar.")
     elif vram and vram < 3900:  # piso do produto: placa de 4 GB (GTX 1050 Ti)
-        avisos.append(f"Placa com {vram / 1024:.1f} GB: abaixo do mínimo de 4 GB. Voz, legenda e gravação não cabem; nesta máquina o PANDORA instala só o estúdio, sem gravar vídeo.")
+        avisos.append(f"Placa com {vram / 1024:.1f} GB: abaixo do mínimo de 4 GB. Voz, legenda e gravação não cabem; nesta máquina o PANDORA instala no modo PC fraco, que grava bem mais devagar.")
     elif vram and vram < 6000:
         avisos.append("Placa com menos de 6 GB: o Whisper pequeno entra no lugar do grande (cabe junto do resto).")
         valores["whisper_modelo"] = WHISPER_PEQUENO
@@ -118,6 +119,19 @@ def aplicar(recomendado: dict) -> dict:
         _salvar_config(editavel)
     return {"mudou": {k: [atual.get(k), v] for k, v in editavel.items()},
             "nao_editavel": {k: [atual.get(k), v] for k, v in muda.items() if k not in editavel}}
+
+
+CHAVE_DATA = "perfil_maquina_em"  # quando o "Pegar leve neste PC" foi aplicado (a tela Ajustes mostra)
+
+
+def pegar_leve() -> dict:
+    """O botão "Pegar leve neste PC" (tela Ajustes e "Deixar tudo pronto para mim" do Início): mede, recomenda, grava só o
+    que muda e é editável, e guarda a data. Devolve o que aplicar() devolve (mudou, nao_editavel)."""
+    from .servidor.web import CONFIG_EDITAVEL, _salvar_config
+    feito = aplicar(recomendar(medir()))
+    if CHAVE_DATA in CONFIG_EDITAVEL:  # a data vai pelo mesmo caminho de aplicar(), que só grava chave editável pela tela
+        _salvar_config({CHAVE_DATA: time.strftime("%d/%m/%Y %H:%M")})
+    return feito
 
 
 if __name__ == "__main__":

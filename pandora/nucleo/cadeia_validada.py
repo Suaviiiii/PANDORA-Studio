@@ -100,11 +100,12 @@ ACHAR = {"claude": "_exe", "codex": "_codex_exe", "antigravity": "_antigravity_e
 def instalada(m: str) -> bool:
     """O programa da IA está neste PC? Só procura o arquivo, nunca chama a IA. API e IA guia: quem chama confere."""
     if "unittest" in sys.modules:
-        return True  # teste com IA falsa: o programa "existe" (o teste do filtro troca esta função; _procurar tem teste próprio)
-    return _procurar(m)
+        return True  # teste com IA falsa: o programa "existe" (o teste do filtro troca esta função; procurar tem teste próprio)
+    return procurar(m)
 
 
-def _procurar(m: str) -> bool:
+def procurar(m: str) -> bool:
+    """Procura o programa da IA de verdade, também nos testes (o preparo mostra o que falta instalar)."""
     from . import llm
     prog = llm.programa(m)
     try:

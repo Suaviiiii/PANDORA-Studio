@@ -1,7 +1,8 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Baixa os pesos dos modelos das fontes oficiais para runtime/modelos (roda no Python da placa, sem usar a placa).
-Já baixado = pula (pode rodar de novo para continuar um download que caiu).
+Já baixado = pula (pode rodar de novo para continuar um download que caiu). Com --leve (modo PC fraco): só os detectores
+de cabeça (4 MB), que rodam no DirectML do chip de vídeo do PC; o resto é da placa.
 B20 (Beta): cada modelo do Hugging Face vem numa revisão fixa (a que roda no PANDORA de referência) e cada arquivo
 avulso confere o SHA256 (EasyOCR: o MD5 que o próprio pacote traz). Arquivo diferente é apagado e o download para.
 
@@ -119,12 +120,15 @@ def hf(repo: str, revisao: str, padroes: list[str]) -> None:
 
 
 def main() -> int:
-    for repo, revisao, padroes in HF:
+    leve = "--leve" in sys.argv
+    for repo, revisao, padroes in ([] if leve else HF):
         hf(repo, revisao, padroes)
-    for nome, url, sha in ARQUIVOS:
+    arquivos = [a for a in ARQUIVOS if not leve or a[0].startswith("opencv_zoo/")]
+    for nome, url, sha in arquivos:
         baixar(url, MODELOS / nome, sha)
-    easyocr_pesos()
-    falta = [n for n, _, _ in ARQUIVOS if not (MODELOS / n).exists()]
+    if not leve:
+        easyocr_pesos()
+    falta = [n for n, _, _ in arquivos if not (MODELOS / n).exists()]
     print("modelos prontos" if not falta else f"FALTOU: {falta}", flush=True)
     return 1 if falta else 0
 

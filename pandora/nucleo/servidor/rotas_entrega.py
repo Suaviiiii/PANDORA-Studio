@@ -18,6 +18,7 @@ from pathlib import Path
 
 from ..util import (PLACAS, TRAVA_GPU, TravaGPU, _matar_arvore, codificador, exigir_placa, ffmpeg_exe, gravar_json, info_video,
                     ler_json, prazo_video)
+from .. import pc_fraco
 
 QUALIDADES = {"rascunho": "8M", "recomendada": None, "alta": "24M"}  # recomendada = o arquivo da montagem, sem recodificar
 _TAREFAS: dict = {}  # (projeto, tipo) -> {"estado", "mensagem", "progresso", "proc"?}
@@ -99,8 +100,9 @@ def _exportar(t, pasta: Path, d: dict):
         origem.parent.mkdir(exist_ok=True)
         taxa = QUALIDADES[x["qualidade"]] or "16M"
         with TravaGPU("exportação: codificar na placa"):
-            t["mensagem"] = f"Codificando na placa de vídeo ({PLACAS[exigir_placa()]['nome']})…"
-            cmd = [ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", "-hwaccel_output_format", "d3d11",
+            fraco = pc_fraco.ligado()  # modo PC fraco: o chip de vídeo do PC ou o processador, com o quadro na memória comum
+            t["mensagem"] = f"Codificando no {pc_fraco.gravador(x['codec'])['nome']}…" if fraco else f"Codificando na placa de vídeo ({PLACAS[exigir_placa()]['nome']})…"
+            cmd = [ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y", "-hwaccel", "d3d11va", *([] if fraco else ["-hwaccel_output_format", "d3d11"]),
                    "-i", str(video), *codificador(x["codec"]), "-b:v", taxa, "-maxrate", taxa, "-c:a", "copy",
                    "-movflags", "+faststart", str(origem)]
             t["proc"] = p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -177,9 +179,10 @@ def _fila() -> dict:
     from ..util import soltar_trava_orfa
     soltar_trava_orfa()  # dono morto = placa livre (T038)
     dono = ler_json(TRAVA_GPU / "dono.json") if TRAVA_GPU.exists() else None
+    from ..pc_fraco import ligado
     from ..requisitos import aviso_placa, placa_ok
     return {"projetos": ps, "tarefas": tarefas,
-            "gpu": {"fora_do_minimo": not placa_ok(), "aviso": None if placa_ok() else aviso_placa(), "ocupada": bool(dono), "tarefa": (dono or {}).get("tarefa"), "quem": (dono or {}).get("projeto"),
+            "gpu": {"fora_do_minimo": not placa_ok() and not ligado(), "pc_fraco": ligado(), "aviso": None if placa_ok() else aviso_placa(), "ocupada": bool(dono), "tarefa": (dono or {}).get("tarefa"), "quem": (dono or {}).get("projeto"),
                     "desde_s": round(time.time() - float(dono.get("inicio") or time.time())) if dono else None}}
 
 

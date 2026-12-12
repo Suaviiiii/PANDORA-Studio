@@ -34,9 +34,9 @@ function MenuMais() {
             <a href={hrefDe("/estilos/importar")} data-fn="es_estilo_novo_soltando_a_pasta">
               <Upload className="ico ico-p" /><span className="mt-cresce">Importar estilo</span><span className="selo selo-turbo">{estaFora("turbo") ? "⚡ só na Pro" : "⚡ PANDORA TURBO"}</span>
             </a>
-            <button type="button" disabled aria-disabled="true">
-              <BookOpen className="ico ico-p" /><span className="mt-cresce">Ler o guia: Estilos e motion</span><span className="selo selo-breve">em breve</span>
-            </button>
+            <a href={hrefDe("/guia?cap=cap-estilos")} data-fn="guia_ver_no_guia">
+              <BookOpen className="ico ico-p" /><span className="mt-cresce">Ler o guia: Estilos e motion</span>
+            </a>
           </motion.div>
         )}
       </AnimatePresence>
@@ -89,7 +89,7 @@ export default function Motores() {
         </div>
       </header>
 
-      <Explica estado={explica}>
+      <Explica estado={explica} cap="cap-estilos">
         mostra os motores de animação instalados, avisa quando um muda e deixa você aprovar ou manter a versão atual. Nada muda até você aplicar. Hoje ela já confere os repositórios dos estilos; a lista dos motores ainda vai chegar.
       </Explica>
 

@@ -7,7 +7,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, RefreshCw, Search }
 import { hrefDe } from "../../rota.js";
 import { U } from "../../projeto.js";
 import { ETAPA_NOME, fmt, seg } from "./comum.js";
-import { SEM_BLOCOS, aprovado, arq, comBlocos, pendBloco, st } from "./dadosProducao.js";
+import { SEM_BLOCOS, aprovado, arq, comBlocos, fazendoAgora, pendBloco, st } from "./dadosProducao.js";
 import { DoisToques } from "./PdPecas.jsx";
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -96,6 +96,7 @@ export default function PdBloco({ id, p, B, k, aoSel, player, ocupado, aoAprovar
         {b.erro && <p className="pd-at" role="alert">{b.erro}</p>}
         <dl className="pd-dados">
           <div><dt>Já montado</dt><dd className="pd-ok">{bs.filter(aprovado).length} de {bs.length} blocos</dd></div>
+          {fazendoAgora(p, B) && <div data-fn="pr_andamento_do_bloco"><dt>Fazendo agora</dt><dd>{fazendoAgora(p, B)}</dd></div>}
           <div><dt>Começou</dt><dd>{b.inicio || "—"}</dd></div>
         </dl>
         <RevisaoVisual id={id} p={p} b={b} k={k} decidir={decidir} ocupado={ocupado} aoRefazer={aoPlanos} />

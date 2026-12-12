@@ -14,7 +14,7 @@ export const MAIS_BUSCADOS = [
   ["Trocar a voz", "trocar a voz"],
   ["Referências", "referência"],
   ["Placa ocupada", "placa"],
-  ["Cortes", "cortes"],
+  ["PC fraco", "pc fraco"],
   ["Login vencido", "login vencido"],
 ];
 

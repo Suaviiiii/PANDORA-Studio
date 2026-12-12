@@ -14,24 +14,20 @@ from . import cadeia_validada
 from .caminhos import DADOS, PROGRAMA
 
 CLAUDE_URL = "https://claude.ai/install.ps1"
-# (programa, modelo que o registro conhece, nome na tela, função que acha o programa em llm)
-IAS = (("claude", "claude", "Claude", "_exe"), ("codex", "codex", "GPT (Codex)", "_codex_exe"),
-       ("antigravity", "antigravity", "Antigravity", "_antigravity_exe"), ("opencode", "opencode", "OpenCode", "_opencode_exe"))
+# o nome na tela de cada programa de IA; quem acha o programa é a tabela cadeia_validada.ACHAR (uma só, revisão de 11/12)
+IAS = {"claude": "Claude", "codex": "GPT (Codex)", "antigravity": "Antigravity", "opencode": "OpenCode"}
 
 
-def _instalada(achar: str) -> bool:
-    from . import llm
-    try:
-        return bool(getattr(llm, achar)())
-    except Exception:  # noqa: BLE001  ausente ou "instalado com defeito": para a pessoa dá no mesmo, falta instalar
-        return False
+def _instalada(m: str) -> bool:
+    """Ausente ou "instalado com defeito": para a pessoa dá no mesmo, falta instalar (cadeia_validada.procurar não chama a IA)."""
+    return cadeia_validada.procurar(m)
 
 
 def _ias() -> list[dict]:
     out = []
-    for prog, modelo, nome, achar in IAS:
-        inst = _instalada(achar)
-        out.append({"programa": prog, "nome": nome, "instalada": inst, "estado": cadeia_validada.estado(modelo) if inst else "ausente"})
+    for prog, nome in IAS.items():  # o programa é também o modelo que o registro conhece
+        inst = _instalada(prog)
+        out.append({"programa": prog, "nome": nome, "instalada": inst, "estado": cadeia_validada.estado(prog) if inst else "ausente"})
     return out
 
 
@@ -44,9 +40,8 @@ def _funcoes_sem_ia() -> list[str]:
     from . import llm
 
     def serve(m: str) -> bool:
-        achar = cadeia_validada.ACHAR.get(llm.programa(m))
-        # registro antigo de uma IA que já foi desinstalada não conta
-        return not achar or (cadeia_validada.estado(m) == "ok" and _instalada(achar))
+        # registro antigo de uma IA que já foi desinstalada não conta; API e IA guia não têm programa para procurar aqui
+        return llm.programa(m) not in cadeia_validada.ACHAR or (cadeia_validada.estado(m) == "ok" and _instalada(m))
     return [o_que for area, o_que in FUNCOES_DO_VIDEO.items() if not any(serve(m) for m in cadeia_validada.cadeia(area))]
 
 
@@ -103,10 +98,11 @@ def _item_placa() -> dict:
 def checar() -> dict:
     """{"pronto", "itens", "abrir_assistente"}. Sem chamar IA nenhuma. "pronto" só com a placa dentro do mínimo e a IA respondendo."""
     from .config import cfg
+    from .pc_fraco import ligado
     from .requisitos import placa_ok
     item = _item_ia(_ias())
     ia_ok = item["estado"] == "ok"
-    placa = [] if placa_ok() else [_item_placa()]
+    placa = [] if placa_ok() or ligado() else [_item_placa()]  # modo PC fraco: grava devagar (o aviso fica no selo e na produção)
     return {"pronto": ia_ok and not placa, "itens": placa + [item], "comando_codex": comando_codex(),
             "abrir_assistente": not ia_ok and not cfg().get("assistente_ok")}
 
@@ -131,8 +127,8 @@ def instalar_claude() -> dict:
 
 def _pegar_leve() -> dict:
     """O mesmo 'Pegar leve neste PC' da tela Ajustes; devolve o que mudou e como voltar atrás."""
-    from .servidor import rotas_perfil
-    r = rotas_perfil.POST(["api", "perfil-maquina", "aplicar"], {}, None) or {}
+    from . import perfil_maquina
+    r = perfil_maquina.pegar_leve()  # direto no núcleo, com a data (antes simulava o pedido à rota da tela)
     mudou = r.get("mudou") or {}
     return {"mudou": [{"chave": k, "antes": a, "depois": d} for k, (a, d) in mudou.items()],
             "nao_editavel": list((r.get("nao_editavel") or {}).keys()),

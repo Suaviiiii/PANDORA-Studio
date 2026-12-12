@@ -12,6 +12,9 @@ export const ORDEM_PLANO = ["ideia", "referencia", "tamanho", "motion", "materia
 export const TRILHA_DE = { previa: "producao", linha: "producao" };
 export const ROTULO_ETAPA = { ...Object.fromEntries(ETAPAS), previa: "Prévia", linha: "Linha do tempo", conversa: "Conversa" };
 
+// o capítulo do guia de cada etapa (o "Ver no guia" da faixa)
+export const CAP_DA_ETAPA = { ideia: "cap-inicio", referencia: "cap-inicio", tamanho: "cap-inicio", motion: "cap-inicio", material: "cap-inicio",
+  roteiro: "cap-roteiro", voz: "cap-roteiro", producao: "cap-producao", previa: "cap-producao", linha: "cap-linha", entrega: "cap-entrega", conversa: "cap-comecar" };
 export const FAIXA = {
   ideia: "monta o plano do vídeo, começando pela ideia. Nada roda ainda: o projeto nasce como rascunho.",
   referencia: "anexa até 3 roteiros de referência. A Pandora usa o jeito deles, nunca o texto.",

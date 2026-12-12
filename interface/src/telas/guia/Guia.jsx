@@ -8,6 +8,7 @@ import { MAIS_BUSCADOS, normal } from "./dados.js";
 import { CAP_A } from "./cap-a.js";
 import { CAP_B } from "./cap-b.js";
 import { CAP_C } from "./cap-c.js";
+import { NOVOS } from "./cap-d.js";
 import Capitulo from "./Capitulo.jsx";
 import Lado from "./Lado.jsx";
 import Procurar from "./Procurar.jsx";
@@ -15,7 +16,7 @@ import "../../estilo/guia.css";
 
 // capítulos das funções que não vêm em toda versão: o arquivo só existe na versão que as traz
 const PAGOS = Object.values(import.meta.glob("../shorts/guia-pagos.js", { eager: true }))[0]?.CAP_PAGOS || {};
-const CAPITULOS = [...CAP_A, ...CAP_B, ...CAP_C].flatMap(c => [...(PAGOS[c.id] || []), c]);
+const CAPITULOS = [...CAP_A, ...CAP_B, ...CAP_C].flatMap(c => [...(PAGOS[c.id] || []), ...(NOVOS[c.id] || []), c]);
 const CHAVE_FAIXA = "pandora.faixa.guia";
 
 function faixaAberta() {

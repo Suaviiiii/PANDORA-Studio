@@ -68,7 +68,7 @@ export default function Ajustes({ query, fila, config = SEM, ir }) {
             exit={reduzir ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: FACIL }}>
             <div className="aj-faixa">
               <Info className="ico" aria-hidden="true" />
-              <p className="aj-faixa-texto"><strong>O que esta tela faz:</strong> aqui ficam as escolhas que valem para a Pandora toda: pastas, IA de texto, placa de vídeo, projetos e o que ela aprendeu com você.<a href={hrefDe("/guia")}>Ver no guia</a></p>
+              <p className="aj-faixa-texto"><strong>O que esta tela faz:</strong> aqui ficam as escolhas que valem para a Pandora toda: pastas, IA de texto, placa de vídeo, projetos e o que ela aprendeu com você.<a href={hrefDe("/guia?cap=cap-ajustes")}>Ver no guia</a></p>
               <button type="button" className="bt bt-icone bt-pequeno bt-fantasma" aria-label="Fechar esta explicação" title="Fechar esta explicação" onClick={() => mostrarFaixa(false)}>
                 <X className="ico ico-p" />
               </button>

@@ -8,6 +8,7 @@ import { abrirAtual, hrefDe } from "../rota.js";
 import { semSinal } from "./projeto/comum.js";
 import AVATAR from "../estilo/marca/pandorinha-avatar.png";
 import FaixaPreparo from "./preparo/FaixaPreparo.jsx";
+import CartaoConfiguracoes from "./preparo/CartaoConfiguracoes.jsx";
 
 const CURVA = [0.2, 0.7, 0.2, 1];
 const CASCATA = { initial: "fora", animate: "dentro", variants: { dentro: { transition: { staggerChildren: 0.04 } } } };
@@ -194,6 +195,7 @@ export default function Inicio({ fila, config }) {
   return (
     <div className="inicio-col">
       <FaixaPreparo />
+      <CartaoConfiguracoes />
       <div className="aviso-movimento" data-fn="suporte_aviso_inicio">
         <LifeBuoy className="ico ico-p" aria-hidden="true" />
         <span>{"Problemas com o PANDORA? Converse com o chat do PANDORA, que olha o seu PC e explica o que pode estar errado."}</span>

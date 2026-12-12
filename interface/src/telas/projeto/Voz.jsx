@@ -9,9 +9,10 @@ import { useAvisar } from "../../casco/avisos.jsx";
 import { hrefDe } from "../../rota.js";
 import { U, useProjeto } from "../../projeto.js";
 import { fmt, seg } from "./comum.js";
-import { AVISO_MOTOR, avisoNavegador, carregarEleven, carregarGoogle, carregarVozes, importarAudio, mudarMotor, narrar, previa, situacao, usarEleven, usarGoogle, usarNuvem, usarVoz } from "./dadosVoz.js";
+import { AVISO_MOTOR, avisoNavegador, carregarEleven, carregarGemini, carregarGoogle, carregarVozes, importarAudio, mudarMotor, narrar, previa, situacao, usarEleven, usarGemini, usarGoogle, usarNuvem, usarVoz } from "./dadosVoz.js";
 import VozQuem from "./VozQuem.jsx";
-import { ListaBiblioteca, ListaEleven, ListaGoogle } from "./VozLista.jsx";
+import { ListaBiblioteca, ListaEleven, ListaGemini, ListaGoogle } from "./VozLista.jsx";
+import AvisoGemini from "../conexoes/AvisoGemini.jsx";
 import AvisoGoogle from "../conexoes/AvisoGoogle.jsx";
 import VozNarrar from "./VozNarrar.jsx";
 import VozMixagem from "./VozMixagem.jsx";
@@ -23,6 +24,7 @@ const NUVEM = {
   fish: ["à Fish Audio", "o custo depende do modelo escolhido em Conexões; o modelo grátis não cobra"],
   elevenlabs: ["à ElevenLabs", "cobrança na sua conta"],
   google_tts: ["ao Google", "cobrança na sua conta"],
+  gemini_tts: ["ao Google (Gemini)", "grátis; no plano grátis o Google usa o texto"],
 };
 
 // etapa 7 do vídeo longo: quem narra e narrar o roteiro aprovado (mesmas rotas da tela atual)
@@ -34,6 +36,7 @@ export default function Voz({ params, fila, config, ir }) {
   const [bib, setBib] = useState(null);
   const [eleven, setEleven] = useState(null);
   const [google, setGoogle] = useState(null);
+  const [gemini, setGemini] = useState(null);
   const [vendo, setVendo] = useState("");
   const [busca, setBusca] = useState("");
   const [ocupado, setOcupado] = useState("");
@@ -61,6 +64,13 @@ export default function Voz({ params, fila, config, ir }) {
     carregarGoogle().then(r => { if (vivo) setGoogle(r || {}); }).catch(er => { if (vivo) setGoogle({ erro: er.message || String(er) }); });
     return () => { vivo = false; };
   }, [temP, mostraGoogle, google]);
+  const mostraGemini = motorTela === "gemini_tts";
+  useEffect(() => {
+    if (!temP || !mostraGemini || gemini) return undefined;
+    let vivo = true;
+    carregarGemini().then(r => { if (vivo) setGemini(r || {}); }).catch(er => { if (vivo) setGemini({ erro: er.message || String(er) }); });
+    return () => { vivo = false; };
+  }, [temP, mostraGemini, gemini]);
 
   const lerFila = () => { if (fila && fila.recarregar) fila.recarregar(); };
   const executar = async (nome, fn) => {
@@ -88,10 +98,12 @@ export default function Voz({ params, fila, config, ir }) {
   const usarBib = v => executar("voz:" + v.id, async () => { await usarVoz(id, e, v); avisar(`${v.name} vai narrar.`); setVendo(""); await recarregar(); });
   const usarEl = v => executar("el:" + v.id, async () => { await usarEleven(id, v.id, v.nome); avisar(`${v.nome} (ElevenLabs) vai narrar.`); setVendo(""); await recarregar(); });
   const usarGo = v => executar("go:" + v.id, async () => { await usarGoogle(id, v.id, v.nome); avisar(`${v.nome} (Google) vai narrar.`); setVendo(""); await recarregar(); });
+  const usarGe = v => executar("ge:" + v.id, async () => { await usarGemini(id, v.id); avisar(`${v.nome} (Gemini) vai narrar.`); setVendo(""); await recarregar(); });
   const escolherMotor = m => {
     // ElevenLabs ou Google sem voz escolhida: mostra a lista antes de gravar; o projeto só muda quando uma voz é escolhida
     if (m === "elevenlabs" && !(e.voz_eleven || {}).id) { setVendo("elevenlabs"); setEleven(null); return; }
     if (m === "google_tts" && !(e.voz_google || {}).id) { setVendo("google_tts"); setGoogle(null); return; }
+    if (m === "gemini_tts" && !(e.voz_gemini || {}).id) { setVendo("gemini_tts"); setGemini(null); return; }
     executar("motor", async () => { await mudarMotor(id, m); setVendo(""); avisar(AVISO_MOTOR[m]); await recarregar(); });
   };
   const pedirNuvem = () => setPergunta({
@@ -157,6 +169,7 @@ export default function Voz({ params, fila, config, ir }) {
             {mostraEleven
               ? <ListaEleven e={e} eleven={eleven} aoRecarregar={() => setEleven(null)} tocando={tocando} aoOuvir={ouvir} ocupado={ocupado} aoUsar={usarEl} />
               : mostraGoogle ? <><AvisoGoogle /><ListaGoogle e={e} google={google} aoRecarregar={() => setGoogle(null)} ocupado={ocupado} aoUsar={usarGo} /></>
+              : mostraGemini ? <><AvisoGemini /><ListaGemini e={e} gemini={gemini} aoRecarregar={() => setGemini(null)} ocupado={ocupado} aoUsar={usarGe} /></>
               : <ListaBiblioteca e={e} bib={bib} busca={busca} aoBusca={setBusca} aoRecarregar={lerVozes} tocando={tocando} aoOuvir={ouvir} ocupado={ocupado} aoUsar={usarBib} />}
           </VozQuem>
           <div className="pilha">

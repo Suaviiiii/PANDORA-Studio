@@ -58,7 +58,7 @@ Leia a fala e siga a ordem. A **primeira** regra que servir decide.
   - tela inteira quando o dado **é** o assunto da frase;
   - por cima quando a **imagem** é o assunto e o dado é apoio;
   - por cima também quando a sequência passaria do que o guia `guias/producao/motion.md` permite.
-- **Proporção:** quem manda é a meta que a pessoa escolheu na tela (o padrão do estúdio é 40% real e 20% de motion).
+- **Proporção:** quem manda é a meta escolhida na tela (padrão do estúdio: 40% real e 20% de motion).
   Não passe da meta para "enfeitar".
 
 ---

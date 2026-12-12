@@ -85,7 +85,7 @@ export default function Sons({ config }) {
         </div>
       </header>
 
-      <Explica estado={explica}>
+      <Explica estado={explica} cap="cap-sons">
         é a biblioteca de sons do PANDORA. Ouça os efeitos que a Pandora cria, as suas músicas e os sons que você adicionou. A 1ª vez que você ouve um efeito, ele é criado na placa de vídeo e fica guardado.
       </Explica>
 

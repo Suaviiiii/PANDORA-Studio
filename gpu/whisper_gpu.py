@@ -4,7 +4,7 @@
 
 Uso: python whisper_gpu.py <narracao.wav> <saida.json> <modelo hf>
 Roda no Python com torch ROCm (config: python_gpu). Aborta se a GPU não estiver
-disponível: não existe caminho de CPU aqui de propósito.
+disponível; só o modo PC fraco manda o processador (o Whisper pequeno, 4 threads).
 """
 import json
 import sys
@@ -66,10 +66,9 @@ def main():
     idioma = sys.argv[4] if len(sys.argv) > 4 else "pt"  # versões do Short em outros idiomas
     idioma = None if idioma in ("", "auto") else idioma  # None: o Whisper detecta o idioma sozinho
     janela = float(sys.argv[5]) if len(sys.argv) > 5 else JANELA_S  # nova escuta dos tempos: janelas menores
-    if not torch.cuda.is_available():
-        sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm). Parado: este passo só roda na placa de vídeo.")
-    dev = "cuda"
-    livre, _ = torch.cuda.mem_get_info()
+    dev = render_gpu.DEV  # "cpu" só no modo PC fraco (o Whisper pequeno, 4 threads); sem placa fora dele, já parou
+    tipo = torch.float16 if dev == "cuda" else torch.float32  # meia precisão é da placa; no processador ela é lenta
+    livre, _ = torch.cuda.mem_get_info() if dev == "cuda" else (2**40, 0)
     piso = piso_de_memoria(repo)
     if livre < piso:
         sys.exit(f"ERRO_VRAM: só {livre // 2**20} MB livres na GPU e o modelo {repo} precisa de {piso // 2**20} MB "
@@ -84,13 +83,13 @@ def main():
 
     proc = WhisperProcessor.from_pretrained(repo)
     modelo = WhisperForConditionalGeneration.from_pretrained(
-        repo, dtype=torch.float16, attn_implementation="eager").to(dev).eval()
+        repo, dtype=tipo, attn_implementation="eager").to(dev).eval()
     tok = proc.tokenizer
 
     palavras, ouvido = [], None  # ouvido: o idioma que o Whisper marcou (<|pl|>), para o idioma da tela sem configuração
     for ini, fim in cortes_em_silencio(a16, janela):
         trecho = a16[ini:fim].float().cpu().numpy()
-        feats = proc(trecho, sampling_rate=16000, return_tensors="pt").input_features.to(dev, torch.float16)
+        feats = proc(trecho, sampling_rate=16000, return_tensors="pt").input_features.to(dev, tipo)
         with torch.inference_mode():
             out = modelo.generate(feats, language=idioma, task="transcribe", return_token_timestamps=True)
         seq, ts = out["sequences"][0].tolist(), out["token_timestamps"][0].tolist()
@@ -105,8 +104,9 @@ def main():
     for p in palavras:
         p["ini"], p["fim"] = round(p["ini"], 3), round(max(p["fim"], p["ini"] + 0.05), 3)
     with open(saida, "w", encoding="utf-8") as f:
-        json.dump({"palavras": palavras, "idioma": idioma or ouvido, "gpu": torch.cuda.get_device_name(0),
-                   "vram_pico_mb": int(torch.cuda.max_memory_allocated() / 2**20)}, f, ensure_ascii=False)
+        json.dump({"palavras": palavras, "idioma": idioma or ouvido,
+                   "gpu": torch.cuda.get_device_name(0) if dev == "cuda" else "processador",
+                   "vram_pico_mb": int(torch.cuda.max_memory_allocated() / 2**20) if dev == "cuda" else 0}, f, ensure_ascii=False)
 
 
 

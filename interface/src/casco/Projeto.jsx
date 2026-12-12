@@ -5,7 +5,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotionConfig } from "mo
 import { ArrowLeft, BookOpen, Check, Film, CircleHelp as HelpCircle, Info, MessageCircle, Pencil, TriangleAlert as AlertTriangle, X } from "lucide-react";
 import { hrefDe } from "../rota.js";
 import { U } from "../projeto.js";
-import { ETAPAS, ETAPA_NOME, FAIXA, ROTULO_ETAPA, SEM_IA, TRILHA_DE, feitoDe, frase, loginDoErro, resumoFeito, subDe, useNomesEstilo } from "../telas/projeto/comum.js";
+import { CAP_DA_ETAPA, ETAPAS, ETAPA_NOME, FAIXA, ROTULO_ETAPA, SEM_IA, TRILHA_DE, feitoDe, frase, loginDoErro, resumoFeito, subDe, useNomesEstilo } from "../telas/projeto/comum.js";
 import { retomar } from "../telas/projeto/dadosProducao.js";
 import { useAvisar } from "./avisos.jsx";
 import ProjetoMenu, { JanelaPasta, JanelaRenomear } from "./ProjetoMenu.jsx";
@@ -171,9 +171,9 @@ export default function Projeto({ p, id, etapa, children, recarregar }) {
                 <Info className="ico" />
                 <p><strong>O que esta tela faz:</strong> {FAIXA[etapa] || FAIXA.ideia}</p>
                 <div className="fila">
-                  <button type="button" className="bt bt-fantasma bt-pequeno" disabled aria-disabled="true">
-                    <BookOpen className="ico ico-p" />Ver no guia<span className="selo selo-breve">em breve</span>
-                  </button>
+                  <a className="bt bt-fantasma bt-pequeno" data-fn="guia_ver_no_guia" title="Abrir o capítulo do guia sobre esta tela" href={hrefDe("/guia?cap=" + (CAP_DA_ETAPA[etapa] || "cap-producao"))}>
+                    <BookOpen className="ico ico-p" />Ver no guia
+                  </a>
                   <button type="button" className="bt bt-fantasma bt-icone bt-pequeno" aria-label="Fechar esta explicação" title="Fechar esta explicação"
                     onClick={() => mudarFaixa(false)}><X className="ico ico-p" /></button>
                 </div>

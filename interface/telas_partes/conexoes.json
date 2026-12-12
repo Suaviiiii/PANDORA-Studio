@@ -30,6 +30,7 @@
   "cx_ai33": "feito",
   "cx_flow": "feito",
   "cx_whisper": "feito",
+  "tempos_groq": "feito", "tempos_gemini": "feito", "cx_voz_gemini": "feito",
   "cx_motor_voz": "feito",
   "cx_modelo_local": "feito",
   "cx_ias_programas": "feito",

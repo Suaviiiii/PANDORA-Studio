@@ -110,9 +110,9 @@ export default function Aprendeu({ query }) {
           <Info className="ico" aria-hidden="true" />
           <p><strong>O que esta tela faz:</strong> junta tudo o que a Pandora aprendeu com você. Quando você comenta na conversa de um vídeo, ela avisa “Aprendi e já vale”. Aqui você vê cada regra, de onde ela veio e onde vale, ensina uma nova ou desfaz.</p>
           <div className="fila">
-            <button type="button" className="bt bt-fantasma bt-pequeno em-breve" disabled aria-disabled="true">
-              <BookOpen className="ico ico-p" aria-hidden="true" />Ver no guia <span className="selo selo-breve">em breve</span>
-            </button>
+            <a className="bt bt-fantasma bt-pequeno" data-fn="guia_ver_no_guia" title="Abrir o capítulo do guia sobre esta tela" href={hrefDe("/guia?cap=cap-comecar")}>
+              <BookOpen className="ico ico-p" aria-hidden="true" />Ver no guia
+            </a>
             <button type="button" className="bt bt-fantasma bt-icone bt-pequeno" onClick={() => mostrarFaixa(false)} aria-label="Fechar esta explicação" title="Fechar esta explicação">
               <X className="ico ico-p" aria-hidden="true" />
             </button>

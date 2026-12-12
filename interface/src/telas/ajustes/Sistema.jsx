@@ -12,6 +12,7 @@ export default function Sistema() {
   const perfil = usePerfil();
   const m = perfil.dados && perfil.dados.medida;
   const sem = perfil.erro ? "—" : "…";
+  const fraco = perfil.dados && perfil.dados.pc_fraco;
   const pecas = [
     [MemoryStick, "Memória", m ? `${num(m.ram_gb)} GB` : sem, ""],
     [CircuitBoard, "Placa de vídeo", m ? m.placa_nome || "nenhuma placa AMD ou NVIDIA" : sem, m ? `${gbDaPlaca(m)} na placa` : ""],
@@ -92,6 +93,11 @@ export default function Sistema() {
 
       <Entra i={3} className="cartao">
         <span className="rotulo">Placa de vídeo</span>
+        {fraco && <Opcao ico={TriangleAlert} titulo={<>Modo PC fraco <span className="selo selo-atraso">ligado</span></>} data-fn="modo_pc_fraco"
+          desc={<>Esta placa está fora do mínimo, então a montagem roda no processador, limitado a 2 núcleos para o PC não travar, e o arquivo do vídeo é gravado no {fraco}. Grava com a mesma qualidade, só que devagar: deixe produzindo e volte depois. Seu PC não atende aos requisitos mínimos: opte pela voz grátis do Google (Gemini). Crie a chave, cole em Conexões e escolha a voz do Gemini na etapa Voz; a mesma chave faz os tempos da legenda <span data-fn="tempos_pausas">(sem chave nenhuma, eles saem das pausas da narração, com aviso)</span>. No plano grátis, o Google usa o texto e o áudio enviados.</>}>
+          <a className="bt bt-pequeno" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Criar a chave grátis do Gemini</a>
+          <a className="bt bt-pequeno bt-fantasma" href={hrefDe("/conexoes")}>Abrir Conexões</a>
+        </Opcao>}
         <Opcao ico={CircuitBoard} titulo={<>Uma tarefa pesada por vez <span className="selo selo-ok">sempre ligada</span></>}
           desc="Regra fixa: voz, imagens e montagem esperam a vez, para a placa não travar." data-fn="aj_placa">
           <a className="bt bt-pequeno bt-fantasma" href={fila}>Abrir a fila da placa</a>
@@ -104,8 +110,9 @@ export default function Sistema() {
         </Opcao>
         <Opcao ico={TriangleAlert} titulo="Placa AMD antiga (sem ROCm)" breve data-fn="si_placa_amd_antiga"
           desc="Perceber a placa antiga antes de usá-la, avisar e seguir por um caminho que funcione nela entra numa atualização." />
-        <Opcao ico={Cpu} titulo={<>Processador: só organização <span className="selo selo-ok">regra fixa</span></>}
-          desc="Se algo pesado precisar do processador, a Pandora para e pergunta antes." data-fn="aj_processador" />
+        <Opcao ico={Cpu} titulo={fraco ? <>Processador: faz a montagem (2 núcleos) <span className="selo selo-atraso">modo PC fraco</span></>
+          : <>Processador: só organização <span className="selo selo-ok">regra fixa</span></>}
+          desc={fraco ? "No modo PC fraco a montagem e a legenda rodam no processador, sempre limitado a 2 núcleos." : "Se algo pesado precisar do processador, a Pandora para e pergunta antes."} data-fn="aj_processador" />
         <Opcao ico={Cpu} titulo={<>Processador: teto de 80% <span className="selo selo-ok">padrão</span></>}
           desc="O PANDORA e tudo o que ele abre (navegador, FFmpeg, Blender) dividem no máximo 80% do processador, com prioridade abaixo do normal, para o PC não travar. Para prender a poucos núcleos: nucleos_cpu no config.json (0 = sem trava)."
           data-fn="pr_um_nucleo_do_processador" />

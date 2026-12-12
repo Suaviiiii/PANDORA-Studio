@@ -585,6 +585,10 @@ def _voz_vozlab(e, fala, bruto) -> dict:
     motor_vozlab = cfg().get("vozlab_motor", "omnivoice")
     usa_omni = motor_vozlab == "omnivoice" or bool(vc)
     # serviço ausente para a produção (pendência visível); trocar de voz escondido seria simular sucesso
+    from ..pc_fraco import ligado
+    if usa_omni and ligado():  # modo PC fraco: a voz local é da placa (no processador levaria horas)
+        from ..requisitos import SO_NA_PLACA
+        raise RuntimeError("PC_FRACO_SO_NA_PLACA: " + SO_NA_PLACA)
     if usa_omni and not vozlab_ok():
         raise RuntimeError("OMNIVOICE_AUSENTE: o OmniVoice interno não foi encontrado (falta o Python da placa do "
                            "OmniVoice). Rode o instalador de novo ou escolha uma voz por API (Fish Audio, ElevenLabs ou "
@@ -634,7 +638,17 @@ def _voz_edge(e, fala, bruto) -> dict:
     return _edge_gerar(fala, bruto)
 
 
-_MOTORES = {"vozlab": _voz_vozlab, "fish": _voz_fish, "elevenlabs": _voz_elevenlabs, "google_tts": _voz_google, "edge": _voz_edge}
+def _voz_gemini(e, fala, bruto) -> dict:  # nuvem, chave grátis do AI Studio: chave ou cota viram pendência
+    from . import gemini
+    if motivo := gemini.liberada():
+        raise RuntimeError(motivo)
+    voz, idioma = (e.get("voz_gemini") or {}).get("id") or "", (e.get("voz_cfg") or {}).get("idioma") or "pt"
+    return _narrar_em_partes(fala, bruto, lambda t, d: gemini.falar(t, d, voz, idioma), gemini.LIMITE,
+                             voz=repr(("gemini_tts", voz)))
+
+
+_MOTORES = {"vozlab": _voz_vozlab, "fish": _voz_fish, "elevenlabs": _voz_elevenlabs, "google_tts": _voz_google, "edge": _voz_edge,
+            "gemini_tts": _voz_gemini}
 
 
 def etapa_voz(p) -> str:
@@ -669,10 +683,11 @@ def etapa_voz(p) -> str:
     gravar_json(p.caminho("audio", "historico.json"), hist[-30:])
     gravar_json(p.caminho("audio", "voz.json"), info)
     from ..producao.roteiro import registrar_ritmo_voz
-    if ((e.get("voz_cfg") or {}).get("idioma") or "pt") == "pt" and info.get("provedor") not in ("elevenlabs", "google_tts"):  # a voz da conta não é a da biblioteca  # versão em outro idioma não mexe na medida do português
+    if ((e.get("voz_cfg") or {}).get("idioma") or "pt") == "pt" and info.get("provedor") not in ("elevenlabs", "google_tts", "gemini_tts"):  # a voz da conta não é a da biblioteca  # versão em outro idioma não mexe na medida do português
         registrar_ritmo_voz(e, len(texto), info["duracao"])  # calibra os "minutos" do roteiro pela velocidade real da voz
+    from ..pc_fraco import ligado
     log(f"  narração: {info['duracao']:.1f}s via {info['provedor']} | {m['lufs_antes']} → {m['lufs_depois']} LUFS | "
-        f"pausas encurtadas: {m['silencio_removido_s']:.1f}s (GPU)")
+        f"pausas encurtadas: {m['silencio_removido_s']:.1f}s ({'processador' if ligado() else 'GPU'})")
     return info["sha"]
 
 

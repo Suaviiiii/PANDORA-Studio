@@ -20,8 +20,11 @@ def run_ffmpeg(args: list[str], *, entrada: bytes | None = None, prazo: float = 
     """FFmpeg com vigia (auditoria 11/12): o -progress conta o andamento a cada meio segundo; calado por 5 min ou passou
     do `prazo`, a árvore é encerrada e sai um erro claro (antes a produção ficava parada sem fim e sem aviso)."""
     from .util import CODIFICADORES_CPU, ErroGPU, ffmpeg_exe, rodar_com_prazo
+    from .pc_fraco import PROCESSADOR, ligado
     proibidos = [a for a in args if str(a) in CODIFICADORES_CPU]
-    if proibidos:  # regra do estúdio: vídeo só no codificador da placa (AMF ou NVENC); processador só com permissão da pessoa
+    # regra do estúdio: vídeo só no codificador da placa (AMF ou NVENC); processador só com permissão da pessoa. A exceção é
+    # o modo PC fraco sem chip de vídeo: o gravador do processador, limitado (o último da escada, 11/12)
+    if proibidos and not (ligado() and all(a in (PROCESSADOR["h264"], PROCESSADOR["hevc"]) for a in proibidos)):
         raise ErroGPU(f"codificador de processador {proibidos} bloqueado: use o da placa (util.codificador) ou peça permissão ao dono")
     cmd = [ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:2", "-y", *args]
     try:

@@ -20,7 +20,7 @@
   "src/telas/projetos/dados.js",
   "src/estilo/projetos.css"
  ],
- "funcoes": {
+ "funcoes": {"guia_ver_no_guia": "feito", 
   "barra_projetos": "feito",
   "barra_nova_pasta": "feito",
   "barra_por_na_pasta": "feito",

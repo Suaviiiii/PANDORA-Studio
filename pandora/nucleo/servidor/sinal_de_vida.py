@@ -18,7 +18,10 @@ def _ultimo_sinal(pasta: Path, pid: int) -> float:
     import psutil
     from ..util import _dono_da_trava
     t = 0.0
-    for d in [pasta] + [x for x in pasta.iterdir() if x.is_dir()]:
+    # + cada bloco, as pastas de trabalho dele e a pasta de cada cena da mídia (relato de 11/12: o trabalho do bloco fica
+    # um e dois níveis abaixo, e as esperas de rede da voz, da direção e dos downloads não gastam processador)
+    fundo = [x for g in ("blocos/*", "blocos/*/*", "blocos/*/midia/*", "midia/*") for x in pasta.glob(g) if x.is_dir()]
+    for d in [pasta] + [x for x in pasta.iterdir() if x.is_dir()] + fundo:
         try:
             with os.scandir(d) as it:
                 t = max([t] + [x.stat().st_mtime for x in it if x.is_file()])

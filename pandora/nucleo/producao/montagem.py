@@ -48,6 +48,19 @@ CLIMA_DO_ESTILO = {"documentario": "ambiente", "dark_cinematic": "suspense", "te
                    "misterio_historico": "misteriosa", "curiosidades": "energia", "storyboard_2d": "alegre", "cosmos": "epica"}
 
 
+OPCOES_MUSICA = ("voz_db", "reduzir_na_fala", "sobe_nas_pausas", "primeiro_minuto", "entrada_s", "saida_s")  # musica_cfg → audio_gpu
+
+
+def passo_mixar(p, voz_wav: Path, mus_wav: Path, destino: Path) -> list[str]:
+    """O passo "mixar" do audio_gpu.py com os ajustes de música do projeto. Um só para o vídeo longo, a prévia da mixagem e o
+    vídeo 100% animado (revisão de 11/12: era um bloco copiado nos três, e uma opção nova ficaria de fora de algum)."""
+    mc = p.entrada.get("musica_cfg") or {}
+    opcoes = {k: mc[k] for k in OPCOES_MUSICA if k in mc}
+    opcoes["nivelar_db"] = MUSICA_REF_DB  # a faixa é nivelada antes dos dB: a prévia soa como o vídeo final
+    db = mc.get("musica_db", p.entrada.get("volume_musica_db", cfg()["volume_musica_db"]))
+    return ["mixar", str(voz_wav), str(mus_wav), str(destino), str(db), json.dumps(opcoes)]
+
+
 def clima_da_busca(entrada: dict, c: Path) -> str:
     """O clima da faixa que a produção usa ou baixa para a pasta c; vazio se não há clima (o aviso antes de produzir usa a mesma regra)."""
     mc = entrada.get("musica_cfg") or {}
@@ -171,11 +184,7 @@ def etapa_montagem(p) -> str:
         mus_wav = p.caminho("montagem", "musica.wav")
         run_ffmpeg(["-i", str(musica), "-vn", "-c:a", "pcm_s16le", str(mus_wav)])  # só decodifica
         voz_wav, audio = audio, p.caminho("montagem", "mix.wav")
-        mc = p.entrada.get("musica_cfg") or {}
-        opcoes = {k: mc[k] for k in ("voz_db", "reduzir_na_fala", "sobe_nas_pausas", "primeiro_minuto", "entrada_s", "saida_s") if k in mc}
-        opcoes["nivelar_db"] = MUSICA_REF_DB
-        passos.append(["mixar", str(voz_wav), str(mus_wav), str(audio),
-                       str(mc.get("musica_db", p.entrada.get("volume_musica_db", cfg()["volume_musica_db"]))), json.dumps(opcoes)])
+        passos.append(passo_mixar(p, voz_wav, mus_wav, audio))
 
     ef = p.entrada.get("efeitos") or {}
     eventos = []

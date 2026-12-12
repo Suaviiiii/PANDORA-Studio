@@ -60,7 +60,8 @@ def sem_ia_texto() -> list[str]:
 
 
 def sem_placa() -> list[str]:
-    """Placa fora do mínimo (instalação leve): o vídeo não grava. Só aviso, como os outros; a produção falha clara na hora."""
+    """Placa fora do mínimo: sem o modo PC fraco o vídeo não grava (a produção falha clara na hora); com ele, grava devagar
+    no processador. Nos dois casos só aviso, como os outros."""
     from ..requisitos import aviso_placa, placa_ok
     return [] if placa_ok() else [aviso_placa()]
 

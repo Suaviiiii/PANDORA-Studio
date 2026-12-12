@@ -24,6 +24,8 @@ from . import ram_baixa  # noqa: E402  PC abaixo da RAM recomendada: o render gr
 from .frase_ram import maiores_programas  # noqa: E402  mora lá desde 11/12 (teto de linhas deste arquivo)
 from .vigia import AVISO_ESPERA_S, _andou, _vigiar_saida, ffmpeg_curto, prazo_video, run_ffmpeg  # noqa: E402,F401  idem
 from .espera_ram import _RESSALVA, _RamCurta, esperar_memoria_do_render  # noqa: E402,F401  idem
+from .espera_ram import (ESPERA_RAM_S, ESPERA_RENDER_MAX_S, ESPERA_RENDER_S, RAM_FOLGA_GB,  # noqa: E402,F401  idem
+                         RAM_POR_SCRIPT, RAM_TRABALHADOR_GB, aliviar_ram, ram_a_liberar, ram_curta)
 
 RAIZ = DADOS  # a pasta dos DADOS (projetos, cache, config.json, runtime...); o que vem com o programa usa PROGRAMA
 # Scripts de fora (o som dos motores de blocos) chamam "ffmpeg" pelo nome e ele só estava no PATH quando o estúdio abria
@@ -151,9 +153,10 @@ def limitar_recursos(nome_job: str = "Local\\PANDORA_limite") -> str:
     nome_job: os testes usam um nome próprio, para nunca regravar o teto da produção (a produção divide o padrão)."""
     global _JOB
     from .config import cfg
+    from .pc_fraco import preparar  # no modo PC fraco, 2 núcleos e os trabalhadores no processador
     cpu, ram = int(cfg().get("limite_cpu_pct", 80)), int(cfg().get("limite_ram_pct", 80))
     teto = 100 if 0 < ram < 100 and ram_baixa.pouca() else ram  # abaixo de 13 GB, 80% não cabe o render: vale a RAM inteira
-    mascara = mascara_nucleos(int(cfg().get("nucleos_cpu", 0)))
+    mascara = mascara_nucleos(preparar(int(cfg().get("nucleos_cpu", 0))))
     if os.name != "nt" or _JOB or not (0 < cpu < 100 or 0 < ram < 100 or mascara):
         return ""
     import ctypes
@@ -175,9 +178,8 @@ def limitar_recursos(nome_job: str = "Local\\PANDORA_limite") -> str:
         _fields_ = [("basico", Basico), ("io", ctypes.c_uint64 * 6), ("proc_mem", ctypes.c_size_t),
                     ("job_mem", ctypes.c_size_t), ("pico1", ctypes.c_size_t), ("pico2", ctypes.c_size_t)]
 
-    # trava com nome: os processos do PANDORA dividem o MESMO teto. O Windows só deixa entrar numa trava já ocupada quem
-    # nasceu dentro dela; quem nasceu fora (a produção solta por abrir_solto, um segundo servidor) recebe uma trava
-    # própria com os mesmos limites.
+    # trava com nome: os processos do PANDORA dividem o MESMO teto. O Windows só deixa entrar numa trava já ocupada quem nasceu
+    # dentro dela; quem nasceu fora (a produção solta por abrir_solto, um segundo servidor) ganha uma própria, com os mesmos limites.
     for nome in (nome_job, None):
         job = k.CreateJobObjectW(None, nome)
         if not job:
@@ -264,7 +266,8 @@ def hsa_override() -> str | None:
 
 
 def exigir_placa() -> str:
-    from .requisitos import exigir_placa_ok; exigir_placa_ok()  # placa fora do mínimo: falha na hora, sem tentar de novo
+    from .requisitos import exigir_placa_ok
+    exigir_placa_ok(so_placa=True)  # fora do mínimo ou PC fraco: falha na hora, sem tentar de novo
     p = placa()
     if not p:
         raise ErroGPU("SEM_PLACA: nenhuma placa de vídeo compatível encontrada (AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti 4 GB ou superior). "
@@ -273,8 +276,10 @@ def exigir_placa() -> str:
 
 
 def codificador(codec: str = "h264") -> list[str]:
-    """Argumentos de FFmpeg do codificador de hardware da placa (sem taxa: quem chama põe -b:v/-maxrate). O ajuste medido
-    na própria placa (perfil_gpu do config.json, gravado por `python -m pandora gpu otimizar`) vale só para a mesma placa."""
+    """FFmpeg do codificador da placa, sem a taxa (quem chama põe -b:v/-maxrate); o perfil_gpu medido vale só na mesma placa."""
+    from . import pc_fraco
+    if pc_fraco.ligado():  # 11/12: o chip de vídeo do PC (AMF, NVENC, QuickSync, Windows) ou, sem nenhum, o processador limitado
+        return pc_fraco.codificador(codec)
     p = exigir_placa()
     from .config import cfg
     perfil = cfg().get("perfil_gpu") or {}
@@ -290,8 +295,7 @@ def python_gpu() -> str:
     return exe
 
 
-# falta de memória ou falha do driver ROCm quando outro programa disputa a GPU (0xC0000005)
-FALTA_MEMORIA = ("MemoryError", "ArrayMemoryError", "ERRO_VRAM", "out of memory", "Unable to allocate", "0xC0000005")
+FALTA_MEMORIA = ("MemoryError", "ArrayMemoryError", "ERRO_VRAM", "out of memory", "Unable to allocate", "0xC0000005")  # 0xC0000005: driver disputado
 
 
 TRAVA_GPU = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "gpu_compartilhada" / "trava"
@@ -461,6 +465,8 @@ def espera_gpu() -> float:
 
 def rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int = 6,
               sem_progresso: float = SEM_PROGRESSO_S) -> str:
+    from .pc_fraco import barrar
+    barrar(script)  # no modo PC fraco, o que só roda na placa falha na hora, com a frase clara
     if script in SERVIDOS_GPU and _cabe_junto():
         try:
             _ESPERA.s = 0.0
@@ -794,68 +800,6 @@ def _esperar_vram(script: str, prazo_s: float = 600) -> None:
         time.sleep(5)
 
 
-RAM_TRABALHADOR_GB = 4.5  # um trabalhador da placa ocupa até ~4,3 GB de RAM (Whisper grande, medido em 11/11)
-RAM_POR_SCRIPT: dict[str, float] = {}
-RAM_POR_SCRIPT["render_gpu.py"] = 5.0  # 4,8 GB medidos em 18/11 (uma gravação levou o PC de 22 para 26,9 GB)
-# O render é o maior e o único que NÃO abre com a RAM curta: em 18/11 abriu com 23 GB em uso e o PC foi à tela preta, com
-# 3 produções perdidas. Espera a memória baixar (outra produção saindo da etapa pesada) e, se não baixar, falha alto.
-ESPERA_RENDER_S = 300  # uma linha no registro a cada 5 min: quem olha a tela vê que espera memória, não que travou
-ESPERA_RENDER_MAX_S = 45 * 60  # auditoria 11/12: eram 6 h paradas; num PC de 16 GB com o navegador aberto a memória não volta
-ESPERA_RAM_S = 20   # o que o PANDORA solta (voz parada, trabalhador leve) devolve a memória em segundos
-RAM_FOLGA_GB = 0.5  # sobra abaixo do limite: a medida do sistema oscila e o PC de referência trava logo acima de 25 GB
-
-
-def ram_a_liberar(precisa_gb: float = RAM_TRABALHADOR_GB) -> float:
-    """Quantos GB faltam soltar para o trabalhador caber (0 se cabe): a RAM em uso mais o que ele pede não pode passar
-    do limite do PC (config limite_ram_pct, 80%: o resto é a folga que evita o PC travar)."""
-    import psutil
-    from .config import cfg
-    vm = psutil.virtual_memory()
-    a_mais = (vm.total - vm.available) + (precisa_gb + RAM_FOLGA_GB) * 2**30 - vm.total * int(cfg().get("limite_ram_pct", 80)) / 100
-    return max(0.0, a_mais / 2**30)
-
-
-def ram_curta(precisa_gb: float = RAM_TRABALHADOR_GB) -> bool:
-    """A RAM em uso mais o que o trabalhador pede passa do limite do PC?"""
-    return ram_a_liberar(precisa_gb) > 0
-
-
-def aliviar_ram() -> float:
-    """Pede ao Windows a memória PARADA dos outros programas (navegador, chats, editores sem uso há pouco). Não fecha
-    nada: o programa recarrega o que precisar. Era o alívio que o Diretor fazia à mão quando o render não abria (26/11:
-    de 20,2 para 16,6 GB). Só mexe em quem está parado e nunca no PANDORA nem no que ele abriu. Devolve os GB soltos."""
-    if os.name != "nt":
-        return 0.0
-    import ctypes
-    import psutil
-    eu = psutil.Process()
-    nossos = {eu.pid} | {x.pid for x in eu.parents()} | {x.pid for x in eu.children(recursive=True)}
-    raiz = str(RAIZ).lower()
-    outros = []
-    for pr in psutil.process_iter(["pid", "exe"]):
-        if pr.info["pid"] in nossos or pr.info["pid"] < 8 or str(pr.info["exe"] or "").lower().startswith(raiz):
-            continue
-        try:
-            pr.cpu_percent(None)  # 1ª leitura: zera o contador; a 2ª, logo abaixo, diz quem está parado
-            outros.append(pr)
-        except psutil.Error:
-            pass
-    time.sleep(0.5)
-    antes = psutil.virtual_memory().available
-    k32 = ctypes.windll.kernel32
-    for pr in outros:
-        try:
-            if pr.cpu_percent(None) >= 1:  # trabalhando (jogo, render de outro programa): não se mexe
-                continue
-        except psutil.Error:
-            continue
-        h = k32.OpenProcess(0x0100 | 0x0400, False, pr.pid)  # PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION
-        if h:  # sem permissão (programa do sistema) volta 0: fica como está
-            k32.K32EmptyWorkingSet(h)
-            k32.CloseHandle(h)
-    return round(max(0, psutil.virtual_memory().available - antes) / 2**30, 1)
-
-
 def esperar_ram(script: str, max_s: float = 120) -> None:
     """Antes de abrir um trabalhador pesado com a RAM curta: solta o motor de voz parado (~3 GB com o modelo carregado;
     em 11/11 voz carregada + Whisper levaram o PC a 25,4 GB) e espera a RAM baixar. Não mata nada nem para a produção:
@@ -902,10 +846,7 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
 def _rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int = 6,
                sem_progresso: float = SEM_PROGRESSO_S) -> str:
     """Executa um worker de gpu/ no Python da placa (ROCm ou CUDA). Falha alta e clara se não houver GPU.
-
-    A GPU e a memória são divididas com outros programas (VozLab, outros projetos). Se faltar
-    memória, espera e tenta de novo, em vez de falhar ou cair na CPU.
-    """
+    A placa é dividida com outros programas: se falta memória, espera e tenta de novo (nunca cai no processador)."""
     env = _env_gpu()
     esperar_ram(script)
     esperou_vram = False
@@ -943,8 +884,9 @@ def info_video(caminho: Path) -> dict:
     fim. Estourou: confere só o arquivo (-c copy, sem decodificar), com o motivo em "erros"."""
     duracao = duracao_midia(caminho)
     prazo = max(120.0, 2 * duracao) if duracao else 1800.0
+    from .pc_fraco import ligado  # modo PC fraco: sem o formato preso à placa, o FFmpeg decodifica sem ela se faltar
     try:
-        p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-hwaccel", "d3d11va", "-hwaccel_output_format", "d3d11",
+        p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-hwaccel", "d3d11va", *([] if ligado() else ["-hwaccel_output_format", "d3d11"]),
                             "-i", str(caminho), "-map", "0:v:0", "-f", "null", "-"], capture_output=True, timeout=prazo)
         aviso = ""
     except subprocess.TimeoutExpired:

@@ -3,14 +3,14 @@
  "rotas": {
   "/": "src/telas/Inicio.jsx"
  },
- "arquivos": ["src/telas/preparo/FaixaPreparo.jsx", "src/telas/preparo/dados.js", 
+ "arquivos": ["src/telas/preparo/FaixaPreparo.jsx", "src/telas/preparo/CartaoConfiguracoes.jsx", "src/telas/preparo/dados.js", 
   "src/App.jsx",
   "src/casco/Painel.jsx",
   "src/casco/Conserte.jsx",
   "src/casco/PainelListas.jsx",
   "src/telas/Inicio.jsx"
  ],
- "funcoes": {"suporte_aviso_inicio": "feito", "preparo_faixa_inicio": "feito", "preparo_placa_fora_do_minimo": "feito", "preparo_deixar_tudo_pronto": "feito", "instalar_claude_botao": "feito", "codex_comando_copiar": "feito", "instalador_aviso_ia_final": "feito", 
+ "funcoes": {"suporte_aviso_inicio": "feito", "inicio_cartao_leia_config": "feito", "preparo_faixa_inicio": "feito", "preparo_placa_fora_do_minimo": "feito", "preparo_deixar_tudo_pronto": "feito", "instalar_claude_botao": "feito", "codex_comando_copiar": "feito", "instalador_aviso_ia_final": "feito", 
   "barra_marca": "feito",
   "buscar_atualizacao_gratis": "feito",
   "conserte_o_pandora": "feito", "conserte_consertos_confirmados": "feito", "conserte_reparar_instalacao": "feito",

@@ -14,9 +14,14 @@ import sys
 from pathlib import Path
 
 RECOMENDADO, RESSALVAS, NAO_GRAVA = "recomendado", "ressalvas", "nao_grava"
+DEVAGAR, NAO_RECOMENDADO = "devagar", "nao_recomendado"  # modo PC fraco (11/12): sem placa compatível, grava no processador
 VEREDITO = {RECOMENDADO: "RECOMENDADO: este PC grava vídeo no PANDORA sem aperto.",
             RESSALVAS: "FUNCIONA, COM RESSALVAS: este PC grava vídeo, mas veja os passos abaixo para não travar.",
-            NAO_GRAVA: "NÃO GRAVA VÍDEO: neste PC o estúdio abre e escreve roteiros, mas o vídeo não sai."}
+            NAO_GRAVA: "NÃO GRAVA VÍDEO: neste PC o estúdio abre e escreve roteiros, mas o vídeo não sai.",
+            DEVAGAR: "GRAVA DEVAGAR (modo PC fraco): este PC grava vídeo sem a placa de vídeo, no processador, bem mais devagar.",
+            NAO_RECOMENDADO: "NÃO RECOMENDADO (modo PC fraco): este PC grava vídeo no processador, mas muito devagar, e pode "
+                             "travar enquanto grava."}
+FRACO_NUCLEOS, FRACO_RAM = 4, 7.5  # abaixo disso o modo PC fraco não é recomendado (8 GB aparecem como 7,x no Windows)
 NOMES = {"whisper_modelo": "Transcrição (legenda e tempos) no modelo menor, que cabe nesta placa"}
 PEGAR_LEVE = "[Pegar leve: Ajustes › Sistema › Pegar leve neste PC]"
 RAM_OK = 15  # 16 GB instalados aparecem como 15,4 a 15,9 GB no Windows
@@ -30,12 +35,15 @@ def _windows() -> dict:
 
 
 def montar(medida: dict | None = None, recomendado: dict | None = None, win: dict | None = None,
-           placa_ok: bool | None = None) -> dict:
+           placa_ok: bool | None = None, pc_fraco: bool | None = None) -> dict:
     """{veredito, frase, medidas: [(nome, valor, estado)], passos: [{texto, aplicar?}], aplicar: {chave: valor}}."""
     from . import perfil_maquina
     if placa_ok is None:
         from .requisitos import placa_ok as _ok
         placa_ok = _ok()
+    if pc_fraco is None:
+        from .pc_fraco import ligado
+        pc_fraco = ligado()
     m = medida or perfil_maquina.medir()
     r = recomendado or perfil_maquina.recomendar(m)
     w = win or _windows()
@@ -52,7 +60,10 @@ def montar(medida: dict | None = None, recomendado: dict | None = None, win: dic
         ("Windows", f"{w['nome']}{'' if w['64bits'] else ' (32 bits)'}", "ok" if w["64bits"] else "falta"),
     ]
     passos, aplicar = [], {}
-    if sem_placa:
+    if sem_placa and pc_fraco:
+        veredito = DEVAGAR if fis >= FRACO_NUCLEOS and ram >= FRACO_RAM else NAO_RECOMENDADO
+        passos += _passos_pc_fraco(veredito, fis, ram)
+    elif sem_placa:
         veredito = NAO_GRAVA
         from .requisitos import REQUISITOS, aviso_placa
         # placa marcada pelo instalador: o motivo gravado (ex.: driver antigo da NVIDIA) vem junto
@@ -84,6 +95,22 @@ def montar(medida: dict | None = None, recomendado: dict | None = None, win: dic
     passos.append({"texto": "Sem IA de texto, nada sai: abra o PANDORA e siga a faixa da tela Início. O OpenCode, com o "
                             "DeepSeek grátis, serve para quem não tem o Claude."})
     return {"veredito": veredito, "frase": VEREDITO[veredito], "medidas": medidas, "passos": passos, "aplicar": aplicar}
+
+
+def _passos_pc_fraco(veredito: str, fis: int, ram: float) -> list[dict]:
+    from .pc_fraco import gravador
+    from .requisitos import aviso_placa
+    passos = [{"texto": aviso_placa()},
+              {"texto": f"O arquivo do vídeo é gravado no {gravador()['nome']}."},
+              {"texto": "Voz: crie a chave grátis do Gemini em aistudio.google.com/apikey, cole em Conexões e escolha a voz "
+                        "do Gemini na etapa Voz. Outra voz por chave (Google Cloud, ElevenLabs ou Fish) ou um áudio seu também servem."},
+              {"texto": "Legenda: a mesma chave do Gemini dá o tempo de cada palavra pela internet. Sem ela, ou com a cota do "
+                        "dia no fim, vale a chave grátis do Groq (console.groq.com) e, por último, o processador, uns minutos a "
+                        "mais por vídeo."}]
+    if veredito == NAO_RECOMENDADO:
+        passos.append({"texto": f"Com {fis or '?'} núcleos e {ram:g} GB de memória, o vídeo pode levar a noite toda e o PC "
+                                "pode travar enquanto grava: feche os outros programas e prefira vídeos curtos."})
+    return passos
 
 
 def texto(rel: dict) -> str:

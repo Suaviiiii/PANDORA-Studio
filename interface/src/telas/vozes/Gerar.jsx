@@ -8,12 +8,16 @@ import Progresso from "./Progresso.jsx";
 import Sessao from "./Sessao.jsx";
 import Texto from "./Texto.jsx";
 import Ultimo from "./Ultimo.jsx";
+import VozApi from "./VozApi.jsx";
 import VozCartao from "./VozCartao.jsx";
-import { MEM, gravaTexto, ler, lerTexto, pedido, primeiraFrase, quemFala, useTocador, useVoz, vozDoServidor } from "./comum.js";
+import { MEM, grava, gravaTexto, ler, lerTexto, pedido, primeiraFrase, quemFala, useTocador, useVoz, vozDoServidor } from "./comum.js";
 import { FIM, cancelar, gerar, lerFavoritas, lerRitmo, lerVozes, situacao } from "./dados.js";
 
-export default function Gerar({ query }) {
+export default function Gerar({ query, fila }) {
   const avisar = useAvisar();
+  // voz local (OmniVoice na placa) ou voz por API (o texto vai ao Google); no modo PC fraco, sem escolha, começa na API
+  const [modoEscolhido, setModo] = useState(() => ler("pandora_voz_modo", null));
+  const modo = modoEscolhido || ((((fila && fila.dados) || {}).gpu || {}).pc_fraco ? "api" : "local");
   const { v, mudar, mudarAjuste } = useVoz();
   const aoErroSom = useCallback(e => avisar(e.message, "erro"), [avisar]);
   const tocador = useTocador(aoErroSom);
@@ -139,23 +143,31 @@ export default function Gerar({ query }) {
   return (
     <div className="vozes">
       <Cabeca aba="gerar" subtitulo="Cole o texto, escolha a voz e gere a narração." />
+      <div className="segmentos vozes-modo" role="group" aria-label="Voz local ou voz por API" data-fn="vozes_modo_api">
+        {[["local", "Voz local"], ["api", "Voz por API"]].map(([k, n]) => (
+          <button key={k} type="button" className={k === modo ? "ativo" : ""} aria-pressed={k === modo} onClick={() => { setModo(k); grava("pandora_voz_modo", k); }}>{n}</button>
+        ))}
+      </div>
       <div className="gerar-grade">
         <Texto v={v} mudar={mudar} texto={texto} aoTexto={t => { setTexto(t); gravaTexto(t); setErroCampo(e => (e && e.campo === "texto" ? null : e)); }} cpm={cpm}
-          campoRef={refTexto} erro={erroCampo && erroCampo.campo === "texto" ? erroCampo.msg : ""} />
-        <VozCartao v={v} mudar={mudar} mudarAjuste={mudarAjuste} vozes={vozes} favs={favs} erroVozes={erroVozes} aoTentarVozes={carregarVozes}
-          aoEscolher={aoEscolher} tocador={tocador} gerando={gerando} ocupado={ocupado} aoGerar={aoGerar} aoFrase={aoFrase}
-          vozRef={refVoz} erroVoz={!!erroCampo && erroCampo.campo === "voz"} />
+          campoRef={refTexto} erro={erroCampo && erroCampo.campo === "texto" ? erroCampo.msg : ""}
+          nota={modo === "api" ? "Vai pela internet em partes de alguns milhares de caracteres; cada parte é um pedido na cota do serviço." : ""} />
+        {modo === "api" ? <VozApi texto={texto} idioma={v.idioma} avisar={avisar} /> : (
+          <VozCartao v={v} mudar={mudar} mudarAjuste={mudarAjuste} vozes={vozes} favs={favs} erroVozes={erroVozes} aoTentarVozes={carregarVozes}
+            aoEscolher={aoEscolher} tocador={tocador} gerando={gerando} ocupado={ocupado} aoGerar={aoGerar} aoFrase={aoFrase}
+            vozRef={refVoz} erroVoz={!!erroCampo && erroCampo.campo === "voz"} />
+        )}
       </div>
-      <AnimatePresence initial={false}>
+      {modo === "local" && <AnimatePresence initial={false}>
         {job && !pronto && (
           <Progresso key="progresso" sit={sit} pausado={pausado} gerando={gerando} ocupado={ocupado} aoParar={aoParar} aoPausar={aoPausar} aoContinuar={aoContinuar} />
         )}
-      </AnimatePresence>
-      <div className="baixo-grade">
+      </AnimatePresence>}
+      {modo === "local" && <div className="baixo-grade">
         <Ultimo key={pronto || "nada"} job={pronto} sit={sit} info={pronto ? MEM.info[pronto] : null} v={v} tocador={tocador}
           aoRefazer={(id, t) => { setPausado(null); acompanhar(id, t, "", false); }} />
         <Sessao sessao={sessao} tocador={tocador} />
-      </div>
+      </div>}
     </div>
   );
 }

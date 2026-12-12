@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { CircleHelp, Info, X } from "lucide-react";
+import { hrefDe } from "../../rota.js";
 
 // a faixa "O que esta tela faz" lembra se foi fechada (não é segredo, só a escolha de ver ou não)
 export function useExplica(chave) {
@@ -23,7 +24,7 @@ export function Reabrir({ estado }) {
   );
 }
 
-export default function Explica({ estado, children }) {
+export default function Explica({ estado, cap, children }) {
   const reduzir = useReducedMotionConfig();
   return (
     <AnimatePresence initial={false}>
@@ -34,9 +35,7 @@ export default function Explica({ estado, children }) {
             <Info className="ico" />
             <p><strong>O que esta tela faz:</strong> {children}</p>
             <div className="bb-explica-acoes">
-              <button type="button" className="bt bt-fantasma bt-pequeno" disabled aria-disabled="true">
-                Ver no guia<span className="selo selo-breve">em breve</span>
-              </button>
+              <a className="bt bt-fantasma bt-pequeno" data-fn="guia_ver_no_guia" title="Abrir o capítulo do guia sobre esta tela" href={hrefDe("/guia?cap=" + cap)}>Ver no guia</a>
               <button type="button" className="bt bt-fantasma bt-icone bt-pequeno" onClick={() => estado.mostrar(false)} aria-label="Fechar esta explicação" title="Fechar esta explicação">
                 <X className="ico ico-p" />
               </button>

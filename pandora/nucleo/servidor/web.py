@@ -382,23 +382,12 @@ def _campos(d: dict, base: dict | None = None) -> dict:
     if "voz_perfil" in d:
         out["voz_perfil"] = str(d["voz_perfil"] or "")[:64] or None
     if "voz" in d:
-        out["voz"] = d["voz"] if d["voz"] in ("edge", "fish", "elevenlabs", "google_tts") else "vozlab"
-        if out["voz"] == "fish":  # prazo, chave e nome do modelo conferidos já na escolha: nunca trocar de voz escondido
-            from ..voz.narracao import fish_liberada
-            if motivo := fish_liberada():
-                raise ValueError(motivo.split(": ", 1)[-1])
-        if out["voz"] == "elevenlabs":
-            from ..voz.narracao import eleven_liberada
-            if motivo := eleven_liberada():
-                raise ValueError(motivo.split(": ", 1)[-1])
-        if out["voz"] == "google_tts":
-            from ..voz.narracao import google_liberada
-            if motivo := google_liberada():
-                raise ValueError(motivo.split(": ", 1)[-1])
-        if out["voz"] == "edge":  # voz da nuvem: só onde o pacote existe (fica fora da Beta e da gratuita); nunca trocar escondido
-            from ..voz.narracao import edge_liberada
-            if motivo := edge_liberada():
-                raise ValueError(motivo.split(": ", 1)[-1])
+        out["voz"] = d["voz"] if d["voz"] in ("edge", "fish", "elevenlabs", "google_tts", "gemini_tts") else "vozlab"
+        from ..voz import gemini, narracao  # prazo, chave, modelo e pacote (o Edge fica fora da Beta e da gratuita) conferidos já
+        liberada = {"fish": narracao.fish_liberada, "elevenlabs": narracao.eleven_liberada, "google_tts": narracao.google_liberada,
+                    "edge": narracao.edge_liberada, "gemini_tts": gemini.liberada}.get(out["voz"])  # na escolha: nunca trocar escondido
+        if liberada and (motivo := liberada()):
+            raise ValueError(motivo.split(": ", 1)[-1])
     if "voz_eleven" in d:  # a voz da conta da ElevenLabs escolhida no projeto
         ve = dict(d["voz_eleven"] or {})
         if not re.fullmatch(r"[A-Za-z0-9]{1,64}", str(ve.get("id") or "")):
@@ -410,6 +399,11 @@ def _campos(d: dict, base: dict | None = None) -> dict:
         if not _GOOGLE_VOZ.fullmatch(str(vg.get("id") or "")):
             raise ValueError("Voz do Google inválida.")
         out["voz_google"] = {"id": vg["id"], "nome": str(vg.get("nome") or "")[:80]}
+    if "voz_gemini" in d:  # uma das 30 vozes prontas do Gemini
+        from ..voz.gemini import VOZES
+        if (vg := dict(d["voz_gemini"] or {})).get("id") not in VOZES:
+            raise ValueError("Voz do Gemini inválida.")
+        out["voz_gemini"] = {"id": vg["id"], "nome": vg["id"]}
     if "legenda" in d:
         if d["legenda"] not in ("palavra", "frase", "nenhuma"):
             raise ValueError("Legenda inválida.")
@@ -927,7 +921,7 @@ CONFIG_EDITAVEL = {"pixabay_chave": str, "pexels_chave": str, "openai_chave": st
                    "fish_chave": str, "fish_modelo": ("s1", "s2-pro", "s2.1-pro", "s2.1-pro-free", "drama-3"), "fish_ate": str,
                    "eleven_chave": str, "eleven_modelo": ("eleven_multilingual_v2", "eleven_v3", "eleven_flash_v2_5", "eleven_turbo_v2_5"),
                    "google_tts_chave": str,  # voz do Google (04/12/2026): chave de API da conta Google Cloud
-                   "voz_motor": ("vozlab", "fish", "elevenlabs", "google_tts", "edge"),
+                   "voz_motor": ("vozlab", "fish", "elevenlabs", "google_tts", "edge", "gemini_tts"),
                    "whisper_modelo": str,  # placa de 4 GB precisa trocar para o modelo pequeno pela tela
                    "perfil_maquina_em": str,  # quando o "Pegar leve neste PC" foi aplicado (rotas_perfil.py)
                    # bancos que a busca já usava e só dava para configurar editando o config.json (checagem das APIs, 01/12)
