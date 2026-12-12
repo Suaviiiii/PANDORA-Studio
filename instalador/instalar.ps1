@@ -34,9 +34,9 @@ function Mostrar-Requisitos([string]$motivo, [bool]$leve) {
     Write-Host "    O que o PANDORA pede: Windows 10 ou 11 de 64 bits; placa AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti com 4 GB ou melhor" -ForegroundColor Yellow
     Write-Host "    (na NVIDIA, driver 551.76 ou mais novo); 16 GB de memória RAM (com menos de 13 GB grava devagar e o PC pode travar); 25 GB livres no disco." -ForegroundColor Yellow
     if ($leve) {
-        Write-Host "    O que acontece agora: a instalação segue no MODO PC FRACO. O PANDORA grava vídeo sem a placa, no chip de vídeo do PC e no processador" -ForegroundColor Yellow
+        Write-Host "    O que acontece agora: a instalação segue no MODO PC FRACO. O PANDORA monta o vídeo no processador e grava o arquivo no chip de vídeo do PC" -ForegroundColor Yellow
         Write-Host "    (sempre limitado a 2 núcleos, para o PC não travar), bem mais devagar: um vídeo de 10 minutos leva de 1 a 3 horas. A voz local não roda aqui:" -ForegroundColor Yellow
-        Write-Host "    narre com uma voz por chave (Google, ElevenLabs ou Fish). Depois de trocar a placa ou atualizar o driver, rode o instalador de novo: ele instala o resto." -ForegroundColor Yellow
+        Write-Host "    narre com a voz grátis do Google (Gemini, chave em aistudio.google.com/apikey), outra voz por chave ou um áudio seu. Depois de trocar a placa ou atualizar o driver, rode o instalador de novo: ele instala o resto." -ForegroundColor Yellow
     } else {
         Write-Host "    Instalação completa pedida com -Placa (teste): ela pode não gravar vídeo nesta placa." -ForegroundColor Yellow
     }
@@ -360,7 +360,7 @@ try {
         if ($SemPlaca) {
             $Motivo = "$Motivo O PyTorch instalado não conseguiu rodar nesta placa."
             if (-not $SoConferir) { Gravar-Placa $false $Motivo }
-            Write-Host "  ⚠ o PyTorch não roda nesta placa: o PANDORA liga o modo PC fraco (grava no processador, bem mais devagar)." -ForegroundColor Yellow
+            Write-Host "  ⚠ o PyTorch não roda nesta placa: o PANDORA liga o modo PC fraco (grava sem a placa, bem mais devagar)." -ForegroundColor Yellow
         } else {
             $enc = if ($Placa -eq "nvidia") { "h264_nvenc" } else { "h264_amf" }
             $ff = (& $PyMain -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())").Trim()
@@ -392,13 +392,13 @@ try {
     Write-Host ""
     $abrir = if ($NomeAtalho) { "Abra pelo atalho '$NomeAtalho' na área de trabalho." } else { "Abra por ABRIR_ESTUDIO.bat, nesta pasta." }
     if ($SemPlaca) {
-        Write-Host "✓ PANDORA instalada ($gb GB), mas o PyTorch não roda nesta placa: ela fica no modo PC fraco (grava no processador, bem mais devagar). $abrir" -ForegroundColor Green
+        Write-Host "✓ PANDORA instalada ($gb GB), mas o PyTorch não roda nesta placa: ela fica no modo PC fraco (grava sem a placa, bem mais devagar). $abrir" -ForegroundColor Green
         Mostrar-Requisitos $Motivo $false
     } elseif (-not $Leve) {
         Write-Host "✓ PANDORA instalada ($gb GB). $abrir" -ForegroundColor Green
         Write-Host "  Depois de abrir, veja a placa em Ajustes > Sistema e confira a sua IA na tela IA de texto (Testar minhas IAs)."
     } else {
-        Write-Host "✓ PANDORA instalada no modo PC fraco ($gb GB): grava vídeo no processador, bem mais devagar. $abrir" -ForegroundColor Green
+        Write-Host "✓ PANDORA instalada no modo PC fraco ($gb GB): grava vídeo sem a placa, bem mais devagar. $abrir" -ForegroundColor Green
         Mostrar-Requisitos $Motivo $true
     }
     # sem IA de texto o PANDORA abre mas não escreve roteiro: avisa agora, em vez de a pessoa descobrir no meio do primeiro vídeo

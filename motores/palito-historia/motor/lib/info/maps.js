@@ -231,7 +231,11 @@ export function diagram(S, o = {}) {
   const col = o.color ?? '#a3a8b6', accent = o.accent ?? '#5ac8b8';
   const t0 = startAt(S, o, 0, S.t0 + F);
   (o.items ?? [{ shape: 'head', x: 960, y: 420, s: 170 }]).forEach((it, k) => {
-    const ti = startAt(S, it, 0, t0 + k * 2 * F), s = it.s ?? 200, cx = it.x ?? 960, cy = it.y ?? 540, rot = (it.rot ?? 0) * Math.PI / 180;
+    const ti = startAt(S, it, 0, t0 + k * 2 * F), cx = it.x ?? 960, cy = it.y ?? 540, rot = (it.rot ?? 0) * Math.PI / 180;
+    let s = it.s ?? 200;
+    // s is PIXELS: s 2-3 drew dots and left a scene almost empty (09/12); a small s is read as a scale and reported
+    if (it.shape !== 'path' && s < 40) { const px = Math.min(400, Math.max(150, s * 100));
+      console.warn(`diagram item ${k} (${it.shape}): s=${s} is in PIXELS of the 1920x1080 frame (use 150 to 400); drawn at s=${px}`); s = px; }
     const strokes = it.shape === 'path' ? [{ pts: it.pts.map(p => [(p[0] - cx) / s, (p[1] - cy) / s]), w: it.w ?? 10 }] : (SHAPES[it.shape] ?? SHAPES.circle)();
     const tf = (p) => { const x = p[0] * s, y = p[1] * s; return [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]; };
     strokes.forEach((st, j) => { const tj = ti < -1e8 ? -1e9 : ti + Math.min(j, 6) * (it.stagger ?? 1) * F;

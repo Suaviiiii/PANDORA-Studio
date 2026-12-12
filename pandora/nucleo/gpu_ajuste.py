@@ -63,9 +63,11 @@ def driver_nvidia() -> str | None:
 
 def verificar() -> dict:
     """Cada item: {ok, valor, aviso}. Pergunta ao driver uma vez por ambiente (rápido)."""
+    from .pc_fraco import ligado
     p = placa()
+    sem = "o modo PC fraco grava o vídeo sem ela, bem mais devagar" if not p and ligado() else "o PANDORA não roda o trabalho pesado"
     itens: dict = {"placa": {"ok": bool(p), "valor": PLACAS[p]["nome"] if p else None, "windows": list(_placas_windows()),
-                             "aviso": None if p else "nenhuma AMD Radeon ou NVIDIA compatível: o PANDORA não roda o trabalho pesado"}}
+                             "aviso": None if p else f"nenhuma AMD Radeon ou NVIDIA compatível: {sem}"}}
     if p == "nvidia":
         d = driver_nvidia()
         velho = not d or float(".".join(d.split(".")[:2])) < 551.76

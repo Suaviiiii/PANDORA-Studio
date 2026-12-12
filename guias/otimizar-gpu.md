@@ -4,7 +4,7 @@ Guia para quem instala e para a IA que ajuda (Claude, ChatGPT/Codex, Antigravity
 sozinho no fim; use este guia para conferir de novo, depois de trocar de placa ou de driver, ou quando algo ficar lento.
 
 ## Regras que não mudam
-- **Todo trabalho pesado vai para a placa de vídeo.** Nunca trocar a placa pelo processador: nada de `libx264`,
+- **Com placa compatível, todo trabalho pesado vai para ela.** Nunca trocá-la pelo processador: nada de `libx264`,
   `libx265`, `device="cpu"`, `-hwaccel none` nem "plano B no processador". Sem placa compatível, o instalador liga o modo PC fraco.
 - **Uma tarefa pesada por vez** (trava da placa). Com jogo aberto, a placa é do jogador: o ajuste espera o jogo fechar.
 - **Só se mexe no `config.json`** (chave `perfil_gpu`). Não editar o código do PANDORA para ajustar a placa.

@@ -4,6 +4,16 @@ O que mudou em cada versão, a mais nova primeiro. O número tem três partes: o
 com funções novas e o primeiro com mudanças grandes. O PANDORA mostra estas notas na janela "O que mudou", que abre
 sozinha depois de cada atualização e quando você clica na versão (no rodapé ou em Ajustes › Sobre).
 
+## 1.0.2
+- Cancelar a produção também pela barra da esquerda: cada vídeo da lista "Em produção" tem o botão Cancelar (dois
+  toques), além do que já existia em Projetos.
+- Vídeo 100% animado: um desenho de diagrama escrito com o tamanho errado não some mais da cena (antes virava dois
+  pontinhos e a cena saía quase vazia). A IA também é avisada para corrigir.
+- O aviso "RAM perto do limite" aparece uma vez quando a memória aperta, e não mais a cada etapa da placa de vídeo.
+- Instalação com IA e chat de suporte: os guias que a IA lê dizem o certo sobre o modo PC fraco. Numa placa fora dos
+  requisitos, a IA não diz mais que o vídeo não grava: explica o modo PC fraco e deixa o instalador ligá-lo.
+- A conferência da placa (gpu verificar) e o relatório da instalação dizem que o modo PC fraco grava sem a placa.
+
 ## 1.0.1
 - O PANDORA reconhece o GPT (Codex) instalado pelo comando da tela Início. Antes, o comando o instalava num lugar onde o
   PANDORA não procurava; quem já tinha rodado o comando antigo também passa a ser reconhecido.

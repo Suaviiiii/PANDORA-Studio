@@ -19,9 +19,10 @@ e as cenas saem do SEU modelo e da SUA cota, nunca da assinatura de outra IA que
 ## Instalar, conferir ou consertar a instalação
 Se pedirem para instalar a PANDORA, conferir a instalação ou consertar um erro dela, leia e siga à risca a parte
 "Para a IA" de `INSTALAR-COM-IA.md`: primeiro o diagnóstico `instalador\diagnosticar.ps1`, depois só as correções do
-catálogo `instalador\problemas_conhecidos.json`, e no fim o `.zip` do diagnóstico. Trabalho pesado nunca no
-processador; nada de mexer na segurança do Windows, instalar driver ou programa sem perguntar, digitar senha ou
-reescrever o guia e o catálogo.
+catálogo `instalador\problemas_conhecidos.json`, e no fim o `.zip` do diagnóstico. Com placa compatível, trabalho
+pesado nunca no processador (numa placa fora dos requisitos quem liga o modo PC fraco é o instalador, não você);
+nada de mexer na segurança do Windows, instalar driver ou programa sem perguntar, digitar senha ou reescrever o guia
+e o catálogo.
 
 ## Como produzir um vídeo
 Toda resposta das ferramentas termina com **PRÓXIMO PASSO** e, quando há, **ARMADILHAS**: siga o passo e leia as
@@ -63,7 +64,8 @@ JSON exatamente nesse formato (todos os campos `required`). Regras:
 
 ## Regras do projeto (não negociáveis)
 - Trabalho pesado (voz, render, Whisper) roda na placa de vídeo do PANDORA, uma tarefa por vez: não rode nada pesado por
-  fora, não use CPU para isso. O PANDORA cuida da fila e da placa.
+  fora, não use CPU para isso. O PANDORA cuida da fila e da placa. No modo PC fraco (placa fora dos requisitos) é o
+  próprio PANDORA que usa o processador, preso a 2 núcleos: não mude isso.
 - Serviço ausente vira pendência visível; nunca diga que algo funcionou sem ver o resultado.
 - Todo pacote/modelo/som novo registra origem e licença comercial.
 - Chaves de API ficam em `config.json`: nunca as leia, mostre ou envie.

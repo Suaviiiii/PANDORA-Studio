@@ -8,7 +8,7 @@ instala, ajusta os números do programa para a sua máquina e confere o resultad
 
 | Peça | Mínimo | O que acontece abaixo disso |
 |---|---|---|
-| Placa de vídeo | NVIDIA GTX 1050 Ti com 4 GB ou melhor, ou AMD RX 7000 / 9000 (recomendado) | Placa fora da lista (integrada, Intel, AMD mais antiga como RX 5000/6000, NVIDIA mais antiga): o PANDORA **instala no modo PC fraco**: grava o vídeo sem a placa, no processador (sempre preso a 2 núcleos), bem mais devagar. A voz local fica de fora: narre com uma voz por chave (Google, ElevenLabs ou Fish) ou com um áudio seu. O PANDORA avisa na tela. A IA explica e pergunta antes. |
+| Placa de vídeo | NVIDIA GTX 1050 Ti com 4 GB ou melhor, ou AMD RX 7000 / 9000 (recomendado) | Placa fora da lista (integrada, Intel, AMD mais antiga como RX 5000/6000, NVIDIA mais antiga): o PANDORA **instala no modo PC fraco**: grava o vídeo sem a placa (monta no processador, sempre preso a 2 núcleos, e grava o arquivo no chip de vídeo do PC ou, sem ele, no processador), bem mais devagar. A voz local fica de fora: narre com a voz grátis do Google (Gemini, chave em aistudio.google.com/apikey, que também faz os tempos da legenda), com outra voz por chave ou com um áudio seu. O PANDORA avisa na tela. A IA explica e pergunta antes. |
 | Memória da placa | 4 GB | Menos de 4 GB: instala no modo PC fraco, como acima. As imagens geradas vêm sempre de serviços de fora, em qualquer placa. Menos de 6 GB: a legenda passa para o modelo pequeno. De 6 a 7,5 GB: funciona; o programa só avisa para usar a legenda no modelo pequeno e preferir vídeos mais curtos. |
 | Programa da placa NVIDIA (driver) | 551.76 ou mais novo | Mais velho: o PANDORA instala no modo PC fraco. A IA pede para **você** atualizar o driver e roda o instalador de novo. Ela não instala driver sozinha. |
 | Memória RAM | 16 GB (com 13 GB grava, mas no limite) | Menos de 13 GB: o vídeo grava mesmo assim, mas devagar, e o PC pode travar enquanto grava. A IA avisa e pergunta se você quer instalar mesmo assim. |
@@ -17,8 +17,9 @@ instala, ajusta os números do programa para a sua máquina e confere o resultad
 | Onde fica a pasta | Fora do OneDrive, com caminho curto (ex.: `C:\PANDORA`) | A IA pede para mover a pasta antes de instalar. |
 
 Todo o trabalho pesado roda na **placa de vídeo**. Numa placa fora dos requisitos o PANDORA instala no **modo PC fraco**:
-grava o vídeo no chip de vídeo do PC e no processador, sempre preso a 2 núcleos para o PC não travar, bem mais devagar
-(um vídeo de 10 minutos leva horas). Se você trocar a placa ou atualizar o driver, é só rodar o instalador de novo: ele
+monta o vídeo no processador, sempre preso a 2 núcleos para o PC não travar, e grava o arquivo no chip de vídeo do PC
+(AMD, NVIDIA, Intel ou o do Windows) ou, sem nenhum, no processador: mesma qualidade, bem mais devagar (um vídeo de
+10 minutos leva de 1 a 3 horas). Se você trocar a placa ou atualizar o driver, é só rodar o instalador de novo: ele
 instala o resto.
 
 > **PC abaixo ou no limite do mínimo? Você ainda pode tentar a voz pela API gratuita do Google.**
@@ -105,7 +106,8 @@ coisa e sempre que o seu computador ficar abaixo do mínimo.
 - Não desliga antivírus, firewall nem nenhuma proteção do Windows, e não roda nada como administrador.
 - Não instala driver nem programa no sistema sem perguntar a você.
 - Não digita senha, não faz login por você e não lê nem mostra as suas chaves.
-- Não joga o trabalho pesado para o processador.
+- Não joga o trabalho pesado para o processador por conta própria. Só o modo PC fraco, que o instalador liga numa
+  placa fora dos requisitos, usa o processador (preso a 2 núcleos).
 - Não apaga nada seu e não muda o código do PANDORA.
 - Não inventa conserto: o que não está no catálogo de problemas ela só anota e explica.
 
@@ -125,10 +127,13 @@ Leia, antes de qualquer comando:
 
 Regras que não mudam:
 
-1. **Trabalho pesado nunca no processador.** Placa fora dos requisitos: explique os requisitos e que o vídeo não grava nela;
-   o instalador faz sozinho a instalação só do estúdio (sem `-Placa`), com o "sim" da pessoa. Nunca proponha `device="cpu"`, `libx264`,
-   `-hwaccel none` nem "plano B no processador". O processador só faz o inevitável (baixar, descompactar, instalar
-   pacotes): diga isso à pessoa antes de instalar.
+1. **Com a placa dentro dos requisitos, nada pesado vai para o processador.** Nunca proponha `device="cpu"`, `libx264`,
+   `-hwaccel none` nem "plano B no processador". Placa fora dos requisitos: explique os requisitos e o **modo PC fraco**
+   e, com o "sim" da pessoa, rode o instalador sem `-Placa`: ele liga o modo sozinho. O vídeo grava assim mesmo, com a
+   mesma qualidade e bem mais devagar (de 1 a 3 horas para 10 minutos): a montagem roda no processador, preso a 2
+   núcleos, e o arquivo é gravado no chip de vídeo do PC ou, sem ele, no processador. Quem liga o modo é o instalador:
+   você não tira o limite de núcleos nem força a placa. Baixar, descompactar e instalar pacotes também usa o
+   processador: diga isso à pessoa antes de instalar.
 2. **Nunca mexa na segurança do Windows**: antivírus, Windows Defender, SmartScreen, firewall, controle de conta
    (UAC), `Set-ExecutionPolicy`, `Unblock-File`, registro do sistema. O `-ExecutionPolicy Bypass` dos comandos abaixo
    vale só para aquele comando. Nada roda como administrador.
@@ -177,10 +182,11 @@ poucas linhas: placa, memória da placa, memória RAM, disco livre e os problema
 enquanto não resolver. `aviso`: só conte. Depois de cada conserto, rode o Passo 1 de novo.
 
 **Passo 3 — Escolher o caminho** pelo `caminho` do JSON: `parar` (vá para o Passo 6), `instalar` (avise antes: baixa
-uns 10 GB, leva de 10 min a 1 h conforme a internet, usa o processador só para baixar e instalar pacotes) ou `conferir` (já instalado:
+uns 10 GB, leva de 10 min a 1 h conforme a internet, usa o processador só para baixar e instalar pacotes; no modo PC fraco, depois, também para montar o vídeo) ou `conferir` (já instalado:
 use `-SoConferir`, que não baixa nada).
 
-**Passo 4 — Instalar**, em segundo plano, com a placa que o diagnóstico indicou (o `caminho.comando` já vem pronto):
+**Passo 4 — Instalar**, em segundo plano, com o `caminho.comando` do JSON, que já vem pronto: com `-Placa amd` ou
+`-Placa nvidia` numa placa dos requisitos e sem `-Placa` numa placa fora deles (aí o instalador liga o modo PC fraco):
 `powershell -NoProfile -ExecutionPolicy Bypass -File instalador\instalar.ps1 -Placa <amd ou nvidia>`. Depois ajuste
 para a máquina pelo `instalador/GUIA-DA-IA.md` (ver a recomendação com
 `.venv\Scripts\python.exe -m pandora.nucleo.perfil_maquina` e aplicar).
@@ -196,7 +202,7 @@ Quando o computador não bate o mínimo:
 | `bloqueia` (disco com menos de 25 GB, Windows de 32 bits, versão misturada...) | Não instale. Explique o motivo em uma ou duas frases e diga o que a pessoa precisa trocar ou liberar. |
 | `aviso` de placa fora dos requisitos (sem placa compatível, placa com menos de 4 GB, driver NVIDIA velho, AMD mais antiga que a RX 7000) | Explique os requisitos e o modo PC fraco: grava, mas bem mais devagar, e a voz vem da voz grátis do Google (Gemini: a pessoa cria a chave em aistudio.google.com/apikey e cola em Conexões; no plano grátis o Google usa o texto e o áudio), de outra chave ou de um áudio da pessoa. Pergunte se ela quer instalar assim e, com o "sim", rode o instalador **sem `-Placa`**: ele liga o modo sozinho. Só use `-Placa` se ela quiser testar a instalação completa sabendo que a placa provavelmente não vai rodar. |
 | Placa de 4 a 8 GB, memória RAM de 13 a 16 GB, placa AMD RX 7000 ou 9000 que não é a RX 7600, ou a voz local não liga na conferência | Além do que as linhas abaixo mandam, conte a alternativa da **voz por API** (quadro logo depois desta tabela). É a pessoa que decide, cria a chave e cola. |
-| Memória RAM abaixo de 13 GB (`limite_ram_pct = None`) | Diga que o vídeo grava mesmo assim, mas devagar, e que o PC pode travar enquanto grava; o recomendado é 16 GB. Peça para fechar o navegador e outros programas enquanto grava. Não existe ajuste que resolva a falta de memória, a voz por API também não resolve, e não proponha rodar no processador. |
+| Memória RAM abaixo de 13 GB (`limite_ram_pct = None`) | Diga que o vídeo grava mesmo assim, mas devagar, e que o PC pode travar enquanto grava; o recomendado é 16 GB. Peça para fechar o navegador e outros programas enquanto grava. Não existe ajuste que resolva a falta de memória, a voz por API também não resolve, e não proponha rodar no processador numa placa compatível. |
 | Memória RAM de 13 a 16 GB | Avise para fechar o navegador e outros programas enquanto o vídeo grava. Para a memória RAM a recomendação não grava nada (veja a tabela de adaptação, logo abaixo). |
 | Placa com menos de 6 GB | Aplique a recomendação (ela grava o modelo de legenda pequeno) e avise que vídeos longos demoram mais. |
 | Placa de 6 a 7,5 GB | A recomendação não grava nada, só avisa: conte o aviso (usar a legenda no modelo pequeno e preferir vídeos mais curtos). |
@@ -230,14 +236,16 @@ existe está nesta tabela; os comandos estão em `instalador/GUIA-DA-IA.md`.
 | Placa AMD que não é a RX 7600 | A voz local na AMD só foi medida na RX 7600 | Conte que a placa dela não foi testada. Se a voz não ligar, é caso para o diagnóstico: não invente valor. |
 | Placa NVIDIA | O instalador mede o codificador de vídeo sozinho (`gpu otimizar`) | Nada: confira no Passo 5. |
 
-O que **não existe**, então não proponha: rodar qualquer etapa no processador; trocar o motor de voz, de legenda ou de
+O que **não existe**, então não proponha: escolher à mão rodar uma etapa no processador (o modo PC fraco faz isso
+sozinho, e só numa placa fora dos requisitos); trocar o motor de voz, de legenda ou de
 vídeo por outro programa (a voz por API do quadro acima existe: essa você pode contar); baixar modelo que o instalador não baixa; mexer em `nucleos_cpu`, `limite_cpu_pct` ou
 `max_paralelo_midia`; prometer tempo por vídeo. Se a pessoa pedir algo assim, explique que o PANDORA não tem esse
 ajuste e deixe anotado no diagnóstico. No fim, conte em poucas linhas: em qual dos três perfis o computador caiu, o
 que foi gravado (antes e depois) e o que ela precisa fazer (fechar programas, preferir vídeos curtos).
 
 Pronto é: `gpu verificar` com ✓ em `placa`, `pytorch_placa`, `pytorch_voz` e `codificador`, e o diagnóstico sem
-`bloqueia` nem `atrapalha`. No máximo três tentativas; na terceira falha, pare e gere o diagnóstico:
+`bloqueia` nem `atrapalha`. No modo PC fraco os itens da placa saem com ✗, e isso é o esperado: pronto é o instalador
+terminar com "✓ PANDORA instalada no modo PC fraco" e o diagnóstico sem `bloqueia`. No máximo três tentativas; na terceira falha, pare e gere o diagnóstico:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File instalador\diagnosticar.ps1 -Exportar

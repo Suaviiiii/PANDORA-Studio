@@ -53,7 +53,7 @@ export default function PdEtapas({ id, p, B, legOn, ocupado, aoLegenda }) {
         })}
       </motion.ol>
       <div className="pd-etapas-pe">
-        <p role="status" aria-live="polite">{txt}</p>
+        <p role="status" aria-live="polite" data-fn="atraso_por_tipo_de_etapa">{txt}</p>
         <div className="progresso"><span style={{ "--p": (frac * 100).toFixed(1) + "%" }} /></div>
         {!anim && <a className="bt bt-pequeno" href={hrefDe("/p/" + U(id) + "/linha")} data-fn="pr_linha_atalho"
           title="Editar o vídeo à mão ou pela IA nas trilhas (cortar, mover, aparar, apagar pela fala)"><Film className="ico ico-p" />Abrir a linha do tempo</a>}

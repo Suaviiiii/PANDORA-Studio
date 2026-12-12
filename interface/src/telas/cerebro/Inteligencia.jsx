@@ -77,7 +77,7 @@ export default function Inteligencia({ config, ir }) {
         <div className="cb-titulo-bloco">
           <span className="rotulo">Ajustes · IA de texto</span>
           <h1 className="titulo-cursivo">Personalizar inteligência</h1>
-          <p className="subtitulo">Escolha qual IA pensa em cada parte do trabalho. Se ela falhar, a reserva assume sozinha.</p>
+          <p className="subtitulo" data-fn="ia_passa_para_reserva_em_qualquer_erro">Escolha qual IA pensa em cada parte do trabalho. Se ela falhar, a reserva assume sozinha.</p>
         </div>
         <div className="cb-topo-acoes">
           <button type="button" className="bt bt-fantasma bt-icone" aria-pressed={faixa} onClick={() => setFaixa(!faixa)} aria-label="O que esta tela faz" title="O que esta tela faz"><Info className="ico" /></button>

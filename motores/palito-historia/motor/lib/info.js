@@ -42,7 +42,7 @@ export const DOCS = {
   floorplan: "office floor plan (amber on black): { outline: [x, y, w, h], walls, desks, exits: [{ x, y, label: 'LIFTS', word }] (red X), dots: [{ x, y, label, color, below }], boxes: [{ x, y, w, h, label: 'STAIRS' }], path: { pts, word }, pills, caption }",
   building: "wireframe tower: { floors: 40, style: 'orange'|'green', highlight: { floor, word }, xs: n, labels: [{ text, floor }], counter: { label, value } }",
   network: "network graph: { nodes: [{ id, x, y, label, icon: 'bank'|'phone'|'person' }], links: [[a, b, word]], tokens: [{ from, to, word }], tags: [{ text, x, y, word }] }",
-  diagram: "blueprint line drawings drawing on in ~13 frames on navy: { items: [{ shape: 'head'|'brain'|'box'|'gift'|'arrow'|'circle'|'bulb'|'heart'|'path', x, y, s, word, accent }], glow: { at|word, x, y, r } }",
+  diagram: "blueprint line drawings drawing on in ~13 frames on navy: { items: [{ shape: 'head'|'brain'|'box'|'gift'|'arrow'|'circle'|'bulb'|'heart'|'path', x, y, s, word, accent }], glow: { at|word, x, y, r } }; x, y and s are PIXELS of the 1920x1080 frame (s = size, 150 to 400)",
   split: "two panels with a torn divider, each its own little scene: { left: (S, p) => { ...; return camera spec }, right: ..., at: .46, slide: { word } } (see split.js)",
 };
 export function make(S, kind, o = {}) {

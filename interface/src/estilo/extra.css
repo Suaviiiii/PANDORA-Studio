@@ -17,6 +17,12 @@
 .secao-painel li a.item-espera { border: 1px solid rgba(239, 170, 69, .32); background: rgba(239, 170, 69, .08); }
 .secao-painel li a.item-espera:hover { background: rgba(239, 170, 69, .14); }
 .item-espera .item-titulo { color: #ffca85; }
+/* Cancelar na lista Em produção da barra (11/12): o dois toques da Fila, repetido porque o fila.css só vale na tela dela */
+.secao-painel li.item-producao { display: flex; flex-direction: column; gap: 2px; }
+.item-cancelar { align-self: flex-end; padding: 0 var(--e1) 2px; }
+.item-cancelar .fl-confirma { display: inline-flex; align-items: center; gap: 6px; }
+.item-cancelar .fl-bt-cancelar:hover { color: var(--coral); border-color: rgba(255, 143, 107, .45); background: rgba(255, 143, 107, .08); }
+.item-cancelar .fl-bt-sim { color: var(--coral); border-color: rgba(255, 143, 107, .45); }
 .chips.pastas { flex-wrap: wrap; overflow: visible; padding: 4px 0 var(--e1) var(--e1); }
 .pastas .chip { height: 28px; font-size: 12px; }
 

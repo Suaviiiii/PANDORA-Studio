@@ -322,7 +322,7 @@ function Texto($f, $achados, $cam) {
     $sim = { param($b) if ($b) { "✓" } else { "✗" } }
     $l = @("", "PANDORA · diagnóstico da instalação ($($f.quando))", "")
     $g = $f.gpu
-    $l += "  Placa de vídeo: $(if ($g.nome) { $g.nome } else { 'nenhuma' }) · $($g.vram_gb) GB · driver $(if ($g.driver_nvidia) { $g.driver_nvidia } else { $g.driver_windows })  $(& $sim $g.compativel) $(if ($g.compativel) { 'compatível' } else { 'fora do mínimo (AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti 4 GB ou superior, driver 551.76+): o PANDORA instala só o estúdio, sem gravar vídeo' })"
+    $l += "  Placa de vídeo: $(if ($g.nome) { $g.nome } else { 'nenhuma' }) · $($g.vram_gb) GB · driver $(if ($g.driver_nvidia) { $g.driver_nvidia } else { $g.driver_windows })  $(& $sim $g.compativel) $(if ($g.compativel) { 'compatível' } else { 'fora do mínimo (AMD Radeon RX 7000/9000 ou NVIDIA GeForce GTX 1050 Ti 4 GB ou superior, driver 551.76+): o PANDORA instala no modo PC fraco (grava o vídeo sem a placa, bem mais devagar)' })"
     $l += "  Processador: $($f.cpu.nome) · $($f.cpu.nucleos) núcleos   Memória: $($f.ram_gb) GB   Disco $($f.disco.letra) $($f.disco.livre_gb) GB livres"
     $l += "  Windows: $($f.windows.nome) (build $($f.windows.build))"
     $pr = foreach ($p in $f.programas.PSObject.Properties) {

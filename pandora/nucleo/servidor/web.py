@@ -72,7 +72,7 @@ def _resumo(pasta: Path) -> dict:
     dur = (ler_json(pasta / "audio" / "voz.json", {}) or {}).get("duracao")  # tempo real da narração, quando já existe (achado T028)
     return {"nome": pasta.name, "titulo": m.get("nome_exibicao") or e.get("titulo", pasta.name), "estilo": e.get("estilo"), "minutos": round(dur / 60, 2) if dur else e.get("duracao_min"),
             "criado": m.get("criado"), "estado": estado, "etapa_atual": atual, "falhou_em": falhou,
-            "sem_sinal_min": int((time.time() - ultimo_sinal(pasta, pid)) // 60) if rodando else None,
+            "sem_sinal_min": max(0, int((time.time() - ultimo_sinal(pasta, pid)) // 60)) if rodando else None,
             "progresso": round(feitas / len(ordem), 3), "video": bool(video),
             "video_arquivo": video.relative_to(pasta).as_posix() if video else None, "modo": e.get("modo"),
             "arquivado": bool(m.get("arquivado")), "fechado": m.get("fechado"), "pasta": m.get("pasta"), "atualizado": time.strftime("%Y-%m-%d %H:%M", time.localtime((pasta / "projeto.json").stat().st_mtime)),

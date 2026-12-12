@@ -7,7 +7,7 @@
       "gravidade": "aviso",
       "sintoma": "Nenhuma placa de vídeo da lista (só placa integrada, Intel, ou nenhuma).",
       "causa": "O PANDORA foi feito para gravar na placa de vídeo: uma NVIDIA GeForce GTX 1050 Ti com 4 GB ou melhor, ou uma AMD Radeon RX 7000/9000. Sem ela, só o modo PC fraco grava, no processador e bem mais devagar.",
-      "correcao": "O PANDORA instala no modo PC fraco: grava vídeo sem a placa, no chip de vídeo do PC e no processador (sempre preso a 2 núcleos), bem mais devagar: um vídeo de 10 minutos leva horas. A voz local fica de fora: a narração vem da voz grátis do Google (Gemini, chave em aistudio.google.com/apikey, que também faz os tempos da legenda), de outra voz por chave ou de um áudio da pessoa. Se a placa existe e não aparece, instale o driver dela pelo site do fabricante e rode o diagnóstico de novo.",
+      "correcao": "O PANDORA instala no modo PC fraco: grava vídeo sem a placa (monta no processador, sempre preso a 2 núcleos, e grava o arquivo no chip de vídeo do PC ou, sem ele, no processador), bem mais devagar: um vídeo de 10 minutos leva de 1 a 3 horas. A voz local fica de fora: a narração vem da voz grátis do Google (Gemini, chave em aistudio.google.com/apikey, que também faz os tempos da legenda), de outra voz por chave ou de um áudio da pessoa. Se a placa existe e não aparece, instale o driver dela pelo site do fabricante e rode o diagnóstico de novo.",
       "acao_da_ia": "Explique os requisitos em palavras simples (placa, memória da placa, driver) e mostre as placas que o Windows vê (fatos.gpus). Explique o modo PC fraco (grava, mas bem mais devagar, e a voz precisa de uma chave ou de um áudio dela). Pergunte se a pessoa quer instalar assim e, com o sim, rode o instalador normal, sem -Placa: ele liga o modo PC fraco sozinho. Nunca use -Placa nesta placa, a não ser que a pessoa queira testar sabendo que a placa não vai gravar.",
       "precisa_permissao": true,
       "quando": [{"campo": "gpu.familia", "regex": "^(integrada|nenhuma)$"}]
@@ -17,7 +17,7 @@
       "gravidade": "aviso",
       "sintoma": "A placa é AMD RX 6000, RX 5000 ou outra AMD fora da lista, ou outra placa não reconhecida: abaixo do mínimo. (GeForce antiga com 4 GB ou mais e driver novo entra: o instalador usa o PyTorch CUDA 12.6.)",
       "causa": "O mínimo é a GTX 1050 Ti de 4 GB na NVIDIA ou a RX 7000/9000 na AMD. O ROCm do Windows que o instalador baixa só traz código para a RX 7000/9000 (e Ryzen AI): nas placas AMD mais antigas o PyTorch da placa não roda.",
-      "correcao": "O PANDORA instala no modo PC fraco: grava vídeo sem a placa, no chip de vídeo do PC e no processador (sempre preso a 2 núcleos), bem mais devagar: um vídeo de 10 minutos leva horas. A voz local fica de fora: a narração vem da voz grátis do Google (Gemini, chave em aistudio.google.com/apikey, que também faz os tempos da legenda), de outra voz por chave ou de um áudio da pessoa. Depois de trocar a placa, rode o instalador de novo para a instalação completa.",
+      "correcao": "O PANDORA instala no modo PC fraco: grava vídeo sem a placa (monta no processador, sempre preso a 2 núcleos, e grava o arquivo no chip de vídeo do PC ou, sem ele, no processador), bem mais devagar: um vídeo de 10 minutos leva de 1 a 3 horas. A voz local fica de fora: a narração vem da voz grátis do Google (Gemini, chave em aistudio.google.com/apikey, que também faz os tempos da legenda), de outra voz por chave ou de um áudio da pessoa. Depois de trocar a placa, rode o instalador de novo para a instalação completa.",
       "acao_da_ia": "Explique os requisitos e o modo PC fraco (grava, mas bem mais devagar, e a voz precisa de uma chave ou de um áudio dela). Pergunte se a pessoa quer instalar assim e, com o sim, rode o instalador normal, sem -Placa (modo PC fraco). Só use -Placa nvidia ou -Placa amd se ela quiser testar a instalação completa sabendo que a placa provavelmente não vai rodar.",
       "precisa_permissao": true,
       "quando": [{"campo": "gpu.familia", "regex": "^(rx6000|outra)$"}]
@@ -27,7 +27,7 @@
       "gravidade": "aviso",
       "sintoma": "A placa de vídeo tem menos de 4 GB de memória.",
       "causa": "A voz, a legenda e a montagem do vídeo na placa não cabem em menos de 4 GB.",
-      "correcao": "O PANDORA instala no modo PC fraco: grava vídeo sem a placa, no chip de vídeo do PC e no processador (sempre preso a 2 núcleos), bem mais devagar: um vídeo de 10 minutos leva horas. A voz local fica de fora: a narração vem da voz grátis do Google (Gemini, chave em aistudio.google.com/apikey, que também faz os tempos da legenda), de outra voz por chave ou de um áudio da pessoa. Para a instalação completa é preciso uma placa de 4 GB ou mais (GTX 1050 Ti para cima).",
+      "correcao": "O PANDORA instala no modo PC fraco: grava vídeo sem a placa (monta no processador, sempre preso a 2 núcleos, e grava o arquivo no chip de vídeo do PC ou, sem ele, no processador), bem mais devagar: um vídeo de 10 minutos leva de 1 a 3 horas. A voz local fica de fora: a narração vem da voz grátis do Google (Gemini, chave em aistudio.google.com/apikey, que também faz os tempos da legenda), de outra voz por chave ou de um áudio da pessoa. Para a instalação completa é preciso uma placa de 4 GB ou mais (GTX 1050 Ti para cima).",
       "acao_da_ia": "Diga a memória medida (fatos.gpu.vram_gb) e explique em palavras simples, com o modo PC fraco (grava, mas bem mais devagar, e a voz precisa de uma chave ou de um áudio dela). Pergunte se a pessoa quer instalar assim; com o sim, rode o instalador normal, sem -Placa.",
       "precisa_permissao": true,
       "quando": [{"campo": "gpu.familia", "regex": "^(rtx|gtx16|gtx10|nvidia_antiga|rx7000|rx9000|rx6000)$"}, {"campo": "gpu.vram_gb", "menor": 3.9}]
@@ -48,7 +48,7 @@
       "sintoma": "Driver da NVIDIA mais velho que o 551.76.",
       "causa": "O codificador de vídeo da placa (NVENC) e o PyTorch CUDA 12.8 precisam do driver 551.76 ou mais novo.",
       "correcao": "Atualize o driver pela NVIDIA App (Game Ready ou Studio), reinicie se ela pedir e rode o diagnóstico de novo. Sem atualizar, o PANDORA instala no modo PC fraco: grava, mas no processador e bem mais devagar.",
-      "acao_da_ia": "Explique que com este driver a placa não grava e peça para a pessoa atualizar o driver ela mesma, de preferência antes de instalar. Se ela não quiser atualizar agora, pergunte e rode o instalador normal (modo PC fraco, bem mais devagar); depois de atualizar, rodar o instalador de novo faz a instalação completa. Não baixe nem instale driver.",
+      "acao_da_ia": "Explique que com este driver a placa fica fora dos requisitos (o vídeo só grava no modo PC fraco, bem mais devagar) e peça para a pessoa atualizar o driver ela mesma, de preferência antes de instalar. Se ela não quiser atualizar agora, pergunte e rode o instalador normal (modo PC fraco, bem mais devagar); depois de atualizar, rodar o instalador de novo faz a instalação completa. Não baixe nem instale driver.",
       "precisa_permissao": true,
       "quando": [{"campo": "gpu.fabricante", "igual": "nvidia"}, {"campo": "gpu.driver_nvidia", "menor": 551.76}]
     },
@@ -97,7 +97,7 @@
       "id": "disco_pouco_instalar",
       "gravidade": "bloqueia",
       "sintoma": "Pouco espaço no disco para instalar (menos de 25 GB livres).",
-      "causa": "A instalação completa baixa ~10 GB e ocupa ~15 GB (pede 25 GB livres), mais o espaço dos vídeos. A instalação só do estúdio (placa fora do mínimo) pede uns 8 GB.",
+      "causa": "A instalação completa baixa ~10 GB e ocupa ~15 GB (pede 25 GB livres), mais o espaço dos vídeos. A instalação do modo PC fraco (placa fora do mínimo) pede uns 10 GB.",
       "correcao": "Libere espaço nesse disco ou descompacte o PANDORA numa pasta de outro disco com mais espaço.",
       "acao_da_ia": "Mostre o espaço livre de cada disco (Get-PSDrive -PSProvider FileSystem). Não apague nada da pessoa.",
       "precisa_permissao": false,

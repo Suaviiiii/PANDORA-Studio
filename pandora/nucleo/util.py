@@ -21,7 +21,7 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 
 from .caminhos import DADOS, PROGRAMA  # noqa: E402,F401
 from . import ram_baixa  # noqa: E402  PC abaixo da RAM recomendada: o render grava com ressalva (11/12)
-from .frase_ram import maiores_programas  # noqa: E402  mora lá desde 11/12 (teto de linhas deste arquivo)
+from .frase_ram import frase_ram_se_nova, maiores_programas, ram_folgada  # noqa: E402  moram lá (teto de linhas deste arquivo)
 from .vigia import AVISO_ESPERA_S, andou_ffmpeg, vigiar_saida, ffmpeg_curto, prazo_video, run_ffmpeg  # noqa: E402,F401  idem
 from .espera_ram import RESSALVA, RamCurta, esperar_memoria_do_render  # noqa: E402,F401  idem
 from .espera_ram import (ESPERA_RAM_S, ESPERA_RENDER_MAX_S, ESPERA_RENDER_S, RAM_FOLGA_GB,  # noqa: E402,F401  idem
@@ -809,6 +809,7 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
     e montagem de um bloco de teste; 18 min num vídeo de 30 min; meta: 30 min de vídeo em 1 hora)."""
     precisa = RAM_POR_SCRIPT.get(script, RAM_TRABALHADOR_GB)
     if not ram_curta(precisa):
+        ram_folgada()
         return
     soltou = False
     try:
@@ -838,9 +839,10 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
             RESSALVA.ok = False
             return
         raise RamCurta()  # o render nunca abre com a RAM curta (tela preta de 18/11): espera fora da trava da placa
-    if ram_curta(precisa):
-        from .frase_ram import frase_ram
-        log(frase_ram(script))
+    if not ram_curta(precisa):
+        ram_folgada()  # a espera ou o que foi solto resolveu: o próximo aperto avisa de novo
+    elif frase := frase_ram_se_nova(script):  # uma vez por aperto, não a cada trabalhador
+        log(frase)
 
 
 def _rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int = 6,

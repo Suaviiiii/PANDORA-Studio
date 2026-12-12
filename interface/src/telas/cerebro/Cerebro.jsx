@@ -17,6 +17,7 @@ function CartaoIa({ k, pr, soApp, on, aoEscolher, i, breve }) {
   const entrada = useEntrada();
   const [q, li] = CARTOES[k];
   const [cls, txt, dica] = pilula(k, pr, soApp);
+  const selo = <span className={"selo " + cls} title={dica}>{txt}</span>;  // o do Codex mostra que ele foi achado fora da pasta padrão
   return (
     <motion.button type="button" className={"cartao compacto cb-cartao-ia" + (on ? " cb-on" : "")} aria-pressed={on} disabled={breve}
       onClick={() => aoEscolher(k)} {...entrada(i)} whileHover={breve ? undefined : { y: -3 }}>
@@ -24,7 +25,7 @@ function CartaoIa({ k, pr, soApp, on, aoEscolher, i, breve }) {
       <IaIco k={k} />
       <b className="cb-cartao-nome">{nomeCer(k)}</b>
       <span className="texto-p">{q}</span>
-      {breve ? <Breve /> : <span className={"selo " + cls} title={dica}>{txt}</span>}
+      {breve ? <Breve /> : k === "codex" ? <span className="cb-cel" data-fn="codex_fora_do_lugar_padrao">{selo}</span> : selo}
       <ul className="cb-cartao-lista">{li.map(x => <li key={x}>{x}</li>)}</ul>
     </motion.button>
   );

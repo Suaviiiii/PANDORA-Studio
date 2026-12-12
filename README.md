@@ -22,7 +22,7 @@ Agora você produz quantos vídeos quiser direto no seu PC — limitado apenas p
 
 Estúdio local que transforma uma ideia em vídeo longo (16:9) pronto: pesquisa, roteiro, narração, direção, motion e montagem. O programa roda no seu computador; o texto (roteiro e direção) é escrito pela IA da sua conta.
 
-Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-11 · versão 1.0.1. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
+Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-11 · versão 1.0.2. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
 
 **Quer instalar já?** Vá para [Como instalar e abrir, em 3 passos](#como-instalar-e-abrir-em-3-passos). Mas leia a página antes: tem muita coisa aqui dentro que você não espera de um programa gratuito.
 
@@ -659,7 +659,7 @@ O PANDORA **não foi testado numa grande variedade de computadores**. Por isso e
 | Pasta | fora do OneDrive, com caminho curto (ex.: `C:\PANDORA`) |
 | IA de texto | um assistente de IA no PC, com a sua conta (ex.: Claude Code ou Codex): escreve roteiro e direção |
 
-Todo o trabalho pesado roda na **placa de vídeo**. Numa placa fora da tabela o PANDORA instala no **modo PC fraco**: grava o vídeo no processador, sempre preso a 2 núcleos para o PC não travar, bem mais devagar (um vídeo de 10 minutos leva horas), com a mesma qualidade; a voz vem da voz grátis do Google (Gemini, com uma chave grátis do Google AI Studio) ou de um áudio seu. Fora desse modo, duas partes ficam no processador: a captura dos quadros dos estilos de motion, feita por um navegador sem janela, e o desenho do mapa da Cidade (de 10 segundos a cerca de 1 minuto, em 2 núcleos). No Vídeo 100% animado o navegador desenha e codifica o vídeo na placa de vídeo; só a lógica das cenas usa um pouco do processador.
+Todo o trabalho pesado roda na **placa de vídeo**. Numa placa fora da tabela o PANDORA instala no **modo PC fraco**: monta o vídeo no processador, sempre preso a 2 núcleos para o PC não travar, e grava o arquivo no chip de vídeo do PC (ou, sem ele, no processador), bem mais devagar (um vídeo de 10 minutos leva de 1 a 3 horas), com a mesma qualidade; a voz vem da voz grátis do Google (Gemini, com uma chave grátis do Google AI Studio) ou de um áudio seu. Fora desse modo, duas partes ficam no processador: a captura dos quadros dos estilos de motion, feita por um navegador sem janela, e o desenho do mapa da Cidade (de 10 segundos a cerca de 1 minuto, em 2 núcleos). No Vídeo 100% animado o navegador desenha e codifica o vídeo na placa de vídeo; só a lógica das cenas usa um pouco do processador.
 
 ### Três perfis de computador
 

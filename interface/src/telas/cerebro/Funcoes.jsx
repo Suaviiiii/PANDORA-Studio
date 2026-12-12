@@ -56,7 +56,7 @@ export default function Funcoes({ c, escolhas, mudar, tarefa, setTarefa, aoPrese
           </button>
         </div>
       </LayoutGroup>
-      <p className="texto-p cb-dica">Defina o que cada IA faz. Cada uma trabalha na função em que é melhor e, quando a cota de uma acaba, a reserva assume.</p>
+      <p className="texto-p cb-dica">Defina o que cada IA faz. Cada uma trabalha na função em que é melhor e, quando uma falha (cota, login ou outro erro), a reserva escolhida para a função assume.</p>
 
       <div className="cb-aviso cb-lilas em-breve" aria-disabled="true" data-fn="ce_cerebro_minimo">
         <span className="cb-aviso-ico"><Info className="ico" aria-hidden="true" /></span>

@@ -2,9 +2,14 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Castle, Coffee, Copy, ExternalLink, Eye, Film, Folder, FolderInput, Globe, Layers, Plug, Plus, Search, Sparkles, Trash2, Video } from "lucide-react";
+import { Castle, Coffee, Copy, ExternalLink, Eye, Film, Folder, FolderInput, Globe, Layers, Plug, Plus, Search, Sparkles, Trash2, Video, X } from "lucide-react";
 import { api } from "../api.js";
 import { hrefDe, SO_NOVA } from "../rota.js";
+import { DoisToques } from "../telas/fila/comuns.jsx";
+import { cancelarProducao } from "../telas/fila/dados.js";
+import { useAvisar } from "./avisos.jsx";
+
+const PERGUNTA = "Cancelar a produção deste vídeo agora? A etapa em andamento para e pode ser retomada depois.";
 
 const CURVA = [0.2, 0.7, 0.2, 1];
 const ENTRA = { layout: true, initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3, ease: CURVA } };
@@ -37,6 +42,12 @@ export default function PainelListas({ fila, temMimico }) {
   const [criando, setCriando] = useState(false);
   const [nome, setNome] = useState("");
   const [erro, setErro] = useState("");
+  const avisar = useAvisar();
+
+  // o mesmo cancelar da Fila e de Projetos: quem olha a lista Em produção também precisa parar o vídeo
+  const cancelar = p => cancelarProducao(p.nome)
+    .then(r => { avisar(r && r.ok ? "Produção cancelada: o vídeo parou e pode ser retomado depois." : "Ele já tinha parado."); return fila.recarregar(); })
+    .catch(e => avisar(e.message || String(e), "erro"));
 
   const lerPastas = () => api("/api/pastas").then(r => setPastas(r.pastas || [])).catch(() => setPastas("erro"));
   useEffect(() => { lerPastas(); }, []);
@@ -64,12 +75,16 @@ export default function PainelListas({ fila, temMimico }) {
           {emProducao.length ? emProducao.map(p => {
             const pct = Math.round(Math.max(0, Math.min(1, +p.progresso || 0)) * 100);
             return (
-              <motion.li key={p.nome} {...ENTRA}>
+              <motion.li key={p.nome} className="item-producao" {...ENTRA}>
                 <a href={destino(p)} className="item-bloco" title={p.titulo} data-fn="barra_projetos">
                   <span className="item-titulo">{p.titulo || p.nome}</span>
                   <span className="item-meta"><span>{frase(p)}</span><span>{pct}%</span></span>
                   <span className="progresso"><span style={{ "--p": pct + "%" }}></span></span>
                 </a>
+                <span className="item-cancelar" data-fn="barra_cancelar_producao">
+                  <DoisToques rotulo="Cancelar" sim="Sim, cancelar" titulo={PERGUNTA} className="bt bt-pequeno bt-fantasma fl-bt-cancelar"
+                    icone={<X className="ico ico-p" />} aoConfirmar={() => cancelar(p)} />
+                </span>
               </motion.li>
             );
           }) : <Vazio texto="Nada em produção agora" />}
