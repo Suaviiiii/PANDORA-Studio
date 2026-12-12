@@ -68,9 +68,13 @@ def reconhecer(audio_path, destino, idioma: str = "pt", janela: float | None = N
     for nome, servico in ((("Gemini", gemini), ("Groq", groq)) if fraco and not janela else ()):
         if servico.chave():
             try:
-                return servico.transcrever(audio_path, destino, idioma)
+                palavras = servico.transcrever(audio_path, destino, idioma)
             except Exception as e:  # noqa: BLE001  rede, cota ou chave: segue para a próxima transcrição
                 log(f"  {nome}: {str(e)[:200]}; tentando a próxima transcrição")
+                continue
+            if palavras:
+                return palavras
+            log(f"  {nome}: não devolveu nenhuma palavra; tentando a próxima transcrição")
     modelo = pc_fraco.WHISPER if fraco else cfg()["whisper_modelo"]
     log(f"  Whisper '{modelo}' " + ("no processador, modo PC fraco (2 núcleos; uns minutos)" if fraco else "na GPU")
         + " (primeira vez baixa o modelo)")
@@ -251,9 +255,11 @@ def sem_tempos(taxa: float, ouvidas: list[dict], wav) -> str:
         if _muda(wav):
             return ("A narração não corresponde ao roteiro: a voz saiu muda (o áudio é só silêncio). Abra a etapa Voz e "
                     "clique em Narrar de novo; se repetir, escolha outra voz.")
+        from .. import pc_fraco
+        quem = "a transcrição sem a placa (modo PC fraco)" if pc_fraco.ligado() else "a transcrição na placa de vídeo"
         return ("A transcrição não reconheceu nenhuma palavra na narração. Ouça a narração na etapa Voz: se estiver muda "
-                "ou estranha, clique em Narrar de novo. Se a fala estiver certa, quem falhou foi a transcrição na placa de "
-                "vídeo: copie o relatório em Ajustes › Suporte (Copiar relatório) e mande na comunidade.")
+                f"ou estranha, clique em Narrar de novo. Se a fala estiver certa, quem falhou foi {quem}: copie o "
+                "relatório em Ajustes › Suporte (Copiar relatório) e mande na comunidade.")
     amostra = " ".join(str(w.get("t") or "").strip() for w in ouvidas[:15]).strip()
     return (f"A narração não corresponde ao roteiro: {taxa:.0%} das palavras do roteiro não foram ouvidas. A transcrição "
             f'ouviu: "{amostra[:140]}". Isso acontece quando a voz fala outro texto ou outro idioma. Abra a etapa Voz, '

@@ -1,7 +1,7 @@
 # PANDORA (versão gratuita) - Copyright (C) 2026 Suavi
 # SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 """Download da mídia escolhida com relógio total, teto de tamanho e mais 2 tentativas curtas na falha passageira
-(auditoria 11/12). O nome continua valendo em etapa (etapa._baixar)."""
+(auditoria 11/12). O nome continua valendo em etapa (etapa.baixar_arquivo)."""
 from __future__ import annotations
 
 import time
@@ -14,11 +14,11 @@ BAIXAR_PRAZO_S, BAIXAR_TETO = 600, 1 << 30  # foto ou vídeo escolhido: 10 min e
 ESPERAS_BAIXAR_S = (2, 6)
 
 
-def _baixar(url: str, destino) -> None:
+def baixar_arquivo(url: str, destino) -> None:
     tmp = destino.with_suffix(destino.suffix + ".parcial")
     try:
         if "wikimedia.org" in url:  # no ritmo do banco (2 por vez, Retry-After); a foto escolhida cabe na memória
-            r = bancos._pedir_imagem(url, 120)
+            r = bancos.pedir_imagem(url, 120)
             r.raise_for_status()
             tmp.write_bytes(r.content)
         else:

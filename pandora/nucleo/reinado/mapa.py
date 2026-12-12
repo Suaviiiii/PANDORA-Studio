@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 from ..caminhos import PROGRAMA
-from ..util import _matar_arvore, gravar_json, trava_arquivo
+from ..util import matar_arvore, gravar_json, trava_arquivo
 from . import dados, leitura
 
 MAX_RUAS = 16
@@ -202,7 +202,7 @@ def _esperar(p: subprocess.Popen, chave: str, entrada: Path) -> None:
         elif not _validar(chave):
             erro = "O desenho terminou, mas o mapa não ficou inteiro."
     except subprocess.TimeoutExpired:
-        _matar_arvore(p)
+        matar_arvore(p)
         erro = "O desenho do mapa passou de 5 minutos e foi encerrado."
     except Exception as e:
         erro = f"O desenho do mapa falhou: {type(e).__name__}"

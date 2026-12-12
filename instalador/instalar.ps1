@@ -434,7 +434,10 @@ try {
         }
     } catch {
         Write-Host "  ⚠ O relatório do PC não saiu ($($_.Exception.Message)); a instalação está completa." -ForegroundColor Yellow
-    } finally { [Console]::OutputEncoding = $codConsole; Pop-Location }
+    } finally {
+        try { [Console]::OutputEncoding = $codConsole } catch {}  # sem console a troca falha de novo: a instalação já está pronta
+        Pop-Location
+    }
     Stop-Transcript | Out-Null
     exit 0
 } catch {

@@ -73,7 +73,7 @@ def montar(medida: dict | None = None, recomendado: dict | None = None, win: dic
     else:
         veredito = RECOMENDADO if all(e == "ok" for _, _, e in medidas) else RESSALVAS
         from .config import cfg
-        from .servidor.web import CONFIG_EDITAVEL
+        from .config_tela import CONFIG_EDITAVEL
         atual = cfg()
         for k, v in r["valores"].items():  # os mesmos do "Pegar leve neste PC": só o que muda e a tela grava
             if v is not None and k in CONFIG_EDITAVEL and atual.get(k) != v:

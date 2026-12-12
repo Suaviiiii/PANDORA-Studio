@@ -175,7 +175,7 @@ def _get_imagem(url: str, cab: dict, prazo: int):
     return r
 
 
-def _pedir_imagem(url: str, prazo: int):
+def pedir_imagem(url: str, prazo: int):
     """A imagem de um banco, no ritmo dele. Wikimedia: 2 por vez e, na recusa, uma nova tentativa depois do Retry-After."""
     if "wikimedia.org" not in url:
         r = _get_imagem(url, julgamento.UA, prazo)
@@ -648,7 +648,7 @@ COM_CHAVE = frozenset({"pexels", "pixabay", "unsplash", "europeana"})  # o 403 d
 QUEDAS: dict[str, int] = {}  # bancos que caíram nesta mídia (sem o limite da chave): a 2ª chance busca neles de novo
 
 
-def _banco_fora(chave: tuple) -> bool:
+def banco_fora(chave: tuple) -> bool:
     return time.time() < _BANCOS.get(chave, {}).get("fora_ate", 0.0)
 
 
@@ -712,7 +712,7 @@ def buscar(cena: dict, p, so: int | None = None) -> list[dict]:
                                            ("unsplash", lambda: _unsplash(q)),
                                            ("openverse", lambda: _openverse(q) if ultima and so is not None else []),
                                            ("europeana", lambda: _europeana(q) if ultima and so is not None else []))):
-            if not _ligada(nome) or _banco_fora((nome, i)):
+            if not _ligada(nome) or banco_fora((nome, i)):
                 continue
             try:
                 for c in fonte():

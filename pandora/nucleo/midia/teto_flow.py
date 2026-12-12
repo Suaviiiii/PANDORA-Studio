@@ -29,7 +29,7 @@ def limite() -> int:
 def pronto() -> bool:
     c = cfg()
     return bool(limite() > 0 and (c.get("imagem_ia") or "auto") == "auto" and c.get("navegador_aceite") and not c.get("navegador_pausado")
-                and not _USO["parou"] and not geracao._FLOW_PAROU[0] and geracao.extensao_viva())
+                and not _USO["parou"] and not geracao.FLOW_PAROU[0] and geracao.extensao_viva())
 
 
 def reservar(n: int) -> bool:

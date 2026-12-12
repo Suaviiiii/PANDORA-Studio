@@ -77,11 +77,11 @@ def aliviar_ram() -> float:
 
 
 
-class _RamCurta(Exception):
+class RamCurta(Exception):
     """O render não cabe na RAM agora: rodar_gpu solta a trava da placa e espera a memória fora dela."""
 
 
-_RESSALVA = threading.local()  # ok=True: a espera do PC abaixo do recomendado acabou e o próximo render abre assim mesmo
+RESSALVA = threading.local()  # ok=True: a espera do PC abaixo do recomendado acabou e o próximo render abre assim mesmo
 
 
 def esperar_memoria_do_render(desde: float) -> None:
@@ -109,7 +109,7 @@ def esperar_memoria_do_render(desde: float) -> None:
         esperou = time.time() - desde
         if pouca and esperou >= ram_baixa.ESPERA_S:
             log(ram_baixa.aviso())  # a ressalva: grava, e o PC pode ficar lento ou travar enquanto grava
-            _RESSALVA.ok = True
+            RESSALVA.ok = True
             return
         if esperou >= ESPERA_RENDER_MAX_S:
             quem = maiores_programas()

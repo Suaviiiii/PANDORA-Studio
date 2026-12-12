@@ -51,7 +51,7 @@ def _js_runtime() -> list[str]:
     return []
 
 
-def _ytdlp(*args: str, timeout: int = 120) -> subprocess.CompletedProcess:
+def ytdlp(*args: str, timeout: int = 120) -> subprocess.CompletedProcess:
     """yt-dlp com prazo de verdade (auditoria 11/12): no estouro a árvore inteira sai, com o FFmpeg que ele abre (antes o
     FFmpeg órfão segurava os canos e a cena esperava para sempre); a rede tem prazo próprio por leitura."""
     from ..util import rodar_com_prazo
@@ -137,7 +137,7 @@ ULTIMO_ERRO = [""]  # a última linha de erro do yt-dlp ao abrir um vídeo: o mo
 PASSAGEIRO = re.compile(r"timed out|connection (reset|aborted|refused)|remote end closed|getaddrinfo|HTTP Error 5\d\d|temporarily", re.I)
 
 
-def _sem_resposta(p, motivo: str, robo: bool = False) -> None:
+def sem_resposta(p, motivo: str, robo: bool = False) -> None:
     """O yt-dlp falhou (YouTube pedindo confirmação de robô, limite de pedidos, yt-dlp desatualizado). Antes o código de
     saída não era olhado: a busca virava lista vazia e o YouTube sumia do vídeo inteiro sem aviso. Agora é UM aviso
     por mídia e, com 2 falhas seguidas (ou o robô no download do trecho), as cenas seguintes nem abrem o yt-dlp."""
@@ -174,7 +174,7 @@ def buscar(q: str, n: int = 6, outros: bool = False) -> list[str]:
     ids = []
     try:
         with ThreadPoolExecutor(JUNTOS) as ex:  # só rede: as pesquisas saem juntas; a ordem do resultado é a mesma
-            saidas = list(ex.map(lambda u: _ytdlp("--flat-playlist", "--print", "%(id)s\t%(duration)s\t%(title)s",
+            saidas = list(ex.map(lambda u: ytdlp("--flat-playlist", "--print", "%(id)s\t%(duration)s\t%(title)s",
                                                   "--playlist-end", str(n), u[0]), urls))
     except subprocess.TimeoutExpired as e:  # conta como "YouTube sem resposta" (2 seguidas: fica de fora), não cena a cena
         raise ErroYoutube(f"a busca não respondeu em {e.timeout:.0f} s") from None
@@ -197,7 +197,7 @@ def buscar(q: str, n: int = 6, outros: bool = False) -> list[str]:
 def metadados(vid: str) -> dict | None:
     """Os dados do vídeo; None se não abriu (sem resposta no prazo também: 3 assim seguidos contam como YouTube fora)."""
     try:
-        r = _ytdlp("-j", "--skip-download", f"https://www.youtube.com/watch?v={vid}")
+        r = ytdlp("-j", "--skip-download", f"https://www.youtube.com/watch?v={vid}")
         if r.returncode != 0 and (r.stderr or "").strip():
             ULTIMO_ERRO[0] = r.stderr.strip().splitlines()[-1][:200]
         return json.loads(r.stdout.splitlines()[0]) if r.returncode == 0 and r.stdout.strip() else None
@@ -293,7 +293,7 @@ def baixar_trecho(vid: str, ini: float, fim: float, destino: Path) -> None:
     # H.264 primeiro (decodificação garantida na GPU); AV1/VP9 só se não houver
     fmt = "bv*[height<=1080][vcodec^=avc1]/bv*[height<=1080][ext=mp4]/bv*[height<=1080]"
     for espera in (5, None):  # falha de rede passageira: mais uma tentativa (auditoria 11/12); robô ou vídeo fora: nunca
-        r = _ytdlp("-q", "-f", fmt, "--download-sections", f"*{ini:.2f}-{fim:.2f}",
+        r = ytdlp("-q", "-f", fmt, "--download-sections", f"*{ini:.2f}-{fim:.2f}",
                    "--ffmpeg-location", ff, "--force-overwrites", "-o", f"{base}.%(ext)s",
                    f"https://www.youtube.com/watch?v={vid}", timeout=300)
         feitos = [f for f in base.parent.glob(base.name + ".*") if f.suffix in (".mp4", ".webm", ".mkv")]
@@ -326,7 +326,7 @@ def candidatos(cena: dict, pasta: Path, p, max_videos: int = 3, outros_canais: b
         try:
             ids = buscar(q, outros=True) if outros_canais else buscar(q)
         except ErroYoutube as e:
-            _sem_resposta(p, str(e))
+            sem_resposta(p, str(e))
             return out
         for i in range(0, len(ids), JUNTOS):  # dados dos vídeos de 3 em 3; a escolha é a mesma da fila (ordem da busca)
             if vistos >= max_videos:
@@ -362,7 +362,7 @@ def candidatos(cena: dict, pasta: Path, p, max_videos: int = 3, outros_canais: b
         if vistos >= max_videos:
             break
     if consultados >= JUNTOS and not com_dados:  # a busca achou vídeos e nenhum abriu: bloqueio na página do vídeo
-        _sem_resposta(p, f"{consultados} vídeos achados e nenhum abriu" + (f": {ULTIMO_ERRO[0]}" if ULTIMO_ERRO[0] else ""))
+        sem_resposta(p, f"{consultados} vídeos achados e nenhum abriu" + (f": {ULTIMO_ERRO[0]}" if ULTIMO_ERRO[0] else ""))
     elif com_dados and FORA["falhas"]:
         with _TRAVA_FORA:
             FORA.update(falhas=0, avisado=False)  # voltou a responder

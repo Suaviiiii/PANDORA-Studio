@@ -13,7 +13,7 @@ from .. import pc_fraco, perfil_maquina
 
 def _situacao():
     from ..config import cfg
-    from .web import CONFIG_EDITAVEL
+    from ..config_tela import CONFIG_EDITAVEL
     medida = perfil_maquina.medir()
     rec = perfil_maquina.recomendar(medida)
     atual = cfg()

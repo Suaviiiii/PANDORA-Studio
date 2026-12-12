@@ -79,11 +79,11 @@ def _nome_ref(url: str) -> str:
 def listar_capas(url: str, n: int = 40) -> list[dict]:
     """Título, visualizações, id e capa (JPG pequeno em cache/miniaturas_ref/<canal>/) dos vídeos longos do canal de
     referência: UMA listagem leve do yt-dlp (sem abrir nem baixar vídeo). Vídeo sem número de visualizações fica de fora."""
-    from ..midia.youtube import _ytdlp
+    from ..midia.youtube import ytdlp
     u = url.strip().rstrip("/")
     if "youtube.com/" in u and not re.search(r"/(videos|streams|shorts)$|watch\?|list=", u):
         u += "/videos"  # a aba de vídeos longos
-    r = _ytdlp("--flat-playlist", "--print", "%(id)s\t%(view_count)s\t%(duration)s\t%(title)s", "--playlist-end", str(n), u, timeout=180)
+    r = ytdlp("--flat-playlist", "--print", "%(id)s\t%(view_count)s\t%(duration)s\t%(title)s", "--playlist-end", str(n), u, timeout=180)
     if r.returncode != 0 and not r.stdout.strip():
         raise RuntimeError(f"o yt-dlp não listou {url}: {(r.stderr or '').strip()[-200:]}")
     pasta = CACHE / _nome_ref(url)

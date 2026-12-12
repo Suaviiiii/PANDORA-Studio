@@ -22,8 +22,8 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 from .caminhos import DADOS, PROGRAMA  # noqa: E402,F401
 from . import ram_baixa  # noqa: E402  PC abaixo da RAM recomendada: o render grava com ressalva (11/12)
 from .frase_ram import maiores_programas  # noqa: E402  mora lá desde 11/12 (teto de linhas deste arquivo)
-from .vigia import AVISO_ESPERA_S, _andou, _vigiar_saida, ffmpeg_curto, prazo_video, run_ffmpeg  # noqa: E402,F401  idem
-from .espera_ram import _RESSALVA, _RamCurta, esperar_memoria_do_render  # noqa: E402,F401  idem
+from .vigia import AVISO_ESPERA_S, andou_ffmpeg, vigiar_saida, ffmpeg_curto, prazo_video, run_ffmpeg  # noqa: E402,F401  idem
+from .espera_ram import RESSALVA, RamCurta, esperar_memoria_do_render  # noqa: E402,F401  idem
 from .espera_ram import (ESPERA_RAM_S, ESPERA_RENDER_MAX_S, ESPERA_RENDER_S, RAM_FOLGA_GB,  # noqa: E402,F401  idem
                          RAM_POR_SCRIPT, RAM_TRABALHADOR_GB, aliviar_ram, ram_a_liberar, ram_curta)
 
@@ -328,7 +328,7 @@ def trava_arquivo(arq: Path):
             msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def _dono_da_trava() -> dict:
+def dono_da_trava() -> dict:
     try:
         return json.loads((TRAVA_GPU / "dono.json").read_text(encoding="utf-8"))
     except Exception:
@@ -340,7 +340,7 @@ def _tirar_orfa(dono: dict) -> None:
     mesma órfã e o segundo apagava a trava nova do primeiro (dois trabalhos na placa ao mesmo tempo)."""
     with trava_arquivo(TRAVA_GPU.parent / "limpeza"):
         try:
-            if _dono_da_trava() == dono and (dono or time.time() - TRAVA_GPU.stat().st_mtime > 60):
+            if dono_da_trava() == dono and (dono or time.time() - TRAVA_GPU.stat().st_mtime > 60):
                 shutil.rmtree(TRAVA_GPU, ignore_errors=True)
         except FileNotFoundError:
             pass
@@ -353,11 +353,11 @@ def soltar_trava_orfa(encerrados: set | frozenset = frozenset()) -> bool:
     """Trava cujo dono morreu (ou está em `encerrados`: processos que acabamos de encerrar) sai na hora. Antes ela só saía
     quando outro programa tentava pegar a placa, e todo mundo via a placa ocupada à toa (achado T038, pausa na voz)."""
     import psutil
-    dono = _dono_da_trava()
+    dono = dono_da_trava()
     pid = dono.get("pid")
     if pid and (int(pid) in encerrados or not psutil.pid_exists(int(pid))):
         _tirar_orfa(dono)  # só apaga se a trava ainda for a julgada: outro chat pode ter pego a placa neste intervalo
-        return _dono_da_trava() != dono
+        return dono_da_trava() != dono
     return False
 
 
@@ -392,7 +392,7 @@ class TravaGPU:
                 self._renovador.start()
                 return self
             except FileExistsError:
-                dono = _dono_da_trava()
+                dono = dono_da_trava()
                 if not dono:  # pasta recém-criada por outro: dono.json ainda não gravado (órfã após 60 s)
                     try:
                         criada = TRAVA_GPU.stat().st_mtime
@@ -475,7 +475,7 @@ def rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int 
             TRABALHADOR.fechar()
             log(f"  {script} junto da outra tarefa do projeto falhou ({str(e)[:120]}); esperando a placa como sempre")
     espera_ram = 0.0  # segundos esperando memória (as voltas somam no teto; a fila da placa entre elas não conta)
-    _RESSALVA.ok = False  # a ressalva de uma chamada que não chegou ao render não vale para esta
+    RESSALVA.ok = False  # a ressalva de uma chamada que não chegou ao render não vale para esta
     while True:
         try:
             with TravaGPU(script) as trava:
@@ -489,7 +489,7 @@ def rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int 
                         TRABALHADOR.fechar()
                         log(f"  trabalhador da GPU falhou em {script} ({str(e)[:160]}); rodando avulso")
                 return _rodar_gpu(script, *args, timeout=timeout, tentativas=tentativas, sem_progresso=sem_progresso)
-        except _RamCurta:  # auditoria 11/12: esperar a memória com a placa na mão travava a produção que ia soltá-la
+        except RamCurta:  # auditoria 11/12: esperar a memória com a placa na mão travava a produção que ia soltá-la
             t0 = time.time()
             esperar_memoria_do_render(t0 - espera_ram)
             espera_ram += time.time() - t0
@@ -608,7 +608,7 @@ class Trabalhador:
     def _fechar(self):  # sem a trava de uso: para quem já a segura (_vigiar, a liberação de RAM)
         p, self.p = self.p, None
         if p is not None and p.poll() is None:
-            _matar_arvore(p)
+            matar_arvore(p)
 
     def _vigiar(self):
         while True:
@@ -672,7 +672,7 @@ def abrir_solto(args, **kw) -> subprocess.Popen:
         return subprocess.Popen(args, creationflags=flags, **kw)
 
 
-def _matar_arvore(p: subprocess.Popen) -> None:
+def matar_arvore(p: subprocess.Popen) -> None:
     import psutil
     try:
         raiz = psutil.Process(p.pid)
@@ -698,18 +698,18 @@ def rodar_com_prazo(args, *, input=None, timeout=None, capture_output=True, sile
     kw["creationflags"] = kw.get("creationflags", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)  # nenhuma janela preta na tela
     p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kw)
     if silencio:
-        return _vigiar_saida(p, args, input, timeout, silencio, rotulo or Path(str(args[0])).stem, sinal)
+        return vigiar_saida(p, args, input, timeout, silencio, rotulo or Path(str(args[0])).stem, sinal)
     try:
         saida, erro = p.communicate(input, timeout=timeout)
     except subprocess.TimeoutExpired:
-        _matar_arvore(p)
+        matar_arvore(p)
         try:
             p.communicate(timeout=5)  # fecha as pontas da saída
         except Exception:
             pass
         raise
     except BaseException:
-        _matar_arvore(p)
+        matar_arvore(p)
         raise
     return subprocess.CompletedProcess(args, p.returncode, saida, erro)
 
@@ -750,16 +750,16 @@ def _executar_vigiado(cmd: list[str], env: dict, timeout: float, sem_progresso: 
             except subprocess.TimeoutExpired:
                 agora = time.monotonic()
                 if fim and agora - fim["quando"] > FECHAR_S:
-                    _matar_arvore(p)
+                    matar_arvore(p)
                     codigo = fim["codigo"]
                     break
                 if agora - ultimo[0] > sem_progresso:
-                    _matar_arvore(p)
+                    matar_arvore(p)
                     raise ErroGPU(f"GPU_SEM_PROGRESSO: {script} ficou {(agora - ultimo[0]) / 60:.1f} min sem dar sinal; "
                                   f"o processo foi encerrado e a trava da GPU liberada. Última linha: {ultima['out'][-300:]}"
                                   + (f". Último erro: {ultima['err'][-300:]}" if ultima["err"] else ""))
                 if agora - inicio > timeout:
-                    _matar_arvore(p)
+                    matar_arvore(p)
                     # ErroGPU, como a falta de sinal: quem chama já trata (aviso e reserva). Antes saía um erro de prazo
                     # do sistema, que ninguém tratava: a etapa de mídia caía inteira e a retomada repetia o mesmo
                     raise ErroGPU(f"GPU_TEMPO_ESGOTADO: {script} passou do prazo de {timeout / 60:.0f} min; o processo foi "
@@ -834,10 +834,10 @@ def esperar_ram(script: str, max_s: float = 120) -> None:
         # quem ocupa a memória são programas de fora: antes de esperar (e de falhar), solta a memória parada deles
         log(f"  RAM no limite: {aliviar_ram()} GB de memória parada de outros programas soltos antes do render")
     if ram_curta(precisa) and script == "render_gpu.py":
-        if getattr(_RESSALVA, "ok", False):  # PC abaixo do recomendado: já esperou o que valia, grava com a ressalva
-            _RESSALVA.ok = False
+        if getattr(RESSALVA, "ok", False):  # PC abaixo do recomendado: já esperou o que valia, grava com a ressalva
+            RESSALVA.ok = False
             return
-        raise _RamCurta()  # o render nunca abre com a RAM curta (tela preta de 18/11): espera fora da trava da placa
+        raise RamCurta()  # o render nunca abre com a RAM curta (tela preta de 18/11): espera fora da trava da placa
     if ram_curta(precisa):
         from .frase_ram import frase_ram
         log(frase_ram(script))

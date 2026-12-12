@@ -20,7 +20,7 @@ from pathlib import Path
 from .usados import do_estudio, norm as norm_prompt, recentes, reciclada, registrar as registrar_usados, video_de
 from ..util import gravar_json, info_video, ler_json, log, sha
 from . import bancos, julgamento, geografia, geracao, reuso, teto_flow
-from .baixar import _baixar  # noqa: F401  mora lá desde 11/12 (teto de linhas deste arquivo)
+from .baixar import baixar_arquivo  # noqa: F401  mora lá desde 11/12 (teto de linhas deste arquivo)
 from .texto_seguido import quebrar_texto_seguido  # noqa: F401  idem
 
 
@@ -273,7 +273,7 @@ def _baixar_escolhida(esc: dict, cena: dict, pasta, p, usados: set, res: dict) -
             shutil.copy(esc["local"], arq)
         else:
             t0 = time.time()
-            _baixar(esc["arquivo_url"], arq)
+            baixar_arquivo(esc["arquivo_url"], arq)
             p.custo("midia.baixar", {"cena": cena["n"], "meio": esc["meio"], "segundos": round(time.time() - t0, 1), "tokens": 0})
             if esc["meio"] == "video":
                 iv = info_video(arq)
@@ -316,7 +316,7 @@ def _baixar_escolhida(esc: dict, cena: dict, pasta, p, usados: set, res: dict) -
                 usados.discard((esc["provedor"], esc["id"]))
             usados.difference_update(reservas)
         if isinstance(e, youtube.ErroYoutube):  # verificação de robô no trecho: o aviso do YouTube e as cenas seguintes sem ele
-            youtube._sem_resposta(p, str(e), robo=True)
+            youtube.sem_resposta(p, str(e), robo=True)
         else:
             p.aviso("DOWNLOAD_FALHOU", f"cena {cena['n']}: {str(e)[:120]}")
     with contextlib.suppress(FileNotFoundError):
@@ -525,7 +525,7 @@ def _versao_flow(cena: dict, avaliados: list[dict], pasta, p, est: dict, usados:
     """A foto certa da cena, recusada SÓ pela marca d'água, vai ao Flow como referência e volta uma imagem NOVA similar
     (nunca "a mesma sem a marca"). Fora: aceitar_marca, só material real, canal de pessoa e pessoa real na foto (imagem
     gerada de gente real não entra como filmagem). Uma tentativa por cena, no teto do Flow por mídia (FLOW_POR_ETAPA) e
-    no disjuntor dele (_FLOW_PAROU, _PULAR); falhou = a cena segue a reserva de sempre."""
+    no disjuntor dele (FLOW_PAROU, _PULAR); falhou = a cena segue a reserva de sempre."""
     if julgamento.ACEITAR_MARCA or julgamento.SO_REAL or cfg().get("imagem_ia") == "desligado" or canal_de_pessoa(p.entrada):
         return False
     from ..producao.qualidade import recusado
@@ -539,7 +539,7 @@ def _versao_flow(cena: dict, avaliados: list[dict], pasta, p, est: dict, usados:
         return False
     geracao._PULAR.update(geracao.sem_login_recente())
     with _TRAVA_USADOS:
-        if cena["n"] in _MARCA_FLOW["tentou"] or len(_MARCA_FLOW["tentou"]) >= geracao.FLOW_POR_ETAPA or geracao._FLOW_PAROU[0] or "flow" in geracao._PULAR:
+        if cena["n"] in _MARCA_FLOW["tentou"] or len(_MARCA_FLOW["tentou"]) >= geracao.FLOW_POR_ETAPA or geracao.FLOW_PAROU[0] or "flow" in geracao._PULAR:
             return False
         _MARCA_FLOW["tentou"].add(cena["n"])
         usados.add((c["provedor"], c["id"]))  # outra cena não faz versão da mesma foto
@@ -553,7 +553,7 @@ def _versao_flow(cena: dict, avaliados: list[dict], pasta, p, est: dict, usados:
         if c.get("local"):
             shutil.copy(c["local"], ref)
         else:
-            _baixar(c["arquivo_url"], ref)
+            baixar_arquivo(c["arquivo_url"], ref)
         t0 = time.time()
         info = geracao.gerar_navegador("flow", texto, arq, bancos.RETRATO, referencia=[ref])
         p.custo("midia.imagem", {"cena": cena["n"], "tentativa": 0, "provedor": "flow", "tokens": 0,
@@ -977,7 +977,7 @@ def _etapa_midia(p) -> str:
     if marcados := geografia.marcar_itens(cenas, geografia._itens_do_plano(ler_json(raiz / "roteiro" / "plano.json", None) or {})):
         log(f"  lista de estabelecimentos ({len(geografia._ITENS)} itens): {marcados} plano(s) buscam pelo item do trecho, com o lugar para desempatar")
     with bancos._TRAVA_BANCOS:  # cada mídia (bloco) dá uma nova chance ao banco que caiu; o limite da chave (1 h) continua
-        for k in [k for k, v in bancos._BANCOS.items() if not (v.get("limite") and bancos._banco_fora(k))]:
+        for k in [k for k, v in bancos._BANCOS.items() if not (v.get("limite") and bancos.banco_fora(k))]:
             del bancos._BANCOS[k]
     youtube.ULTIMO_ERRO[0] = ""  # o motivo do aviso é desta mídia, não de um vídeo de horas atrás
     bancos.QUEDAS.clear()
@@ -997,7 +997,7 @@ def _etapa_midia(p) -> str:
     _FOLGA_MOTION[0] = _folga_motion(cenas, p.entrada)
     reuso._FLOW_CENAS.clear()
     reuso._FLOW_CENAS.update(c["n"] for c in sorted((c for c in cenas if c["tipo"] == "ia"), key=lambda c: -float(c.get("dur") or 0))[:geracao.FLOW_POR_ETAPA])
-    geracao._FLOW_PAROU[0], geracao._FLOW_FALHAS[0] = False, 0  # cada mídia dá uma chance nova ao Flow
+    geracao.FLOW_PAROU[0], geracao.FLOW_SEGUIDAS[0] = False, 0  # cada mídia dá uma chance nova ao Flow
     geracao.limpar_atrasadas()
     teto_flow.zerar()
 

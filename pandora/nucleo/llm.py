@@ -25,7 +25,7 @@ from pathlib import Path
 from . import cadeia_validada, roteiro_modelo
 from .config import cfg
 from .util import PROGRAMA, RAIZ, exe_valido, log, rodar_com_prazo
-from .llm_sinais import _COTA, _cota, _esgotou, _sem_resposta, _silencio, motivo  # noqa: F401  moram lá desde 11/12 (teto de linhas)
+from .llm_sinais import PADRAO_COTA, trecho_de_cota, motivo_do_prazo, sem_linhas_da_resposta, silencio_maximo_s, motivo  # noqa: F401  moram lá desde 11/12 (teto de linhas)
 
 
 class ErroLLM(RuntimeError):
@@ -53,7 +53,7 @@ CLAUDE_SO_DO_APP = ("Só existe o Claude Code que vem dentro do app Claude (desk
                     "abra 'claude' uma vez e faça o /login com a sua conta.")
 
 
-def _claude_do_app() -> bool:
+def claude_do_app() -> bool:
     """Nota (c) de um testador: o claude.exe que vem dentro do app desktop (Claude-Data\\<id>\\claude-code\\<versão>\\...)."""
     return any((Path(os.environ.get("LOCALAPPDATA", "")) / "Claude-Data").glob("*/claude-code/*/*/claude.exe"))
 
@@ -72,7 +72,7 @@ def _exe() -> str:
     if c and "Claude-Data" in c and not cfg().get("claude_exe"):  # o do app desktop no PATH (sessão aberta pelo app)
         c = None
     if not _conferido(c, "Claude Code"):
-        raise ErroAusente(CLAUDE_SO_DO_APP if _claude_do_app() else
+        raise ErroAusente(CLAUDE_SO_DO_APP if claude_do_app() else
                           "Claude CLI não encontrado. Instale o Claude Code ou defina 'claude_exe' em config.json.")
     return c
 
@@ -209,7 +209,7 @@ def _perguntar_api(prov: str, nome: str, prompt: str, schema: dict, sistema: str
                       headers={"Authorization": f"Bearer {chave}"} if chave else {},
                       json={"model": nome, "messages": msgs, "response_format": {"type": "json_object"}})
     if not r.ok:
-        raise (ErroCota if r.status_code == 429 or _COTA.search(r.text[:300]) else ErroLLM)(f"{prov} recusou (HTTP {r.status_code}): {r.text[:200]}")
+        raise (ErroCota if r.status_code == 429 or PADRAO_COTA.search(r.text[:300]) else ErroLLM)(f"{prov} recusou (HTTP {r.status_code}): {r.text[:200]}")
     j = r.json()
     dados = _extrair_json(j["choices"][0]["message"]["content"])
     falta = [k for k in schema.get("required", []) if k not in dados]
@@ -503,14 +503,14 @@ def _perguntar_codex(nome: str, prompt: str, schema: dict, sistema: str | None, 
         saida.unlink(missing_ok=True)
         try:
             p = rodar_com_prazo(args, input=texto, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
-                                silencio=_silencio(), rotulo=f"Codex em {etapa}")
+                                silencio=silencio_maximo_s(), rotulo=f"Codex em {etapa}")
         except subprocess.TimeoutExpired as e:
-            ultimo = _esgotou(e, timeout)
+            ultimo = motivo_do_prazo(e, timeout)
             log(f"  LLM {etapa} (Codex): {ultimo}, tentativa {n}/{tentativas}")
             raise ErroTempo(ultimo)
         if p.returncode != 0:
             ultimo = (p.stderr or p.stdout)[-600:].strip()
-            if c := _cota((p.stderr or p.stdout)[-4000:]):  # só o fim: o começo do que o Codex escreve repete o pedido
+            if c := trecho_de_cota((p.stderr or p.stdout)[-4000:]):  # só o fim: o começo do que o Codex escreve repete o pedido
                 raise ErroCota(c)
             if _SEM_LOGIN.search(ultimo):  # login vencido não volta sozinho: 3 tentativas eram tempo perdido
                 raise ErroAusente(f"Codex sem login: {ultimo[-200:]}")
@@ -567,9 +567,9 @@ def _perguntar_antigravity(nome: str, prompt: str, schema: dict, sistema: str | 
         try:
             p = rodar_com_prazo(args, input=entrada, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=timeout + 30, cwd=str(pasta), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                               silencio=_silencio(), rotulo=f"Antigravity em {etapa}")
+                               silencio=silencio_maximo_s(), rotulo=f"Antigravity em {etapa}")
         except subprocess.TimeoutExpired as e:
-            ultimo = _esgotou(e, timeout)
+            ultimo = motivo_do_prazo(e, timeout)
             log(f"  LLM {etapa} (Antigravity): {ultimo}, tentativa {n}/{tentativas}")
             raise ErroTempo(ultimo)
         obj = {}
@@ -585,7 +585,7 @@ def _perguntar_antigravity(nome: str, prompt: str, schema: dict, sistema: str | 
         if p.returncode != 0 or obj.get("status") != "SUCCESS" or vazio:  # 11/12: a cota acabando vinha como SUCCESS vazio ("JSONDecodeError")
             ultimo = ("terminou sem resposta: " if vazio else "") + str(obj.get("error") or p.stderr or (
                 "sem motivo dado (costuma ser a cota do Antigravity acabando)" if vazio else p.stdout) or f"código {p.returncode}")[-600:].strip()
-            if _cota(obj.get("error") or p.stderr or ("" if obj else p.stdout)):  # o resultado traz a resposta: fora da busca
+            if trecho_de_cota(obj.get("error") or p.stderr or ("" if obj else p.stdout)):  # o resultado traz a resposta: fora da busca
                 raise ErroCota(ultimo)  # inteiro: o "Resets in 30h" fica no meio do AGY_ERROR do stderr
             if _SEM_LOGIN.search(ultimo) and not vazio:  # na resposta vazia o stderr só vale para a cota (pode trazer aviso de plugue)
                 raise ErroAusente(f"Antigravity sem login: {ultimo[-200:]}")
@@ -638,9 +638,9 @@ def _perguntar_opencode(nome: str, prompt: str, schema: dict, sistema: str | Non
         try:
             p = rodar_com_prazo(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
                                cwd=str(pasta), stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                               silencio=_silencio(), rotulo=f"OpenCode em {etapa}")
+                               silencio=silencio_maximo_s(), rotulo=f"OpenCode em {etapa}")
         except subprocess.TimeoutExpired as e:
-            ultimo = _esgotou(e, timeout)
+            ultimo = motivo_do_prazo(e, timeout)
             log(f"  LLM {etapa} (OpenCode): {ultimo}, tentativa {n}/{tentativas}")
             raise ErroTempo(ultimo)
         eventos = []
@@ -653,7 +653,7 @@ def _perguntar_opencode(nome: str, prompt: str, schema: dict, sistema: str | Non
         erro = next((json.dumps(e.get("error") or e, ensure_ascii=False) for e in eventos if e.get("type") == "error"), "")
         if p.returncode != 0 or erro or not resp.strip():
             ultimo = str(erro or p.stderr or p.stdout or f"código {p.returncode}")[-600:].strip() or "resposta vazia"
-            if c := _cota(erro or p.stderr or "\n".join(x for x in p.stdout.splitlines() if not re.search(r'"type"\s*:\s*"text"', x))):
+            if c := trecho_de_cota(erro or p.stderr or "\n".join(x for x in p.stdout.splitlines() if not re.search(r'"type"\s*:\s*"text"', x))):
                 raise ErroCota(c)
             if _SEM_LOGIN.search(ultimo):
                 raise ErroAusente(f"OpenCode sem login: {ultimo[-200:]}")
@@ -862,23 +862,23 @@ def _um(modelo, prompt, schema, sistema, ferramentas, pasta, tentativas, timeout
         try:
             p = rodar_com_prazo(args, input=prompt, capture_output=True, text=True, encoding="utf-8",
                                timeout=timeout, cwd=str(pasta) if pasta else None, env=env,
-                               silencio=_silencio(), rotulo=f"Claude em {etapa}")
+                               silencio=silencio_maximo_s(), rotulo=f"Claude em {etapa}")
         except subprocess.TimeoutExpired as e:
-            ultimo = _esgotou(e, timeout)
+            ultimo = motivo_do_prazo(e, timeout)
             log(f"  LLM {etapa}: {ultimo}, tentativa {n}/{tentativas}")
             raise ErroTempo(ultimo)
         try:
             obj = _resultado(p.stdout)
         except (json.JSONDecodeError, StopIteration):
             ultimo = (p.stderr or p.stdout)[-600:]
-            if c := _cota(p.stderr or _sem_resposta(p.stdout)):  # a saída traz o texto da resposta: fora da busca
+            if c := trecho_de_cota(p.stderr or sem_linhas_da_resposta(p.stdout)):  # a saída traz o texto da resposta: fora da busca
                 raise ErroCota(c)
             log(f"  LLM {etapa}: resposta ilegível, tentativa {n}/{tentativas}")
             time.sleep(3 * n)
             continue
         if obj.get("is_error") or p.returncode != 0:
             ultimo = str(obj.get("result") or obj.get("subtype") or p.stderr)[-600:]
-            if c := _cota((obj.get("result") if obj.get("is_error") else "") or obj.get("subtype") or p.stderr):  # sem erro, "result" é a resposta
+            if c := trecho_de_cota((obj.get("result") if obj.get("is_error") else "") or obj.get("subtype") or p.stderr):  # sem erro, "result" é a resposta
                 raise ErroCota(c)
             if _SEM_LOGIN.search(ultimo):  # login vencido não volta sozinho: 3 tentativas eram tempo perdido
                 raise ErroAusente(f"Claude sem login: {ultimo[-200:].strip()}")

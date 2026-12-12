@@ -27,7 +27,7 @@ _ESTADO_CASA = {"etapa_com_erro": "erro", "morreu_no_meio": "erro", "aprovar_rot
 _HORA = re.compile(r"^\[\d{2}:\d{2}:\d{2}\]")  # \d{2}, não \d\d: a conferência de caminhos da gratuita confunde "d", dois-pontos e barra com uma unidade de disco
 _CAMINHO = re.compile(r"[A-Za-z]:[\\/][^'\"<>|*?\r\n]*?\.\w{1,5}\b|[A-Za-z]:[\\/][^\s'\"]*")  # caminho com espaço termina na extensão
 _TERMINAL = re.compile(r"\b(retomar|entregar|idiomas)\b")
-_SO_SERVE = re.compile(r"-m pandora\s+(web|mcp)\b")  # o servidor e a ponte não produzem; qualquer outro comando de terminal pode produzir dentro do próprio processo
+SO_SERVE = re.compile(r"-m pandora\s+(web|mcp)\b")  # o servidor e a ponte não produzem; qualquer outro comando de terminal pode produzir dentro do próprio processo
 _INTERROMPIDO = re.compile(r"^(KeyboardInterrupt|SystemExit)\b")
 
 
@@ -332,7 +332,7 @@ def analisar_video(pasta, agora: float, processos, dono=None, lote=frozenset()) 
             status, pid_vivo = "vivo", achou[0]
         elif status == "sem_pid":
             da_interface = _da_interface(pasta)  # a interface apaga o pid ao terminar: sem pid é prova, não dúvida
-            terminal_possivel = not da_interface and any("-m pandora" in v["cmd"] and not _SO_SERVE.search(v["cmd"]) for v in processos.values())
+            terminal_possivel = not da_interface and any("-m pandora" in v["cmd"] and not SO_SERVE.search(v["cmd"]) for v in processos.values())
     vivo = status == "vivo"
     if vivo:
         sinal_vivo, _ = _sinais(pasta, resumo, blocos, pastas_blocos, lote, False)

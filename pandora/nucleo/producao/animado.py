@@ -382,11 +382,11 @@ def efeitos_de(ev: dict) -> list[dict]:
 def som(p, proj: Path) -> tuple[Path, Path | None]:
     """A narração com a música de fundo do projeto (a mesma escolha do vídeo longo) e os efeitos sonoros das cenas,
     mixados na placa. O que não entrar vira aviso: o vídeo sai com a voz, nunca se perde por causa do som."""
-    from .montagem import _escolher_musica, passo_mixar
+    from .montagem import escolher_musica, passo_mixar
     voz = audio = p.caminho("audio", "narracao.wav")
     passos, musica = [], None
     try:
-        musica = _escolher_musica(p)
+        musica = escolher_musica(p)
         if musica:
             mus_wav = proj / "audio" / "musica.wav"
             run_ffmpeg(["-i", str(musica), "-vn", "-c:a", "pcm_s16le", str(mus_wav)])  # só decodifica

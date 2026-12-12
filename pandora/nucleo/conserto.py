@@ -54,7 +54,7 @@ CONSERTOS = {
         "depois": "Quando a janela do reparo terminar, abra o PANDORA de novo pelo atalho."},
 }
 BLOQUEIA_COM_VIDEO = {"testar_ia", "reparar_instalacao"}  # disputam a IA da produção ou trocam programa em uso
-PASSO_IA = {"instalar": "instalar_claude", "entrar": "entrar_ia", "testar": "testar_ia"}  # preparo._item_ia -> conserto
+PASSO_IA = {"instalar": "instalar_claude", "entrar": "entrar_ia", "testar": "testar_ia"}  # preparo.item_ia -> conserto
 
 
 def _placa() -> dict:
@@ -73,8 +73,8 @@ def _placa() -> dict:
 
 def _ia() -> dict:
     from . import preparo
-    ias = preparo._ias()
-    it = preparo._item_ia(ias)
+    ias = preparo.ias_instaladas()
+    it = preparo.item_ia(ias)
     if it["estado"] == "ok":
         return {"estado": "ok", "msg": it["msg"]}
     out = {"estado": "atencao" if it.get("passo") in ("testar", "escolher") else "problema", "msg": it["msg"],
@@ -140,7 +140,7 @@ def _memoria() -> dict:
 
 
 def _versao() -> dict:
-    from .servidor.rotas_atualizacao import conferir_versao
+    from .atualizacao import conferir_versao
     r = conferir_versao()
     return {"estado": {"atualizado": "ok", "nova": "atencao"}.get(r["estado"], "nao_conferi"), "msg": r["msg"]}
 
@@ -185,7 +185,7 @@ def _testar() -> dict:
 
 def _pegar_leve() -> dict:
     from . import preparo
-    r = preparo._pegar_leve()
+    r = preparo.pegar_leve()
     mudou = "; ".join(f"{m['chave']}: {m['antes']} → {m['depois']}" for m in r["mudou"])
     return {"ok": True, "msg": (f"Mudei: {mudou}. {r['desfazer']}" if mudou else "Este PC já estava ajustado: nada mudou.")}
 
@@ -236,8 +236,8 @@ def aplicar_conserto(id_: str) -> dict:
     r: dict = {}
     try:
         if id_ in BLOQUEIA_COM_VIDEO:
-            from .servidor.rotas_atualizacao import _rodando
-            vivos = _rodando()
+            from .execucao import rodando
+            vivos = rodando()
             if vivos:
                 return {"ok": False, "msg": f"Há vídeo sendo feito ({', '.join(vivos)}). Espere terminar e tente de novo."}
         try:

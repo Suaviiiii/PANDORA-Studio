@@ -35,6 +35,7 @@ import time
 from pathlib import Path
 
 from ..util import PROGRAMA, RAIZ, ler_json
+from ..midia.geracao import AVISOS_VERIFICACAO, verificacao_pendente  # noqa: F401  o chat e os testes leem daqui
 from . import navegador_galeria, navegador_historico, navegador_pc
 
 PASTA_EXTENSAO = PROGRAMA / "extensao"
@@ -111,17 +112,6 @@ def estado() -> dict:
             "downloads": str(pasta_downloads()), "projetos": _projetos(), "sites": SITES}
 
 
-# o que o PANDORA mostra quando a extensão acha um aviso do site. A automação nunca se disfarça: a fila para e espera a pessoa.
-AVISOS_VERIFICACAO = {
-    "robo": "o site pediu uma verificação: resolva na aba do site e clique em Iniciar no painel da extensão",
-    "suspeita": "o site acusou atividade incomum na conta: pare de gerar em lote por hoje; para seguir mesmo assim, clique em Iniciar no painel da extensão",
-    "limite": "o site avisou de limite: espere o tempo que ele pedir e clique em Iniciar no painel da extensão",
-    "parou": "a extensão parou sozinha (pausa de segurança ou 3 falhas seguidas): clique em Iniciar no painel dela",
-    "recusas": "a extensão parou: 8 prompts seguidos recusados pela política do site; confira os pedidos e clique em Iniciar no painel dela",
-    "sem_projeto": "a extensão parou: abra o Flow dentro de um projeto e confira se o login do Google está valendo",
-}
-
-
 def verificacao(tipo: str) -> dict:
     """A extensão viu verificação, atividade incomum ou limite: pausa a fila (o mesmo que o ⏸ da tela 28), com o motivo."""
     from .web import _salvar_config
@@ -153,13 +143,6 @@ def continuar() -> dict:
     _salvar_config({"navegador_pausado": False, "navegador_verificacao": ""})
     navegador_historico.anotar("continuou", site=_CONTATO.get("site") or "")
     return {"ok": True, "pausado": False}
-
-
-def verificacao_pendente() -> str:
-    """O aviso do site em espera (vazio quando não há); só vale com a fila pausada."""
-    from ..config import cfg
-    c = cfg()
-    return str(c.get("navegador_verificacao") or "") if c.get("navegador_pausado") else ""
 
 
 def pedidos_externos(origem: str, aba: str = "", versao: str = "") -> dict:

@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from ..util import (PLACAS, TRAVA_GPU, TravaGPU, _matar_arvore, codificador, exigir_placa, ffmpeg_exe, gravar_json, info_video,
+from ..util import (PLACAS, TRAVA_GPU, TravaGPU, matar_arvore, codificador, exigir_placa, ffmpeg_exe, gravar_json, info_video,
                     ler_json, prazo_video)
 from .. import pc_fraco
 
@@ -109,7 +109,7 @@ def _exportar(t, pasta: Path, d: dict):
             try:  # prazo (auditoria 11/12): o codificador pendurado segurava a placa sem fim
                 err = p.communicate(timeout=prazo_video(video, vezes=3, minimo=600))[1]
             except subprocess.TimeoutExpired:
-                _matar_arvore(p)
+                matar_arvore(p)
                 raise RuntimeError("O codificador da placa parou de responder e foi encerrado: tente exportar de novo; "
                                    "se repetir, reinicie o PC (o driver da placa de vídeo pode ter travado).") from None
             if t.get("cancelar"):

@@ -729,7 +729,7 @@ def _acervo(consulta: str, cena: dict, pasta, p, rua: str | None = None) -> list
         fontes.append(("mapillary", lambda: _mapillary(rua, cena)))
     cands, vistos = [], set()
     for i, (banco, fonte) in enumerate(fontes):
-        if not bancos._ligada(banco) or bancos._banco_fora((banco, f"acervo{i}")):
+        if not bancos._ligada(banco) or bancos.banco_fora((banco, f"acervo{i}")):
             continue
         try:
             for c in fonte():

@@ -15,7 +15,7 @@ _TABELA = {
     "edge": ("Edge", "edge", ("LOCALAPPDATA", r"Microsoft\Edge\User Data"), "msedge.exe"),
     "brave": ("Brave", "brave", ("LOCALAPPDATA", r"BraveSoftware\Brave-Browser\User Data"), "brave.exe"),
     "opera": ("Opera", "opera", ("APPDATA", r"Opera Software\Opera Stable"), "opera.exe"),
-    "operagx": ("Opera GX", "opera", ("APPDATA", r"Opera Software\Opera GX Stable"), ""),  # sem "" o GX usa a pasta própria (_exe)
+    "operagx": ("Opera GX", "opera", ("APPDATA", r"Opera Software\Opera GX Stable"), ""),  # sem "" o GX usa a pasta própria (exe_do_navegador)
     "vivaldi": ("Vivaldi", "vivaldi", ("LOCALAPPDATA", r"Vivaldi\User Data"), "vivaldi.exe"),
 }
 _PROGIDS = [("opera gx", "operagx"), ("operagx", "operagx"), ("opera", "opera"), ("brave", "brave"), ("chromehtml", "chrome"), ("msedge", "edge"),
@@ -58,7 +58,7 @@ def _exe_app_paths(arquivo: str) -> str:
     return ""
 
 
-def _exe(id_: str) -> str:
+def exe_do_navegador(id_: str) -> str:
     """O executável deste navegador neste PC ("" se não está instalado)."""
     if id_ == "operagx":  # o Opera GX divide o opera.exe do Opera no registro: procura na pasta própria dele
         achado = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Opera GX" / "opera.exe"
@@ -87,7 +87,7 @@ def padrao() -> dict | None:
 
 def instalados() -> list[dict]:
     pad = (padrao() or {}).get("id")
-    lista = [{"id": i, "nome": t[0], "extensoes": f"{t[1]}://extensions", "padrao": i == pad} for i, t in _TABELA.items() if _exe(i)]
+    lista = [{"id": i, "nome": t[0], "extensoes": f"{t[1]}://extensions", "padrao": i == pad} for i, t in _TABELA.items() if exe_do_navegador(i)]
     return sorted(lista, key=lambda x: not x["padrao"])
 
 
@@ -101,7 +101,7 @@ def abrir_extensoes(id_: str) -> dict:
     tela copia o endereço e a pessoa cola."""
     if id_ not in {x["id"] for x in instalados()}:
         raise ValueError("Esse navegador não foi encontrado neste PC.")
-    subprocess.Popen([_exe(id_)])
+    subprocess.Popen([exe_do_navegador(id_)])
     return {"ok": True, "navegador": _TABELA[id_][0], "extensoes": f"{_TABELA[id_][1]}://extensions"}
 
 

@@ -108,15 +108,15 @@ def recomendar(medida: dict) -> dict:
 
 
 def aplicar(recomendado: dict) -> dict:
-    """Grava no config.json só o que muda e é editável pela tela (web._salvar_config); devolve antes → depois.
+    """Grava no config.json só o que muda e é editável pela tela (config_tela.salvar); devolve antes → depois.
     O que muda mas a tela não grava volta em 'nao_editavel', sem gravar."""
     from .config import cfg
-    from .servidor.web import CONFIG_EDITAVEL, _salvar_config
+    from .config_tela import CONFIG_EDITAVEL, salvar
     atual = cfg()
     muda = {k: v for k, v in recomendado["valores"].items() if v is not None and atual.get(k) != v}
     editavel = {k: v for k, v in muda.items() if k in CONFIG_EDITAVEL}
     if editavel:
-        _salvar_config(editavel)
+        salvar(editavel)
     return {"mudou": {k: [atual.get(k), v] for k, v in editavel.items()},
             "nao_editavel": {k: [atual.get(k), v] for k, v in muda.items() if k not in editavel}}
 
@@ -127,10 +127,10 @@ CHAVE_DATA = "perfil_maquina_em"  # quando o "Pegar leve neste PC" foi aplicado 
 def pegar_leve() -> dict:
     """O botão "Pegar leve neste PC" (tela Ajustes e "Deixar tudo pronto para mim" do Início): mede, recomenda, grava só o
     que muda e é editável, e guarda a data. Devolve o que aplicar() devolve (mudou, nao_editavel)."""
-    from .servidor.web import CONFIG_EDITAVEL, _salvar_config
+    from .config_tela import CONFIG_EDITAVEL, salvar
     feito = aplicar(recomendar(medir()))
     if CHAVE_DATA in CONFIG_EDITAVEL:  # a data vai pelo mesmo caminho de aplicar(), que só grava chave editável pela tela
-        _salvar_config({CHAVE_DATA: time.strftime("%d/%m/%Y %H:%M")})
+        salvar({CHAVE_DATA: time.strftime("%d/%m/%Y %H:%M")})
     return feito
 
 

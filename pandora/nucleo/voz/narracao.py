@@ -201,7 +201,7 @@ def partes_do_texto(texto: str, limite: int = LIMITE_PEDIDO) -> list[str]:
     return partes
 
 
-def _narrar_em_partes(texto: str, destino, gerar, limite: int = LIMITE_PEDIDO, voz: str = "") -> dict:
+def narrar_em_partes(texto: str, destino, gerar, limite: int = LIMITE_PEDIDO, voz: str = "") -> dict:
     """Narra em partes e junta. Na retomada, a parte já narrada só é reaproveitada se o texto dela e a voz (`voz`) são os
     mesmos (áudio velho com texto novo e, com todas reaproveitadas, info vazia caía em KeyError 'provedor')."""
     from ..util import sha
@@ -388,7 +388,7 @@ def _eleven_gerar(texto: str, destino, voz: dict | None) -> dict:
 GOOGLE_URL = "https://texttospeech.googleapis.com/v1"
 GOOGLE_IDIOMA = "pt-BR"
 GOOGLE_LIMITE = 2400  # o Google aceita até 5000 bytes por pedido; letra com acento ocupa 2 bytes, então 2400 caracteres cabem
-_GOOGLE_VOZ = re.compile(r"[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9-]{1,60}")  # ex.: pt-BR-Chirp3-HD-Achernar, pt-BR-Neural2-A
+GOOGLE_VOZ = re.compile(r"[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9-]{1,60}")  # ex.: pt-BR-Chirp3-HD-Achernar, pt-BR-Neural2-A
 _GOOGLE_FAMILIA = (("Chirp3-HD", "Chirp 3 HD"), ("Chirp-HD", "Chirp HD"), ("Studio", "Studio"), ("Neural2", "Neural2"),
                    ("Wavenet", "WaveNet"), ("Standard", "Standard"))
 _GOOGLE_GENERO = {"FEMALE": "feminina", "MALE": "masculina", "NEUTRAL": "neutra"}
@@ -460,17 +460,17 @@ def google_vozes(idioma: str = GOOGLE_IDIOMA) -> list[dict]:
     ordem = [rotulo for _, rotulo in _GOOGLE_FAMILIA]
     vozes = [{"id": v["name"], "nome": _nome_google(v["name"], idioma),
               "familia": _familia(v["name"]), "detalhes": _GOOGLE_GENERO.get(v.get("ssmlGender"), "")}
-             for v in (r.json() or {}).get("voices", []) if _GOOGLE_VOZ.fullmatch(str(v.get("name") or ""))]
+             for v in (r.json() or {}).get("voices", []) if GOOGLE_VOZ.fullmatch(str(v.get("name") or ""))]
     return sorted(vozes, key=lambda v: (ordem.index(v["familia"]) if v["familia"] in ordem else len(ordem), v["nome"]))
 
 
-def _google_gerar(texto: str, destino, voz: dict | None) -> dict:
+def google_gerar(texto: str, destino, voz: dict | None) -> dict:
     """Narra no Google com a voz escolhida no projeto (voz_google: {"id": "pt-BR-...", "nome"})."""
     import base64
     if motivo := google_liberada():
         raise VozIndisponivel(motivo)
     voz = voz or {}
-    if not _GOOGLE_VOZ.fullmatch(str(voz.get("id") or "")):
+    if not GOOGLE_VOZ.fullmatch(str(voz.get("id") or "")):
         raise VozIndisponivel("GOOGLE_SEM_VOZ: escolha uma voz do Google na etapa Voz do projeto.")
     t0 = time.time()
     try:
@@ -604,7 +604,7 @@ def _voz_vozlab(e, fala, bruto) -> dict:
     with TravaGPU(f"narração {motor_vozlab}"):  # o OmniVoice também ocupa a GPU
         gerar = ((lambda t, d: _omnivoice_gerar(t, d, perfil, vc)) if usa_omni
                  else (lambda t, d: _vozlab_gerar(t, d, perfil)))
-        return _narrar_em_partes(fala, bruto, gerar, voz=repr((motor_vozlab, perfil, vc)))
+        return narrar_em_partes(fala, bruto, gerar, voz=repr((motor_vozlab, perfil, vc)))
 
 
 def _voz_fish(e, fala, bruto) -> dict:  # nuvem: sem a trava da placa; o que não puder narrar vira pendência, nunca outra voz
@@ -613,7 +613,7 @@ def _voz_fish(e, fala, bruto) -> dict:  # nuvem: sem a trava da placa; o que nã
         raise RuntimeError(motivo)
     vc, perfil = e.get("voz_cfg") or {}, e.get("voz_perfil") or cfg().get("vozlab_perfil")
     t0 = time.time()
-    info = _narrar_em_partes(fala, bruto, lambda t, d: _fish_gerar(t, d, perfil, vc), FISH_LIMITE, voz=repr(("fish", perfil, vc)))
+    info = narrar_em_partes(fala, bruto, lambda t, d: _fish_gerar(t, d, perfil, vc), FISH_LIMITE, voz=repr(("fish", perfil, vc)))
     info["geracao_s"] = round(time.time() - t0, 1)
     return info
 
@@ -623,7 +623,7 @@ def _voz_elevenlabs(e, fala, bruto) -> dict:  # nuvem: sem a trava da placa; cr�
     if motivo:
         raise RuntimeError(motivo)
     ve = e.get("voz_eleven") or {}
-    return _narrar_em_partes(fala, bruto, lambda t, d: _eleven_gerar(t, d, ve), ELEVEN_LIMITE,
+    return narrar_em_partes(fala, bruto, lambda t, d: _eleven_gerar(t, d, ve), ELEVEN_LIMITE,
                              voz=repr(("elevenlabs", ve.get("id"), cfg().get("eleven_modelo"))))
 
 
@@ -631,7 +631,7 @@ def _voz_google(e, fala, bruto) -> dict:  # nuvem: sem a trava da placa; chave, 
     if motivo := google_liberada():
         raise RuntimeError(motivo)
     vg = e.get("voz_google") or {}
-    return _narrar_em_partes(fala, bruto, lambda t, d: _google_gerar(t, d, vg), GOOGLE_LIMITE, voz=repr(("google_tts", vg.get("id"))))
+    return narrar_em_partes(fala, bruto, lambda t, d: google_gerar(t, d, vg), GOOGLE_LIMITE, voz=repr(("google_tts", vg.get("id"))))
 
 
 def _voz_edge(e, fala, bruto) -> dict:
@@ -643,7 +643,7 @@ def _voz_gemini(e, fala, bruto) -> dict:  # nuvem, chave grátis do AI Studio: c
     if motivo := gemini.liberada():
         raise RuntimeError(motivo)
     voz, idioma = (e.get("voz_gemini") or {}).get("id") or "", (e.get("voz_cfg") or {}).get("idioma") or "pt"
-    return _narrar_em_partes(fala, bruto, lambda t, d: gemini.falar(t, d, voz, idioma), gemini.LIMITE,
+    return narrar_em_partes(fala, bruto, lambda t, d: gemini.falar(t, d, voz, idioma), gemini.LIMITE,
                              voz=repr(("gemini_tts", voz)))
 
 

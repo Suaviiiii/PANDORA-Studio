@@ -353,6 +353,12 @@ def _erro_do_render(ruins: dict, proprias: list[int], guardadas: int, lote: bool
     return f"{msg}. Motivo: {motivo}"
 
 
+def livre_gb(pasta: Path, pendentes: list[dict]) -> float:
+    """O espaço livre em GB contando as cenas antigas que este render regrava: elas saem antes de gravar as novas."""
+    sai = sum(Path(c["destino"]).stat().st_size for c in pendentes if Path(c["destino"]).is_file())
+    return (shutil.disk_usage(pasta).free + sai) / 2**30
+
+
 def _gravar_cenas(p, trabalho, job: dict, pendentes: list[dict]) -> tuple[dict, Exception | None]:
     """O lote na placa cena a cena (auditoria 11/12): a cena que falha não derruba as outras e tem mais uma tentativa,
     só dela. Devolve ({cena: erro} das que falharam de novo, o erro do trabalhador inteiro ou None)."""
@@ -582,9 +588,10 @@ def etapa_render(p) -> str:
                                "avatar": {**av, "arquivo": str(av_arq)} if av_arq and av.get("ligado") else None}
         # disco antes de gravar (auditoria 11/12: o disco enchia no meio, depois de horas de produção, com erro sem causa)
         precisa = sum(c["quadros"] * (GB_MIN_ACABAMENTO if c["meio"] == "acabamento" else GB_MIN_CENA) for c in pendentes) / FPS / 60
-        livre = shutil.disk_usage(p.pasta).free / 2**30
+        livre = livre_gb(p.pasta, pendentes)
         if livre < precisa:
-            raise RuntimeError(f"espaço em disco: o render precisa de ~{precisa:.1f} GB livres e há {livre:.1f} GB em {p.pasta.anchor}. "
+            raise RuntimeError(f"espaço em disco: o render precisa de ~{precisa:.1f} GB livres e há {livre:.1f} GB em {p.pasta.anchor}, "
+                               "contando as cenas antigas que ele regrava. "
                                "Libere espaço (Ajustes › Projetos e pastas › Limpar render, nos vídeos prontos) e use Retomar, em "
                                "Fila e pendências.")
         for c in pendentes:  # o arquivo antigo sai antes: o que existir no fim foi gravado agora

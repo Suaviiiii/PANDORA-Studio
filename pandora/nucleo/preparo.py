@@ -23,7 +23,7 @@ def _instalada(m: str) -> bool:
     return cadeia_validada.procurar(m)
 
 
-def _ias() -> list[dict]:
+def ias_instaladas() -> list[dict]:
     out = []
     for prog, nome in IAS.items():  # o programa é também o modelo que o registro conhece
         inst = _instalada(prog)
@@ -61,7 +61,7 @@ def _fica_de_fora(ias: list[dict]) -> str:
     return "Sem o Claude o vídeo sai, mas fica de fora: " + "; ".join(fora) + "."
 
 
-def _item_ia(ias: list[dict]) -> dict:
+def item_ia(ias: list[dict]) -> dict:
     """Uma IA de texto basta, se a ordem de hoje usa ela no roteiro e na direção; senão o próximo passo, em ordem de esforço."""
     base = {"id": "ia", "titulo": "IA de texto (escreve o roteiro e dirige o vídeo)", "ias": ias, "passo": None, "fora": ""}
     sem = _funcoes_sem_ia()
@@ -78,7 +78,7 @@ def _item_ia(ias: list[dict]) -> dict:
     if not instaladas:
         from . import llm
         app = ("Achei só o app Claude (o de conversar): o PANDORA usa o Claude Code, outro programa da mesma conta. Clique em "
-               "Resolver e depois em Instalar o Claude. ") if llm._claude_do_app() else ""
+               "Resolver e depois em Instalar o Claude. ") if llm.claude_do_app() else ""
         return {**base, "estado": "falta", "passo": "instalar", "dica": app.strip(),
                 "msg": app + "Nenhuma IA de texto instalada neste computador. Você só precisa de UMA, grátis: usa a sua assinatura, o PANDORA não cobra."}
     if any(i["estado"] == "nunca" for i in instaladas):
@@ -100,7 +100,7 @@ def checar() -> dict:
     from .config import cfg
     from .pc_fraco import ligado
     from .requisitos import placa_ok
-    item = _item_ia(_ias())
+    item = item_ia(ias_instaladas())
     ia_ok = item["estado"] == "ok"
     placa = [] if placa_ok() or ligado() else [_item_placa()]  # modo PC fraco: grava devagar (o aviso fica no selo e na produção)
     return {"pronto": ia_ok and not placa, "itens": placa + [item], "comando_codex": comando_codex(),
@@ -125,7 +125,7 @@ def instalar_claude() -> dict:
                                "quando terminar, volte aqui e clique em Entrar na minha conta."}
 
 
-def _pegar_leve() -> dict:
+def pegar_leve() -> dict:
     """O mesmo 'Pegar leve neste PC' da tela Ajustes; devolve o que mudou e como voltar atrás."""
     from . import perfil_maquina
     r = perfil_maquina.pegar_leve()  # direto no núcleo, com a data (antes simulava o pedido à rota da tela)
@@ -139,7 +139,7 @@ def deixar_tudo_pronto() -> dict:
     """Pegar leve + teste das IAs (gasta um pouquinho da cota; a tela avisa antes). Só quem respondeu entra no registro."""
     from . import llm
     try:
-        leve = _pegar_leve()
+        leve = pegar_leve()
     except Exception as e:  # noqa: BLE001  não medir o PC não impede de testar a IA
         leve = {"mudou": [], "nao_editavel": [], "erro": f"Não deu para ajustar este PC agora: {e}"}
     testes = llm.validar()  # cada resposta (ou recusa) é gravada por cadeia_validada.testado

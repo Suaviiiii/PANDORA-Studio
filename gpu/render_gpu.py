@@ -50,7 +50,6 @@ if not DEV:
     sys.exit("ERRO_GPU: torch não enxerga a GPU (ROCm/CUDA). Parado: este passo só roda na placa de vídeo.")
 if DEV == "cpu":
     torch.set_num_threads(int(os.environ.get("PANDORA_THREADS") or 4))
-# util.codificador() escolhe pela placa e passa pronto (rodar_gpu); sem ele (worker rodado à mão), o AMF de sempre
 # B13 (Beta): o codificador vem pronto do PANDORA (util.codificador: AMF na AMD, NVENC na NVIDIA); sem ele, não adivinha
 CODIFICADOR = json.loads(os.environ["PANDORA_CODIFICADOR"]) if os.environ.get("PANDORA_CODIFICADOR") else None
 W, H, FPS = 1920, 1080, 30
@@ -105,6 +104,10 @@ def nv12_para_rgb(buf: bytes, w: int, h: int) -> torch.Tensor:
     return torch.stack([yy + 1.5748 * v, yy - 0.1873 * u - 0.4681 * v, yy + 1.8556 * u]).clamp(0, 1)
 
 
+class DiscoCheio(RuntimeError):
+    """O FFmpeg não conseguiu gravar por falta de espaço: o lote inteiro para (as próximas cenas também não caberiam)."""
+
+
 class Codificador:
     """Recebe quadros e os envia ao codificador da placa (AMF/NVENC) numa thread separada (cálculo e codificação em paralelo)."""
 
@@ -155,7 +158,7 @@ class Codificador:
         self.p.stderr.close()
         if self.p.wait() != 0 or self.erro:
             if "No space left" in err or getattr(self.erro, "errno", None) == 28 or getattr(self.erro, "winerror", None) == 112:
-                raise RuntimeError(f"disco cheio em {os.path.dirname(self.destino)}: libere espaço e tente de novo")
+                raise DiscoCheio(f"disco cheio em {os.path.dirname(self.destino)}: libere espaço e tente de novo")
             raise RuntimeError(f"{CODIFICADOR[1]} falhou: " + (err[-600:] or repr(self.erro)))
 
     def matar(self):
@@ -1702,7 +1705,8 @@ def main():
             for cod in (enc, base):
                 if cod:
                     cod.matar()
-            fatal = "disco cheio" in str(e) or "out of memory" in str(e).lower() or isinstance(e, MemoryError)
+            # o driver da placa (HIP) avisa a memória cheia num RuntimeError comum: ali só a frase diz (test_render_cena_ruim trava)
+            fatal = isinstance(e, (DiscoCheio, MemoryError, torch.cuda.OutOfMemoryError)) or "out of memory" in str(e).lower()
             if not job.get("seguir") or fatal:  # sem "seguir" (os outros usos do render) o lote para como sempre
                 raise
             import traceback

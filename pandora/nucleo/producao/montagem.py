@@ -71,7 +71,7 @@ def clima_da_busca(entrada: dict, c: Path) -> str:
     return clima
 
 
-def _escolher_musica(p, online: bool = True) -> Path | None:
+def escolher_musica(p, online: bool = True) -> Path | None:
     mc = p.entrada.get("musica_cfg") or {}
     if mc.get("ligada") is False:
         return None
@@ -179,7 +179,7 @@ def etapa_montagem(p) -> str:
         gravar_json(arq_plano, {"duracao_s": dur_video, "trechos": [{**t, "arquivo": str(p.pasta / t["arquivo"])} for t in plano["trechos"]]})
         audio = p.caminho("montagem", "linha", "narracao.wav")
         passos.append(["trechos", str(arq_plano), str(audio)])
-    musica = _escolher_musica(p) if not plano or plano["musica"] else None
+    musica = escolher_musica(p) if not plano or plano["musica"] else None
     if musica:
         mus_wav = p.caminho("montagem", "musica.wav")
         run_ffmpeg(["-i", str(musica), "-vn", "-c:a", "pcm_s16le", str(mus_wav)])  # só decodifica

@@ -107,7 +107,7 @@ def _miniaturas(cands: list[dict], pasta, inicio: int = 0) -> None:
                 if ja and Path(ja).exists():
                     img = Image.open(ja).convert("RGB")
                 else:
-                    resp = bancos._pedir_imagem(c["miniatura"], 30)
+                    resp = bancos.pedir_imagem(c["miniatura"], 30)
                     resp.raise_for_status()  # 403/429 do banco: antes virava "imagem quebrada" sem dizer o porquê
                     img = Image.open(io.BytesIO(resp.content)).convert("RGB")
                 img.save(pasta / f"cand{i}.jpg", quality=85)

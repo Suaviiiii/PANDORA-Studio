@@ -47,7 +47,8 @@ def _erro(r) -> str:
     d = d[0] if isinstance(d, list) and d else d  # medido ao vivo em 11/12: o Google manda o erro dentro de uma lista
     e = (d.get("error") if isinstance(d, dict) else None) or {}
     msg = str(e.get("message") or r.text or "")[:200]
-    if "API_KEY_INVALID" in f"{e} {msg}" or "API key not valid" in msg or r.status_code == 401:
+    motivos = {str(x.get("reason")) for x in e.get("details") or [] if isinstance(x, dict)}
+    if "API_KEY_INVALID" in motivos or r.status_code == 401 or "API key not valid" in msg:
         return "GEMINI_CHAVE: o Google recusou a chave do Gemini. Confira a chave em Conexões."
     if r.status_code == 402:  # medido ao vivo em 11/12: chave aceita, de um projeto com faturamento pré-pago sem crédito
         return ("GEMINI_CREDITO: o Google aceitou a chave, mas diz que o crédito pré-pago do projeto dela acabou. Ponha "

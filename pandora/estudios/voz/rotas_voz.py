@@ -14,15 +14,12 @@
 from __future__ import annotations
 
 import re
-import secrets
 import sys
-import threading
-import time
 from pathlib import Path
-
 
 from ...nucleo.config import cfg
 from ...nucleo.util import gravar_json, ler_json
+from ...nucleo.voz import voz_api
 
 ALINHAMENTOS = ("roteiro", "transcricao")
 FONTES = ("omni", "importar", "original")
@@ -42,46 +39,6 @@ def _item(x: dict) -> dict | None:
             "roteiro": bool(x.get("roteiro")), "cfg": x.get("cfg") if isinstance(x.get("cfg"), dict) else None}
 
 
-_API: dict[str, dict] = {}  # narrações por API desde que o servidor abriu (a tela pergunta a situação)
-
-
-def _pasta_api(tid: str) -> Path:
-    from ...nucleo.util import RAIZ
-    return RAIZ / "vozes" / "por_api" / tid
-
-
-def _narrar_api(tid: str, provedor: str, voz: dict, texto: str, idioma: str) -> None:
-    from ...nucleo.util import duracao_midia, sem_chaves
-    from ...nucleo.voz import gemini, narracao
-    t, t0, destino = _API[tid], time.time(), _pasta_api(tid) / "narracao.wav"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    gerar, limite = (((lambda x, d: gemini.falar(x, d, voz["id"], idioma)), gemini.LIMITE) if provedor == "gemini_tts"
-                     else ((lambda x, d: narracao._google_gerar(x, d, voz)), narracao.GOOGLE_LIMITE))
-    try:
-        narracao._narrar_em_partes(texto, destino, gerar, limite, voz=repr((provedor, voz["id"])))
-        t.update(situacao="pronto", duracao_s=round(duracao_midia(destino) or 0, 1), segundos=round(time.time() - t0))
-    except Exception as e:  # noqa: BLE001  chave, cota, rede: a tela mostra o motivo
-        t.update(situacao="falhou", erro=sem_chaves(str(e).split(": ", 1)[-1])[:300])
-
-
-def _pedir_api(d: dict) -> dict:
-    from ...nucleo.voz import gemini, narracao
-    provedor, voz, texto = d.get("provedor"), dict(d.get("voz") or {}), str(d.get("texto") or "").strip()
-    if provedor not in ("gemini_tts", "google_tts"):
-        raise ValueError("Escolha o Gemini ou o Google.")
-    if not (voz.get("id") in gemini.VOZES if provedor == "gemini_tts" else narracao._GOOGLE_VOZ.fullmatch(str(voz.get("id") or ""))):
-        raise ValueError("Escolha uma voz da lista.")
-    if not texto or len(texto) > 50_000:
-        raise ValueError("Cole o texto que a voz vai falar (até 50.000 caracteres).")
-    if motivo := (gemini.liberada() if provedor == "gemini_tts" else narracao.google_liberada()):
-        raise ValueError(motivo.split(": ", 1)[-1])
-    tid = time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(3)
-    _API[tid] = {"situacao": "gerando", "provedor": provedor, "voz": str(voz.get("nome") or voz["id"])[:80], "caracteres": len(texto)}
-    threading.Thread(target=_narrar_api, args=(tid, provedor, {"id": voz["id"], "nome": str(voz.get("nome") or "")[:80]}, texto,
-                                               str(d.get("idioma") or "pt")[:8]), daemon=True).start()
-    return {"id": tid}
-
-
 def GET(partes, dados, h):
     if partes[:2] != ["api", "voz"]:
         return None
@@ -90,11 +47,11 @@ def GET(partes, dados, h):
         if motivo := gemini.liberada():
             raise ValueError(motivo.split(": ", 1)[-1])
         return {"vozes": [{"id": v, "nome": v, "familia": "Gemini", "detalhes": ""} for v in gemini.VOZES]}
-    if len(partes) in (4, 5) and partes[2] == "api" and partes[3] in _API:
+    if len(partes) in (4, 5) and partes[2] == "api" and (s := voz_api.situacao(partes[3])) is not None:
         if len(partes) == 5 and partes[4] == "audio":
-            h._arquivo(_pasta_api(partes[3]), "narracao.wav")
+            h._arquivo(voz_api.pasta(partes[3]), "narracao.wav")
             return True
-        return _API[partes[3]]
+        return s
     if partes[2:] == ["favoritos"]:
         from ...nucleo.voz.omnivoice import vozes
         return {"ids": list(vozes.favoritos().get("ids") or []), "online": True}
@@ -113,7 +70,7 @@ def POST(partes, dados, h):
     if partes[:2] != ["api", "voz"]:
         return None
     if partes[2:] == ["api", "narrar"]:
-        return _pedir_api(dados)
+        return voz_api.pedir(dados)
     if partes[2:] == ["favoritos"]:
         vid = str(dados.get("id") or "")
         if not _ID.fullmatch(vid):

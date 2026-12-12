@@ -30,35 +30,21 @@ from ..projeto import ORDEM, Projeto, ordem_de, so_o_que_a_versao_faz
 from ..producao import edicao
 from ..motion import motion_estilos, pacotes
 from ..producao.ritmo import validar as validar_ritmo
-from .sinal_de_vida import _CPU_VISTA, _ultimo_sinal  # noqa: F401  moram lá desde 11/12 (teto de linhas deste arquivo)
+from .sinal_de_vida import CPU_VISTA, ultimo_sinal  # noqa: F401  moram lá desde 11/12 (teto de linhas deste arquivo)
 from ..producao.roteiro import chars_por_minuto, normalizar_skills
 from .. import gavetas
 from ..util import PROGRAMA, RAIZ, ler_json
+from ..execucao import PASTA_PROJETOS, TRAVA_INICIAR as _TRAVA_INICIAR, pid_vivo as _pid_vivo
+from ..config_tela import CHAVES, CONFIG_EDITAVEL, MODELOS_IA, salvar as salvar_config_tela
 
 PORTA = 4330
 INICIO = time.time()  # o atalho compara com a data do código: servidor mais velho que o código é reiniciado (PANDORA.pyw)
-PASTA_PROJETOS = RAIZ / "projetos"
 PAGINA = PROGRAMA / "pandora" / "web" / "index.html"
 _cache_vozes: dict = {"t": 0, "dados": []}
 
 
 # ---------------- dados ----------------
 
-def _pid_vivo(pasta: Path) -> int | None:
-    import psutil
-
-    arq = pasta / "execucao.pid"
-    if not arq.exists():
-        return None
-    try:
-        pid, *criado = arq.read_text().split()
-        proc = psutil.Process(int(pid))
-        # o Windows reaproveita PIDs: só vale se for o mesmo processo que a produção abriu
-        if "python" in proc.name().lower() and (not criado or abs(proc.create_time() - float(criado[0])) < 2):
-            return proc.pid
-    except Exception:
-        pass
-    return None
 
 
 # o vídeo pronto de cada tipo de projeto: o longo e o Short normal montam video_final.mp4; o Short com personagem
@@ -86,7 +72,7 @@ def _resumo(pasta: Path) -> dict:
     dur = (ler_json(pasta / "audio" / "voz.json", {}) or {}).get("duracao")  # tempo real da narração, quando já existe (achado T028)
     return {"nome": pasta.name, "titulo": m.get("nome_exibicao") or e.get("titulo", pasta.name), "estilo": e.get("estilo"), "minutos": round(dur / 60, 2) if dur else e.get("duracao_min"),
             "criado": m.get("criado"), "estado": estado, "etapa_atual": atual, "falhou_em": falhou,
-            "sem_sinal_min": int((time.time() - _ultimo_sinal(pasta, pid)) // 60) if rodando else None,
+            "sem_sinal_min": int((time.time() - ultimo_sinal(pasta, pid)) // 60) if rodando else None,
             "progresso": round(feitas / len(ordem), 3), "video": bool(video),
             "video_arquivo": video.relative_to(pasta).as_posix() if video else None, "modo": e.get("modo"),
             "arquivado": bool(m.get("arquivado")), "fechado": m.get("fechado"), "pasta": m.get("pasta"), "atualizado": time.strftime("%Y-%m-%d %H:%M", time.localtime((pasta / "projeto.json").stat().st_mtime)),
@@ -227,7 +213,6 @@ def _vozes() -> dict:
     return {"online": online, "padrao": cfg().get("vozlab_perfil"), "lista": _cache_vozes["dados"]}
 
 
-_TRAVA_INICIAR = threading.Lock()
 
 
 def _etapas_validas(pasta: Path) -> list[str]:
@@ -394,9 +379,9 @@ def _campos(d: dict, base: dict | None = None) -> dict:
             raise ValueError("Voz da ElevenLabs inválida.")
         out["voz_eleven"] = {"id": ve["id"], "nome": str(ve.get("nome") or "")[:80]}
     if "voz_google" in d:  # a voz do Google escolhida no projeto (nome oficial, ex.: pt-BR-Chirp3-HD-Achernar)
-        from ..voz.narracao import _GOOGLE_VOZ
+        from ..voz.narracao import GOOGLE_VOZ
         vg = dict(d["voz_google"] or {})
-        if not _GOOGLE_VOZ.fullmatch(str(vg.get("id") or "")):
+        if not GOOGLE_VOZ.fullmatch(str(vg.get("id") or "")):
             raise ValueError("Voz do Google inválida.")
         out["voz_google"] = {"id": vg["id"], "nome": str(vg.get("nome") or "")[:80]}
     if "voz_gemini" in d:  # uma das 30 vozes prontas do Gemini
@@ -901,33 +886,6 @@ def _exportar(pasta: Path, d: dict, video: Path | None = None) -> dict:
     return {"ok": True, "arquivos": feitos, "pasta": str(destino)}
 
 
-MODELOS_CLAUDE = ("fable", "sonnet", "opus", "haiku")
-# outras IAs; "claude" = o modelo padrão do Claude; "agente" = IA guia conectada pelo MCP (caminho do Antigravity)
-MODELOS_IA = MODELOS_CLAUDE + ("claude", "codex", "antigravity", "opencode", "openai", "openrouter", "local", "agente")
-CONFIG_EDITAVEL = {"pixabay_chave": str, "pexels_chave": str, "openai_chave": str, "groq_chave": str, "ai33_chave": str, "heygen_chave": str,
-                   "pasta_musicas": str, "juiz_visual": bool, "navegador_aceite": bool, "navegador_pausado": bool, "navegador_verificacao": str, "youtube": bool, "pasta_downloads": str,
-                   "youtube_modo": ("cc", "fair_use"), "imagem_ia": ("auto", "pollinations", "flow", "chatgpt", "openai", "gemini", "externo", "desligado"), "video_ia": ("desligado", "externo"),
-                   "openai_qualidade_imagem": ("low", "medium", "high"), "vozlab_motor": ("omnivoice", "voicebox"),
-                   "modelo_llm": MODELOS_CLAUDE, "modelo_roteiro": ("",) + MODELOS_IA, "modelo_direcao": ("",) + MODELOS_IA,
-                   "modelo_avaliacao": ("",) + MODELOS_CLAUDE + ("agente",), "edge_voz": str, "estilos_motion_dir": str,
-                   "openrouter_chave": str, "local_llm_url": str, "openai_modelo": str, "openrouter_modelo": str, "local_modelo": str, "opencode_modelo": str, "antigravity_modelo": str,
-                   "guias_escrita_dir": str, "gemini_chave": str, "gemini_modelo_imagem": str,
-                   # tela 29: lista de IAs por função (principal, reservas); ia_diretor vazio = diretor desligado
-                   **{f"ia_{a}": list for a in ("escrita", "direcao", "motion", "busca", "visao", "mimico", "diretor")},
-                   "ia_preset": ("pre_selecionado", "tudo_claude", "economizar", "economica", "personalizado"),
-                   "modelo_pela_tarefa": bool,  # tarefa simples no modelo leve, produção no mais forte (llm.pela_tarefa)
-                   "roteiro_modelo_fixo": ("", "claude-sonnet-5-5"),  # chave da tela Inteligência: roteiro do vídeo longo sempre no Sonnet ("" = a lista da tela)
-                   # Vozes por API (17/11): Fish Audio e ElevenLabs; o motor padrão vale para projeto sem escolha
-                   "fish_chave": str, "fish_modelo": ("s1", "s2-pro", "s2.1-pro", "s2.1-pro-free", "drama-3"), "fish_ate": str,
-                   "eleven_chave": str, "eleven_modelo": ("eleven_multilingual_v2", "eleven_v3", "eleven_flash_v2_5", "eleven_turbo_v2_5"),
-                   "google_tts_chave": str,  # voz do Google (04/12/2026): chave de API da conta Google Cloud
-                   "voz_motor": ("vozlab", "fish", "elevenlabs", "google_tts", "edge", "gemini_tts"),
-                   "whisper_modelo": str,  # placa de 4 GB precisa trocar para o modelo pequeno pela tela
-                   "perfil_maquina_em": str,  # quando o "Pegar leve neste PC" foi aplicado (rotas_perfil.py)
-                   # bancos que a busca já usava e só dava para configurar editando o config.json (checagem das APIs, 01/12)
-                   "unsplash_chave": str, "europeana_chave": str, "mapillary_chave": str, "openverse_id": str, "openverse_segredo": str, "wikimedia_contato": str}
-CHAVES = ("pixabay_chave", "pexels_chave", "openai_chave", "groq_chave", "ai33_chave", "heygen_chave", "openrouter_chave", "gemini_chave",
-          "fish_chave", "eleven_chave", "google_tts_chave", "unsplash_chave", "europeana_chave", "mapillary_chave", "openverse_segredo")  # segredos: nunca voltam para a tela
 
 
 def _testar_servico(nome: str) -> dict:
@@ -983,8 +941,8 @@ def _testar_servico(nome: str) -> dict:
             r = requests.get(url, headers={"Authorization": f"Bearer {chave}"}, timeout=20)
             return {"ok": r.ok, "msg": f"chave aceita ({len(r.json().get('data', []))} modelos)" if r.ok else f"recusada: HTTP {r.status_code}"}
         if nome == "youtube":
-            from ..midia.youtube import _ytdlp
-            r = _ytdlp("--version", timeout=30)
+            from ..midia.youtube import ytdlp
+            r = ytdlp("--version", timeout=30)
             return {"ok": r.returncode == 0, "msg": f"yt-dlp {r.stdout.strip()}" if r.returncode == 0 else r.stderr[-150:]}
         if nome == "opencode":  # abre o motor do OpenCode Desktop e confere se o modelo escolhido existe; não pergunta nada
             from ..llm import OPENCODE_PADRAO, _opencode_exe
@@ -1079,7 +1037,7 @@ def _config_publica() -> dict:
 
 def _inteligencia() -> dict:
     """Tela 29: funções com a lista efetiva de IAs e o que cada uma precisa, as predefinições e os programas no PC."""
-    from ..llm import (CLAUDE_SO_DO_APP, FUNCOES, PRESETS, SEM_ETAPA, ErroLLM, _antigravity_exe, _claude_do_app, _codex_exe, _opencode_exe, cadeia_da_area, selo_cerebro)
+    from ..llm import (CLAUDE_SO_DO_APP, FUNCOES, PRESETS, SEM_ETAPA, ErroLLM, _antigravity_exe, claude_do_app, _codex_exe, _opencode_exe, cadeia_da_area, selo_cerebro)
 
     def tem(f):
         try:
@@ -1095,51 +1053,13 @@ def _inteligencia() -> dict:
             "selo": selo_cerebro(),  # o selo "é o cérebro" da abertura e da conversa (o texto sai daqui, testado)
             "programas": {"claude": (claude := _claude_ok()), "codex": codex, "antigravity": antigravity, "opencode": tem(_opencode_exe)},
             # nota (c) de um testador: só o claude.exe do app desktop, que não tem login próprio; a tela explica o que instalar
-            "claude_so_do_app": CLAUDE_SO_DO_APP if not claude and _claude_do_app() else None}
+            "claude_so_do_app": CLAUDE_SO_DO_APP if not claude and claude_do_app() else None}
 
 
 def _salvar_config(d: dict) -> dict:
-    """Grava só as chaves permitidas em config.json (fora do git). Chave vazia não apaga a existente."""
-    from ..llm import PRESETS
-    from ..util import gravar_json, trava_arquivo
-    arq = RAIZ / "config.json"
-    with trava_arquivo(arq):  # ler-alterar-gravar sob trava: dois processos não pisam um no outro
-        _salvar_config_travado(d, arq, PRESETS, gravar_json)
-    cfg.cache_clear()
+    """Rota /api/config: grava as chaves permitidas (config_tela.salvar) e devolve a configuração da tela."""
+    salvar_config_tela(d)
     return _config_publica()
-
-
-def _salvar_config_travado(d: dict, arq: Path, PRESETS: dict, gravar_json) -> None:
-    atual = ler_json(arq, {}) or {}
-    for k, tipo in CONFIG_EDITAVEL.items():
-        if k not in d:
-            continue
-        v = d[k]
-        if tipo is bool:
-            atual[k] = bool(v)
-        elif tipo is list:
-            v = [v] if isinstance(v, str) else list(v or [])
-            if any(x not in MODELOS_IA for x in v):
-                raise ValueError(f"IA desconhecida em {k}.")
-            atual[k] = list(dict.fromkeys(v))[:3]
-        elif isinstance(tipo, tuple):
-            if v not in tipo:
-                raise ValueError(f"Valor inválido para {k}.")
-            if k == "voz_motor" and v == "edge":  # voz padrão da nuvem: só onde o pacote existe, como na escolha do projeto
-                from ..voz.narracao import edge_liberada
-                if motivo := edge_liberada():
-                    raise ValueError(motivo.split(": ", 1)[-1])
-            atual[k] = v
-        else:
-            v = str(v or "").strip()[:300]
-            if k in CHAVES and not v:
-                continue
-            atual[k] = v
-    if d.get("ia_preset") in PRESETS:  # predefinição da tela 29: grava a lista de cada função ("personalizado" = as listas enviadas)
-        atual.update({f"ia_{a}": v for a, v in PRESETS[d["ia_preset"]].items()})
-    if d.get("remover_chave") in CHAVES:
-        atual[d["remover_chave"]] = ""
-    gravar_json(arq, atual)
 
 
 def _receber_video(pasta: Path, nome: str, fluxo, tam: int) -> dict:

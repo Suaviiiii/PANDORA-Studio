@@ -28,7 +28,7 @@ def run_ffmpeg(args: list[str], *, entrada: bytes | None = None, prazo: float = 
         raise ErroGPU(f"codificador de processador {proibidos} bloqueado: use o da placa (util.codificador) ou peça permissão ao dono")
     cmd = [ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:2", "-y", *args]
     try:
-        p = rodar_com_prazo(cmd, input=entrada, timeout=prazo, silencio=FFMPEG_SILENCIO_S, rotulo="FFmpeg", sinal=_andou())
+        p = rodar_com_prazo(cmd, input=entrada, timeout=prazo, silencio=FFMPEG_SILENCIO_S, rotulo="FFmpeg", sinal=andou_ffmpeg())
     except subprocess.TimeoutExpired as e:
         porque = f"parou de andar ({e.timeout / 60:.0f} min sem progresso)" if e.timeout < prazo else f"passou do prazo de {prazo / 3600:g} h"
         raise RuntimeError(f"FFmpeg {porque} e foi encerrado: tente de novo; se repetir, reinicie o PC (o driver da placa "
@@ -38,7 +38,7 @@ def run_ffmpeg(args: list[str], *, entrada: bytes | None = None, prazo: float = 
         raise RuntimeError(f"FFmpeg falhou ({p.returncode}): {erro[-1500:]}")
 
 
-def _andou():
+def andou_ffmpeg():
     """Sinal de vida do FFmpeg: o quadro, o tempo ou o tamanho da saída mudou. O FFmpeg 7 escreve o -progress a cada meio
     segundo mesmo parado (codificador pendurado): a linha repetida não conta (revisão da auditoria 11/12)."""
     visto = {}
@@ -76,9 +76,9 @@ def prazo_video(caminho: Path, vezes: float = 2.0, minimo: float = 120.0) -> flo
     return max(minimo, vezes * d) if d else 1800.0
 
 
-def _vigiar_saida(p: subprocess.Popen, args, entrada, timeout, silencio: float, rotulo: str, sinal=None) -> subprocess.CompletedProcess:
+def vigiar_saida(p: subprocess.Popen, args, entrada, timeout, silencio: float, rotulo: str, sinal=None) -> subprocess.CompletedProcess:
     """O communicate() do rodar_com_prazo com vigia: cada linha (saída ou erro) é sinal de vida, ou só as que `sinal` aceita."""
-    from .util import _matar_arvore, log
+    from .util import matar_arvore, log
     partes, ultimo = {"out": [], "err": []}, [time.monotonic()]
 
     def ler(fluxo, qual):
@@ -117,7 +117,7 @@ def _vigiar_saida(p: subprocess.Popen, args, entrada, timeout, silencio: float, 
                     log(f"  {rotulo}: aguardando a resposta há {(agora - inicio) / 60:.0f} min "
                         f"(último sinal há {(agora - ultimo[0]) / 60:.0f} min)")
     except BaseException:
-        _matar_arvore(p)
+        matar_arvore(p)
         raise
     finally:
         for f in fios:

@@ -263,13 +263,13 @@ def previa_legenda(lc: dict) -> Path:
 
 def previa_mixagem(pasta: Path) -> Path:
     """Ouvir mixagem (tela 26): os primeiros 30 s da narração com a música e os ajustes atuais, mixados na GPU."""
-    from .montagem import _escolher_musica, passo_mixar
+    from .montagem import escolher_musica, passo_mixar
     from ..util import rodar_gpu, run_ffmpeg
     p = Projeto(pasta)
     voz = pasta / "audio" / "narracao.wav"
     if not voz.exists():
         raise ValueError("Gere a narração antes de ouvir a mixagem.")
-    musica = _escolher_musica(p, online=False)  # a prévia não baixa faixa
+    musica = escolher_musica(p, online=False)  # a prévia não baixa faixa
     if not musica:
         raise ValueError("Escolha uma faixa (ou ligue a música de fundo) antes.")
     d = pasta / "montagem"
