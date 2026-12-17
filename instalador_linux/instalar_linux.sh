@@ -239,8 +239,10 @@ else
     RODA_TORCH=$(wheel_do_indice torch "torch-$TORCH_V+$SUFIXO-cp312-cp312-manylinux_2_28_x86_64.whl")
     RODA_TV=$(wheel_do_indice torchvision "torchvision-$VISION_V+$SUFIXO-cp312-cp312-manylinux_2_28_x86_64.whl")
     RODA_TA=$(wheel_do_indice torchaudio "torchaudio-$TORCH_V+$SUFIXO-cp312-cp312-manylinux_2_28_x86_64.whl")
-    echo "  instalando os três (torch $SUFIXO; as dependências vêm do PyPI)…"
-    pip_instalar "$PYBASE" "$RODA_TORCH" "$RODA_TV" "$RODA_TA"
+    echo "  instalando os três (torch $SUFIXO; as dependências vêm do PyPI e do índice do PyTorch, ex.: triton-rocm)…"
+    # as dependências do torch ROCm (triton-rocm==3.6.0) NÃO estão no PyPI: vale o índice oficial do PyTorch (a
+    # mesma fonte dos wheels); sem o --extra-index-url o pip acha os wheels e para nas dependências (medido 16/12)
+    pip_instalar "$PYBASE" --extra-index-url "https://download.pytorch.org/whl/$INDICE" "$RODA_TORCH" "$RODA_TV" "$RODA_TA"
 fi
 
 # ---------------------------------------------------------------- 4. ambientes do PANDORA

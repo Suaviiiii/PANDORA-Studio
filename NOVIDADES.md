@@ -4,6 +4,13 @@ O que mudou em cada versão, a mais nova primeiro. O número tem três partes: o
 com funções novas e o primeiro com mudanças grandes. O PANDORA mostra estas notas na janela "O que mudou", que abre
 sozinha depois de cada atualização e quando você clica na versão (no rodapé ou em Ajustes › Sobre).
 
+## 1.3.1
+- Conserto: em Conexões, o teste da Wikimedia Commons às vezes dava "falhou" com "Wikimedia não respondeu à busca
+  (HTTP 200)". Não era defeito do PANDORA nem limite de uso: os servidores da Wikimedia estavam atrasados e ela pedia
+  para esperar uns segundos. Agora o PANDORA espera o tempo que ela pede (até 15 segundos) antes de tentar de novo e,
+  se ela continuar ocupada, a linha mostra "ocupado agora" em vez de "falhou". Passa sozinho: teste de novo em alguns minutos. Durante
+  um vídeo, o aviso também diz que ela está ocupada, e a busca segue nos outros bancos.
+
 ## 1.3.0
 - O PANDORA procura sozinho as IAs instaladas no seu PC (Claude Code, Codex, Antigravity e OpenCode) e mostra em
   todos os painéis de conexão o que achou. Ele só procura os programas: não abre o seu login e não gasta cota.

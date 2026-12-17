@@ -27,6 +27,11 @@ class BancoBloqueado(RuntimeError):
     """O banco mandou esperar mais do que a cena pode: ela segue sem ele e volta a buscar quando o bloqueio passar."""
 
 
+class WikimediaOcupada(RuntimeError):
+    """HTTP 200 com o erro "maxlag": os servidores da Wikimedia estão atrasados. Passa sozinho (Conexões: "ocupado agora")."""
+    motivo = "está ocupada agora (os servidores dela estão atrasados)"  # o aviso da produção (_motivo)
+
+
 def _retry_after(valor, padrao: float) -> float:
     """Segundos de espera pedidos pelo banco: o cabeçalho Retry-After vem em segundos ou como data."""
     try:
@@ -199,19 +204,20 @@ def _wiki_consulta(params: dict, chave: str, esperar: bool = True, guardada: boo
     arq = WIKI_CACHE / f"{sha(chave)}.json"
     if guardada and arq.exists() and time.time() - arq.stat().st_mtime < WIKI_CACHE_S:
         return ler_json(arq)
-    dados = None
     for tent in range(3):
         r = _RITMO_WIKI["busca"].pedir(lambda: requests.get("https://commons.wikimedia.org/w/api.php", headers=_ua_wiki(), timeout=30,
                                                             params={**params, "format": "json", "maxlag": 5}), esperar)
         if r is None:
             return None  # não coube no ritmo: a cena segue com os outros bancos e, se cair na reserva, volta a buscar aqui
-        if r.ok and r.headers.get("content-type", "").startswith("application/json") and "error" not in (dados := r.json()):
+        dados = r.json() if r.ok and r.headers.get("content-type", "").startswith("application/json") else None
+        if dados is not None and "error" not in dados:
             break
-        dados = None  # 429 e 503 (a porta já fechou pelo Retry-After), outro 5xx ou servidor atrasado (maxlag: 200 com "error")
-        if tent < 2 and r.status_code not in (429, 503):
-            time.sleep(3 * (tent + 1))
-    if dados is None:  # antes devolvia vazio calado, depois de segurar a fila de todas as cenas por 18 s
-        raise RuntimeError(f"Wikimedia não respondeu à busca (HTTP {r.status_code}, 3 tentativas)")
+        ocupada = isinstance(dados, dict) and isinstance(dados["error"], dict) and dados["error"].get("code") == "maxlag"
+        if tent < 2 and r.status_code not in (429, 503):  # 429 e 503: a porta já fechou pelo Retry-After
+            time.sleep(min(15.0, _retry_after(r.headers.get("Retry-After"), 5.0)) if ocupada else 3 * (tent + 1))
+    else:  # 3 tentativas sem a busca (antes devolvia vazio calado, depois de segurar a fila de todas as cenas por 18 s)
+        raise (WikimediaOcupada("a Wikimedia está ocupada agora; não é defeito do PANDORA: tente de novo em minutos") if ocupada
+               else RuntimeError(f"Wikimedia não respondeu à busca (HTTP {r.status_code}, 3 tentativas)"))
     gravar_json(arq, dados)
     return dados
 
@@ -707,7 +713,7 @@ def _motivo(e: Exception) -> str:
     if isinstance(e, (requests.exceptions.ConnectionError, ConnectionError)):
         return "não deu para conectar"
     cod = getattr(getattr(e, "response", None), "status_code", None)
-    return f"respondeu com erro (HTTP {cod})" if cod else f"falhou ({type(e).__name__})"
+    return f"respondeu com erro (HTTP {cod})" if cod else getattr(e, "motivo", f"falhou ({type(e).__name__})")
 
 
 def banco_falhou(nome: str, e: Exception, p, onde: int = 0) -> None:

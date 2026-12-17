@@ -10,9 +10,9 @@ function estado(s, C, T) {
   const r = (s.testes || []).map(t => T[t]).filter(Boolean);
   if (r.includes("testando")) return ["testando…", ""];
   if (r.length) {
-    const ok = r.every(x => x.ok);
-    const txt = s.testes.length > 1 ? s.testes.map(t => `${ROT_T[t]} ${T[t] ? (T[t].ok ? "✓" : "✗") : "?"}`).join(" · ") : ok ? "validado" : s.pendente ? "pendente" : "falhou";
-    return [txt, ok ? "selo-ok" : "selo-atraso"];
+    const ok = r.every(x => x.ok), ocupado = !ok && r.every(x => x.ok || x.ocupado);  // o banco pediu para esperar: passa sozinho
+    const txt = s.testes.length > 1 ? s.testes.map(t => `${ROT_T[t]} ${T[t] ? (T[t].ok ? "✓" : "✗") : "?"}`).join(" · ") : ok ? "validado" : ocupado ? "ocupado agora" : s.pendente ? "pendente" : "falhou";
+    return [txt, ok ? "selo-ok" : ocupado ? "selo-breve" : "selo-atraso"];
   }
   if (s.pendente) return ["pendente", "selo-atraso"];
   if (s.chave && !C[s.chave]) return [s.opcional ? "chave opcional" : "falta a chave", "selo-breve"];  // "não precisa de chave" é outra coisa (servicos.js)

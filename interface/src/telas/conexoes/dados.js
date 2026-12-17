@@ -17,7 +17,7 @@ export const lerModelos = servico => api("/api/config/modelos", { servico });
 async function testarUm(t) {
   try {
     const r = await api("/api/config/testar", { servico: t });
-    return { ok: !!r.ok, msg: String(r.msg || ""), quando: hora() };
+    return { ok: !!r.ok, ocupado: !!r.ocupado, msg: String(r.msg || ""), quando: hora() };  // ocupado: o banco pediu para esperar
   } catch (e) {
     return { ok: false, msg: e.message || String(e), quando: hora() };
   }

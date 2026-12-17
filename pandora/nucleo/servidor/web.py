@@ -943,7 +943,10 @@ def _testar_servico(nome: str) -> dict:
             return testar_banco(nome)
         if nome == "wikimedia":
             from .. import midia
-            res = midia.bancos._wikimedia("lighthouse", 3, guardada=False)  # teste de conexão: a resposta guardada não vale
+            try:
+                res = midia.bancos._wikimedia("lighthouse", 3, guardada=False)  # teste de conexão: a resposta guardada não vale
+            except midia.bancos.WikimediaOcupada as e:  # passa sozinho: o selo diz "ocupado agora", não "falhou"
+                return {"ok": False, "ocupado": True, "msg": str(e)}
             return {"ok": bool(res), "msg": f"{len(res)} resultado(s) de teste"}
         if nome in ("openrouter", "local"):  # a chamada mais barata possível, sem gerar texto
             from ..llm import PROVEDORES
