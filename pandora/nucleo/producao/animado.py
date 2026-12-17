@@ -318,9 +318,16 @@ def escritor(p=None) -> str:
 
 
 def tem_quem_escreva(p=None) -> bool:
-    """Há quem grave as cenas neste PC? A tela confere ao criar o projeto, antes do roteiro e da voz (13/12)."""
+    """Há quem grave as cenas neste PC? A tela confere ao criar o projeto, antes do roteiro e da voz (13/12). O Claude que
+    recusou o login não conta (16/12: o vídeo fazia roteiro e voz e parava no fim); outra falha (o prazo) não barra."""
     m = escritor(p)
-    return llm.precisa_de(FERRAMENTAS, None) <= llm.capacidades(m) and cadeia_validada.instalada(m)
+    return llm.precisa_de(FERRAMENTAS, None) <= llm.capacidades(m) and cadeia_validada.instalada(m) and not sem_login(p)
+
+
+def sem_login(p=None) -> str:
+    """O nome da IA que gravaria as cenas, se a última notícia dela é a recusa por login ("" = não é isso)."""
+    m = escritor(p)
+    return ("Claude Code" if llm.programa(m) == "claude" else llm.nome_ia(m)) if cadeia_validada.recusou_login(m) else ""
 
 
 def escrever(p, proj: Path, linhas: list[dict], fim: float, mid: str) -> int:

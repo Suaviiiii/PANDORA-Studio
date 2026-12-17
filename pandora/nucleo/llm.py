@@ -428,8 +428,8 @@ def perguntar(
     def chamar(i, m, prazo=timeout):
         if m == "agente":  # ninguém pega a tarefa: esperar 2 h calado parecia vídeo travado em 0% (11/12); falha na hora, com o que fazer
             from . import ia_guia
-            if not ia_guia.viva():
-                raise ErroAusente("nenhuma IA conectada pelo plugue do PANDORA: abra a sua IA e peça para ela pegar as tarefas, ou desligue \"A IA conectada escreve\"")
+            if not ia_guia.viva() or (any(map(cadeia_validada.serve, capazes[i + 1:])) and not ia_guia.estado()["conectada"]):  # calada há 3 min, com reserva que serve: ela assume (16/12)
+                raise ErroAusente("a sua IA ligada pelo plugue do PANDORA não está pegando as tarefas agora: abra a janela dela e peça para ela pegar as tarefas, ou desligue \"A IA conectada escreve\"")
         try:
             from .economica import reforco  # IA que não é o Claude recebe molde e exemplo completo no pedido
             r = _um(m, data_atual.no_pedido() + prompt + reforco(etapa, m, projeto), schema, sistema, ferramentas, pasta, tentativas, prazo, projeto, etapa, imagens)
@@ -797,8 +797,8 @@ def _um(modelo, prompt, schema, sistema, ferramentas, pasta, tentativas, timeout
         log(f"  tarefa '{etapa}' entregue à IA guia ({tid})")
         try:
             dados = ia_guia.esperar(tid, max(timeout, 2 * 3600))  # a IA guia pode levar mais (pesquisa, leitura)
-        except TimeoutError as e:
-            raise ErroLLM(str(e))
+        except TimeoutError as e:  # ninguém pegou a tarefa: como a IA ausente, a reserva assume (16/12)
+            raise (ErroAusente if isinstance(e, ia_guia.NinguemPegou) else ErroLLM)(str(e))
         if projeto is not None:
             projeto.custo(etapa, {"modelo": "ia_guia", "tarefa": tid})
         return dados

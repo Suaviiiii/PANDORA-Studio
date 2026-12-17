@@ -68,7 +68,7 @@ function AvisosProjeto({ p }) {
   };
   const extra = (p.avisos || []).map(a => (typeof a === "string" ? a : (a && (a.texto || a.mensagem)) || "")).filter(Boolean);
   const antes = p.antes_de_produzir || [];
-  const falhou = p.estado === "falhou", login = falhou && loginDoErro(p.erro);
+  const falhou = p.estado === "falhou", login = falhou && loginDoErro(p.erro_simples || p.erro);
   // parou por causa da IA: a janela abre sozinha uma vez por parada (fechada, volta pelo botão "Usar outra IA")
   // a parada é a etapa, a hora em que ela começou e o erro; a hora do arquivo mudava a cada gravação e reabria a janela
   const paradaIA = falhou && p.erro_ia ? `${p.falhou_em}|${p.erro_inicio || ""}|${(p.erro || "").slice(0, 120)}` : "";
@@ -83,7 +83,8 @@ function AvisosProjeto({ p }) {
         <div className="proj-aviso erro" role="alert">
           <AlertTriangle className="ico ico-p" />
           <div>
-            {login ? <p>O login do {login} venceu, por isso a produção parou. Entre de novo e depois continue (ou troque a IA de texto).</p>
+            {p.erro_simples ? <p>{p.erro_simples}</p>  /* parou por uma IA: a frase já diz qual, por quê e onde resolver */
+              : login ? <p>O login do {login} venceu, por isso a produção parou. Entre de novo e depois continue (ou troque a IA de texto).</p>
               : <p>Parou em {ETAPA_NOME[p.falhou_em] || "uma etapa"}: {p.erro || "erro sem detalhe"}</p>}
             <div className="fila">
               <button type="button" className="bt bt-pequeno bt-principal" disabled={retomando} onClick={continuar} data-fn="erro_botao_continuar"

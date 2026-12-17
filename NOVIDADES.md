@@ -4,6 +4,21 @@ O que mudou em cada versão, a mais nova primeiro. O número tem três partes: o
 com funções novas e o primeiro com mudanças grandes. O PANDORA mostra estas notas na janela "O que mudou", que abre
 sozinha depois de cada atualização e quando você clica na versão (no rodapé ou em Ajustes › Sobre).
 
+## 1.3.2
+- Avisos mais claros quando o vídeo para por causa de uma IA. Antes aparecia o erro técnico, às vezes em inglês ("Not
+  logged in · Please run /login"). Agora o aviso começa dizendo, em português, qual IA parou, por quê (sem login, a cota
+  do plano acabou, não está instalada, demorou demais) e onde resolver no PANDORA, por exemplo "Ajustes › IA de texto ›
+  Suas contas". O texto técnico continua na janela ("O que a IA disse") e no Registro, para quem precisar mandar ao
+  suporte.
+- Conserto: com "A IA conectada escreve" ligado, se a sua IA parasse de pegar as tarefas (a janela dela encerrou a vez),
+  o vídeo ficava esperando até 2 horas. Agora, se ninguém pegar a tarefa em 10 minutos, o PANDORA passa a tarefa para
+  outra IA do seu PC, quando houver, ou para com um aviso dizendo o que fazer. Se ela já estava calada quando a tarefa
+  nasceu e há outra IA pronta na lista, a outra assume na hora.
+- Conserto: no vídeo 100% animado, um Claude Code sem login ficava com as cenas, e o vídeo fazia o roteiro e a voz para
+  parar só no fim. Agora o PANDORA pula a IA que recusou o login nas últimas 24 horas (a IA ligada pelo plugue assume, se
+  estiver ligada) e, se não sobrar quem grave as cenas, avisa já ao criar o projeto, dizendo que é o login e onde entrar
+  de novo.
+
 ## 1.3.1
 - Conserto: em Conexões, o teste da Wikimedia Commons às vezes dava "falhou" com "Wikimedia não respondeu à busca
   (HTTP 200)". Não era defeito do PANDORA nem limite de uso: os servidores da Wikimedia estavam atrasados e ela pedia

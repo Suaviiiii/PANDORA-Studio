@@ -19,10 +19,11 @@ from .util import RAIZ, gravar_json, ler_json, log
 
 PASTA = RAIZ / "cache" / "tarefas_ia"
 ESTADO = RAIZ / "cache" / "ia_guia.json"
-CONECTADA_S = 180  # sem sinal da IA há mais que isso: aparece como desconectada
-# sem nenhum sinal há mais que isso, a etapa entregue à IA guia falha na hora em vez de esperar 2 h (11/12); é maior que o
-# teto do "aguardar" do plugue (servidor/mcp.py, 15 min), em que a IA está viva e sem chamar nada
+CONECTADA_S = 180  # sem sinal da IA há mais que isso: aparece como desconectada (o "aguardar" do plugue renova a cada minuto)
+# sem nenhum sinal há mais que isso, a etapa entregue à IA guia falha na hora em vez de esperar 2 h (11/12): dá tempo de
+# a pessoa ligar a produção na tela e depois pedir à IA dela para pegar as tarefas
 VIVA_S = 1200
+DESISTE_S = 600  # a tarefa que ninguém pegou em 10 min, com a IA calada: a reserva assume ou a etapa para com aviso (16/12)
 ARMADILHAS = ["a produção fica parada até a sua resposta",
               "responda uma vez só: a resposta repetida é ignorada (vale a primeira)",
               "só o objeto JSON do formato_resposta, sem texto em volta e sem campo a mais",
@@ -64,8 +65,12 @@ def criar(etapa: str, sistema: str | None, prompt: str, schema: dict, ferramenta
     return tid
 
 
+class NinguemPegou(TimeoutError):
+    """A IA do plugue encerrou a vez dela e ninguém pegou a tarefa: a reserva assume (16/12: o vídeo esperava 2 h)."""
+
+
 def esperar(tid: str, timeout: int) -> dict:
-    """Espera a IA guia responder. Avisa no registro se ninguém estiver conectado (a tarefa fica esperando)."""
+    """Espera a IA guia responder. Avisa no registro o que fazer; a tarefa que ninguém pega em DESISTE_S é cancelada."""
     arq, resp = PASTA / f"{tid}.json", PASTA / f"{tid}.resposta.json"
     inicio = linha = time.time()
     fim, aviso = inicio + timeout, 0.0
@@ -80,17 +85,25 @@ def esperar(tid: str, timeout: int) -> dict:
             gravar_json(arq, t)
             return dados
         ultimo = (ler_json(ESTADO, {}) or {}).get("ultimo") or 0
-        if time.time() - ultimo >= CONECTADA_S and time.time() - aviso >= 300:  # de 5 em 5 min, dizendo o que fazer
-            pegada = (ler_json(arq, {}) or {}).get("estado") == "pegada"
+        calada = time.time() - ultimo >= CONECTADA_S
+        pegada = calada and (ler_json(arq, {}) or {}).get("estado") == "pegada"
+        if calada and not pegada and time.time() - inicio >= DESISTE_S:
+            t = ler_json(arq, {}) or {}
+            t["estado"] = "cancelada"  # a IA que voltar depois não responde uma tarefa que ninguém mais lê
+            gravar_json(arq, t)
+            raise NinguemPegou(f"a sua IA ligada pelo plugue do PANDORA parou de pegar as tarefas (último sinal há "
+                               f"{(time.time() - ultimo) / 60:.0f} min) e ninguém pegou '{t.get('etapa')}' em {DESISTE_S // 60} min")
+        if calada and time.time() - aviso >= 300:  # de 5 em 5 min, dizendo o que fazer
             if not pegada or time.time() - ultimo >= 600:  # pegou e está escrevendo: só depois de 10 min sem sinal
                 aviso = time.time()
                 ha = f"{(aviso - ultimo) / 60:.0f} min"
-                log("  aguardando a IA guia: peça à sua IA (Antigravity, Codex, OpenCode...) para se conectar ao PANDORA e "
-                    "resolver as tarefas pendentes" if not ultimo else
+                log("  aguardando a IA guia: nenhuma IA está ligada pelo plugue do PANDORA. Abra a sua IA (Claude Code, Codex, "
+                    "Antigravity ou OpenCode) e peça para ela pegar as tarefas do PANDORA" if not ultimo else
                     f"  a sua IA pegou a tarefa e está sem dar sinal há {ha}: se a janela dela estiver parada, escreva "
-                    "\"continue\"" if pegada else
-                    f"  a sua IA parou de pegar as tarefas (último sinal há {ha}): na janela dela, escreva \"continue\" "
-                    "para ela voltar a aguardar e responder")
+                    "\"continue\" nela" if pegada else
+                    f"  a sua IA parou de pegar as tarefas (último sinal há {ha}): na janela em que você ligou a sua IA ao "
+                    f"PANDORA (Claude Code, Codex, Antigravity ou OpenCode), escreva \"continue\". Se ninguém pegar em "
+                    f"{DESISTE_S // 60} min, o PANDORA passa a tarefa para outra IA do seu PC ou para com aviso")
         time.sleep(2)
     t = ler_json(arq, {}) or {}
     t["estado"] = "expirada"

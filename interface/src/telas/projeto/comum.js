@@ -72,7 +72,9 @@ export const frase = p => p.estado === "rodando" ? (ETAPA_NOME[p.etapa_atual] ||
 
 // a mesma régua do servidor para login vencido; devolve o nome do programa ou null
 const RE_LOGIN = /fail(ed|ure)? to authenticate|authentication (failed|error|required|expired)|oauth (session|token)[^.\n]{0,40}(expired|revoked|invalid)|session expired|token (has )?expired|not (logged|signed) in|log ?in required|unauthori[sz]ed|\b401\b|o login do \w+ venceu/i;
-export const loginDoErro = t => !t || !RE_LOGIN.test(t) ? null : /codex/i.test(t) ? "Codex" : /antigravity|agy/i.test(t) ? "Antigravity" : /opencode/i.test(t) ? "OpenCode" : "Claude";
+// a frase simples do servidor (avisos_ia.py) diz qual IA perdeu o login: vale antes de procurar o nome no texto todo
+export const loginDoErro = t => !t || !RE_LOGIN.test(t) ? null : (/o login do (Claude|Codex|Antigravity|OpenCode) venceu/.exec(t) || [])[1]
+  || (/codex/i.test(t) ? "Codex" : /antigravity|agy/i.test(t) ? "Antigravity" : /opencode/i.test(t) ? "OpenCode" : "Claude");
 
 export function feitoDe(p) {
   const e = p.entrada || {}, m = e.motion || {};
