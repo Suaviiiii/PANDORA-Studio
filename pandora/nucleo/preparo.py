@@ -121,6 +121,7 @@ def comando_codex() -> str:
 
 
 CLAUDE_COMANDO_LINUX = ("npm install -g @anthropic-ai/claude-code   (com o npm do seu sistema ou o do Node "
+
                         "do PANDORA em runtime/node/bin) — depois rode claude uma vez e faça o /login")
 
 

@@ -24,10 +24,12 @@ import time
 import numpy as np
 import torch
 import torch.nn.functional as F
+
 from PIL import Image, ImageDraw, ImageFont
 import render_filtros_gpu  # noqa: E402  cena de foto pelos filtros do FFmpeg (só o modo PC fraco)
 from enquadramento_gpu import conter_caixa, foco_saliente, theta_foto, theta_vista  # noqa: E402,F401  moram lá desde 11/12 (teto de linhas deste arquivo)
-from leitura_ffmpeg_gpu import HWACCEL, abrir, avisar, tamanho_video  # noqa: E402
+from leitura_ffmpeg_gpu import HWACCEL, abrir, avisar, tamanho_video  # noqa: E402  decodificação de vídeo pela placa
+# (d3d11va no Windows; no Linux, nada por enquanto — o VAAPI do Linux só entra depois de validado na distribuição)
 
 
 def _espera_sem_giro() -> None:
@@ -43,6 +45,7 @@ def _espera_sem_giro() -> None:
     os.environ.setdefault("MIOPEN_FIND_MODE", "FAST")
     t = os.path.dirname(torch.__file__)  # a biblioteca do HIP: no Windows, no pacote do ROCm; no Linux, junto do torch (torch/lib)
     dll = glob.glob(os.path.join(os.path.dirname(t), "_rocm_sdk_core", "bin", "amdhip64*.dll") if os.name == "nt" else os.path.join(t, "lib", "libamdhip64.so*"))
+
     if dll:
         (ctypes.WinDLL if os.name == "nt" else ctypes.CDLL)(dll[0]).hipSetDeviceFlags(ctypes.c_uint(4))  # hipDeviceScheduleBlockingSync
 
@@ -370,6 +373,7 @@ def quadros_video(ffmpeg: str, caminho: str, n: int, inicio: float = 0.3, inteir
     p, erros = abrir([ffmpeg, "-hide_banner", "-loglevel", "error", *HWACCEL, "-stream_loop", "-1",
                       "-ss", f"{inicio:.3f}", "-i", caminho, "-vf", f"crop={w}:{h}:0:0", "-r", str(FPS), "-frames:v", str(n),
                       "-pix_fmt", "nv12", "-f", "rawvideo", "-"])
+
     tam = w * h * 3 // 2
     ultimo = None
     for _ in range(n):
@@ -411,6 +415,7 @@ def quadros_segmento(ffmpeg: str, caminho: str, ini: float, n: int):
     w, h = tamanho_video(ffmpeg, caminho)
     p, erros = abrir([ffmpeg, "-hide_banner", "-loglevel", "error", *HWACCEL, "-ss", f"{ini:.3f}", "-i", caminho,
                       "-vf", f"crop={w}:{h}:0:0", "-r", str(FPS), "-frames:v", str(n), "-pix_fmt", "nv12", "-f", "rawvideo", "-"])
+
     ultimo = None
     for _ in range(n):
         buf = p.stdout.read(w * h * 3 // 2)
@@ -854,6 +859,7 @@ def _quadros_empilhados(arq: str):
     w, h2 = tamanho_video(FFMPEG, arq)
     p, erros = abrir([FFMPEG, "-hide_banner", "-loglevel", "error", *HWACCEL, "-i", arq,
                       "-pix_fmt", "nv12", "-f", "rawvideo", "-"])
+
     tam, h = w * h2 * 3 // 2, h2 // 2
     try:
         while len(buf := p.stdout.read(tam)) == tam:

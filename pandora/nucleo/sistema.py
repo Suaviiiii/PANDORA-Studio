@@ -7,6 +7,7 @@ de fora dele (Linux, no porte) para o que o resto do código pergunta: nomes das
 vídeo, memória livre da placa, abrir pasta no gerenciador, arquivo de fonte, a trava entre
 processos e o gravador de vídeo. As funções com _linux no nome só rodam fora do Windows; as
 outras sabem os dois lados (padrão `if os.name == "nt"`). O util.py repassa os nomes daqui.
+
 """
 from __future__ import annotations
 
@@ -296,3 +297,4 @@ def mostrar_no_gerenciador(item) -> bool:
         subprocess.Popen(["explorer", "/select,", str(item)])  # noqa: S603,S607  só abre o Explorador
         return True
     return abrir_pasta_linux(Path(item).parent)
+

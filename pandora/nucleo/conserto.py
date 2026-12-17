@@ -215,6 +215,7 @@ def _reparar_instalacao() -> dict:
     if os.name != "nt":
         return {"ok": False, "msg": "O reparo pelo INSTALAR_PANDORA.bat é do Windows. Nesta instalação de Linux, rode "
                                     "INSTALAR_PANDORA_LINUX.sh de novo na pasta do PANDORA (ele atualiza sem mexer nos seus dados)."}
+
     bat = PROGRAMA / "INSTALAR_PANDORA.bat"
     if not bat.is_file():
         return {"ok": False, "msg": "Não achei o INSTALAR_PANDORA.bat na pasta do PANDORA. Baixe a pasta de novo no GitHub."}

@@ -137,6 +137,7 @@ def _versao_linhas() -> list[str]:
     return [f"Versão do PANDORA: {_versao()}", f"{'Windows' if platform.system() == 'Windows' else 'Sistema'}: {platform.system()} {platform.release()} ({platform.version()})"]
 
 
+
 def _conferencia() -> list[str]:
     from . import conserto  # o mesmo que a janela Conserte o PANDORA mostra (só lê)
     return conserto.texto_para_ia()

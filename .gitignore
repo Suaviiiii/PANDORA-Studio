@@ -29,3 +29,9 @@ motion_pacotes/_vendor/*.min.js
 !interface/.env.production
 *.log
 Senha*
+# lixo de execução do porte Linux (igual ao que o Windows gera fora do git)
+*.trava
+motion_pacotes/*/folha.jpg
+motion_pacotes/*/_teste/
+omnivoice_motor/cache_prompts/
+omnivoice_motor/outputs/

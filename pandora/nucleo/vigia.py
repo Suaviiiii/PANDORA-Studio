@@ -90,6 +90,7 @@ def run_ffmpeg(args: list[str], *, entrada: bytes | None = None, prazo: float = 
     # exceção é a gravada pelo instalador ("codificador_linux": "cpu" = a placa não tem caminho de hardware nesta versão).
     from .config import cfg
     permitido_cpu = os.name != "nt" and cfg().get("codificador_linux") == "cpu"
+
     if proibidos and not permitido_cpu and not (ligado() and all(a in (PROCESSADOR["h264"], PROCESSADOR["hevc"]) for a in proibidos)):
         raise ErroGPU(f"codificador de processador {proibidos} bloqueado: use o da placa (util.codificador) ou peça permissão ao dono")
 

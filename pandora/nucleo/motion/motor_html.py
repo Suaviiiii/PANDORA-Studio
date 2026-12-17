@@ -124,6 +124,7 @@ def chrome() -> str:
     for base in (RUNTIME / "ms-playwright", usuario):
         achados = sorted(base.glob("chromium_headless_shell-*/chrome-headless-shell-"
                                    + ("win64/chrome-headless-shell.exe" if os.name == "nt" else "*/chrome-headless-shell")),
+
                          key=lambda x: int("0" + "".join(filter(str.isdigit, x.parts[-3]))))  # número da versão
         if achados:
             break
@@ -137,6 +138,7 @@ def node() -> str:
     fora = () if os.name == "nt" else (str(RUNTIME / "node" / "bin" / "node"), "node")  # Linux: o que o instalador baixou e o do PATH
     for n in (cfg().get("node_exe"), str(RUNTIME / "node" / "node.exe"), r"C:\Program Files\nodejs\node.exe", *fora):
         if exe_valido(n):  # beta F02: nunca um node.exe quebrado
+
             return n
     raise RuntimeError("Node não encontrado para o motor HTML.")
 

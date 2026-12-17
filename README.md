@@ -1,6 +1,11 @@
 > [!IMPORTANT]
 > **Leia tudo para não perder nada.**
 
+> [!NOTE]
+> **Linux:** a instalação nativa existe e está descrita em [`INSTALAR_LINUX.md`](INSTALAR_LINUX.md)
+> (`INSTALAR_PANDORA_LINUX.sh`). A validada até agora é Fedora KDE x86_64 com AMD RX 7000/9000; o
+> fluxo de Windows abaixo continua intocado e é o principal.
+
 <div align="center">
 
 <img src="pandora/web/icone.png" alt="PANDORA" width="96">

@@ -34,6 +34,7 @@ from .util import PROGRAMA, RAIZ, rodar_com_prazo
 
 ZIP_URL = "https://github.com/Suaviiiii/PANDORA-Studio/archive/refs/heads/main.zip"
 _PEDE_INSTALADOR = ("requirements.txt", "instalador", *ARQUIVOS_DO_INSTALADOR,
+
                     "motor_html/package.json", "motor_html/package-lock.json", "pacotes/vozes-prontas.zip")
 _PRESERVAR_ZIP = frozenset({"projetos", "vozes", "cache", ".venv", "logs", "dados", "config.json",
                             ".git", "biblioteca", "reinado_dados", "runtime", "biblioteca_audio"})
@@ -357,6 +358,7 @@ def _buscar(pasta: Path) -> dict:
     _, pede = _git(pasta, "diff", "--name-only", de, "HEAD", "--", *_PEDE_INSTALADOR)
     _CONFERIDA.clear()  # a próxima conferência lê de novo a versão desta pasta
     return {"mudou": True, "msg": _msg_atualizado(pasta, pede), "reinstalar": bool(pede)}
+
 
 
 def buscar(pasta: Path = PROGRAMA) -> dict:

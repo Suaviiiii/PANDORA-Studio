@@ -114,6 +114,7 @@ def ffmpeg_exe() -> str:
     import imageio_ffmpeg
     from .config import cfg
     exe = cfg().get("ffmpeg_exe") if os.name != "nt" else None  # só o instalador de Linux grava esta chave
+
     if exe and Path(exe).is_file():
         return exe
     return imageio_ffmpeg.get_ffmpeg_exe()
@@ -213,6 +214,7 @@ def limitar_recursos(nome_job: str = "Local\\PANDORA_limite") -> str:
     return f"uso limitado a {nucleo} e {teto}% da memória, com prioridade abaixo do normal"
 
 
+
 @functools.lru_cache(maxsize=1)
 def _placas_windows() -> tuple[str, ...]:
     """Nomes das placas de vídeo que o Windows enxerga (só leitura do sistema, sem carregar nada na placa)."""
@@ -230,6 +232,7 @@ def placas() -> tuple[str, ...]:
     """Nomes das placas de vídeo que o sistema enxerga (só leitura, sem carregar nada na placa):
     Windows pelo PowerShell (acima); fora dele, pelo lspci ou pelo driver em /sys (sistema.py)."""
     return _placas_windows() if os.name == "nt" else placas_linux()
+
 
 
 def escolher_placa(nomes) -> str | None:
@@ -289,6 +292,7 @@ def codificador(codec: str = "h264") -> list[str]:
     if os.name != "nt":  # no Linux o gravador e a ordem dos argumentos mudam (sistema.codificador_linux)
         return codificador_linux(p, codec, perfil.get("args") if perfil.get("placa") == p else None,
                                  cfg().get("codificador_linux") == "cpu", pc_fraco.PROCESSADOR)
+
     return ["-c:v", PLACAS[p][codec], *(perfil.get("args") if perfil.get("placa") == p and perfil.get("args") else PLACAS[p]["args"])]
 
 
@@ -313,10 +317,27 @@ def trava_arquivo(arq: Path):
     O sistema solta a trava sozinho se o processo morrer (no Windows e no Linux): não existe trava órfã."""
     arq.parent.mkdir(parents=True, exist_ok=True)
     with open(arq.with_name(arq.name + ".trava"), "a+b") as f:
+        if os.name == "nt":
+            import msvcrt
+
+            def travar():
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+
+            def soltar():
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            def travar():
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+            def soltar():
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
         for n in range(200):  # até ~10 s; uma gravação leva milésimos
             try:
                 f.seek(0)
                 trancar(f)
+
                 break
             except OSError:
                 if n == 199:
@@ -327,6 +348,7 @@ def trava_arquivo(arq: Path):
         finally:
             f.seek(0)
             destrancar(f)
+
 
 
 def dono_da_trava() -> dict:
@@ -515,6 +537,7 @@ def vram_livre_mb() -> float | None:
     """VRAM livre da placa inteira (todos os programas), pelo contador do sistema; None se não der para medir."""
     if os.name != "nt":
         return vram_livre_linux()  # Linux: nvidia-smi (NVIDIA) ou rocm-smi (AMD)
+
     def ps(cmd):
         return float(subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True,
                                     timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip())
@@ -885,6 +908,15 @@ def _rodar_gpu(script: str, *args: str, timeout: int = 6 * 3600, tentativas: int
     raise ErroGPU(f"worker GPU {script}: memória continuou ocupada após {tentativas} tentativas")
 
 
+def _hwaccel_args() -> list[str]:
+    """Argumentos de decodificação pela placa no FFmpeg. No Windows é d3d11va; fora dele, nada ainda
+    (o VAAPI do Linux só entra depois de validado na distribuição: sem acelerar, decodifica no processador)."""
+    if os.name != "nt":
+        return []
+    from .pc_fraco import ligado  # modo PC fraco: sem o formato preso à placa, o FFmpeg decodifica sem ela se faltar
+    return ["-hwaccel", "d3d11va", *([] if ligado() else ["-hwaccel_output_format", "d3d11"])]
+
+
 def info_video(caminho: Path) -> dict:
     """Decodifica o arquivo inteiro NA GPU (d3d11va) e devolve duração, quadros, resolução e áudio.
     Prazo proporcional à duração (auditoria 11/12): o decodificador da placa pendurado no driver segurava a produção sem
@@ -899,6 +931,7 @@ def info_video(caminho: Path) -> dict:
             log(f"  {Path(caminho).name}: a leitura pela placa falhou; repetindo uma vez sem a decodificação da placa (no processador)")
             quem = "a leitura no processador"
             p = subprocess.run(sem_decodificacao_da_placa(cmd), capture_output=True, timeout=prazo)
+
         aviso = ""
     except subprocess.TimeoutExpired:
         aviso = f"{quem} não respondeu em {prazo:.0f} s; conferido só o arquivo, sem decodificar. "
@@ -1003,6 +1036,7 @@ def slug(texto: str, n: int = 40) -> str:
     t = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
     t = re.sub(r"[^a-zA-Z0-9]+", "-", t).strip("-").lower()
     return t[:n] or "projeto"
+
 
 
 if sys.platform == "win32":

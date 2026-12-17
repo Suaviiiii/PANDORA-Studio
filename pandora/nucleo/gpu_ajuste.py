@@ -24,6 +24,7 @@ from pathlib import Path
 from .config import cfg
 from .sistema import python_do_venv
 from .util import (RAIZ, RUNTIME, TravaGPU, ffmpeg_exe, gravar_json, hsa_override,
+
                    ler_json, placa, placas, placas_de)
 
 SEM_CODIFICADOR = 4  # código de saída: o codificador da placa não gravou; o instalador liga o modo PC fraco

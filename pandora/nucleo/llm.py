@@ -51,6 +51,8 @@ LENTA_VEZES, LENTA_FORA_S = 2, 600  # 2 prazos seguidos: a IA fica 10 min de for
 CLAUDE_SO_DO_APP = ("Só existe o Claude Code que vem dentro do app Claude (desktop): ele não tem login próprio e muda de "
                     "pasta a cada atualização. Instale o Claude Code oficial (no PowerShell: irm https://claude.ai/install.ps1 | iex), "
                     "abra 'claude' uma vez e faça o /login com a sua conta.")
+CLAUDE_AUSENTE_LINUX = ("Claude CLI não encontrada. Instale a oficial (no terminal: npm install -g @anthropic-ai/claude-code), "
+                        "abra 'claude' uma vez e faça o /login com a sua conta.")
 
 
 def claude_do_app() -> bool:
@@ -69,8 +71,8 @@ def _exe() -> str:
     """O Claude Code oficial (Windows ou Linux), nunca o do app desktop: a busca é ia_aplicativos.claude_candidato."""
     c = ia_aplicativos.claude_candidato(cfg().get("claude_exe"))
     if not _conferido(c, "Claude Code"):
-        raise ErroAusente(CLAUDE_SO_DO_APP if claude_do_app() else
-                          "Claude CLI não encontrado. Instale o Claude Code ou defina 'claude_exe' em config.json.")
+        raise ErroAusente(CLAUDE_SO_DO_APP if (os.name == "nt" and claude_do_app()) else
+                          (CLAUDE_SO_DO_APP if os.name == "nt" else CLAUDE_AUSENTE_LINUX))
     return c
 
 

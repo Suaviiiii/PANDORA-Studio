@@ -25,6 +25,7 @@ from ..config import cfg
 from ..sistema import mostrar_no_gerenciador
 from ..util import PROGRAMA, RAIZ, RUNTIME, gravar_json, ler_json, placa, placas, placas_de, python_gpu
 
+
 PROJETOS = RAIZ / "projetos"
 SEGREDO = re.compile(r"(chave|key|token|senha|secret|password|cookie)", re.I)
 PARECE_CHAVE = re.compile(r"\b(sk-[\w-]{12,}|AIza[\w-]{20,}|gh[pousr]_\w{20,}|xox[abp]-[\w-]{10,}|eyJ[\w-]{20,}\.[\w-]+\.[\w-]+)")
@@ -71,6 +72,7 @@ def estado() -> dict:
             "placa": p, "placa_nome": placas_de()[p]["nome"] if p else None, "placas_windows": list(placas()),
             "placa_info": {"modelo": next((n for n in placas() if p in n.lower() or (p == "amd" and "radeon" in n.lower())),
                                           placas_de()[p]["nome"]), "tipo": placas_de()[p]["nome"].split("(")[1].rstrip(")"),
+
                            "h264": placas_de()[p]["h264"], "hevc": placas_de()[p]["hevc"]} if p else None,
             "pasta_projetos": str(PROJETOS.resolve()), "ias": ias}
 

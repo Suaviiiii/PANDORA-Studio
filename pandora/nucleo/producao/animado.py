@@ -84,6 +84,7 @@ def _ponte(proj: Path, *args: str, timeout: int = 900) -> dict:
             else:
                 matar_arvore(pr)  # fora do Windows não há taskkill
             pr.communicate()
+
             raise RuntimeError(f"página do motor ({args[0]}): não respondeu em {timeout} s")
     try:
         d = json.loads((out.strip().splitlines() or [""])[-1])
