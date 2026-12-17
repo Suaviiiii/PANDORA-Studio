@@ -22,7 +22,7 @@ Agora você produz quantos vídeos quiser direto no seu PC — limitado apenas p
 
 Estúdio local que transforma uma ideia em vídeo longo (16:9) pronto: pesquisa, roteiro, narração, direção, motion e montagem. O programa roda no seu computador; o texto (roteiro e direção) é escrito pela IA da sua conta.
 
-Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-16 · versão 1.3.2. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
+Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-17 · versão 1.3.3. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
 
 **Quer instalar já?** Vá para [Como instalar e abrir, em 3 passos](#como-instalar-e-abrir-em-3-passos). Mas leia a página antes: tem muita coisa aqui dentro que você não espera de um programa gratuito.
 
@@ -360,7 +360,7 @@ O código gratuito fica aberto aqui no GitHub e recebe as atualizações por aqu
 
 ## E ainda tem mais? Tem: o PANDORA Pro
 
-<img src="docs/readme/comparativo-pro.svg" alt="Comparativo entre outros estúdios locais pagos, o PANDORA Gratuito e o PANDORA Pro. O Gratuito já tem vídeo longo sem trava de vídeos por dia, APIs externas se você quiser, alterar um bloco na hora, conversa com a IA, sistema que se adapta a você, Cidade Pandora, código aberto, 19 estilos e 10 vozes. O Pro soma 110 estilos, mais de 500 vozes, Shorts com 19 motores, Cortes, Mímico, atualizações constantes e a comunidade Pro." width="100%">
+<img src="docs/readme/comparativo-pro.svg" alt="Comparativo entre outros estúdios locais pagos, o PANDORA Gratuito e o PANDORA Pro. O Gratuito já tem vídeo longo sem trava de vídeos por dia, APIs externas se você quiser, alterar um bloco na hora, conversa com a IA, sistema que se adapta a você, Cidade Pandora, código aberto, 19 estilos e 10 vozes. O Pro soma 110 estilos, 422 vozes, Shorts com 19 motores, Cortes, Mímico, atualizações constantes e a comunidade Pro." width="100%">
 
 O Pro tem tudo do Gratuito e soma o que vem abaixo.
 
@@ -586,9 +586,9 @@ Fotos e documentos viram papel rasgado num cenário 3D iluminado. Fica com cara 
 
 O Gratuito vem com 19. O Pro abre a biblioteca inteira: **110 estilos** para produzir vídeo longo.
 
-### 9. Mais de 500 vozes
+### 9. 422 vozes em 10 idiomas
 
-O Gratuito vem com 10. O Pro abre **mais de 500 vozes**, incluindo as Premium.
+O Gratuito vem com 10. O Pro traz **422 vozes**, em 10 idiomas.
 
 ### 10. O que está chegando no Pro
 
@@ -620,7 +620,7 @@ O estúdio você não precisa mais pagar. Ele é seu. Só sobra uma escolha:
 
 ## Tá, e quanto custa o PANDORA Pro?
 
-Mímico, Estúdio de Shorts, 19 motores de animação, Cortes, Personagens, Blocos 3D, 110 estilos, mais de 500 vozes, atualizações constantes e a comunidade. Quanto você pagaria por tudo isso?
+Mímico, Estúdio de Shorts, 19 motores de animação, Cortes, Personagens, Blocos 3D, 110 estilos, 422 vozes, atualizações constantes e a comunidade. Quanto você pagaria por tudo isso?
 
 <img src="docs/readme/preco-pro.svg" alt="Quanto custa o PANDORA Pro? Não é R$ 1.000, nem R$ 500, nem R$ 400, nem R$ 300, nem R$ 100 por mês. É R$ 80 por mês. Você se preocupa em fazer vídeos. Eu me preocupo em manter a ferramenta afiada." width="100%">
 
