@@ -82,6 +82,7 @@ def _resumo(pasta: Path) -> dict:
             "arquivado": bool(m.get("arquivado")), "fechado": m.get("fechado"), "pasta": m.get("pasta"), "atualizado": time.strftime("%Y-%m-%d %H:%M", time.localtime((pasta / "projeto.json").stat().st_mtime)),
             "ultima_ok": next((x for x in reversed(ordem) if etapas.get(x, {}).get("status") == "ok"), None),
             "falta": next((x for x in ordem if etapas.get(x, {}).get("status") != "ok"), None),
+            "erro_simples": etapas.get(falhou, {}).get("erro_simples") or "" if falhou else "",  # parou por uma IA: qual, por quê e onde resolver
             "erro": etapas.get(falhou, {}).get("erro", "")[:400] if falhou else "", "erro_ia": etapas.get(falhou, {}).get("ia") if falhou else None, "erro_inicio": etapas.get(falhou, {}).get("inicio") if falhou else None,
             # beta F04: etapa secundária que não saiu (a capa) e não parou o vídeo: aparece nas pendências com Ver log
             "pendente_em": (pend := next((x for x in ordem if etapas.get(x, {}).get("status") == "pendente"), None)
@@ -108,7 +109,7 @@ def _resumo_seguro(pasta: Path) -> dict:
         from ..util import sem_chaves
         return {"nome": pasta.name, "titulo": pasta.name, "estilo": None, "minutos": None, "criado": "", "estado": "falhou",
                 "etapa_atual": None, "passo_atual": "", "falhou_em": None, "sem_sinal_min": None, "progresso": 0, "video": False, "video_arquivo": None, "modo": None, "arquivado": False, "fechado": None,
-                "pasta": None, "atualizado": "", "ultima_ok": None, "falta": None, "erro": sem_chaves(str(e))[:300], "erro_ia": None, "erro_inicio": None,
+                "pasta": None, "atualizado": "", "ultima_ok": None, "falta": None, "erro_simples": "", "erro": sem_chaves(str(e))[:300], "erro_ia": None, "erro_inicio": None,
                 "pendente_em": None, "pendente_erro": "", "pendente_titulo": "", "chars": None, "voz": None, "estilo_motion": None,
                 "motion_pct": None}
 

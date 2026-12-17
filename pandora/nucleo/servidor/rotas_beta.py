@@ -195,10 +195,11 @@ def ver_log(pasta: Path) -> dict:
     m = ler_json(pasta / "projeto.json", {}) or {}
     titulo = m.get("nome_exibicao") or (m.get("entrada") or {}).get("titulo") or pasta.name
     ruins = [(k, v) for k, v in (m.get("etapas") or {}).items() if v.get("status") in SITUACAO]
-    resumo = [f"{k}: {SITUACAO[v['status']]}" + (f". {v['erro']}" if v.get("erro") else "") for k, v in ruins]
+    resumo = [f"{k}: {SITUACAO[v['status']]}" + (f". {v.get('erro_simples') or v['erro']}" if v.get("erro") else "") for k, v in ruins]
     partes = [f"PANDORA · {conferir_build().get('versao')} · projeto: {titulo}"]
     for k, v in ruins:
-        partes.append(f"\n== etapa {k}: {SITUACAO[v['status']]} ==\n{v.get('erro', '')}")
+        simples = f"{v['erro_simples']}\nO que a IA disse: " if v.get("erro_simples") else ""  # parou por uma IA (avisos_ia)
+        partes.append(f"\n== etapa {k}: {SITUACAO[v['status']]} ==\n{simples}{v.get('erro', '')}")
         if v.get("detalhe"):
             partes.append("detalhe técnico:\n" + v["detalhe"][-1500:])
     avisos = (m.get("avisos") or [])[-12:]

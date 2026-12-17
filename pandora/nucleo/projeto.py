@@ -16,6 +16,7 @@ import traceback
 from pathlib import Path
 from typing import Callable
 
+from .avisos_ia import frase_simples
 from .opcionais import modulo
 from .util import RAIZ, gravar_json, ler_json, log, sem_chaves, sha, slug, trava_arquivo
 
@@ -289,7 +290,9 @@ class Projeto:
             hash_saida = funcao(self)
         except Exception as e:
             with _TRAVA:
-                self.m["etapas"][etapa].update(status="falhou", erro=str(e), ia=falha_da_ia(e), detalhe=traceback.format_exc()[-3000:])
+                ia = falha_da_ia(e)  # parou por uma IA de texto: a frase simples (qual IA, por quê, onde resolver) vai junto
+                self.m["etapas"][etapa].update(status="falhou", erro=str(e), erro_simples=frase_simples(str(e), ia, etapa), ia=ia,
+                                               detalhe=traceback.format_exc()[-3000:])
                 self.salvar()
             raise
         with _TRAVA:

@@ -98,10 +98,18 @@ def cadeia(area: str, projeto=None) -> list[str]:
 def primeira(cad: list[str], precisa: set = frozenset()) -> str:
     """A 1ª da cadeia que faz o que a etapa pede, a instalada antes, como a reserva de llm.perguntar (a escolhida que não está
     no PC passa a vez): o Claude que nem está no PC não ganha da IA ligada pelo plugue nem tira do Codex o pedido com molde
-    (13/12). Nenhuma instalada: a 1ª que faz; nenhuma faz: a 1ª, e o erro diz o que falta."""
+    (13/12). A que falhou nas últimas 24 h (o Claude sem login) fica atrás de quem serve: ela gravava as cenas do vídeo
+    animado e o vídeo parava no fim (16/12). Nenhuma instalada: a 1ª que faz; nenhuma faz: a 1ª, e o erro diz o que falta."""
     from . import llm
     faz = [m for m in cad if precisa <= llm.capacidades(m)]
-    return next((m for m in faz if instalada(m)), (faz or cad)[0])
+    return next((m for m in faz if serve(m)), next((m for m in faz if instalada(m)), (faz or cad)[0]))
+
+
+def recusou_login(m: str) -> bool:
+    """A última notícia da IA, nas últimas 24 h, é a recusa por login: só aí o aviso culpa o login (16/12)."""
+    v = _registro().get(_chave(m)) or {}
+    t = v.get("sem_login") or 0
+    return t > (v.get("ok") or 0) and time.time() - t < FALHA_VALE_S
 
 
 def serve(m: str) -> bool:
@@ -150,6 +158,8 @@ def anotar(m: str, e: Exception, forcar: bool = False) -> None:
     cota que acabou volta sozinha e não conta; o resto (sem resposta, não instalada, erro) só conta para a IA que ainda
     não respondeu neste PC, ou no teste da tela (forcar): um estouro isolado não manda o Claude para o fim da fila."""
     from . import llm
+    if llm.programa(m) == "agente":  # o plugue vale pelo sinal de vida (ia_guia.viva), não por este registro: a janela parada
+        return                         # não deixa a IA dela no fim da fila por 24 h depois que a pessoa volta (16/12)
     try:
         ia = llm.nome_ia(m)
         if llm._LOGIN_VENCEU.search(str(e)):
