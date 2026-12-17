@@ -1,5 +1,5 @@
 {
- "total": 627,
+ "total": 412,
  "vozes": [
   {
    "nome": "Alexander",
@@ -8,22 +8,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Amala (Freundliche Dialogstimme)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Andreas",
    "idioma": "de",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Anna (Calma & Relaxante)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Annika",
@@ -54,12 +42,6 @@
    "idioma": "de",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Conrad (Prägnanter Bariton & Autorität)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Daniel",
@@ -98,12 +80,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Florian (Sprecher für Reportagen & Tech)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Franziska",
    "idioma": "de",
    "genero": "feminino",
@@ -120,12 +96,6 @@
    "idioma": "de",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Hannah (Sedutora & Aveludada)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Heinrich",
@@ -146,22 +116,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Ingrid (Österreichische Erzählerin)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Jan",
    "idioma": "de",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Jan (Schweizer Gelassenheit)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Johanna",
@@ -182,34 +140,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Katharina (Autoridade & Firme)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Katja (Klare Medien- & Nachrichtensprecherin)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Katrin",
    "idioma": "de",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Killian (Urbaner Podcaster)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Klaus (Autoridade & Comando)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Laura",
@@ -242,18 +176,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Lukas (Conversacional Jovem)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Marie (Empática & Acolhedora)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Markus",
    "idioma": "de",
    "genero": "masculino",
@@ -266,22 +188,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Maximilian (Sedutor & Aveludado)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Melanie",
    "idioma": "de",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Mia (Rápida & Urbana)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Moritz",
@@ -314,12 +224,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Sabine (Séria & Corporativa)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Sabrina",
    "idioma": "de",
    "genero": "feminino",
@@ -330,12 +234,6 @@
    "idioma": "de",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Seraphina (Warmherzige Hörbucherzählerin)",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Sonja",
@@ -350,12 +248,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Stefan (Conversacional Adulto)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Sybille",
    "idioma": "de",
    "genero": "feminino",
@@ -368,22 +260,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Tim (Jovem & Despojado)",
-   "idioma": "de",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Tobias",
    "idioma": "de",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Wanda",
-   "idioma": "de",
-   "genero": "feminino",
-   "grupo": "premium"
   },
   {
    "nome": "Wolfgang",
@@ -401,7 +281,7 @@
    "nome": "Alice",
    "idioma": "en",
    "genero": "feminino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Amber",
@@ -410,46 +290,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Anderson",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Andrew (FM Radio Host & Deep Baritone)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Aria (Expressive American Host)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Arthur (Maduro & Experiente)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Audrey",
    "idioma": "en",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Ava (Broadcast Anchor & Commercial)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Beatriz",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
   },
   {
    "nome": "Benjamin",
@@ -458,34 +302,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Brian (Corporate Documentary & Warm Male)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Brooke",
    "idioma": "en",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Carolina",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Chloe (Conversacional Jovem)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Christopher (Grave Profundo / Deep Bass)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Claire",
@@ -494,22 +314,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Clara (Canadian Storyteller)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Cole",
    "idioma": "en",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Damien (Sedutor & Aveludado)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "David",
@@ -536,22 +344,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Eleanor (Séria & Corporativa)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Emma",
    "idioma": "en",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Emma (Friendly Conversational & Modern)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Ethan",
@@ -572,12 +368,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Flávia",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
    "nome": "George",
    "idioma": "en",
    "genero": "masculino",
@@ -594,12 +384,6 @@
    "idioma": "en",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Guy (Casual American Adult)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Gwendolyn",
@@ -638,12 +422,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Jenny (Professional E-Learning)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Jonathan",
    "idioma": "en",
    "genero": "masculino",
@@ -656,52 +434,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Larissa",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Leah",
    "idioma": "en",
    "genero": "feminino",
    "grupo": "fleurs"
   },
   {
-   "nome": "Liam (Canadian Tech Host)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Liam (Conversacional Jovem)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Lily (Empática & Acolhedora)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Luana",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Lucy",
    "idioma": "en",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Maisie (British Youth & Energy)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Marcus",
@@ -738,12 +480,6 @@
    "idioma": "en",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Natasha (Australian Natural Female)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Nathan",
@@ -806,12 +542,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Sonia (British Polished Narrator)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Sophie",
    "idioma": "en",
    "genero": "feminino",
@@ -824,34 +554,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Tatiana",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Thomas (British Documentary Authority)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Trevor",
    "idioma": "en",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Tyler (Jovem & Despojado)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Vanessa",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
   },
   {
    "nome": "Victor",
@@ -860,40 +566,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Victoria (Autoridade & Firme)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Vitória",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "William (Australian Charismatic Male)",
-   "idioma": "en",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Zachary",
    "idioma": "en",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Zoe (Rápida & Urbana)",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Zuleica",
-   "idioma": "en",
-   "genero": "feminino",
-   "grupo": "premium"
   },
   {
    "nome": "Adriana",
@@ -914,22 +590,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Alejandro (Sedutor & Aveludado)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Alicia",
    "idioma": "es",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Alvaro (Locutor Comercial de Radio)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Andrea",
@@ -944,12 +608,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Breno",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Camila",
    "idioma": "es",
    "genero": "feminino",
@@ -960,24 +618,6 @@
    "idioma": "es",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Carlos (Grave Profundo / Deep Bass)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Carmen (Conversacional Adulta)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Catalina (Narradora Chilena)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Celia",
@@ -992,46 +632,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Dalia (Conversacional & Podcast Latino)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "David",
    "idioma": "es",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Diego (Enérgico & Motivador)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Débora",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Elena (Séria & Corporativa)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Elena (Voz Cálida & Cercana)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Elvira (Narradora Literaria & Documental)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Emilio",
@@ -1046,34 +650,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Fernando (Sério & Investigativo)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Gabriel (Calmo & Reflexivo)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Gonzalo",
    "idioma": "es",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Heitor",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Henrique",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "premium"
   },
   {
    "nome": "Hugo",
@@ -1092,12 +672,6 @@
    "idioma": "es",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Isabel (Empática & Acolhedora)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Iván",
@@ -1130,46 +704,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Jorge (Locutor Mexicano Dinámico)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Laura",
    "idioma": "es",
    "genero": "feminino",
    "grupo": "fleurs"
   },
   {
-   "nome": "Lorenzo (Locutor Chileno Dinámico)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Lucas (Jovem & Despojado)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Lucía (Conversacional Jovem)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Manuel",
    "idioma": "es",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Marcelo (Voz Profunda Boliviana)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Marcos",
@@ -1196,18 +740,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Mateo (Conversacional Jovem)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Natalia (Enérgica & Vibrante)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Nicolás",
    "idioma": "es",
    "genero": "masculino",
@@ -1220,22 +752,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Patrícia",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Paula",
    "idioma": "es",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Paz (Calma & Relaxante)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Raquel",
@@ -1274,12 +794,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Sofia (Didáctica & Escolar)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Sofía",
    "idioma": "es",
    "genero": "feminino",
@@ -1290,12 +804,6 @@
    "idioma": "es",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Tomas (Barítono Rioplatense)",
-   "idioma": "es",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Valentina",
@@ -1320,12 +828,6 @@
    "idioma": "es",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Ximena (Presentadora & Noticias)",
-   "idioma": "es",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Álvaro",
@@ -1388,22 +890,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Charline (Voix Belge Douce)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Charlotte",
    "idioma": "fr",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Chloé (Conversacional Jovem)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Claire",
@@ -1436,18 +926,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Denise (Voix Institutionnelle & Claire)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Eloise (Jeune Voix Parisienne)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Emma",
    "idioma": "fr",
    "genero": "feminino",
@@ -1472,22 +950,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Gerard (Voix Belge Conviviale)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Guillaume",
    "idioma": "fr",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Henri (Bariton Noble & Narrateur Classique)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Hugo",
@@ -1508,18 +974,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Jean (Voix Québécoise Authentique)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Julien (Conversacional Adulto)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Juliette",
    "idioma": "fr",
    "genero": "feminino",
@@ -1536,18 +990,6 @@
    "idioma": "fr",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Louis (Autoridade & Comando)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Lucas (Conversacional Jovem)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Lucie",
@@ -1610,18 +1052,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Pierre (Sério & Investigativo)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Remy (Voix Radiophonique & Présentateur)",
-   "idioma": "fr",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Romain",
    "idioma": "fr",
    "genero": "masculino",
@@ -1640,24 +1070,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Sofia",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Sophie (Empática & Acolhedora)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Sylvie (Formatrice Canadienne)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Sébastien",
    "idioma": "fr",
    "genero": "masculino",
@@ -1670,22 +1082,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Valérie (Autoridade & Firme)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Vincent",
    "idioma": "fr",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Vivienne (Élégante & Chaleureuse)",
-   "idioma": "fr",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Élodie",
@@ -1710,18 +1110,6 @@
    "idioma": "it",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Alice (Rápida & Urbana)",
-   "idioma": "it",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Andrea (Calmo & Reflexivo)",
-   "idioma": "it",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Beatrice",
@@ -1778,34 +1166,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Diego (Voce Calda & Narratore Documentari)",
-   "idioma": "it",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Domenico",
    "idioma": "it",
    "genero": "masculino",
    "grupo": "fleurs"
   },
   {
-   "nome": "Elena (Empática & Acolhedora)",
-   "idioma": "it",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Elisa",
    "idioma": "it",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Elsa (Giornalista & Voce Commerciale)",
-   "idioma": "it",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Emanuele",
@@ -1856,12 +1226,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Giorgia (Enérgica & Vibrante)",
-   "idioma": "it",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Giulia",
    "idioma": "it",
    "genero": "feminino",
@@ -1872,12 +1236,6 @@
    "idioma": "it",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Isabella (Dolce & Espressiva)",
-   "idioma": "it",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Leonardo",
@@ -2000,22 +1358,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Vittoria (Autoridade & Firme)",
-   "idioma": "it",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Akari",
    "idioma": "ja",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Aoi (Conversacional Jovem)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Asuka",
@@ -2042,12 +1388,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Daiki (Conversacional Jovem)",
-   "idioma": "ja",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Eiji",
    "idioma": "ja",
    "genero": "masculino",
@@ -2070,12 +1410,6 @@
    "idioma": "ja",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Haruka (Conversacional Adulta)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Hayato",
@@ -2108,22 +1442,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Kaori (Grave & Encorpada)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Kasumi",
    "idioma": "ja",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Kazuki (Calmo & Reflexivo)",
-   "idioma": "ja",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Kazuya",
@@ -2136,18 +1458,6 @@
    "idioma": "ja",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Keita (落ち着いた男性ナレーター)",
-   "idioma": "ja",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Kenji (Conversacional Adulto)",
-   "idioma": "ja",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Koharu",
@@ -2198,18 +1508,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Nanami (Empática & Acolhedora)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Nanami (明るく親しみやすい女性アナウンサー)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Naoki",
    "idioma": "ja",
    "genero": "masculino",
@@ -2252,12 +1550,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Sakura (Calma & Relaxante)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Satoshi",
    "idioma": "ja",
    "genero": "masculino",
@@ -2280,18 +1572,6 @@
    "idioma": "ja",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Shizuka (Séria & Corporativa)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Shota (Enérgico & Motivador)",
-   "idioma": "ja",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Sora",
@@ -2330,12 +1610,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Yuka (Sedutora & Aveludada)",
-   "idioma": "ja",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Yuki",
    "idioma": "ja",
    "genero": "feminino",
@@ -2360,22 +1634,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Astrid (Autoridade & Firme)",
-   "idioma": "no",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Bjørn",
    "idioma": "no",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Einar (Calmo & Reflexivo)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Eirik",
@@ -2394,12 +1656,6 @@
    "idioma": "no",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Finn (Erfaren og klar fortellerstemme)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Fredrik",
@@ -2432,18 +1688,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Harald (Maduro & Experiente)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Henrik (Conversacional Jovem)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Ida",
    "idioma": "no",
    "genero": "feminino",
@@ -2456,22 +1700,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Jonas (Jovem & Despojado)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Knut",
    "idioma": "no",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Kristian (Sério & Investigativo)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Lars",
@@ -2484,12 +1716,6 @@
    "idioma": "no",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Magnus (Sedutor & Aveludado)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Mikkel",
@@ -2520,12 +1746,6 @@
    "idioma": "no",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Pernille (Varm og innbydende nordisk stemme)",
-   "idioma": "no",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Roar",
@@ -2580,12 +1800,6 @@
    "idioma": "no",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Torbjørn (Grave Profundo / Deep Bass)",
-   "idioma": "no",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Torstein",
@@ -2804,70 +2018,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Andrew (Rádio FM Noturno & Deep Baritone)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Antonio (Locutor Comercial & Notícias)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Antônio (Maduro & Experiente)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Arthur",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Aurora",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Beatriz (Conversacional Jovem)",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Bianca",
    "idioma": "pt",
    "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Brian (Executivo & Liderança Corporativa)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
+   "grupo": "fleurs"
   },
   {
    "nome": "Bruna",
    "idioma": "pt",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Bruno (Jovem & Despojado)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Caetano",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
   },
   {
    "nome": "Caio",
@@ -2879,7 +2039,7 @@
    "nome": "Camila",
    "idioma": "pt",
    "genero": "feminino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Carolina",
@@ -2888,34 +2048,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Cauê",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Cecília",
    "idioma": "pt",
    "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Clara (Calma & Relaxante)",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "estudio"
+   "grupo": "fleurs"
   },
   {
    "nome": "Danilo",
    "idioma": "pt",
    "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Duarte (Locutor Europeu Clássico)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
+   "grupo": "fleurs"
   },
   {
    "nome": "Débora",
@@ -2927,37 +2069,7 @@
    "nome": "Elisa",
    "idioma": "pt",
    "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Eloá",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Emanuel",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Emma (Doce & Educacional Infantojuvenil)",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Enzo",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Estela",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Felipe",
@@ -2970,18 +2082,6 @@
    "idioma": "pt",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Fernando",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Florian (Jovem & Tecnológico)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Fábio",
@@ -2999,31 +2099,13 @@
    "nome": "Gabriela",
    "idioma": "pt",
    "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Gael",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Giovani",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Giulia",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Gustavo",
    "idioma": "pt",
    "genero": "masculino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Helena",
@@ -3038,64 +2120,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Humberto",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Isabela",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Isadora",
    "idioma": "pt",
    "genero": "feminino",
    "grupo": "fleurs"
   },
   {
-   "nome": "Isaque",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Joana",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Jéssica",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Júlia",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Kauã",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Kléber",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Leonardo",
    "idioma": "pt",
    "genero": "masculino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Letícia",
@@ -3104,40 +2138,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Lucas",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Luísa",
    "idioma": "pt",
    "genero": "feminino",
    "grupo": "fleurs"
   },
   {
-   "nome": "Lívia",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Marcelo",
    "idioma": "pt",
    "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Mariana",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Mariana (Conversacional Adulta)",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "estudio"
+   "grupo": "fleurs"
   },
   {
    "nome": "Maurício",
@@ -3146,100 +2156,28 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Murilo",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Márcio",
    "idioma": "pt",
    "genero": "masculino",
    "grupo": "fleurs"
   },
   {
-   "nome": "Nathan",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
    "nome": "Natália",
    "idioma": "pt",
    "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Nayara",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Nicolas",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Nicole",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Olívia",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Otávio",
    "idioma": "pt",
    "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Paloma",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Patrícia",
    "idioma": "pt",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Plínio",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Priscila",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Quitéria",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Renan",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Renata",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
   },
   {
    "nome": "Renato",
@@ -3254,46 +2192,16 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Roberto (Sério & Investigativo)",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Rodrigo",
    "idioma": "pt",
    "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Ronaldo",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Samuel",
    "idioma": "pt",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Selena",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Seraphina (Calma & Meditação Guiada)",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Silvio",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
   },
   {
    "nome": "Sofia",
@@ -3305,67 +2213,13 @@
    "nome": "Sérgio",
    "idioma": "pt",
    "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Talita",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
+   "grupo": "fleurs"
   },
   {
    "nome": "Tatiana",
    "idioma": "pt",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Tereza",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Thalita (Conversacional & Podcast Moderno)",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Théo",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Tiago",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Tomás",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Ulisses",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Valéria",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Valéria (Autoridade & Firme)",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Vanessa",
@@ -3384,36 +2238,6 @@
    "idioma": "pt",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Wesley",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Xavier",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Yago",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Ágatha",
-   "idioma": "pt",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Ícaro",
-   "idioma": "pt",
-   "genero": "masculino",
-   "grupo": "premium"
   },
   {
    "nome": "Alexey",
@@ -3452,52 +2276,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Artyom (Conversacional Jovem)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Boris",
    "idioma": "ru",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Bruna",
-   "idioma": "ru",
-   "genero": "feminino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Bruno",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "premium"
-  },
-  {
-   "nome": "Daria (Conversacional Jovem)",
-   "idioma": "ru",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Denis (Enérgico & Motivador)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Dmitry (Sedutor & Aveludado)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Dmitry (Глубокий дикторский баритон)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Dmitry-Artyom",
@@ -3524,12 +2306,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Elena (Conversacional Adulta)",
-   "idioma": "ru",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Evgenia",
    "idioma": "ru",
    "genero": "feminino",
@@ -3542,12 +2318,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Igor (Grave Profundo / Deep Bass)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Ilya",
    "idioma": "ru",
    "genero": "masculino",
@@ -3558,12 +2328,6 @@
    "idioma": "ru",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Ivan (Calmo & Reflexivo)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Kirill",
@@ -3620,22 +2384,10 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Mikhail (Autoridade & Comando)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Natalia",
    "idioma": "ru",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Nikita (Jovem & Despojado)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
   },
   {
    "nome": "Nikolay",
@@ -3662,24 +2414,6 @@
    "grupo": "fleurs"
   },
   {
-   "nome": "Polina (Enérgica & Vibrante)",
-   "idioma": "ru",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Roman (Sério & Investigativo)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Sergey (Conversacional Adulto)",
-   "idioma": "ru",
-   "genero": "masculino",
-   "grupo": "estudio"
-  },
-  {
    "nome": "Stanislav",
    "idioma": "ru",
    "genero": "masculino",
@@ -3690,18 +2424,6 @@
    "idioma": "ru",
    "genero": "feminino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Svetlana (Выразительный и ясный голос)",
-   "idioma": "ru",
-   "genero": "feminino",
-   "grupo": "estudio"
-  },
-  {
-   "nome": "Tatiana (Empática & Acolhedora)",
-   "idioma": "ru",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Timur",
@@ -3720,12 +2442,6 @@
    "idioma": "ru",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Victoria (Autoridade & Firme)",
-   "idioma": "ru",
-   "genero": "feminino",
-   "grupo": "estudio"
   },
   {
    "nome": "Viktor",
@@ -3756,12 +2472,6 @@
    "idioma": "ru",
    "genero": "masculino",
    "grupo": "fleurs"
-  },
-  {
-   "nome": "Isadora",
-   "idioma": "tr",
-   "genero": "feminino",
-   "grupo": "premium"
   }
  ]
 }

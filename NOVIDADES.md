@@ -4,6 +4,10 @@ O que mudou em cada versão, a mais nova primeiro. O número tem três partes: o
 com funções novas e o primeiro com mudanças grandes. O PANDORA mostra estas notas na janela "O que mudou", que abre
 sozinha depois de cada atualização e quando você clica na versão (no rodapé ou em Ajustes › Sobre).
 
+## 1.3.3
+- Conserto: a tela Voz dizia "Mais 627 vozes na versão Pro", mas o Pro traz 422 vozes: as 10 que você já tem e mais
+  412, em 10 idiomas. A lista agora mostra só essas 412, e o README diz 422.
+
 ## 1.3.2
 - Avisos mais claros quando o vídeo para por causa de uma IA. Antes aparecia o erro técnico, às vezes em inglês ("Not
   logged in · Please run /login"). Agora o aviso começa dizendo, em português, qual IA parou, por quê (sem login, a cota
