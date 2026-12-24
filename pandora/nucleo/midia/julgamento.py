@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 from .usados import reciclada
 from ..util import gravar_json, guia_pacote, ler_json, log, sha
-from . import bancos, etiquetas
+from . import bancos, etiquetas, mesma_cena
 
 
 PARALELO_REDE = 8  # cenas buscadas nos bancos ao mesmo tempo e miniaturas baixadas juntas (só rede; cada banco tem a trava dele)
@@ -752,7 +752,7 @@ def _ficam(cenas: list[dict], anterior: dict[int, dict]) -> set[int]:
     Só vale quando a direção INTEIRA foi refeita (DIRECAO_REFEITA): a cena editada à mão na tela continua refazendo a
     mídia dela, como sempre. Quem quer mídia nova numa cena tira a cena da lista (ou usa "corrigir só esta cena")."""
     com = [c for c in cenas if c["n"] in anterior and not c.get("revisor_visual")]  # a marcada pelo revisor refaz sempre
-    outras = [c for c in com if anterior[c["n"]].get("assinatura") != sha(repr(c))]
+    outras = [c for c in com if not mesma_cena.vale(anterior[c["n"]].get("assinatura"), c)]
     if len(outras) <= DIRECAO_REFEITA * len(com):
         return set()
     return {c["n"] for c in outras if anterior[c["n"]].get("fala_sha") == _marca_da_fala(c)}

@@ -122,6 +122,16 @@ def verificacao(tipo: str) -> dict:
     return {"ok": True, "aviso": AVISOS_VERIFICACAO[tipo]}
 
 
+def pedido_da_fila(fila: str) -> Path:
+    """O pedido que esta entrega responde: ainda na fila ou, se a produção já desistiu dele, entre os atrasados (11/12)."""
+    from ..midia.geracao import FILA_EXTERNA
+    achado = next((a for a in (FILA_EXTERNA / f"{fila}.json", FILA_EXTERNA / "atrasadas" / f"{fila}.json") if a.exists()), None) \
+        if re.fullmatch(r"[0-9a-f]{16}", fila) else None
+    if not achado:
+        raise ValueError("pedido da fila inválido")
+    return achado
+
+
 def recusado(dados: dict) -> dict:
     """A extensão viu o site recusar o prompt (política de conteúdo): a cena que espera este pedido falha na hora, sem os
     5 min, e a recusa não conta como falha do Flow (revisão 11/12)."""
@@ -131,6 +141,7 @@ def recusado(dados: dict) -> dict:
         raise ValueError("pedido da fila inválido")
     if (FILA_EXTERNA / f"{fila}.json").exists():  # a produção ainda espera: o pedido que ela largou não deixa marca
         (FILA_EXTERNA / f"{fila}.recusado").touch()
+    (FILA_EXTERNA / "atrasadas" / f"{fila}.json").unlink(missing_ok=True)  # este não vem mais: ninguém fica esperando por ele
     return {"ok": True}
 
 

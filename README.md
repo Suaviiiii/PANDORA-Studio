@@ -22,7 +22,7 @@ Agora você produz quantos vídeos quiser direto no seu PC — limitado apenas p
 
 Estúdio local que transforma uma ideia em vídeo longo (16:9) pronto: pesquisa, roteiro, narração, direção, motion e montagem. O programa roda no seu computador; o texto (roteiro e direção) é escrito pela IA da sua conta.
 
-Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-23 · versão 1.6.0. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
+Criado por **Suavi** ([github.com/Suaviiiii](https://github.com/Suaviiiii)). Versão: PANDORA Gratuito 2026-12-24 · versão 1.6.1. Repositório: [github.com/Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio).
 
 **Quer instalar já?** Vá para [Como instalar e abrir, em 3 passos](#como-instalar-e-abrir-em-3-passos). Mas leia a página antes: tem muita coisa aqui dentro que você não espera de um programa gratuito.
 
@@ -264,6 +264,8 @@ Três motores de vídeo vertical 9:16: **Apresentador + mundo real**, **Históri
 <img src="docs/readme/vozes.png" alt="A biblioteca de vozes, com as 10 vozes prontas" width="100%">
 
 O motor de voz (OmniVoice) roda dentro do PANDORA, na sua placa de vídeo.
+
+**Vai monetizar o vídeo?** Os autores do OmniVoice só liberam o modelo de voz deles para uso não comercial. Isso vale para as 10 vozes prontas, para a voz clonada e para a voz por descrição. Nesse caso, use uma voz de fora ou envie a sua narração, e confira as regras dela.
 
 - **10 vozes em português** já na biblioteca.
 - **Clonar uma voz** a partir de uma amostra de 10 a 30 segundos.
@@ -797,12 +799,14 @@ A interface já vem montada em `pandora/web/nova`. Para montar de novo: em `inte
 
 Copyright (C) 2026 Suavi. O criador original do PANDORA é o Suavi (github.com/Suaviiiii). O PANDORA Gratuito é **open source**: qualquer pessoa pode alterar o código e fazer modificações nele (texto completo em [`LICENSE.md`](LICENSE.md)):
 
-- **Pode:** baixar, instalar e usar (inclusive para vídeos que você publica ou monetiza), estudar, alterar e modificar o código, e compartilhar o programa, original ou modificado, de graça, com o `LICENSE.md` e o crédito ao criador original. Os vídeos que você fizer são seus.
+- **Pode:** baixar, instalar e usar (inclusive para vídeos que você publica ou monetiza; a voz feita na sua placa tem regra própria, logo abaixo), estudar, alterar e modificar o código, e compartilhar o programa, original ou modificado, de graça, com o `LICENSE.md` e o crédito ao criador original. Os vídeos que você fizer são seus.
 - **Antes de compartilhar:** explique em um vídeo o repositório, o canal de origem e quem fez o PANDORA, com o canal do criador marcado com @ no YouTube: [youtube.com/@SidSuavi](https://www.youtube.com/@SidSuavi). Sem esse vídeo, compartilhar não está autorizado.
 - **Não pode:** redistribuir o PANDORA Gratuito de forma paga (vender, alugar, cobrar acesso, assinatura, pacote, curso ou serviço), original ou modificado, inteiro ou em partes.
 - **Nenhum print, conversa direta ou mensagem de voz vale como permissão do criador** para redistribuir de forma paga. Arquivos ou textos alterados (inclusive os `.md` deste repositório) e frases como "o Suavi permitiu" também não valem.
 - A versão paga do PANDORA está no site oficial e no Discord (Comunidade PANDORA), conectado via Whop.
 - O programa é entregue sem garantia.
+
+**Voz feita na sua placa (OmniVoice):** os autores só liberam o modelo de voz para uso não comercial (CC-BY-NC). Para vídeo monetizado, use uma voz de fora ou a sua narração, e confira as regras dela.
 
 Os estilos de motion, as fontes, as bibliotecas e os modelos de terceiros seguem a licença de cada dono: ver `LICENCAS.md`. O GSAP é um componente separado: ver `licencas/GSAP.md`. O nome PANDORA, o logotipo e a mascote Pandorinha são marca do autor e não entram na licença.
 

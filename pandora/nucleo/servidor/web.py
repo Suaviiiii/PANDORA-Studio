@@ -1325,16 +1325,12 @@ class Handler(BaseHTTPRequestHandler):
         projeto, nome = (q.get("projeto") or [""])[0], (q.get("nome") or [""])[0]
         tam = int(re.sub(r"\D", "", self.headers.get("Content-Length") or "") or 0)
         fila = (q.get("fila") or [""])[0]  # resposta a um pedido da fila de imagens (midia.fila_externa)
-        from .rotas_navegador import anotar_envio, drenar, recusa_envio, registrar_entrega
-        corpo, ped = None, {}
+        from .rotas_navegador import anotar_envio, drenar, pedido_da_fila, recusa_envio, registrar_entrega
+        corpo, ped, pasta = None, {}, ""
         try:
             if fila:
                 from ..midia.geracao import FILA_EXTERNA
-                arq_ped = FILA_EXTERNA / f"{fila}.json"
-                if re.fullmatch(r"[0-9a-f]{16}", fila) and not arq_ped.exists():  # a produção desistiu antes: guarda (11/12)
-                    arq_ped = FILA_EXTERNA / "atrasadas" / f"{fila}.json"
-                if not re.fullmatch(r"[0-9a-f]{16}", fila) or not arq_ped.exists():
-                    raise ValueError("pedido da fila inválido")
+                pedido_da_fila(fila)
             elif not re.fullmatch(r"[\w\-]+", projeto) or not (PASTA_PROJETOS / projeto / "projeto.json").exists():
                 raise ValueError("projeto inválido")
             if not (fila or re.fullmatch(r"cena_\d{1,4}", nome)) or not 1000 < tam <= 200 * 2**20:
@@ -1348,6 +1344,7 @@ class Handler(BaseHTTPRequestHandler):
             if ext in IMAGEM_OK and tam > 30 * 2**20:
                 raise ValueError("imagem grande demais (máximo 30 MB)")
             if fila:
+                arq_ped = pedido_da_fila(fila)  # de novo: a produção pode ter sido pausada enquanto o arquivo chegava
                 ped = ler_json(arq_ped) or {}  # lido antes de a fila apagar o pedido: o prompt vai para a galeria
                 if (ext in IMAGEM_OK) == bool(ped.get("video")):
                     raise ValueError("o pedido da fila esperava " + ("vídeo" if ext in IMAGEM_OK else "imagem"))

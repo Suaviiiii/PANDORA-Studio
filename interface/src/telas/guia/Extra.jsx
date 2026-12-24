@@ -270,6 +270,16 @@ export default function Extra({ qual }) {
         <small>No fim do vídeo 100% animado, se a placa contar menos quadros do que o vídeo deveria ter, o PANDORA conta de novo e confere no próprio arquivo. Antes, uma conta errada da placa podia recusar um vídeo inteiro.</small>
         <Fixa />
       </div>
+      <div className="gu-funcao" data-fn="aprovar_nao_refaz_imagem">
+        <b>Aprovar uma cena guarda a imagem dela</b>
+        <small>“Marcar como aprovada” e “Marcar a revisar” não criam a imagem de novo. Se você mudar a descrição da cena, o PANDORA refaz só aquela.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="navegador_sem_pagar_duas_vezes">
+        <b>Pausar e continuar sem gastar a imagem duas vezes</b>
+        <small>A imagem que já chegou é aproveitada, e a que a extensão fazia na hora da pausa fica guardada por um dia para a mesma cena. A cena que ficou sem imagem por um erro na extensão é pedida de novo quando você continua o vídeo.</small>
+        <Fixa />
+      </div>
       <div className="gu-funcao" data-fn="abre_sem_fechar_sozinho">
         <b>Abre sem fechar sozinho</b>
         <small>Com o PC ocupado, uma consulta do Python ao Windows podia derrubar o PANDORA logo na abertura. Essa consulta foi desligada.</small>

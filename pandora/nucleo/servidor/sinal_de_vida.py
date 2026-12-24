@@ -9,8 +9,9 @@ import re
 import time
 from pathlib import Path
 
+from ..midia import mesma_cena
 from ..producao.blocos import DENTRO
-from ..util import ler_json, sha
+from ..util import ler_json
 
 _RE_PARTE = re.compile(r"\b(\d+)\s*/\s*(\d+)\b")
 _RE_LOG = re.compile(r"^\[\d{2}:\d{2}:\d{2}\]\s*")
@@ -83,9 +84,9 @@ def _cenas_prontas(pasta: Path) -> tuple[int, int]:
     """Cenas com mídia pronta para a direção de agora. Na refação ou na retomada o midia.json guarda as entradas da
     rodada anterior até cada cena ser refeita: só conta a entrada cuja assinatura bate com a cena (etapa_midia)."""
     cenas = ler_json(pasta / "direcao" / "cenas.json", []) or []
-    assinatura = {c.get("n"): sha(repr(c)) for c in cenas}
+    por_n = {c.get("n"): c for c in cenas}
     prontas = sum(1 for r in ler_json(pasta / "midia" / "midia.json", []) or []
-                  if r.get("assinatura") and assinatura.get(r.get("n")) == r["assinatura"])
+                  if r.get("n") in por_n and mesma_cena.vale(r.get("assinatura"), por_n[r["n"]]))
     return prontas, len(cenas)
 
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { api } from "../api.js";
+import { rico } from "../telas/guia/Capitulo.jsx";
 import Janela from "./Janela.jsx";
 
 // "O que mudou" (NOVIDADES.md, rotas_atualizacao.novidades): abre sozinha na primeira vez depois de atualizar e pelo
@@ -42,7 +43,7 @@ export default function Novidades() {
             {notas.length ? notas.map(v => (
               <section key={v.versao}>
                 <h3>Versão {v.versao}{v.versao === n.atual ? " · esta" : ""}</h3>
-                <ul>{v.itens.map((item, i) => <li key={i}>{item}</li>)}</ul>
+                <ul>{v.itens.map((item, i) => <li key={i}>{rico(item)}</li>)}</ul>
               </section>
             )) : <p className="texto-2">{erro ? "Não consegui buscar as notas agora. Tente de novo em instantes."
               : "As notas desta versão não estão disponíveis (falta o arquivo NOVIDADES.md na pasta do PANDORA)."}</p>}

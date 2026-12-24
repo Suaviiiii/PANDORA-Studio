@@ -4,6 +4,20 @@ O que mudou em cada versão, a mais nova primeiro. O número tem três partes: o
 com funções novas e o primeiro com mudanças grandes. O PANDORA mostra estas notas na janela "O que mudou", que abre
 sozinha depois de cada atualização e quando você clica na versão (no rodapé ou em Ajustes › Sobre).
 
+## 1.6.1
+Consertos para quem cria imagens pela extensão do navegador e para quem aprova as cenas uma a uma:
+- **Aprovar uma cena não cria a imagem dela de novo:** clicar em "Marcar como aprovada" ou "Marcar a revisar" fazia o
+  PANDORA jogar fora a imagem pronta e pedir outra na hora de continuar o vídeo. Agora a imagem fica. Mudou a descrição da
+  cena? Aí sim, ele refaz só aquela.
+- **Cena que ficou sem imagem por um erro na extensão:** ao continuar o vídeo, ela esperava até 5 minutos por uma imagem
+  que ninguém tinha pedido. Agora ela é pedida de novo. A cena que já ganhou outra imagem no lugar continua com ela.
+- **Pausar e continuar não gasta a imagem da cena duas vezes:** a que já tinha chegado é aproveitada, e a que a extensão
+  estava fazendo na hora da pausa fica guardada por um dia para a mesma cena. Vale para as cenas; a capa ainda não.
+- **Imagem que espera um vídeo:** se você ligou os vídeos do Flow, a imagem que está atrás de um vídeo na fila não perde
+  mais a vez.
+- **Esta janela, "O que mudou":** o título de cada item aparece em negrito, e não mais entre asteriscos.
+- **A extensão do navegador não mudou:** não precisa instalar de novo.
+
 ## 1.6.0
 A receita do vídeo documentário foi acertada, para o vídeo sair bom com o padrão, sem mexer em nada:
 - **Ritmo automático pelo público:** o PANDORA lê o público do vídeo e escolhe o tempo das trocas. Público mais velho,

@@ -9,7 +9,7 @@ import shutil
 import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed, wait
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from PIL import Image
 from . import youtube
@@ -19,7 +19,7 @@ from ..llm import ErroLLM, perguntar
 from pathlib import Path
 from .usados import do_estudio, norm as norm_prompt, recentes, reciclada, registrar as registrar_usados, video_de
 from ..util import gravar_json, info_video, ler_json, log, sha
-from . import bancos, julgamento, geografia, geracao, reuso, teto_flow
+from . import bancos, entrega_guardada, julgamento, geografia, geracao, mesma_cena, reuso, teto_flow
 from .baixar import baixar_arquivo  # noqa: F401  mora lá desde 11/12 (teto de linhas deste arquivo)
 from .texto_seguido import quebrar_texto_seguido  # noqa: F401  idem
 
@@ -60,22 +60,25 @@ def _gerar_julgada(cena: dict, est: dict, pasta, p) -> tuple[dict, dict | None]:
                  if c.get("etapa") == "midia.imagem" and c.get("cena") == cena["n"] and c.get("provedor") in GERADORES_LENTOS)
     # reserva de plano real: 1 tentativa só (decisão do Diretor, 13/11: numa lista de lugares foram 123 imagens para 22 aprovadas)
     for tent in range(3 if cfg()["juiz_visual"] and not cena.get("reserva") else 1):
-        if lentas >= TETO_LENTO:
+        tentativa, pedido = pasta / f"ia{tent}.jpg", f"{prompt}|{est['prompt_ia']}|{base + tent}|{bancos.RETRATO}"
+        antes = entrega_guardada.de_antes(tentativa, pedido)
+        if lentas >= TETO_LENTO and not antes:
             break
-        tentativa = pasta / f"ia{tent}.jpg"
         t0 = time.time()
         # só a 1ª tentativa do plano importante vai ao Flow: a imagem refeita com a correção do juiz sai do gerador seguinte da ordem
-        importante = tent == 0 and (cena["n"] in reuso._FLOW_CENAS or bool(cena.get("teto_flow") and teto_flow.reservar(cena["n"])))
-        info = geracao.gerar_ia(prompt, est["prompt_ia"], tentativa, base + tent, bancos.RETRATO, importante=importante, **({"so_flow": True} if cena.get("so_flow") else {}))
-        teto_flow.conferir(cena["n"], info)
-        lentas += info.get("provedor") in GERADORES_LENTOS
-        p.custo("midia.imagem", {"cena": cena["n"], "tentativa": tent, "provedor": info.get("provedor"), "tokens": 0,
-                                 "segundos": round(time.time() - t0, 1), "geracao_s": info.get("segundos")})
+        importante = not antes and tent == 0 and (cena["n"] in reuso._FLOW_CENAS or bool(cena.get("teto_flow") and teto_flow.reservar(cena["n"])))
+        info = antes or entrega_guardada.gerar(tentativa, pedido, lambda: geracao.gerar_ia(
+            prompt, est["prompt_ia"], tentativa, base + tent, bancos.RETRATO, importante=importante, **({"so_flow": True} if cena.get("so_flow") else {})))
+        if not antes:  # a da volta da pausa já foi contada quando chegou
+            teto_flow.conferir(cena["n"], info)
+            lentas += info.get("provedor") in GERADORES_LENTOS
+            p.custo("midia.imagem", {"cena": cena["n"], "tentativa": tent, "provedor": info.get("provedor"), "tokens": 0,
+                                     "segundos": round(time.time() - t0, 1), "geracao_s": info.get("segundos")})
         if not cfg()["juiz_visual"]:
             melhor = (info, None, tentativa)
             break
         try:
-            r = perguntar(
+            r = entrega_guardada.nota(tentativa, lambda: perguntar(
                 "Você é o conferente visual de um editor de vídeo. Avalie se a imagem gerada (i=0) "
                 f"ilustra ESTA fala:\n\"{cena['fala']}\"\nIntenção do diretor: {cena['descricao']}\n"
                 f"Vídeo: {cena.get('titulo', '')} — época e lugar: {cena.get('epoca') or 'não informado'}\n\n"
@@ -83,7 +86,7 @@ def _gerar_julgada(cena: dict, est: dict, pasta, p) -> tuple[dict, dict | None]:
                 "gênero ou idade da pessoa diferente do dito, texto ou letras deformadas na imagem, anatomia grotesca.\n"
                 + julgamento.SENTIDO_JUIZ.format(evitar=", ".join(julgamento.negativos(cena)), antes=cena.get("fala_antes", ""), depois=cena.get("fala_depois", "")) +
                 "Em 'observado', descreva o problema concreto para corrigir o prompt.",
-                julgamento.S_JUIZ, imagens=[tentativa], projeto=p, etapa=f"midia.juiz_ia{cena['n']}", timeout=300)
+                julgamento.S_JUIZ, imagens=[tentativa], projeto=p, etapa=f"midia.juiz_ia{cena['n']}", timeout=300))
             j = next((a for a in r["avaliacoes"] if a["i"] == 0), None)
         except ErroLLM as e:
             from ..llm import motivo
@@ -1018,7 +1021,7 @@ def _etapa_midia(p) -> str:
         velho = anterior.get(c["n"])
         pronto = velho and (velho.get("meio") == "motion" or (velho.get("arquivo") and (p.pasta / velho["arquivo"]).exists()))
         mesmo_estilo = velho and (velho.get("tipo") != "ia" or velho.get("estilo_ia", est["prompt_ia"]) == est["prompt_ia"])
-        return pronto and mesmo_estilo and (velho.get("assinatura") == sha(repr(c)) or c["n"] in ficam)
+        return pronto and mesmo_estilo and (mesma_cena.vale(velho.get("assinatura"), c) or c["n"] in ficam)
 
     julgamento._ja_no_video([(c, anterior[c["n"]]) for c in cenas if resolvida(c)], usados, p.pasta)
     geografia._SATELITES.clear()  # os mergulhos dos blocos anteriores e das cenas que ficaram: o mesmo ponto não volta
@@ -1074,7 +1077,14 @@ def _etapa_midia(p) -> str:
     espera = {c["n"] for c in cenas if c["tipo"] == "estoque" and c["n"] not in tem_certo}
     # o registro parcial leva também as cenas antigas ainda não refeitas, e a cena que falha não leva junto as que
     # terminaram ao lado dela: antes uma queda deixava o midia.json só com as primeiras e o resto era gerado de novo
-    guardadas = {c["n"]: anterior[c["n"]] for c in cenas if c["n"] in anterior}
+    # (as que ficam já com a assinatura de agora: pausar no meio de uma direção refeita não muda a conta de _ficam na volta)
+    guardadas = {c["n"]: {**anterior[c["n"]], **({"assinatura": sha(repr(c))} if resolvida(c) else {})} for c in cenas if c["n"] in anterior}
+
+    def registrar(terminadas):
+        juntas = {**guardadas, **resultados}
+        gravar_json(p.caminho("midia", "midia.json"), [juntas[k] for k in sorted(juntas)])
+        entrega_guardada.esquecer(p.pasta / "midia", terminadas)
+
     # a cena de imagem IA só espera (navegador ou internet): fila própria, para não ocupar as vagas das outras cenas
     with ThreadPoolExecutor(max_workers=cfg()["max_paralelo_midia"]) as ex, ThreadPoolExecutor(max_workers=PARALELO_IA) as ex_ia:
         fase1 = [c for c in cenas if c["n"] not in espera]
@@ -1082,19 +1092,15 @@ def _etapa_midia(p) -> str:
         # a 2ª fase só precisa dos vídeos reais da 1ª (estoque de quadros); antes esperava também as imagens IA
         # (num teste, bloco 1: a cena 6 ficou parada de 240 a 492 s)
         reais = [f for f, c in zip(fs, fase1) if c["tipo"] != "ia"]
-        wait(reais)
-        if not any(f.exception() for f in reais):  # falha no material real: como antes, a 2ª fase não começa
-            fs += [ex.submit(tarefa, c) for c in cenas if c["n"] in espera]
         erro = None
-        for f in as_completed(fs):
+        for f in entrega_guardada.conforme_terminam(fs, reais, lambda: [ex.submit(tarefa, c) for c in cenas if c["n"] in espera]):
             try:
                 r = f.result()
             except Exception as e:
                 erro = erro or e
                 continue
             resultados[r["n"]] = r
-            juntas = {**guardadas, **resultados}
-            gravar_json(p.caminho("midia", "midia.json"), [juntas[k] for k in sorted(juntas)])
+            registrar({r["n"]} & feitas)  # a que já estava pronta pode ter uma troca de imagem pequena pela metade (teto_flow)
         if erro:
             raise erro
     voltaram, salvos = _segunda_chance(cenas, resultados, feitas, p, usados, lambda c: tarefa(c, True))
@@ -1114,8 +1120,7 @@ def _etapa_midia(p) -> str:
             vizinhas += 1
     vizinhas += quebrar_texto_seguido(cenas, resultados, p)  # com o vídeo inteiro escolhido: o teto olha a sequência
     if salvos or vizinhas:
-        juntas = {**guardadas, **resultados}
-        gravar_json(p.caminho("midia", "midia.json"), [juntas[k] for k in sorted(juntas)])
+        registrar(feitas)
     recusados = bancos._RITMO_WIKI["busca"].bloqueios + bancos._RITMO_WIKI["imagem"].bloqueios
     if recusados or bancos._RITMO_WIKI["busca"].pulados:  # pendência visível: o limite do banco mudou o que entrou no vídeo
         p.aviso("BANCO_LIMITE", f"Wikimedia: {recusados} pedido(s) recusado(s) por excesso e {bancos._RITMO_WIKI['busca'].pulados} busca(s) por "
@@ -1134,14 +1139,11 @@ def _etapa_midia(p) -> str:
                                             lambda c: not canal_de_pessoa(p.entrada) and not julgamento.SO_REAL
                                             and (p.entrada.get("busca") or {}).get("origem") != "real" and _cabe_gerada(c)):
         abaixo, trocar = imagens_pequenas(p.pasta, lista)  # as trocadas saíram da lista
-        juntas = {**guardadas, **resultados}
-        gravar_json(p.caminho("midia", "midia.json"), [juntas[k] for k in sorted(juntas)])
     teto_flow.avisar(p)
     if abaixo:  # pendência visível no relatório da mídia
         p.aviso("IMAGEM_PEQUENA", f"{abaixo} imagem(ns) abaixo de 1080p; {len(trocar)} com menos de {PEQUENA_PX} px ficaram marcadas "
                 f"para trocar (o render estica e o rosto borra): cenas {', '.join(map(str, trocar[:30])) or '—'}")
-        juntas = {**guardadas, **resultados}
-        gravar_json(p.caminho("midia", "midia.json"), [juntas[k] for k in sorted(juntas)])
+    registrar(resultados)
     if do_estudio(p.pasta):
         registrar_usados(video_de(p.pasta), lista, cenas)
     cont = {t: sum(1 for r in lista if r["tipo"] == t) for t in ("estoque", "ia", "motion")}

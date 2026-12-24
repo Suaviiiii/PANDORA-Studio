@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import io
+import secrets
 import threading
 import time
 import urllib.parse
@@ -13,7 +14,7 @@ from ..config import cfg
 import json
 from pathlib import Path
 from ..util import PROGRAMA, RAIZ, gravar_json, ler_json, log, sha
-from . import julgamento
+from . import fila_largada, julgamento
 from .janela_login import liberar_perfil, perfil_em_uso
 
 
@@ -406,6 +407,7 @@ def verificacao_pendente() -> str:
 
 FILA_EXTERNA = RAIZ / "cache" / "fila_imagens"  # pedidos esperando um gerador de fora (o navegador do usuário, na conta dele)
 ESPERA_EXTERNA_S = 300   # uma imagem que não chega nesse tempo falha sozinha (prompt recusado pelo site, por exemplo)
+ESPERA_VIDEO = 3.4       # vezes o tempo da imagem: 17 min, mais que os 15 min que a extensão dá a um vídeo e menos que os 20 da fila
 CONTATO_EXTERNO_S = 90   # sem ninguém lendo a fila nesse tempo, o gerador de fora está fechado: o resto do vídeo o pula
 _SEM_LEITOR = [False]    # a fila já ficou CONTATO_EXTERNO_S sem leitor neste processo: o próximo pedido não espera de novo
 
@@ -414,6 +416,7 @@ def fila_externa() -> list[dict]:
     """Pedidos pendentes, do mais velho ao mais novo. Quem lê a fila (GET /api/navegador/fila) marca que está vivo."""
     FILA_EXTERNA.mkdir(parents=True, exist_ok=True)
     (FILA_EXTERNA / "contato").touch()
+    fila_largada.recolher(FILA_EXTERNA)
     agora, ped = time.time(), []
     for arq in FILA_EXTERNA.glob("*.json"):
         x = ler_json(arq)
@@ -422,6 +425,8 @@ def fila_externa() -> list[dict]:
         # órfão: a mídia que pediu morreu e ninguém mais espera (24/11: o 1.º pedido entregue travou o topo da fila)
         if not x.get("pasta") and agora - max(x["criado"], _ultima_entrega()) > 2 * ESPERA_EXTERNA_S * (2 if x.get("video") else 1):
             arq.unlink(missing_ok=True)
+            continue
+        if fila_largada.ja_chegou(FILA_EXTERNA, x):
             continue
         ped.append(x)
     return sorted(ped, key=lambda x: (bool(x.get("pasta")), x["criado"]))  # a produção na frente da lista própria do painel
@@ -436,13 +441,16 @@ def _ultima_entrega() -> float:
 PAINEL_VALE_S = 120  # a extensão conta o painel a cada 15 a 30 s: mais velho que isso não diz nada
 
 
-def extensao_parada() -> str:
-    """'a extensão parou: <motivo>' quando o último painel dela (gravado pelo servidor em rotas_navegador.painel), de
-    menos de 2 min, diz "parado"; senão vazio."""
+def _painel() -> dict:
+    """O último painel da extensão (gravado pelo servidor em rotas_navegador.painel); vazio quando tem mais de 2 min."""
     p = ler_json(FILA_EXTERNA / "painel", {}) or {}
-    if p.get("fase") == "parado" and time.time() - float(p.get("quando") or 0) < PAINEL_VALE_S:
-        return f"a extensão parou: {p.get('erro') or 'sem motivo dito'}"
-    return ""
+    return p if time.time() - float(p.get("quando") or 0) < PAINEL_VALE_S else {}
+
+
+def extensao_parada() -> str:
+    """'a extensão parou: <motivo>' quando o painel dela diz "parado"; senão vazio."""
+    p = _painel()
+    return f"a extensão parou: {p.get('erro') or 'sem motivo dito'}" if p.get("fase") == "parado" else ""
 
 
 ATRASADA_VALE_S = 24 * 3600  # imagem que chegou depois do prazo: guardada um dia para o próximo pedido igual
@@ -460,12 +468,12 @@ def limpar_atrasadas() -> None:
 
 
 def _atrasada(chave: str, pid: str) -> Path | None:
-    """A imagem que o Flow entregou depois de a produção desistir deste mesmo pedido, já separada para esta cena (duas
-    cenas com o mesmo prompt não pegam a mesma)."""
+    """A imagem (ou o vídeo) que o Flow entregou depois de a produção desistir deste mesmo pedido, já separada para esta cena
+    (duas cenas com o mesmo prompt não pegam a mesma)."""
     limpar_atrasadas()
     d = FILA_EXTERNA / "atrasadas"
     for f in (d.glob(chave + ".*") if d.exists() else ()):
-        if f.suffix in (".jpg", ".png", ".webp"):
+        if f.suffix in fila_largada.MIDIAS[0] + fila_largada.MIDIAS[1]:
             minha = d / f"{pid}.pega{f.suffix}"
             try:
                 f.replace(minha)
@@ -477,11 +485,11 @@ def _atrasada(chave: str, pid: str) -> Path | None:
 
 def guardar_atrasada(pid: str, corpo: bytes, ext: str) -> str:
     """receber-imagem de um pedido que a produção já largou: a imagem fica guardada pela chave do prompt (antes era
-    recusada e a mesma cena gastava outra geração da conta; auditoria 11/12). Sem o pedido guardado (ou vídeo), a
+    recusada e a mesma cena gastava outra geração da conta; auditoria 11/12). Sem o pedido guardado, a
     resposta é a de antes e a extensão guarda o arquivo em Downloads."""
     d = FILA_EXTERNA / "atrasadas"
     ped = ler_json(d / f"{pid}.json", None) or {}
-    if not ped.get("chave") or ext not in (".jpg", ".png", ".webp"):
+    if not ped.get("chave") or ext not in fila_largada.MIDIAS[bool(ped.get("video"))]:
         raise ValueError("pedido da fila inválido")
     parte = d / f"{ped['chave']}.parte"
     parte.write_bytes(corpo)
@@ -490,54 +498,75 @@ def guardar_atrasada(pid: str, corpo: bytes, ext: str) -> str:
     return ped["chave"] + ext
 
 
+def _para_a_cena(arq, destino, texto: str, retrato: bool, video: bool, segundos: float) -> dict:
+    """O arquivo que o Flow fez vai para a cena (a imagem, no formato do vídeo) e sai da fila."""
+    ficha = {"provedor": "externo", "prompt": texto, "segundos": segundos,
+             "licenca": ("vídeo gerado" if video else "gerada") + " por IA (conta do usuário)"}
+    if video:
+        arq.replace(destino)
+        return ficha
+    try:
+        img = _no_formato(arq, destino, retrato)
+    finally:
+        fila_largada.tirar(arq)  # imagem que não abre também sai da fila
+    return {**ficha, "largura": img.width, "altura": img.height}
+
+
+def _atras_de_um_video() -> bool:
+    """A extensão faz um pedido por vez: a imagem que espera um vídeo ficar pronto não perde o prazo dela, nem quando ele é de
+    uma produção que foi pausada."""
+    pedidos = [ler_json(a) or {} for a in FILA_EXTERNA.glob("*.json")]
+    return any(x.get("video") and fila_largada.ainda_espera(x) for x in pedidos) \
+        or (_painel().get("fase") == "esperando" and fila_largada.falta_um_video(FILA_EXTERNA))
+
+
 def _gerar_externo(texto: str, destino, retrato: bool = False, video: bool = False) -> dict:
     """Imagem (ou vídeo, com video=True) feita fora do PANDORA: o pedido entra na fila e a etapa espera o arquivo chegar por
     /api/receber-imagem?fila=<id>. Não usa a placa, então corre junto com a voz."""
     FILA_EXTERNA.mkdir(parents=True, exist_ok=True)
-    pid, t0 = sha(f"{texto}|{destino}")[:16], time.time()
-    chave = sha(f"{texto}|{retrato}|{video}")[:16]
-    if not video and (pronta := _atrasada(chave, pid)):  # o mesmo pedido, entregue depois do prazo da vez anterior
-        log("  a imagem que chegou atrasada no pedido anterior entrou (sem gastar outra geração)")
-        try:
-            img = _no_formato(pronta, destino, retrato)
-        finally:
-            pronta.unlink(missing_ok=True)
-        return {"provedor": "externo", "prompt": texto, "largura": img.width, "altura": img.height, "segundos": 0.0,
-                "licenca": "gerada por IA (conta do usuário)"}
+    t0 = time.time()
+    # o número é novo a cada pedido: a extensão não reenvia um que já terminou em erro, e a cena retomada esperava à toa.
+    # A chave é a do conteúdo: por ela o que chega atrasado acha a cena
+    pid, chave = secrets.token_hex(8), sha(f"{texto}|{retrato}|{video}")[:16]
+    fila_largada.recolher(FILA_EXTERNA)
+    if pronta := _atrasada(chave, pid):  # o mesmo pedido, entregue depois do prazo da vez anterior ou com a produção pausada
+        log("  o que chegou atrasado do pedido anterior desta cena entrou (sem gastar outra geração)")
+        return _para_a_cena(pronta, destino, texto, retrato, video, 0.0)
     pedido, contato, recusado = FILA_EXTERNA / f"{pid}.json", FILA_EXTERNA / "contato", FILA_EXTERNA / f"{pid}.recusado"
     recusado.unlink(missing_ok=True)
     # gerador escolhido à mão não é pulado (gerar_ia): sem isto cada imagem esperava os 90 s de novo (12/11: 54 imagens,
     # 118 min de espera somada num vídeo de 30 min). Quando alguém volta a ler a fila, o contato fica novo e o pedido entra
     if _SEM_LEITOR[0] and t0 - (contato.stat().st_mtime if contato.exists() else 0) > CONTATO_EXTERNO_S:
         raise RuntimeError("gerador externo não encontrado: ninguém está lendo a fila de imagens")
-    gravar_json(pedido, {"id": pid, "prompt": texto + (" (vertical 9:16)" if retrato else ""), "original": texto, "retrato": retrato, "video": video, "criado": t0})
-    espera = ESPERA_EXTERNA_S * (2 if video else 1)  # um vídeo demora mais que uma imagem para ficar pronto
+    ficha = {"id": pid, "prompt": texto + (" (vertical 9:16)" if retrato else ""), "original": texto, "retrato": retrato, "video": video,
+             "criado": t0, "chave": chave, "dono": fila_largada.quem_pede()}
+    gravar_json(pedido, ficha)
+    desde = t0
+
+    def recomeca() -> bool:
+        nonlocal desde
+        desde = time.time()
+        gravar_json(pedido, {**ficha, "criado": desde})  # o pedido parado há 10 min sairia da fila como órfão (fila_externa)
+        return True
+
+    espera = ESPERA_EXTERNA_S * (ESPERA_VIDEO if video else 1)
     do_site = {AVISOS_VERIFICACAO[k] for k in ("robo", "suspeita", "limite")}  # a pessoa resolve no site: a cena espera (15/11)
     avisado, chegou = "", None
     try:
         # o prazo conta da última entrega da fila: com 3 cenas em paralelo, a 3.ª esperava as outras 2 e estourava os 5 min
         # com o Flow trabalhando (24/11); fila parada por 5 min continua falhando
-        while time.time() - max(t0, _ultima_entrega()) < espera:
+        while time.time() - max(desde, _ultima_entrega()) < espera or (not video and _atras_de_um_video() and recomeca()):
             # o site pediu verificação (a extensão pausou a fila): a cena espera a pessoa resolver até o prazo, sem a regra
             # dos 90 s sem leitor; passado o prazo, ela e as próximas caem na reserva até a fila voltar a ser lida
             aviso = verificacao_pendente()
             if aviso and aviso != avisado:
                 log(f"  ⏸ geração no navegador pausada: {aviso}")
             avisado = aviso
-            chegou = next((f for f in FILA_EXTERNA.glob(f"{pid}.*") if f.suffix in ((".mp4", ".webm") if video else (".jpg", ".png", ".webp"))), None)
+            chegou = next((f for f in FILA_EXTERNA.glob(f"{pid}.*") if f.suffix in fila_largada.MIDIAS[video]), None) \
+                or _atrasada(chave, pid)  # o do pedido anterior desta cena pode chegar com este já na fila
             if chegou:
                 _SEM_LEITOR[0] = False
-            if chegou and video:
-                chegou.replace(destino)
-                return {"provedor": "externo", "prompt": texto, "segundos": round(time.time() - t0, 1),
-                        "licenca": "vídeo gerado por IA (conta do usuário)"}
-            if chegou:
-                try:
-                    img = _no_formato(chegou, destino, retrato)
-                finally:
-                    chegou.unlink(missing_ok=True)  # imagem que não abre também sai da fila
-                return {"provedor": "externo", "prompt": texto, "largura": img.width, "altura": img.height,
-                        "segundos": round(time.time() - t0, 1), "licenca": "gerada por IA (conta do usuário)"}
+                return _para_a_cena(chegou, destino, texto, retrato, video, round(time.time() - t0, 1))
             if recusado.exists():  # a extensão viu o site recusar o prompt (política): a cena segue na hora, sem os 5 min
                 raise RuntimeError("externo: o site recusou o prompt (política de conteúdo)")
             # a extensão parou e só volta com a pessoa (sem projeto, 3 falhas, pausa de segurança): a cena não espera os
@@ -548,7 +577,7 @@ def _gerar_externo(texto: str, destino, retrato: bool = False, video: bool = Fal
                     log(f"  ⏸ geração no navegador parada: {parou}")
                 raise RuntimeError(f"externo: {parou}")
             visto = time.time() if aviso else contato.stat().st_mtime if contato.exists() else 0
-            if time.time() - max(visto, t0) > CONTATO_EXTERNO_S:
+            if time.time() - max(visto, desde) > CONTATO_EXTERNO_S:
                 _SEM_LEITOR[0] = True
                 raise RuntimeError("gerador externo não encontrado: ninguém está lendo a fila de imagens")
             time.sleep(1)
@@ -556,16 +585,16 @@ def _gerar_externo(texto: str, destino, retrato: bool = False, video: bool = Fal
             _SEM_LEITOR[0] = True
             from ..servidor import navegador_historico
             navegador_historico.anotar("reserva", texto=avisado)
-            raise RuntimeError(f"externo: {avisado} (a cena esperou {espera // 60} min e foi para a reserva)")
+            raise RuntimeError(f"externo: {avisado} (a cena esperou {round(espera / 60)} min e foi para a reserva)")
         (FILA_EXTERNA / "mudo").touch()  # lida e sem entrega: fila_muda() poupa a próxima espera
-        raise RuntimeError(f"externo: {'o vídeo' if video else 'a imagem'} não chegou em {espera // 60} min")
+        raise RuntimeError(f"externo: {'o vídeo' if video else 'a imagem'} não chegou em {round(espera / 60)} min")
     finally:
         # a imagem que vier depois do prazo fica guardada para o próximo pedido igual (guardar_atrasada): só se a extensão
         # continua lendo a fila e o site não recusou o pedido
         if not chegou and not video and not recusado.exists() and extensao_viva():
             gravar_json(FILA_EXTERNA / "atrasadas" / f"{pid}.json", {"chave": chave, "original": texto})
-        pedido.unlink(missing_ok=True)  # só depois da atrasada: uma entrega no meio não pode achar o id sem dono
-        recusado.unlink(missing_ok=True)
+        fila_largada.tirar(pedido)  # só depois da atrasada: uma entrega no meio não pode achar o id sem dono
+        fila_largada.tirar(recusado)
 
 
 ESPERAS_API_S = (5, 15)  # 429 e 5xx da API de imagem: mais 2 tentativas (o Retry-After vale, até 30 s)

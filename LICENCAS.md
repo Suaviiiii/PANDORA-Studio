@@ -1,4 +1,4 @@
-# Licenças do PANDORA Gratuito 2026-12-23 · versão 1.6.0
+# Licenças do PANDORA Gratuito 2026-12-24 · versão 1.6.1
 
 O código próprio do PANDORA nesta pasta segue a licença do `LICENSE.md`. Cada peça de terceiros segue a licença do dono, com o crédito ao autor original abaixo. Textos das licenças: `licencas/MIT.md`, `licencas/Apache-2.0.txt` e os arquivos `OFL-*.txt` ao lado de cada fonte.
 
@@ -84,7 +84,9 @@ As 10 vozes prontas (`pacotes/vozes-prontas.zip`) são amostras do conjunto de g
 | facenet-pytorch (MTCNN) + pesos | MIT | pypi.org/project/facenet-pytorch |
 | opencv-python + opencv_zoo YuNet e NanoDet-Plus | Apache-2.0 (OpenCV, NanoDet) · MIT (YuNet) | github.com/opencv/opencv_zoo |
 | onnxruntime-directml 1.24.4 (detecção de cabeças na placa, AMD e NVIDIA) | MIT (ONNX Runtime) · DirectML.dll da Microsoft, redistribuível; telemetria desligada no código | pypi.org/project/onnxruntime-directml |
-| OmniVoice (código k2-fsa) + modelo k2-fsa/OmniVoice | Apache-2.0 | huggingface.co/k2-fsa/OmniVoice |
+| OmniVoice, o código do motor de voz local (k2-fsa) | Apache-2.0 | github.com/k2-fsa/OmniVoice |
+| OmniVoice, o modelo de voz treinado (k2-fsa/OmniVoice) | CC-BY-NC: **uso não comercial**, pela ficha dos autores | huggingface.co/k2-fsa/OmniVoice |
+| Higgs Audio v2, o codificador de som que vem dentro do modelo OmniVoice (Boson AI) | Boson Higgs Audio 2 Community License. Built with Higgs Materials licensed from Boson AI USA, Inc. | huggingface.co/k2-fsa/OmniVoice, pasta audio_tokenizer |
 | Whisper large-v3-turbo e small | MIT | huggingface.co/openai |
 | SigLIP 2 base (google/siglip2-base-patch16-224) | Apache-2.0 | huggingface.co/google/siglip2-base-patch16-224 |
 | requests, pillow, numpy, psutil, soundfile, pyloudnorm, num2words, yt-dlp | Apache/MIT/BSD/HPND/Unlicense | pypi.org |
