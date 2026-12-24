@@ -4,6 +4,61 @@ O que mudou em cada versão, a mais nova primeiro. O número tem três partes: o
 com funções novas e o primeiro com mudanças grandes. O PANDORA mostra estas notas na janela "O que mudou", que abre
 sozinha depois de cada atualização e quando você clica na versão (no rodapé ou em Ajustes › Sobre).
 
+## 1.6.0
+A receita do vídeo documentário foi acertada, para o vídeo sair bom com o padrão, sem mexer em nada:
+- **Ritmo automático pelo público:** o PANDORA lê o público do vídeo e escolhe o tempo das trocas. Público mais velho,
+  cenas mais calmas; mais jovem, mais rápidas. A etapa Material mostra o recomendado, e você troca se quiser. Escreva o
+  público na etapa Ideia para ele acertar.
+- **Animações bem divididas:** cerca de metade aparece por cima da imagem e metade ocupa a tela inteira, espalhadas pelo
+  vídeo. Vale para projeto novo de vídeo longo, e os controles continuam seus.
+- **O cartão de motion já entra com o dado na tela:** antes a fala dizia "50%" sobre um fundo vazio. E um cartão com o
+  texto trocado é sempre gravado de novo.
+- **Câmera que varia:** nas fotos ela se aproxima, se afasta, atravessa de lado, sobe, desce e vai ao ponto de interesse,
+  em rodízio. Os estilos de motion com movimento próprio e os do Mímico ficam com a câmera deles. Vídeo pronto não muda;
+  se você montar de novo um vídeo longo antigo, as cenas podem ser gravadas outra vez, com a câmera nova.
+- **Notícia entre dois países:** a fala sobre outro país busca a imagem do assunto de lá, sem ficar presa ao país do vídeo.
+- **Foto aprovada só pelo título, não mais:** se nenhuma IA conseguir olhar as imagens, a cena vai para a imagem gerada, e
+  a foto do banco fica de reserva para o caso de ela não sair.
+
+A voz grátis do Gemini ficou bem mais fácil de escolher (sugestão de um usuário da comunidade):
+- **Sotaque do Brasil:** 22 sotaques, por região, na etapa Voz do projeto e na tela Vozes. O Gemini tenta imitar, e o
+  resultado muda de uma voz para outra. Sem escolher nada, a narração sai como sempre saiu.
+- **Jeito de falar:** escreva como a voz deve narrar, por exemplo "calmo, como quem conta uma história à noite".
+- **Ouvir antes de escolher:** cada voz toca uma amostra curta. A amostra nova usa 1 pedido da cota grátis e fica guardada:
+  ouvir de novo não gasta.
+- **As 30 vozes com gênero e estilo,** com busca e filtro. Os projetos que você já narrou não mudam.
+
+Consertos:
+- **Claude instalado pelo terminal (npm):** o teste de conexão dava certo, mas no vídeo de verdade o pedido chegava cortado
+  (o roteiro era escrito sem os fatos da pesquisa) ou nem abria, sem dizer o motivo. Agora o PANDORA fala direto com o
+  Claude, e o pedido chega inteiro. Não precisa reinstalar nada.
+- **Sem janelas pretas a mais:** quando a voz local, o motor Mundo de blocos ou a sua IA ligavam uma parte do PANDORA, podia
+  aparecer uma segunda janela preta do Windows, e fechar essa janela derrubava o que rodava nela. Ela não aparece mais. A
+  janela preta com o nome PANDORA, que abre pelo ícone, continua: ela é o próprio programa, e fechar desliga o PANDORA.
+- **PANDORA que fechava sozinho ao abrir:** com o PC ocupado, uma consulta ao Windows podia derrubar o programa, sem aviso.
+  Essa consulta não é mais feita.
+- **Instalação que parava por causa de outro programa:** quem já tinha Python no Windows, com bibliotecas de outros
+  programas, podia ver o passo 8 parar com "conflito de versão", pedindo uma peça que nem era do PANDORA. Agora o PANDORA
+  ignora o Python de fora, e os seus outros programas continuam intactos. Depois de atualizar, rode o
+  `INSTALAR_PANDORA.bat` uma vez: ele só baixa o que faltar.
+- **Documentário que saía sem nenhuma foto de verdade:** quando o país do vídeo vinha escrito junto com a época ("Índia
+  contemporânea", "Brasil nos dias de hoje"), o PANDORA não o reconhecia e recusava as fotos dos lugares: o vídeo saía só
+  com animação e mapa. Agora ele reconhece. No vídeo sobre vários países, cada lugar vale com o país dele. Vale para
+  os próximos vídeos: se um seu saiu assim, crie de novo com o mesmo roteiro (refazer só a Mídia aproveita as cenas prontas).
+- **Vídeo 100% animado em PC fraco:** ele parava no último passo, com o erro SEM_CODIFICADOR_DA_PLACA, depois de a IA
+  escrever todas as cenas. Agora, no modo PC fraco, o processador grava se a placa não conseguir. Demora bem mais: comece
+  por um roteiro curto. As cenas já escritas são aproveitadas: é só produzir de novo. O PC precisa de um chip de vídeo, mesmo
+  simples, com o driver instalado.
+- **Vídeo animado pronto que era recusado no fim:** de vez em quando a placa contava menos quadros do que o vídeo tinha, e o
+  PANDORA apagava um vídeo inteiro achando que faltava um pedaço. Agora ele conta de novo e confere no próprio arquivo antes
+  de recusar. Se faltar quadro de verdade, continua recusando.
+- **Instalação em pasta com acento:** quando era a IA que instalava, numa pasta como "Vídeos do João", o passo 8 parava
+  depois de baixar tudo. Não para mais.
+- **Internet que cai no meio da instalação:** o instalador tenta de novo e continua de onde parou, em vez de desistir na
+  primeira queda. Modelo de IA que veio pela metade não passa mais por pronto, e, se não der, ele diz o motivo e o que fazer.
+- **O número da sua versão fica sempre à vista:** embaixo de **Buscar atualização**, na barra da esquerda. Antes o aviso
+  dizia só que você estava na versão mais nova, sem dizer qual. Se você atualizou e ainda não fechou o PANDORA, ele avisa.
+
 ## 1.5.2
 - **Conferir login (ChatGPT e Flow):** se a janela de login do PANDORA continuasse aberta (você fechou só a aba, ficou
   outra janela dela, ou o navegador seguiu rodando escondido depois de fechar), o botão ficava sempre em "Feche a janela

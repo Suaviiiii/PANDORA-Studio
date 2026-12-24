@@ -3,8 +3,8 @@
 """Buscar atualização e número da versão, só na versão grátis (núcleo; as rotas ficam em servidor/rotas_atualizacao.py).
 se houver versão nova, avança a pasta até ela (git fetch + merge --ff-only), o mesmo que o ATUALIZAR_PANDORA.bat faz.
 
-- POST /api/atualizacao/buscar  -> {mudou, msg, reinstalar}
-- GET  /api/atualizacao/versao   -> {estado, msg, local, publicada}: a última conferência (refeita a cada 30 min)
+- POST /api/atualizacao/buscar  -> {mudou, msg, reinstalar} ou, sem nada para baixar, {mudou, em_dia, msg}
+- GET  /api/atualizacao/versao   -> {estado, curta, msg, reabrir, local, publicada}: a última conferência (a cada 30 min)
 - POST /api/atualizacao/conferir -> o mesmo, conferindo agora
 - GET  /api/atualizacao/novidades -> {atual, notas, abrir}: as notas do NOVIDADES.md (janela O que mudou)
 - POST /api/atualizacao/novidades/vistas -> marca que a janela já mostrou as notas desta versão
@@ -63,7 +63,8 @@ def _versao(pasta: Path) -> str:
 PUBLICADA = "https://raw.githubusercontent.com/Suaviiiii/PANDORA-Studio/main/VERSAO.txt"
 CONFERE_A_CADA_S, TENTA_DE_NOVO_S = 30 * 60, 5 * 60
 _CONFERIDA: dict = {}
-_PARTIDA: dict = {}  # a versão que este servidor carregou: a pasta pode mudar por baixo (Buscar atualização)
+# a versão que este programa carregou ao abrir: a pasta pode mudar por baixo (Buscar atualização, ATUALIZAR_PANDORA.bat)
+_PARTIDA: dict = {str(PROGRAMA): _ler_versao(PROGRAMA)}
 _TRAVA_VERSAO = threading.Lock()
 
 
@@ -74,6 +75,38 @@ def numero_da_versao(texto: str) -> tuple[int, int, int] | None:
     return tuple(int(x) for x in m.groups()) if m else None
 
 
+def _numero(texto: str) -> str:
+    return ".".join(map(str, numero_da_versao(texto) or ()))
+
+
+def _aberta_e_na_pasta(pasta: Path) -> tuple[str, str, bool]:
+    """O número do programa que está aberto, o do que está na pasta e se falta reabrir (a pasta mudou depois de abrir)."""
+    local = _ler_versao(pasta)
+    partida = _PARTIDA.setdefault(str(pasta), local)
+    return _numero(partida), _numero(local), partida != local
+
+
+def _sem_mudancas(pasta: Path) -> dict:
+    """A resposta do clique leva o número: é ele que a pessoa confere e manda para quem ajuda."""
+    aberta, na_pasta, reabrir = _aberta_e_na_pasta(pasta)
+    if reabrir:
+        return {"mudou": False, "em_dia": False, "msg": f"Não há mudanças para baixar: a versão {na_pasta or 'nova'} já está na pasta, "
+                f"mas a que está aberta ainda é a {aberta or 'antiga'}. Feche o PANDORA e abra de novo para usar a nova."}
+    return {"mudou": False, "em_dia": True,
+            "msg": "Não há mudanças: você já está na versão mais nova" + (f" ({na_pasta})." if na_pasta else ".")}
+
+
+def _curta(r: dict, aberta: str, na_pasta: str) -> str:
+    """A linha embaixo do botão Buscar atualização. O número da versão aberta aparece em todas."""
+    if r["estado"] == "nova":
+        return f"Versão nova disponível: {_numero(r['publicada'])}" + (f" (a sua é a {aberta})" if aberta else "")
+    if r["reabrir"]:
+        return f"Versão {aberta or 'antiga'} aberta. Feche o PANDORA e abra de novo para usar a {na_pasta or 'nova'}."
+    if r["estado"] == "atualizado":
+        return f"Versão {aberta} · ✓ Atualizado"
+    return f"Versão {aberta} · não consegui conferir se há uma nova" if aberta else "Não consegui conferir a versão"
+
+
 def _ler_publicada() -> str:
     ped = urllib.request.Request(PUBLICADA, headers={"User-Agent": "PANDORA"})
     with urllib.request.urlopen(ped, timeout=10) as r:
@@ -81,14 +114,17 @@ def _ler_publicada() -> str:
 
 
 def conferir_versao(agora: bool = False, pasta: Path = PROGRAMA) -> dict:
-    """Esta pasta é a versão mais nova publicada? A resposta fica guardada: 30 min quando conferiu, 5 quando não deu."""
+    """Esta pasta é a versão mais nova publicada? A resposta fica guardada: 30 min quando conferiu, 5 quando não deu. Se a
+    pasta mudou por fora (ATUALIZAR_PANDORA.bat com o programa aberto), confere de novo na hora."""
     with _TRAVA_VERSAO:
-        r = _CONFERIDA.get("r")
-        if r and not agora and time.time() - _CONFERIDA["quando"] < (CONFERE_A_CADA_S if r["estado"] != "sem_conferir" else TENTA_DE_NOVO_S):
-            return r
         local = _ler_versao(pasta)
-        partida = _PARTIDA.setdefault(str(pasta), local)
-        r = {"local": local or "sem número", "publicada": None}
+        r = _CONFERIDA.get("r")
+        if r and not agora and _CONFERIDA["da_pasta"] == local:
+            prazo = TENTA_DE_NOVO_S if r["estado"] == "sem_conferir" else CONFERE_A_CADA_S
+            if time.time() - _CONFERIDA["quando"] < prazo:
+                return r
+        aberta, na_pasta, reabrir = _aberta_e_na_pasta(pasta)
+        r = {"local": local or "sem número", "publicada": None, "reabrir": reabrir}
         try:
             r["publicada"] = pub = _ler_publicada()
         except (OSError, ValueError, IndexError, http.client.HTTPException):  # sem internet, GitHub fora ou mais de 10 s
@@ -99,12 +135,14 @@ def conferir_versao(agora: bool = False, pasta: Path = PROGRAMA) -> dict:
             if n_pub is None:
                 r.update(estado="sem_conferir", msg="A versão publicada ainda não tem número: não dá para comparar.")
             elif n_local is None or n_pub > n_local:
-                r.update(estado="nova", msg=f"Versão nova disponível: {pub}. Clique em Buscar atualização.")
+                r.update(estado="nova", msg=f"Versão nova disponível: {pub}. " + (f"A sua é a {aberta}. " if aberta else "")
+                         + "Clique em Buscar atualização.")
             else:
                 r.update(estado="atualizado", msg=f"Atualizado: esta é a versão mais nova publicada ({pub}).")
-                if local != partida:  # a pasta já é a nova, o programa aberto ainda é o antigo
+                if reabrir:  # a pasta já é a nova, o programa aberto ainda é o antigo
                     r["msg"] += " Feche o PANDORA e abra de novo para usar a versão nova."
-        _CONFERIDA.update(quando=time.time(), r=r)
+        r["curta"] = _curta(r, aberta, na_pasta)
+        _CONFERIDA.update(quando=time.time(), r=r, da_pasta=local)
         return r
 
 
@@ -139,8 +177,7 @@ def novidades(pasta: Path = PROGRAMA, vistas: Path = VISTAS) -> dict:
         texto = ""
     notas = [{"versao": v, "itens": [" ".join(i.split()) for i in re.split(r"^- ", corpo, flags=re.M)[1:]]}
              for v, corpo in re.findall(r"^##[ \t]*(\d+\.\d+\.\d+)[ \t]*$(.*?)(?=^## |\Z)", texto, re.M | re.S)]
-    n = numero_da_versao(_ler_versao(pasta))
-    atual = ".".join(map(str, n)) if n else None
+    atual = _numero(_ler_versao(pasta)) or None
     try:
         vista = vistas.read_text(encoding="utf-8").strip()
     except OSError:
@@ -281,7 +318,7 @@ def _buscar_zip(pasta: Path) -> dict:
         return nada("Não consegui falar com o GitHub (sem internet ou o GitHub fora do ar). Nada foi mudado.")
     n_pub, n_local = numero_da_versao(pub), numero_da_versao(_ler_versao(pasta))
     if n_pub and n_local and n_pub <= n_local:
-        return nada("Não há mudanças: você já está na versão mais nova.")
+        return _sem_mudancas(pasta)
     vivos = rodando()
     if vivos:
         return nada(f"Há uma versão nova, mas há produção rodando ({', '.join(vivos)}). Espere terminar e clique de novo.")
@@ -303,7 +340,7 @@ def _buscar_zip(pasta: Path) -> dict:
                 if n_pub and (n_zip is None or n_zip < n_pub):  # o endereço do ZIP pode estar atrasado em relação ao do número
                     return nada(f"O arquivo baixado é de uma versão mais velha que a publicada ({pub}). Nada foi mudado; tente de novo daqui a pouco.")
                 if n_local and n_zip and n_zip <= n_local:
-                    return nada("Não há mudanças: você já está na versão mais nova.")
+                    return _sem_mudancas(pasta)
                 pede = False
                 for info, rel, alvo in itens:
                     dest = tmp / "novo" / rel
@@ -340,7 +377,7 @@ def _buscar(pasta: Path) -> dict:
     if not ok:
         return nada("Não achei de onde esta pasta veio no GitHub. Nada foi mudado. Mensagem do git: " + " ".join(novas.split())[:400])
     if novas == "0":
-        return nada("Não há mudanças: você já está na versão mais nova.")
+        return _sem_mudancas(pasta)
     from .execucao import TRAVA_INICIAR  # a mesma trava de iniciar produção: nenhuma começa no meio da troca do código
     with TRAVA_INICIAR:
         vivos = rodando()

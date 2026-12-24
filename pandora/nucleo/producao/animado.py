@@ -22,9 +22,10 @@ import subprocess
 import time
 from pathlib import Path
 
-from .. import cadeia_validada, llm
+from .. import cadeia_validada, llm, pc_fraco
 from ..motion.motor_html import _falha, chrome, node
 from ..util import FPS, PROGRAMA, TravaGPU, gravar_json, info_video, ler_json, log, rodar_gpu, run_ffmpeg, sha, sha_arquivo
+from .conferencia_video import medir_gravado
 
 MOTORES = PROGRAMA / "motores"
 PONTE = PROGRAMA / "motor_html" / "animado.mjs"
@@ -99,7 +100,8 @@ def preparar(p, mid: str) -> Path:
     if not (proj / "models.js").exists():  # peças próprias do projeto (o motor traz o modelo)
         shutil.copy2(motor / "motor" / "models.js", proj / "models.js")
     shutil.copytree(motor / "guia", proj / "guia", dirs_exist_ok=True)  # a IA só abre o que está na pasta do projeto
-    gravar_json(proj / ".suite" / "local.json", {"chrome": chrome(), "motor": str(motor / "motor"), "pagina": str(motor / "pagina")})
+    gravar_json(proj / ".suite" / "local.json", {"chrome": chrome(), "motor": str(motor / "motor"), "pagina": str(motor / "pagina"),
+                                               "pc_fraco": pc_fraco.ligado()})
     return proj
 
 
@@ -436,9 +438,12 @@ def som(p, proj: Path) -> tuple[Path, Path | None]:
 def gravar(p, proj: Path) -> Path:
     bruto = proj / "out" / "video.h264"
     bruto.unlink(missing_ok=True)
-    t0 = time.time()
-    r = _ponte(proj, "gravar", str(bruto), str(FPS), timeout=6 * 3600)
-    log(f"  gravado na placa: {r.get('frames')} quadros em {time.time() - t0:.0f} s ({str(r.get('placa', ''))[:48]})")
+    t0, fraco = time.time(), pc_fraco.ligado()
+    if fraco:
+        p.aviso("ANIMADO_PC_FRACO", "este PC está no modo PC fraco: o vídeo animado pode precisar do processador para gravar e "
+                                    "demora bem mais. Deixe o PANDORA aberto até o vídeo aparecer na Entrega")
+    r = _ponte(proj, "gravar", str(bruto), str(FPS), timeout=(24 if fraco else 6) * 3600)
+    log(f"  gravado {'na placa' if r.get('codificador') == 'prefer-hardware' else 'com a ajuda do processador'}: {r.get('frames')} quadros em {time.time() - t0:.0f} s ({str(r.get('placa', ''))[:48]})")
     return bruto
 
 
@@ -451,7 +456,7 @@ def juntar(p, bruto: Path, trilha: Path, fim: float) -> Path:
                 "-af", f"apad,afade=t=out:st={max(0.0, fim - 0.8):.2f}:d=0.8", "-c:v", "copy",
                 "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0",
                 "-c:a", "aac", "-b:a", "192k", "-t", f"{fim}", "-movflags", "+faststart", str(novo)])
-    info = info_video(novo)
+    info = medir_gravado(novo, round(fim * FPS), p.aviso)  # a placa às vezes conta a menos: mede de novo antes de reprovar
     criterios = {"decodifica": info["ok"], "resolucao": (info["largura"], info["altura"]) == (1920, 1080), "tem_audio": info["tem_audio"],
                  "duracao": abs(info["duracao"] - fim) <= 0.15, "quadros": abs(info["quadros"] - round(fim * FPS)) <= 2}
     promover(p, novo, final, criterios, {"video": info, "esperado_s": fim})

@@ -28,8 +28,7 @@ const seg = s => { s = Math.max(0, Math.round(+s || 0)); return `${String(Math.f
 const lerJeito = () => { try { return localStorage.getItem(CHAVE) === "inteiro" ? "inteiro" : "compacto"; } catch { return "compacto"; } };
 
 // a conferência da versão (rotas_atualizacao.conferir_versao): sem resposta é "não conferiu", nunca "atualizado"
-const VERSAO_CURTA = { atualizado: "✓ Atualizado", nova: "Versão nova disponível", sem_conferir: "Não consegui conferir a versão" };
-const SEM_CONFERIR = { estado: "sem_conferir", msg: "Não consegui conferir se há versão nova (o PANDORA não respondeu)." };
+const SEM_CONFERIR = { estado: "sem_conferir", curta: "Não consegui conferir a versão", msg: "Não consegui conferir se há versão nova (o PANDORA não respondeu)." };
 
 const MOVIMENTO = { sistema:["seguindo o Windows", "sempre"], sempre: ["ligadas", "nunca"], nunca: ["paradas", "sistema"] };
 
@@ -126,7 +125,7 @@ export default function Painel({ fila, config, rota, movimento }) {
     const t = setInterval(lerVersao, 5 * 60 * 1000);
     return () => clearInterval(t);
   }, [gratis]);
-  const [atualizacao, setAtualizacao] = useState("");
+  const [atualizacao, setAtualizacao] = useState({ msg: "", boa: true });  // a resposta do clique; boa: não é problema
   const [tema, setTema] = useState(lerTema);
   const alternarTema = () => {
     const proximo = tema === "escuro" ? "classico" : "escuro";
@@ -135,11 +134,12 @@ export default function Painel({ fila, config, rota, movimento }) {
     else delete document.documentElement.dataset.tema;
     try { localStorage.setItem(CHAVE_TEMA, proximo); } catch {}
   };
-  const buscando = atualizacao === "Buscando no GitHub…";
+  const buscando = atualizacao.msg === "Buscando no GitHub…";
   const buscarAtualizacao = () => {
     setJeito("inteiro");  // a resposta só aparece com a barra aberta; sem guardar: ao recarregar volta o jeito escolhido
-    setAtualizacao("Buscando no GitHub…");
-    api("/api/atualizacao/buscar", {}).then(r => { setAtualizacao(r.msg); lerVersao(); }, e => setAtualizacao(`Não consegui buscar: ${e.message}`));
+    setAtualizacao({ msg: "Buscando no GitHub…", boa: true });
+    api("/api/atualizacao/buscar", {}).then(r => { setAtualizacao({ msg: r.msg, boa: r.mudou || r.em_dia }); lerVersao(); },
+      e => setAtualizacao({ msg: `Não consegui buscar: ${e.message}`, boa: false }));
   };
   const em = (...ps) => ps.some(x => rota === x || rota.startsWith(x + "/"));
   const item = (...ps) => ({ className: em(...ps) ? "menu-item ativo" : "menu-item", "aria-current": em(...ps) ? "page" : undefined });
@@ -282,15 +282,19 @@ export default function Painel({ fila, config, rota, movimento }) {
         )}
         {gratis && (
           <motion.button {...HOVER} type="button" className="menu-item" onClick={buscarAtualizacao} disabled={buscando}
-            title={atualizacao || (versao && versao.msg) || "Buscar atualização: confere o GitHub e, se houver versão nova, atualiza"} data-fn="buscar_atualizacao_gratis">
+            title={atualizacao.msg || (versao && versao.msg) || "Buscar atualização: confere o GitHub e, se houver versão nova, atualiza"} data-fn="buscar_atualizacao_gratis">
             <Mov><RefreshCw className="ico" /></Mov>Buscar atualização
             {versao && versao.estado === "nova" && <span className="ponto lilas" role="img" aria-label="versão nova disponível" style={{ marginLeft: "auto" }} />}
           </motion.button>
         )}
-        {gratis && (atualizacao || versao) && (
-          <p className="texto-2 so-inteiro painel-aviso" role="status" title={versao ? versao.msg : undefined} data-fn="versao_confere_sozinho">
-            {atualizacao || VERSAO_CURTA[versao.estado] || versao.msg}
-          </p>
+        {/* o número da versão fica sempre à vista: quem ajuda pergunta por ele (Discord, 22/12). Sem "curta", é o servidor
+            antigo ainda aberto com a tela já nova: a msg dele manda fechar e abrir */}
+        {gratis && versao && (
+          <p className={`painel-aviso${versao.estado === "atualizado" && !versao.reabrir ? " calmo" : ""}`} role="status"
+            title={versao.msg} data-fn="versao_confere_sozinho">{versao.curta || versao.msg}</p>
+        )}
+        {gratis && atualizacao.msg && (
+          <p className={`so-inteiro painel-aviso${atualizacao.boa ? " calmo" : ""}`} role="status">{atualizacao.msg}</p>
         )}
         <motion.button {...HOVER} type="button" className="menu-item" onClick={alternarTema}
           title={tema === "escuro" ? "Tema BlackSMK ativo — clique para voltar ao Tema Clássico" : "Tema Clássico ativo — clique para ativar o Tema BlackSMK"}>

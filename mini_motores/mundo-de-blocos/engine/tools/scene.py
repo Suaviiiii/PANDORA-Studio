@@ -462,7 +462,7 @@ def keep_awake(pid):
                   "h=k.OpenProcess(0x00100000,False,int(sys.argv[1]))\n"   # SYNCHRONIZE
                   "k.WaitForSingleObject.argtypes=(ctypes.c_void_p,ctypes.c_uint32)\n"
                   "h and k.WaitForSingleObject(h,0xFFFFFFFF)\n")
-        flags = 0x00000008 | 0x00000200   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        flags = 0x08000000 | 0x00000200   # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP (detached, a venv python opened a black console)
         subprocess.Popen([sys.executable, "-c", helper, str(pid)], creationflags=flags, **quiet)
     elif shutil.which("caffeinate"):
         subprocess.Popen(["caffeinate", "-dimsu", "-w", str(pid)], start_new_session=True, **quiet)

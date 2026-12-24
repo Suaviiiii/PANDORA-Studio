@@ -4,8 +4,9 @@
 
 Três classes: real (filmagens e fotos da internet com origem conferida, e material próprio), IA (imagem ou vídeo
 gerado: Pollinations, OpenAI, ChatGPT ou Flow importados) e motion. No modo "sobre a filmagem" o motion entra por
-cima: real + IA somam o vídeo todo e o motion é medido à parte (cobertura). Padrão do estúdio: 40% real, o resto IA,
-20% de motion; a pessoa muda no painel, e o aviso compara com o que ela escolheu (a meta do projeto).
+cima: real + IA somam o vídeo todo e o motion é medido à parte (cobertura). Padrão do estúdio: no Short, 40% real, o resto
+IA e 20% de motion por cima; no longo, a RECEITA_DOCUMENTARIO. A pessoa muda no painel, e o aviso compara com o que ela
+escolheu (a meta do projeto).
 """
 from __future__ import annotations
 
@@ -13,17 +14,22 @@ from ..util import gravar_json, ler_json
 
 REGRA_CANAL = {"real_pct": 40, "motion_pct": 20, "real_min": 30, "real_max": 50, "motion_min": 20}
 TOLERANCIA = 10  # pontos percentuais: fora disso, aviso visível
+# receita do documentário, o padrão do vídeo longo (pedido de 17 e 18/12): das animações, metade entra por cima da imagem
+# (3 por minuto) e metade é motion de tela cheia (20% do tempo); cada uma até 4 s; o ritmo dos takes vem do público do vídeo.
+# freq_n: um cartão a cada 12 s no mínimo. Medido em falas simuladas: com os 20 s de antes saíam 14% e o aviso de falta;
+# com 12, 18 a 20% e 3,5 por minuto nos três ritmos
+RECEITA_DOCUMENTARIO = {"motion_inteiro": 20, "sobre_min": 3, "motion_max_s": 4, "freq_n": 12, "ritmo": "auto"}
 
 
 def ritmo_da_regra(e: dict) -> dict:
     """O ritmo do padrão do estúdio, o mesmo na criação (web._novo) e no "aplicar a regra" (auditoria 14/11: no longo o
     aplicar mexia em campos que o painel de tipos ignora, e os valores antigos do painel continuavam valendo)."""
     from .ritmo import validar
-    r = REGRA_CANAL
+    r, d = REGRA_CANAL, RECEITA_DOCUMENTARIO
     if e.get("formato") != "9:16":  # longo: painel de montagem (tipos por tempo de tela) com motion por cima
-        base = {"ritmo": "lento", "abertura_s": 30, **(e.get("ritmo") or {})}
-        return validar({**base, "tipos": {"video_real": r["real_pct"], "imagem_gerada": 100 - r["real_pct"]},
-                        "sobre_min": 3, "motion_max_s": 4})[0]
+        base = {"ritmo": d["ritmo"], "abertura_s": 30, **(e.get("ritmo") or {})}
+        tipos = {"video_real": r["real_pct"], "imagem_gerada": 100 - r["real_pct"] - d["motion_inteiro"], "motion_inteiro": d["motion_inteiro"]}
+        return validar({**base, "tipos": tipos, "freq_modo": "segundos", **{k: d[k] for k in ("sobre_min", "motion_max_s", "freq_n")}})[0]
     return validar({**(e.get("ritmo") or {}), "motion_pct": r["motion_pct"], "modo": "sobre", "cada_s": 10.0, "dur_s": 2.0})[0]
 
 

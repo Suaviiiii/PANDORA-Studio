@@ -32,6 +32,22 @@ FONTES = {
 }
 
 
+# o cartão de motion de tela cheia começa já pousado: a fala não espera o papel chegar (vídeo de usuário, 16/12: "50%" dito
+# sobre um fundo vazio). Só no vídeo longo; o motion por cima mantém a entrada, que já vem 0,4 s antes da palavra
+ENTRADA_PULADA_S = 0.5
+# câmera das fotos do vídeo longo: um movimento por cena, em rodízio (aproxima ou afasta, atravessa de lado, vai ao ponto de
+# interesse, sobe ou desce); 5 é ímpar, então o sentido de cada um troca a cada volta (pedido de 18/12). Vale nos estilos de
+# câmera calma; o estilo que escolheu soco, mola, chicote, giro ou parado, e o que imita um canal, ficam com a câmera deles
+RODIZIO_CAMERA = ["deriva", "lateral", "foco", "vertical", "deriva"]
+
+
+def segue_o_rodizio(estilo_id: str, ed: dict | None) -> bool:
+    """O estilo de câmera calma (ou sem câmera escolhida) segue o rodízio padrão; o que imita um canal nunca."""
+    tipos = ((ed or {}).get("movimento") or {}).get("tipos") or []
+    return bool(ed) and not str(estilo_id).startswith("mimico.") and set(tipos) <= {"deriva", "lateral", "foco"}
+
+
+
 # estilos de motion que desenham cada letra pelo próprio arquivo de fonte (ou bitmap A-Z), sem japonês/chinês/coreano
 SEM_CJK = frozenset({"lemo.engraving", "lemo.spy-titles", "mg15.02-line-art", "mg15.05-cel-boil", "mg15.08-morph",
                      "mg15.10-synthwave", "lemo.backrooms"})
@@ -182,7 +198,8 @@ def _cenas_html(p, pendentes: list[dict], estilo: str | None = None) -> None:
             if modo_cam != "nenhuma":
                 extra["dados"]["camera"] = {"modo": modo_cam, "n": c["n"]}
             destino = p.caminho("render", "html", f"cena{c['n']:03d}.mp4")
-            trabalhos.append({"html": html, "quadros": c["quadros"], "destino": str(destino), **extra})
+            trabalhos.append({"html": html, "quadros": c["quadros"], "destino": str(destino), **extra,
+                              **({"inicio_s": ENTRADA_PULADA_S} if p.entrada.get("formato") != "9:16" else {})})
             antes[str(destino)] = (c, None, {k: c[k] for k in ("meio", "arquivo", "inicio", "html") if k in c})
             c.update(meio="video", arquivo=str(destino), inicio=0.0, html=nome)
         else:
@@ -522,7 +539,9 @@ def etapa_render(p) -> str:
         html_cfg = (p.entrada.get("motion") or {}) if _usa_html(p) and (m["meio"] == "motion" or sob) else None
         trans = (trs[i], trs[i + 1] if i + 1 < len(cenas) else None)
         anterior = p.caminho("render", f"cena{cenas[i - 1]['n']:03d}.mp4") if i else None
-        edicao_sig = (pacotes.assinatura(bloco.get(c["n"]) if bloco.get(c["n"]) in cfg_bloco else pac), trans, res[cenas[i - 1]["n"]]["base"] if trans[0] in ("fusao", "deslize") else None, c["n"] in passado, nivel_ed, sorted(plano_ed.get(c["n"], {}).items()), p.entrada.get("formato") != "9:16" and "filmagem-limpa-v2") if ed_cfg else None
+        est_c = bloco.get(c["n"]) if bloco.get(c["n"]) in cfg_bloco else pac
+        limpa_v = "filmagem-limpa-v3" if segue_o_rodizio(est_c, pacotes.config_edicao(est_c)) else "filmagem-limpa-v2"  # v3: rodízio da câmera
+        edicao_sig = (pacotes.assinatura(est_c), trans, res[cenas[i - 1]["n"]]["base"] if trans[0] in ("fusao", "deslize") else None, c["n"] in passado, nivel_ed, sorted(plano_ed.get(c["n"], {}).items()), p.entrada.get("formato") != "9:16" and limpa_v) if ed_cfg else None
         leg_c, fonte_c = legs.get(bloco.get(c["n"]), (leg, fontes["legenda"]))
         # duas camadas: a base (imagem, motion, moldura, transição) é cara; o acabamento (legenda, avatar, fade) é leve.
         # Mudou só o acabamento: a GPU lê a base pronta (cenaNNN.limpa.mp4) e refaz só ele.
@@ -571,7 +590,7 @@ def etapa_render(p) -> str:
         trabalho = p.caminho("render", "trabalho_gpu.json")
         longo = p.entrada.get("formato") != "9:16"
 
-        def suave(ed):
+        def suave(ed, estilo_id):
             """Vídeo longo (decisão de 04/11): a filmagem real fica limpa. Sem pixelar, posterizar, retícula, traço nem
             linhas de monitor, grão até 0,03 e movimento em 30 qps; o estilo vai no motion por cima, na moldura, na transição e na legenda."""
             if not (ed and longo):
@@ -580,7 +599,7 @@ def etapa_render(p) -> str:
             cor["grao"] = min(float(cor.get("grao") or 0), 0.03)
             cor["aberracao"] = min(float(cor.get("aberracao") or 0), 1.0)
             mov = {k: v for k, v in (ed.get("movimento") or {}).items() if k != "quadros_por_s"}
-            return {**ed, "cor": cor, "movimento": mov}
+            return {**ed, "cor": cor, "movimento": {**mov, **({"tipos": RODIZIO_CAMERA} if segue_o_rodizio(estilo_id, ed) else {})}}
         n_acab = sum(c["meio"] == "acabamento" for c in pendentes)
         if n_acab:
             log(f"  {n_acab} cena(s) só com o acabamento novo (legenda/avatar/fade sobre a base pronta)")
@@ -588,10 +607,10 @@ def etapa_render(p) -> str:
             log("  nenhuma cena bate com o render anterior: todas serão regravadas")
         real = any(c["meio"] not in ("motion", "acabamento") and not c.get("html") for c in pendentes)
         usados = {c["estilo"] for c in pendentes}
-        job = {"seguir": True, "edicoes": {s: suave(pacotes.edicao(s, W, H, real)) for s in cfg_bloco if s in usados},
+        job = {"seguir": True, "edicoes": {s: suave(pacotes.edicao(s, W, H, real), s) for s in cfg_bloco if s in usados},
                                "legendas": {s: {"legenda": legs[s][0], "fonte": legs[s][1]} for s in legs if s in usados},"ffmpeg": ffmpeg_exe(), "grade": est["grade"], "paleta": est["paleta"],
                                "fontes": fontes, "idioma": do_projeto(p), "legenda": leg, "cenas": pendentes, "mbps": 16, "motion_visual": vis, "largura": W, "altura": H,
-                               "edicao": suave(pacotes.edicao(pac, W, H, real)) if ed_cfg else None,
+                               "edicao": suave(pacotes.edicao(pac, W, H, real), pac) if ed_cfg else None,
                                "acabamento": acab, "total_quadros": sum(quadros_da_cena(c)[1] for c in cenas),
                                "avatar": {**av, "arquivo": str(av_arq)} if av_arq and av.get("ligado") else None}
         # disco antes de gravar (auditoria 11/12: o disco enchia no meio, depois de horas de produção, com erro sem causa)

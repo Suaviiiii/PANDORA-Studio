@@ -472,7 +472,8 @@ for (const c of job.cenas) {
   const w = c.largura || 1920, h = c.altura || 1080;
   await pagina.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
   // dados do PANDORA (textos do roteiro, paleta, duração, formato) chegam antes de qualquer script da cena
-  const durDado = c.acelerar === false ? c.quadros / FPS : Math.max(c.quadros / FPS, relogioProprio(c.html) ? DUR_PROJETO : 0);
+  // o início pulado (inicio_s) entra na duração: a saída da cena cai no fim do cartão, e não meio segundo antes
+  const durDado = c.acelerar === false ? c.quadros / FPS : Math.max(c.quadros / FPS + (c.inicio_s || 0), relogioProprio(c.html) ? DUR_PROJETO : 0);
   const dados = { ...(c.dados || {}), largura: w, altura: h, dur: durDado, fps: FPS, alpha: !!(c.alpha || (c.dados && c.dados.alpha)) };
   const injecao = await pagina.evaluateOnNewDocument(`window.PANDORA = ${JSON.stringify(dados)};`);
   if (c.conferir) await pagina.evaluateOnNewDocument(() => {  // validador: anota o tamanho real do texto desenhado em canvas 2D
@@ -555,6 +556,8 @@ for (const c of job.cenas) {
   let rapido = (!c.alpha || !!c.video_alfa) && !process.env.PANDORA_SEM_RAPIDO && vereditos[chave] !== false && vereditos[chaveChrome] !== false
     && await pagina.evaluate(() => typeof VideoEncoder === "function" && typeof CanvasRenderingContext2D.prototype.drawElementImage === "function");
   if (!rapido && !motivoLento && (!c.alpha || c.video_alfa)) motivoLento = "este Chrome não tem a pintura de HTML no canvas (drawElementImage/VideoEncoder)";
+  const marcaOk = c.alpha ? path.join(c.destino, ".ok") : `${c.destino}.ok`;
+  fs.rmSync(marcaOk, { force: true });  // regravação interrompida no meio não passa por pronta
   let enc = c.alpha || rapido ? null : codificador(c.destino, w, h);
   if (c.alpha) {  // pasta da cena transparente: sai o que outra rodada deixou (PNG de um caminho ou rgba.mp4 do outro)
     fs.mkdirSync(c.destino, { recursive: true });
@@ -757,7 +760,7 @@ for (const c of job.cenas) {
     else await enc.escrever(await pagina.screenshot({ type: "jpeg", quality: 92, optimizeForSpeed: true }));
   }
   if (enc) await enc.fechar();
-  fs.writeFileSync(c.alpha ? path.join(c.destino, ".ok") : `${c.destino}.ok`, "ok");  // marca cena íntegra para retomada
+  fs.writeFileSync(marcaOk, c.marca || "ok");  // marca cena íntegra (e o conteúdo dela) para retomada
   console.log(JSON.stringify({ ok: c.destino, quadros: n, rapido, motivo_lento: rapido ? null : motivoLento, conferencia: difRapido, relogio, dur_template: info.dur, textos_trocados: info.textos, fora_da_tela: fora, texto_pequeno: pequenos, reserva }));
  } catch (e) {  // uma cena com defeito não derruba o lote: registra e segue (a produção confere cada arquivo depois)
   falhas++;

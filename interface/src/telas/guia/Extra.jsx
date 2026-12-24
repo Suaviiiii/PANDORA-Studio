@@ -120,9 +120,29 @@ export default function Extra({ qual }) {
         <small>Cena que o revisor visual mandou refazer sempre busca outra mídia: a recusada não volta, mesmo quando mais da metade do bloco foi marcada.</small>
         <Fixa />
       </div>
+      <div className="gu-funcao" data-fn="mo_rodizio_camera">
+        <b>Câmera que varia nas fotos</b>
+        <small>No vídeo longo, a câmera se aproxima ou se afasta, atravessa de lado, vai ao ponto de interesse e sobe ou desce, em rodízio, trocando o sentido a cada volta. Estilo de motion com movimento próprio e estilo do Mímico ficam com a câmera deles.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="mo_cartao_ja_pousado">
+        <b>Cartão de motion entra com o dado na tela</b>
+        <small>O cartão de tela cheia do vídeo longo começa meio segundo adiante: a fala diz o número e ele já está lá. Se o texto do cartão mudou, ele é gravado de novo.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="md_video_de_varios_paises">
+        <b>Notícia entre dois países</b>
+        <small>Quando várias cenas falam de outro país, elas buscam a imagem do assunto de lá. As outras continuam presas ao país do vídeo.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="md_titulo_nao_aprova">
+        <b>Título não aprova foto sozinho</b>
+        <small>Sem nenhuma IA para olhar as imagens, a foto que só o título confirma espera na reserva: a cena usa a imagem gerada, com o aviso para conferir.</small>
+        <Fixa />
+      </div>
       <div className="gu-funcao" data-fn="mi_nota_por_texto">
         <b>Mídia escolhida pelo título e pela descrição</b>
-        <small>Com o juiz de imagens desligado ou sem resposta, a cena fica com a foto ou o vídeo cujo título e descrição na fonte batem com o que ela pede. Quando a IA não responde, o projeto avisa que a imagem foi escolhida pela aderência do título/descrição e pede para conferir a cena.</small>
+        <small>Com o juiz de imagens desligado, a cena fica com a foto ou o vídeo cujo título e descrição na fonte batem com o que ela pede. Quando a IA não responde ou não enxerga imagens (e a placa de vídeo não confere), a foto escolhida pela aderência do título/descrição fica de reserva: ela só entra se a imagem gerada não sair, e o projeto avisa para conferir a cena.</small>
         <Fixa />
       </div>
       <div className="gu-funcao" data-fn="pr_midia_marcada_como_ia_nao_entra">
@@ -220,6 +240,41 @@ export default function Extra({ qual }) {
         <small>No modo PC fraco, o instalador já baixa o modelo pequeno da legenda (cerca de 1 GB), usado quando não há chave do Gemini nem do Groq. Ele não é mais baixado no primeiro vídeo.</small>
         <Fixa />
       </div>
+      <div className="gu-funcao" data-fn="instalador_aguenta_queda_de_internet">
+        <b>Instalação que aguenta a queda da internet</b>
+        <small>Se a internet cair no meio, o instalador tenta de novo e continua de onde parou. Ele confere cada arquivo dos modelos de IA, e, se não der, diz o motivo e o que fazer. Rodar o INSTALAR_PANDORA.bat de novo baixa só o que falta.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="instalador_python_de_fora">
+        <b>Instalação separada dos seus outros programas</b>
+        <small>Se você já tem Python ou outros programas de IA no Windows, o PANDORA ignora as peças deles ao instalar e ao abrir. Antes, uma peça de outro programa podia parar a instalação com um erro de conflito de versão.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="claude_do_terminal">
+        <b>Claude instalado pelo terminal</b>
+        <small>Se você instalou o Claude pelo terminal (npm), o PANDORA chama o programa direto, sem passar pelo atalho. Antes, o atalho cortava o pedido na primeira quebra de linha, e a IA respondia sem ler as regras.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="abre_sem_janela_preta">
+        <b>Sem janelas pretas a mais</b>
+        <small>A voz local, o motor Mundo de blocos e a sua IA, quando ela liga o PANDORA, não abrem mais uma segunda janela preta. A janela preta com o nome PANDORA, que abre pelo ícone, é o próprio programa: deixe aberta, porque fechar desliga o PANDORA.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="instalador_pasta_com_acento">
+        <b>Instala em pasta com acento</b>
+        <small>A pasta do PANDORA pode ter acento no nome (como “Vídeos do João”), também quando é a sua IA que instala. Antes a instalação baixava tudo e parava no passo 8.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="animado_conta_de_novo">
+        <b>Vídeo animado conferido de novo antes de recusar</b>
+        <small>No fim do vídeo 100% animado, se a placa contar menos quadros do que o vídeo deveria ter, o PANDORA conta de novo e confere no próprio arquivo. Antes, uma conta errada da placa podia recusar um vídeo inteiro.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="abre_sem_fechar_sozinho">
+        <b>Abre sem fechar sozinho</b>
+        <small>Com o PC ocupado, uma consulta do Python ao Windows podia derrubar o PANDORA logo na abertura. Essa consulta foi desligada.</small>
+        <Fixa />
+      </div>
       <div className="gu-funcao" data-fn="mp_voz_para_motor">
         <b>Voz do PANDORA nos motores do Mini Painel</b>
         <small>A IA dos Shorts narra o roteiro com a voz que você escolheu no PANDORA (o comando mini-voz), a mesma dos vídeos longos.</small>
@@ -233,6 +288,11 @@ export default function Extra({ qual }) {
       <div className="gu-funcao" data-fn="mp_motores_fixos">
         <b>Só os 3 motores do Mini Painel</b>
         <small>Esta versão do PANDORA tem exatamente 3 motores de Shorts e o motor História de palito. A conferência do repositório e a montagem barram qualquer motor novo; o resto do código continua livre para adaptar.</small>
+        <Fixa />
+      </div>
+      <div className="gu-funcao" data-fn="material_pais_reconhecido">
+        <b>Fotos do país certo, escrito de qualquer jeito</b>
+        <small>O PANDORA reconhece o país do vídeo em textos como “Índia contemporânea” ou “Brasil nos dias de hoje”. No vídeo sobre vários países, cada lugar vale com o país dele. Antes, as fotos desses lugares eram recusadas e o vídeo saía só com animação e mapa.</small>
         <Fixa />
       </div>
       <div className="gu-funcao" data-fn="pr_bancos_com_prazo">

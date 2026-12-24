@@ -33,7 +33,7 @@ const ANTES = {
     funcoes([
       ["Perfil da máquina", "Em Ajustes › Sistema: memória, placa de vídeo, processador e disco. **Medir de novo** refaz a medida."],
       ["Pegar leve neste PC", "Mostra a recomendação com o motivo de cada ajuste e só grava quando você clica. O botão fica desligado quando não há nada a ajustar."],
-      ["Modo PC fraco", "Se a placa está fora do mínimo, a montagem roda no processador, limitada (deixa um núcleo livre quando há mais de 2), e grava devagar (o Vídeo 100% animado continua pedindo a placa). Deixe produzindo e volte depois. O selo **ligado** aparece em Ajustes › Sistema."],
+      ["Modo PC fraco", "Se a placa está fora do mínimo, a montagem roda no processador, limitada (deixa um núcleo livre quando há mais de 2), e grava devagar. Vale também para o Vídeo 100% animado. Deixe produzindo e volte depois. O selo **ligado** aparece em Ajustes › Sistema."],
       ["Relatório do PC", "No fim da instalação, o instalador mede o computador e diz se ele é recomendado, funciona com ressalvas ou grava devagar. O relatório fica no arquivo RELATORIO_DO_PC.txt, na pasta do programa."],
       ["Aviso da placa no Início", "Uma faixa com o botão **Ver os requisitos** aparece quando a placa não atende. Ela fica lá enquanto o problema existir."],
       ["Exportar diagnóstico", "Em Ajustes › Sistema: junta o registro do PANDORA num .zip, sem chaves nem senhas, para pedir ajuda."],
@@ -102,7 +102,7 @@ const ANTES = {
     perguntas([
       ["Preciso mexer em tudo?", "Não. Mas leia tudo para saber o que existe. Muitas telas já vêm com o ajuste recomendado."],
       ["Mudei de ideia sobre a IA ou a voz. E agora?", "Troque na própria tela e salve. Vale para os próximos vídeos; o que já está pronto não muda."],
-      ["Meu PC é fraco. Dá para usar?", "Dá, para o vídeo longo. Com a placa fora do mínimo, o PANDORA liga o modo PC fraco e grava no processador, mais devagar. Narre pela voz grátis do Gemini e deixe produzindo. O Vídeo 100% animado continua pedindo a placa de vídeo."],
+      ["Meu PC é fraco. Dá para usar?", "Dá. Com a placa fora do mínimo, o PANDORA liga o modo PC fraco e grava no processador, mais devagar. Narre pela voz grátis do Gemini e deixe produzindo. O Vídeo 100% animado também grava, e é o que mais demora; ele precisa de um chip de vídeo com o driver instalado."],
     ]),
   ],
 };
@@ -138,12 +138,12 @@ const ANIMADO = {
     ]),
     h3("Como a animação é feita"),
     p("Com a narração pronta, a IA escreve as cenas em trechos de cerca de 70 segundos. A cada trecho o PANDORA confere se as cenas abrem, se as falas batem com a narração e se nada fica cortado. Se achar problema, devolve para a IA consertar, até duas voltas. Se ainda sobrar erro, a produção para e mostra o motivo. Depois a IA olha **um quadro de cada plano** e ajusta o que só se vê na imagem, como texto em cima de texto ou personagem cortado."),
-    p("No fim, o vídeo é desenhado e gravado na placa de vídeo. A música de fundo e os efeitos sonoros entram por cima da narração. Se eles não entrarem, o vídeo sai só com a narração e aparece um aviso. O arquivo fica pronto na Entrega."),
+    p("No fim, o vídeo é desenhado e gravado neste PC. A música de fundo e os efeitos sonoros entram por cima da narração. Se eles não entrarem, o vídeo sai só com a narração e aparece um aviso. O arquivo fica pronto na Entrega."),
     h3("Se você quiser fazer a animação de novo"),
     p("Na Produção, com o vídeo pronto, o botão vira **Fazer a animação de novo**. A IA escreve as cenas outra vez e o vídeo é gravado de novo. O vídeo de antes fica guardado na pasta saida/versoes."),
     p("Se você quiser rodar tudo o que falta de uma vez, abra o menu **Mais** na Produção e clique em **Produzir tudo**."),
     nota("atencao", "Precisa de uma IA que grave arquivos", "As cenas são arquivos de código, então a IA de texto precisa conseguir gravar e abrir arquivos: o **Claude Code**, o **Codex**, o **Antigravity**, o **OpenCode** ou uma IA ligada pelo plugue. Confira em **IA de texto** antes de começar."),
-    nota("atencao", "Precisa de placa de vídeo compatível", "O vídeo só é gravado na placa de vídeo (AMD ou NVIDIA). Se a placa não servir, a gravação para com um aviso e não passa para o processador. A placa também fica ocupada: não rode outra tarefa pesada junto."),
+    nota("atencao", "Placa de vídeo", "Numa placa compatível (AMD ou NVIDIA), o vídeo é gravado nela, e ela fica ocupada: não rode outra tarefa pesada junto. No **modo PC fraco** a placa ainda desenha, mas, se ela não conseguir gravar, o processador grava no lugar dela, e demora bem mais: comece por um roteiro curto. Um PC sem chip de vídeo, ou sem o driver dele, não grava o vídeo animado."),
     nota("atencao", "O que esta tela não tem", "O vídeo animado não tem **Linha do tempo**, **Prévia de 10 s**, **Trocar uma cena**, legenda, miniatura, Variações, outros idiomas nem conferência por cena. Na Entrega ficam o vídeo, a exportação e as pendências: o que a IA não conseguiu confirmar."),
     nota("", "Sobre o tempo", "Em testes, a animação levou de 3 a 5 minutos para cada minuto de vídeo, fora o roteiro e a voz. Depende do seu PC e da IA."),
     perguntas([
@@ -330,7 +330,7 @@ const MANUTENCAO = {
     h3("Como saber se está atualizado"),
     p("O PANDORA confere sozinho, ao abrir e a cada 30 minutos, se existe versão nova no GitHub (o site onde o código do programa fica guardado). Ele só lê o número da versão publicada. Nada do seu PC vai junto."),
     funcoes([
-      ["Aviso na barra da esquerda", "Com a barra inteira, aparece uma frase curta embaixo do botão **Buscar atualização**: “✓ Atualizado”, “Versão nova disponível” ou “Não consegui conferir a versão”. Quando há versão nova, aparece também um pontinho lilás no botão."],
+      ["Aviso na barra da esquerda", "O número da sua versão fica sempre embaixo do botão **Buscar atualização**, por exemplo “Versão 1.6.0 · ✓ Atualizado”. A mesma linha avisa “Versão nova disponível”, que não conseguiu conferir, ou que falta fechar e abrir o PANDORA depois de atualizar. É esse número que você informa quando pede ajuda. Quando há versão nova, aparece também um pontinho lilás no botão."],
       ["Versão no rodapé", "Abra o balão da placa de vídeo, no rodapé da barra da esquerda, e clique no número da versão para abrir a janela **O que mudou**."],
       ["Ajustes › Sobre", "O selo no topo mostra a versão em uso. No cartão **Versão nova**, o botão **Conferir agora** faz a conferência na hora e mostra o resultado."],
     ]),
@@ -340,7 +340,7 @@ const MANUTENCAO = {
     h3("Como atualizar"),
     p("Escolha o jeito que combina com a forma como você baixou o PANDORA. Seus projetos, vozes, configuração e programas instalados ficam fora da atualização e não são mexidos."),
     funcoes([
-      ["Pelo botão", "Clique em **Buscar atualização**, na barra da esquerda. O PANDORA confere o GitHub e, se houver versão nova, atualiza a pasta sozinho — tanto para quem baixou por git quanto por ZIP. Se não houver, avisa que você já está na mais nova."],
+      ["Pelo botão", "Clique em **Buscar atualização**, na barra da esquerda. O PANDORA confere o GitHub e, se houver versão nova, atualiza a pasta sozinho — tanto para quem baixou por git quanto por ZIP. Se não houver, avisa que você já está na mais nova e diz o número dela."],
       ["Pelo arquivo", "Na pasta do PANDORA, clique duas vezes em **ATUALIZAR_PANDORA.bat**. Ele faz o mesmo que o botão. Espere a mensagem final e aperte uma tecla para fechar."],
       ["Por ZIP ou por git", "Os dois caminhos funcionam automaticamente: sem a pasta do git, o PANDORA baixa o ZIP novo do GitHub e aplica por cima preservando seus projetos, vozes e configuração."],
     ]),

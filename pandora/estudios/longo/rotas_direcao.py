@@ -117,16 +117,17 @@ def previa_montagem(pasta: Path, ritmo: dict | None) -> dict:
     e = Projeto(pasta).entrada
     if e.get("formato") == "9:16":
         raise ValueError("O painel de montagem é dos vídeos longos (16:9).")
-    c, avisos = rt.validar(direcao.para_painel(dict(ritmo or e.get("ritmo") or {}), e))
+    c, avisos = rt.validar(direcao.para_painel(dict(ritmo or e.get("ritmo") or {}), e, rt.ritmo_do_video(pasta, e)))
+    gravar = {k: v for k, v in c.items() if k != "pelo_publico"}  # a tela grava este ritmo, e o público pode mudar depois
     tempos = ler_json(pasta / "tempos" / "tempos.json")
     if not tempos:
-        return {"ritmo": c, "avisos": avisos, "sem_audio": True}
+        return {"ritmo": gravar, "avisos": avisos, "sem_audio": True}
     pl = rt.previa(tempos["palavras"], tempos["duracao"], c)
     gerar = sum(1 for tk in pl["takes"] if rt.TIPOS[tk["material"]][0] == "ia")
     texto = (ler_json(pasta / "roteiro.json") or {}).get("texto") or ""
     blocos = sugestao.por_bloco([{"n": i, **tk} for i, tk in enumerate(pl["takes"])], texto, (e.get("motion") or {}).get("estilos") or [])
     pl["estilos"] = [{"ini": tk["ini"], "fim": tk["fim"], "estilo": blocos[i]} for i, tk in enumerate(pl["takes"]) if i in blocos]
-    return {"ritmo": c, "avisos": avisos + pl.pop("avisos"), "plano": pl, "custo": custo_imagens(gerar)}
+    return {"ritmo": gravar, "avisos": avisos + pl.pop("avisos"), "plano": pl, "custo": custo_imagens(gerar)}
 
 
 def POST(partes, dados, h):

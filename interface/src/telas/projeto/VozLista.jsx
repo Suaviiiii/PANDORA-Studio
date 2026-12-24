@@ -4,9 +4,10 @@ import { motion } from "motion/react";
 import { Check, Pause, Play, Search } from "lucide-react";
 import { useState } from "react";
 import { hrefDe } from "../../rota.js";
-import { CASCATA, ITEM } from "./comum.js";
+import { CASCATA, ITEM, vozGemini } from "./comum.js";
 import { amostraDe, inicial, ordenarVozes } from "./dadosVoz.js";
 import { PRECO_GOOGLE } from "../conexoes/AvisoGoogle.jsx";
+import PainelGemini, { arrumar, mesmaVoz, nomeGemini } from "../vozes/PainelGemini.jsx";
 
 function LinhaVoz({ nome, meta, url, on, tocando, aoOuvir, ocupado, chave, aoUsar }) {
   return (
@@ -67,8 +68,9 @@ export function ListaBiblioteca({ e, bib, busca, aoBusca, aoRecarregar, tocando,
   );
 }
 
-// as 30 vozes prontas do Gemini (falam o idioma do roteiro): sem amostra para ouvir, porque cada amostra gastaria a cota grátis
-export function ListaGemini({ e, gemini, aoRecarregar, ocupado, aoUsar }) {
+// as 30 vozes prontas do Gemini, com sotaque e jeito de falar: a escolha só vale no projeto depois de "Usar esta voz"
+export function ListaGemini({ id, e, narra, gemini, aoRecarregar, ocupado, aoUsar }) {
+  const [rascunho, setRascunho] = useState(null);
   if (!gemini) return <p className="voz-nota" role="status">carregando as vozes do Gemini…</p>;
   if (gemini.erro) {
     return (
@@ -78,14 +80,16 @@ export function ListaGemini({ e, gemini, aoRecarregar, ocupado, aoUsar }) {
       </div>
     );
   }
-  const atual = (e.voz_gemini || {}).id;
+  const gravada = arrumar(gemini, e.voz_gemini), valor = rascunho || gravada, portugues = gemini.idioma === "pt";
+  const escolhida = narra && !!valor.id && mesmaVoz(valor, gravada);
   return (
-    <motion.ul className="linhas encaixe voz-lista" variants={CASCATA} initial="hidden" animate="show">
-      {(gemini.vozes || []).map(v => (
-        <LinhaVoz key={v.id} nome={v.nome} meta="voz pronta do Google · fala o idioma do roteiro" url=""
-          on={v.id === atual} ocupado={ocupado} chave={"ge:" + v.id} aoUsar={() => aoUsar(v)} />
-      ))}
-    </motion.ul>
+    <PainelGemini dados={gemini} valor={valor} aoMudar={setRascunho} alvo={{ projeto: id }} portugues={portugues} ocupado={!!ocupado}>
+      {escolhida ? <span className="selo selo-ok"><Check className="ico" />Escolhida</span> : (
+        <button type="button" className="bt bt-pequeno bt-principal" disabled={!!ocupado || !valor.id || !!gemini.sem_chave}
+          onClick={() => aoUsar(valor, nomeGemini(gemini, valor, portugues))}>{ocupado === "gemini" ? "Gravando…" : "Usar esta voz"}</button>
+      )}
+      {narra && gravada.id && !escolhida && <p className="vg-dica vg-ainda" role="status">O projeto ainda narra com {vozGemini(e)}{gravada.jeito ? ", com o jeito que você escreveu antes" : ""}. Para trocar, clique em “Usar esta voz”.</p>}
+    </PainelGemini>
   );
 }
 

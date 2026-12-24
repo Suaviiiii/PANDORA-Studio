@@ -21,7 +21,7 @@ rem tudo num bloco so: o cmd le o bloco inteiro antes de rodar, e o git pull pod
   exit /b
 )
 :sem_git
-set "PY=python"
+set "PY=python" & set "PYTHONHOME=" & set "PYTHONPATH=" & set "PYTHONNOUSERSITE=1"
 if exist ".venv\Scripts\python.exe" set "PY=.venv\Scripts\python.exe"
 (
   echo   Atualizando pelo GitHub...

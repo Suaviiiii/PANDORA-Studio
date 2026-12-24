@@ -60,7 +60,7 @@ if not ligado():
     registro = open(DADOS / "cache" / "logs" / "servidor.log", "ab")
     subprocess.Popen([str(PYTHON), "-m", "pandora", "web", "--sem-navegador"], cwd=str(RAIZ),
                      env=dict(os.environ, PYTHONIOENCODING="utf-8"), stdin=subprocess.DEVNULL, stdout=registro, stderr=registro,
-                     creationflags=0x00000008 | 0x08000000)  # processo separado e sem janela de console
+                     creationflags=0x08000000)  # sem janela; junto da marca de processo separado, o Windows ignora esta e abre a preta
     for _ in range(60):
         time.sleep(0.5)
         if ligado():

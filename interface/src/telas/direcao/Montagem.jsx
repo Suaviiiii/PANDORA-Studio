@@ -117,7 +117,8 @@ export default function Montagem({ id, p, cs, bloqueado, aoMudou, prev, aoPrev }
             ))}
           </div>
         </LayoutGroup>
-        <span className="texto-p">{ritmoAtual ? ritmoAtual[2] : "Ritmo atual: personalizado."}</span></div>
+        <span className="texto-p">{ritmoAtual ? ritmoAtual[2] : "Ritmo atual: personalizado"}.
+          {p.ritmo_publico ? ` Recomendado para o público deste vídeo: ${((PM_RITMOS.find(x => x[0] === p.ritmo_publico) || [0, p.ritmo_publico])[1]).toLowerCase()}.` : ""}</span></div>
       {temMotion && (
         <label className="dv-cg"><span className="rotulo">Tempo máximo do motion</span>
           <span className="dv-sufixo"><input className="campo" type="number" min={1} max={30} step={0.5} value={r.motion_max_s ?? ""} onChange={ev => mudar({ motion_max_s: numero(ev.target.value) })} /><span>s</span></span></label>
@@ -126,7 +127,7 @@ export default function Montagem({ id, p, cs, bloqueado, aoMudou, prev, aoPrev }
         <div className="dv-cg"><span className="rotulo">Frequência do motion inteiro</span>
           <div className="dv-par">
             <select className="campo" aria-label="Contar em" value={r.freq_modo === "ciclos" ? "ciclos" : "segundos"}
-              onChange={ev => mudar({ freq_modo: ev.target.value, freq_n: ev.target.value === "ciclos" ? 2 : 20 })}>
+              onChange={ev => mudar({ freq_modo: ev.target.value, freq_n: ev.target.value === "ciclos" ? 2 : 12 })}>
               <option value="segundos">a cada N segundos</option><option value="ciclos">a cada N ciclos</option>
             </select>
             <input className="campo" type="number" min={1} max={300} step={1} aria-label="N" value={r.freq_n ?? ""} onChange={ev => mudar({ freq_n: numero(ev.target.value) })} />

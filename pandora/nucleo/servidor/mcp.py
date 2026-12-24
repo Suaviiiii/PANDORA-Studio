@@ -59,7 +59,7 @@ def _servidor_no_ar() -> None:
         pass
     subprocess.Popen([sys.executable, "-m", "pandora", "web", "--sem-navegador"], cwd=str(PROGRAMA),
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     creationflags=(0x00000008 | 0x08000000) if os.name == "nt" else 0)
+                     creationflags=0x08000000 if os.name == "nt" else 0)  # sem janela (sozinha: ver PANDORA.pyw)
     for _ in range(60):
         time.sleep(0.5)
         try:
@@ -234,9 +234,13 @@ def t_ver_mistura(nome: str, **_):
     return {"meta": d["meta"], "medido": d["medido"], "padrao_do_estudio": {k: d["regra"][k] for k in ("real_pct", "motion_pct")}}
 
 
+PADRAO_DO_ESTUDIO = ("vídeo longo: 40% vídeo real, 40% imagem gerada, 20% motion de tela cheia e 3 motions por cima por minuto; "
+                     "Short: 40% real, resto IA, 20% de motion por cima")
+
+
 def t_aplicar_regra_canal(nome: str, **_):
     _api(f"/api/mistura/{nome}/regra", {})
-    return {"ok": True, "padrao_do_estudio": "40% real · resto IA · 20% de motion por cima"}
+    return {"ok": True, "padrao_do_estudio": PADRAO_DO_ESTUDIO}
 
 
 def t_estimar_creditos(nome: str, **_):
@@ -377,7 +381,7 @@ FERRAMENTAS = {
                      {"busca": {"type": "string"}, "idioma": {"type": "string"}}),
     "ver_mistura": (t_ver_mistura, "Mistura do material por tempo de tela: meta × medido (real da internet, IA, motion) e de onde veio o real.",
                     {"nome": {"type": "string"}}, ["nome"]),
-    "aplicar_regra_canal": (t_aplicar_regra_canal, "Volta a mistura ao padrão do estúdio (40% real, resto IA, 20% de motion por cima). Só quando a pessoa pedir.",
+    "aplicar_regra_canal": (t_aplicar_regra_canal, f"Volta a mistura ao padrão do estúdio ({PADRAO_DO_ESTUDIO}). Só quando a pessoa pedir.",
                             {"nome": {"type": "string"}}, ["nome"]),
     "estimar_creditos": (t_estimar_creditos, "Estimativa de créditos/tokens do projeto (regra de três com as medições).",
                          {"nome": {"type": "string"}}, ["nome"]),

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 // Vídeo 100% animado do PANDORA (motor "História de palito"): a página do motor desenha cada quadro em WebGL num Chrome sem
 // janela COM A PLACA (ANGLE d3d11) e codifica o vídeo no próprio navegador (WebCodecs). Só o codificador da placa é aceito
-// (AMF na AMD, NVENC na NVIDIA): sem ele a gravação falha em vez de cair no processador.
+// (AMF na AMD, NVENC na NVIDIA): sem ele a gravação falha em vez de cair no processador. A exceção é o modo PC fraco
+// (local.json: pc_fraco), em que o PANDORA já avisou a pessoa: sem codificador na placa, o vídeo é codificado no processador.
 //   node animado.mjs <projeto> info | conferir [de ate] | enquadramento [de ate] | eventos
 //   node animado.mjs <projeto> quadros <t1,t2,...> [escala]      → PNGs em <projeto>/.suite/quadros/
 //   node animado.mjs <projeto> gravar [saida.h264] [fps]
-// <projeto>/.suite/local.json = {chrome, motor, pagina}, gravado por pandora/nucleo/animado.py.
+// <projeto>/.suite/local.json = {chrome, motor, pagina, pc_fraco}, gravado por pandora/nucleo/animado.py.
 // Saída: uma linha JSON no stdout; o andamento da gravação sai no stderr ("PROGRESS quadro total segundos").
 import fs from "node:fs";
 import http from "node:http";
@@ -56,6 +57,32 @@ const SO_PLACA = () => {
   };
 };
 
+// modo PC fraco: o navegador diz que aceita codificadores que o PC não tem de verdade (driver com defeito); 3 quadros de teste
+// escolhem o primeiro que grava, da placa ao processador, antes de começar um vídeo que leva horas
+const O_QUE_GRAVA = async () => {
+  const grava = async hw => {
+    let enc = null, erro = null, saiu = 0;
+    try {
+      const cfg = { codec: "avc1.640033", width: 1920, height: 1080, bitrate: 16e6, framerate: 30, latencyMode: "quality", avc: { format: "annexb" }, hardwareAcceleration: hw };
+      if (!(await VideoEncoder.isConfigSupported(cfg)).supported) return false;
+      enc = new VideoEncoder({ output: () => { saiu++; }, error: e => { erro = e; } });
+      enc.configure(cfg);
+      const tela = new OffscreenCanvas(1920, 1080);
+      tela.getContext("2d").fillRect(0, 0, 1920, 1080);
+      for (let i = 0; i < 3; i++) { const q = new VideoFrame(tela, { timestamp: i * 33333, duration: 33333 }); enc.encode(q, { keyFrame: i === 0 }); q.close(); }
+      await Promise.race([enc.flush(), new Promise((_, nao) => setTimeout(() => nao(new Error("sem resposta")), 20000))]);
+      return !erro && saiu > 0;
+    } catch { return false; } finally { try { enc?.close(); } catch { /* já fechado pelo erro */ } }
+  };
+  for (const hw of ["prefer-hardware", "no-preference", "prefer-software"]) {
+    if (!(await grava(hw))) continue;
+    const ok = VideoEncoder.isConfigSupported.bind(VideoEncoder);
+    VideoEncoder.isConfigSupported = async c => c?.hardwareAcceleration === hw ? ok(c) : { supported: false, config: c };
+    return hw;
+  }
+  return "";
+};
+
 let saida = {}, nav = null;
 const num = x => (x == null || x === "" ? null : +x);
 try {
@@ -67,7 +94,7 @@ try {
   const logs = [];
   pg.on("console", m => { const t = m.text(); if (t.startsWith("PROGRESS")) process.stderr.write(t + "\n"); else if (m.type() === "error") logs.push(t.slice(0, 400)); });
   pg.on("pageerror", e => logs.push("erro na página: " + String(e.message || e).slice(0, 400)));
-  await pg.evaluateOnNewDocument(SO_PLACA);
+  if (!local.pc_fraco) await pg.evaluateOnNewDocument(SO_PLACA);
   const resposta = await pg.goto(`http://127.0.0.1:${servidor.address().port}/palito.html`, { waitUntil: "load" });
   if (!resposta?.ok()) throw new Error("a página do motor não foi achada em " + local.pagina);
   await pg.waitForFunction("window.pronta === true", { timeout: 180000, polling: 200 });
@@ -92,7 +119,9 @@ try {
     }) };
   } else if (acao === "gravar") {
     if (resto[0]) destino = path.resolve(resto[0]);
-    saida = { ...(await pg.evaluate(fps => window.suite.gravar(fps), +(resto[1] || 30))), arquivo: destino };
+    const codificador = local.pc_fraco ? await pg.evaluate(O_QUE_GRAVA) : "prefer-hardware";
+    if (!codificador) throw new Error("SEM_CODIFICADOR: o navegador não conseguiu gravar vídeo neste PC, nem com o processador");
+    saida = { codificador, ...(await pg.evaluate(fps => window.suite.gravar(fps), +(resto[1] || 30))), arquivo: destino };
   } else throw new Error("ação desconhecida: " + acao);
   // avisos do motor ('say miss', 'cue miss', nome que não existe) e erros das cenas, mais o que o navegador reclamou
   saida.avisos = [...(await pg.evaluate(() => window.suite.erros())).map(e => `${e.nivel}: ${e.texto}`), ...logs].slice(0, 80);

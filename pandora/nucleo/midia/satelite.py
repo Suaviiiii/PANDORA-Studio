@@ -106,26 +106,74 @@ def em_letras_latinas(nome: str) -> str | None:
     return cache[nome]
 
 
-def paises(texto: str) -> list[str]:
-    """O país citado num texto livre de "época e lugar" ("Cidade, Região, País, 2020", "País, década de 2020",
-    "Cidade, EUA, 1980"): o trecho que o geocodificador reconhece como país. Devolve [nome em inglês, como veio no
-    texto] (os bancos de imagem falam inglês: "Brasil" e "Brazil") ou [] se nenhum trecho é um país. Uma consulta por
-    trecho, 1 por segundo, guardada em cache/satelite/paises.json."""
-    import re
-    arq = CACHE / "paises.json"
+def _guardado(arquivo: str, chave: str, buscar):
+    """O valor de `chave` em cache/satelite/`arquivo` ou, sem ele, o de buscar(), que fica guardado."""
+    arq = CACHE / arquivo
     with _TRAVA_GEO:
         cache = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
-        if texto not in cache:
-            cache[texto] = []
-            for t in [t.strip() for t in re.split(r"[,;()]| e ", texto) if t.strip() and not any(ch.isdigit() for ch in t)][:4]:
-                achados = _nominatim({"q": t, "format": "json", "limit": 1, "featureType": "country", "accept-language": "en"})
-                d = achados
-                if d and d[0].get("addresstype") == "country":
-                    cache[texto] = list(dict.fromkeys([str(d[0].get("name") or t), t]))
-                    break
+        if chave not in cache:
+            cache[chave] = buscar()
             CACHE.mkdir(parents=True, exist_ok=True)
             arq.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
-    return cache[texto]
+    return cache[chave]
+
+
+# "Índia contemporânea", "Butão nos dias de hoje", "Índia 2024": a época colada no país, que o geocodificador não conhece
+# o que vem colado na frente da época: "Londres NO INÍCIO DO século XX", "London IN THE LATE 1880s"
+ANTES_DA_EPOCA = (r"(?:d[aeo]s?|n[ao]s?|em|pelos?|os|as|por|volta|entre|durante|desde|in[íi]cio|come[çc]o|meados|finais|final|fins|fim|primeira|segunda|metade"
+                  r"|virada|in|during|of|the|early|mid|late|circa|around)")
+EPOCA_COLADA = re.compile(rf"\s+(?:{ANTES_DA_EPOCA}[\s-]+)*" r"(?:\d|s[ée]culos?\b|d[ée]cadas?\b|anos\b|dias\s+(?:de\s+hoje|atuais)|tempos\b|era\s+\w|per[íi]odo\b|[ée]poca\b"
+                          r"|contempor|modern|atua|hoje\b|agora\b|presente\b|recente|antig|coloniz|colonia[li]|medieva|imperi|feudal|rural\b|urban"
+                          r"|p[óo]s\b|pr[ée]\b).*$", re.I)
+SO_EPOCA = re.compile(r"(?:s[ée]culos?|d[ée]cadas?|anos|dias|tempos|era|per[íi]odo|[ée]poca|atua\w*|actual\w*|hoje|hoy|presente?|today|nowadays"
+                      r"|contempor\w*|modern\w*|antiguidade|idade)\b", re.I)
+
+
+def so_epoca(trecho: str) -> bool:
+    """O trecho fala só do tempo ("Atualidade"; "Meados", que sobra de "Meados dos anos 80") e não é um lugar?"""
+    return bool(SO_EPOCA.match(trecho) or re.fullmatch(rf"(?:{ANTES_DA_EPOCA}\b[\s-]*)+", trecho, re.I))
+
+
+def paises_citados(texto: str) -> list[list[str]]:
+    """Os países citados num texto livre de "época e lugar" ("Cidade, Região, País, 2020", "País, década de 2020",
+    "Cidade, EUA, 1980"): os trechos que o geocodificador reconhece como país, cada um [nome em inglês, como veio no
+    texto] (os bancos de imagem falam inglês: "Brasil" e "Brazil"). Uma consulta por trecho, 1 por segundo, guardada em
+    cache/satelite/paises2.json (o "paises.json" guardou [] para "Índia contemporânea")."""
+    def buscar():
+        trechos = [EPOCA_COLADA.sub("", t.strip()) for t in re.split(r"[,;:()/]| [-–—] | e ", texto)]
+        achados: dict[str, str] = {}
+        for t in [t for t in dict.fromkeys(trechos) if t and not so_epoca(t) and not any(ch.isdigit() for ch in t)][:4]:
+            d = _nominatim({"q": t, "format": "json", "limit": 1, "featureType": "country", "accept-language": "en"})
+            if d and d[0].get("addresstype") == "country":
+                achados.setdefault(str(d[0].get("name") or t), t)
+        return [list(dict.fromkeys(par)) for par in achados.items()]
+    return _guardado("paises2.json", texto, buscar)
+
+
+def paises(texto: str) -> list[str]:
+    """O país do texto, ou [] sem nenhum e com mais de um ("Brasil e Argentina, atualidade"): um não vale pelo outro."""
+    citados = paises_citados(texto)
+    return citados[0] if len(citados) == 1 else []
+
+
+def cidade(nome: str) -> str:
+    """O nome em inglês de uma cidade, um estado ou um bairro ("Londres" → "London"), ou "" se o nome não é de um lugar com
+    gente ("Império Romano")."""
+    def buscar():
+        d = _nominatim({"q": nome, "format": "json", "limit": 1, "featureType": "settlement", "accept-language": "en"})
+        return re.sub(r"^Greater ", "", str(d[0].get("name") or nome)) if d and _confere(nome, d[0]) else ""  # "Greater London": a foto diz "London"
+    return _guardado("cidades.json", nome, buscar)
+
+
+def onde_fica(lugar: str, pais: str = "") -> list:
+    """[o país do lugar em inglês, o tipo dele, quanto ele é conhecido (0 a 1)] ou [] se não achar. Com `pais`, só vale um lugar com
+    gente: "Pompeia, Italy" existe e "Lyon, Italy", não (sem esse filtro vinha a ferrovia Turim-Lyon)."""
+    def buscar():
+        d = _nominatim({"q": f"{lugar}, {pais}" if pais else lugar, "format": "json", "limit": 1, "addressdetails": 1, "accept-language": "en",
+                        **({"featureType": "settlement"} if pais else {})})
+        achado = (d[0].get("address") or {}).get("country") if d and _confere(lugar, d[0]) else ""
+        return [str(achado), str(d[0].get("addresstype") or ""), float(d[0].get("importance") or 1)] if achado else []
+    return _guardado("onde_fica.json", f"{lugar}|{pais}", buscar)
 
 
 def regiao(lugar: str, pais: str = "") -> str | None:

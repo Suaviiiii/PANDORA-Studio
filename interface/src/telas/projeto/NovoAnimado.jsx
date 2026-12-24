@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotionConfig } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, Clapperboard, Lightbulb, ListChecks, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clapperboard, Info, Lightbulb, ListChecks, Sparkles } from "lucide-react";
 import { api } from "../../api.js";
 import { useAvisar } from "../../casco/avisos.jsx";
 import { Trilha } from "../../casco/Projeto.jsx";
@@ -62,6 +62,7 @@ export default function NovoAnimado({ fila, ir }) {
     }
   }
 
+  const pcFraco = (((fila && fila.dados) || {}).gpu || {}).pc_fraco;
   const sobe = reduzir ? undefined : { y: -2 };
   const linhas = [["Formato", "16:9 · Longo"], ["Vídeo", "100% animado"], ["Estilo", escolhido ? escolhido.nome : "a escolher"], ["Jeito", auto ? "100% automático" : "Passo a passo"]];
 
@@ -78,6 +79,13 @@ export default function NovoAnimado({ fila, ir }) {
           <p className="subtitulo">16:9 · o vídeo inteiro é desenhado por código, no estilo que você escolher. Sem busca de imagens nem de vídeos: a Pandora escreve o roteiro, narra e anima.</p>
         </div>
       </header>
+
+      {pcFraco && (
+        <div className="proj-aviso" data-fn="animado_pc_fraco">
+          <Info className="ico ico-p" />
+          <p><strong>Este PC está no modo PC fraco.</strong> O vídeo animado pode demorar bem mais aqui: se o chip de vídeo não conseguir gravar, o processador grava no lugar dele. O chip de vídeo precisa estar com o driver instalado. Comece por um roteiro curto e deixe o PANDORA aberto.</p>
+        </div>
+      )}
 
       <div className="plano">
         <motion.div className="secoes" variants={CASCATA} initial={reduzir ? false : "hidden"} animate="show">

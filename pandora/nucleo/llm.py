@@ -830,8 +830,8 @@ def _um(modelo, prompt, schema, sistema, ferramentas, pasta, tentativas, timeout
     # sem CLAUDE.md, memórias, ganchos e servidores MCP do usuário: eram ~10 mil tokens fixos a mais por chamada
     # stream-json: cada passo vira uma linha na saída, o sinal de vida do vigia de silêncio (o json só escrevia no fim);
     # com as mensagens parciais, a resposta longa (roteiro, storyboard) dá sinal a cada pedaço e não parece calada
-    args = [_exe(), "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--json-schema", json.dumps(schema),
-            "--model", modelo, "--setting-sources", "", "--strict-mcp-config"]
+    args = [*ia_aplicativos.sem_atalho(_exe()), "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+            "--json-schema", json.dumps(schema), "--model", modelo, "--setting-sources", "", "--strict-mcp-config"]
     sistema = sistema or SISTEMA_CURTO  # o sistema padrão do Claude Code (instruções de programador) não serve aqui
     if imagens:
         import base64
@@ -860,7 +860,7 @@ def _um(modelo, prompt, schema, sistema, ferramentas, pasta, tentativas, timeout
     for n in range(1, tentativas + 1):
         t0 = time.time()
         try:
-            p = rodar_com_prazo(args, input=prompt, capture_output=True, text=True, encoding="utf-8",
+            p = rodar_com_prazo(args, input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",  # aviso do Windows não é UTF-8
                                timeout=timeout, cwd=str(pasta) if pasta else None, env=env,
                                silencio=silencio_maximo_s(), rotulo=f"Claude em {etapa}")
         except subprocess.TimeoutExpired as e:

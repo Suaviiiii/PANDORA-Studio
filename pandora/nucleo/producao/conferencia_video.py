@@ -65,3 +65,10 @@ def medir(caminho: Path, quadros: int, avisar=None) -> dict:
                    f"{len(PAUSAS_S) + 2} medições, mas o arquivo tem os {quadros} gravados. A conferência valeu pela contagem "
                    "do arquivo, sem decodificar.")
     return fim({**info, "quadros": quadros})
+
+
+def medir_gravado(caminho: Path, esperado: int, avisar=None) -> dict:
+    """`medir` contra os quadros gravados no próprio arquivo, para quem aceita um ou dois a mais ou a menos que o
+    `esperado` (a conta do tempo arredonda). Aqui só se separa a placa que contou a menos do arquivo inteiro; quem chama
+    compara o total com o esperado e reprova o arquivo a que faltam quadros."""
+    return medir(caminho, _ler_ate_o_fim(caminho, na_placa=False)[0] or esperado, avisar)

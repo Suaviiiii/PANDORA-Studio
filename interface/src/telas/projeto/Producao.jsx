@@ -147,7 +147,7 @@ export default function Producao({ params, query, fila }) {
             <button type="button" className={sb ? "bt" : "bt bt-principal"} data-fn="pr_pausar" disabled={!podeRetomar || ocupado === "retomar"}
               title={podeRetomar ? "Na Produção, Retomar refaz só as cenas trocadas" : "Narre o roteiro primeiro (etapa Voz)"}
               onClick={() => setJanela(refaz ? { tipo: "retomar", refazer: true, titulo: "Fazer a animação de novo?",
-                texto: "A IA escreve as cenas de novo e o vídeo é gravado outra vez na placa de vídeo. O vídeo de agora fica guardado na pasta saida/versoes." }
+                texto: "A IA escreve as cenas de novo e o vídeo é gravado outra vez neste PC. O vídeo de agora fica guardado na pasta saida/versoes." }
                 : parada ? { tipo: "retomar", montar: true, titulo: "Montar o vídeo?" } : { tipo: "retomar" })}>
               <Play className="ico ico-p" />{refaz ? "Fazer a animação de novo" : montada ? "Montar de novo" : parada ? "Montar o vídeo" : "Continuar a produção"}</button>
           )}

@@ -148,7 +148,7 @@ export default function Gerar({ query, fila }) {
           <button key={k} type="button" className={k === modo ? "ativo" : ""} aria-pressed={k === modo} onClick={() => { setModo(k); grava("pandora_voz_modo", k); }}>{n}</button>
         ))}
       </div>
-      <div className="gerar-grade">
+      <div className={"gerar-grade" + (modo === "api" ? " gerar-grade-api" : "")}>
         <Texto v={v} mudar={mudar} texto={texto} aoTexto={t => { setTexto(t); gravaTexto(t); setErroCampo(e => (e && e.campo === "texto" ? null : e)); }} cpm={cpm}
           campoRef={refTexto} erro={erroCampo && erroCampo.campo === "texto" ? erroCampo.msg : ""}
           nota={modo === "api" ? "Vai pela internet em partes de alguns milhares de caracteres; cada parte é um pedido na cota do serviço." : ""} />

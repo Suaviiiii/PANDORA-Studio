@@ -5,7 +5,8 @@
 - /api/voz/favoritos          favoritas da biblioteca de vozes do PANDORA (vozes/config/favoritos.json)
 - /api/voz/elevenlabs/vozes  vozes da conta da ElevenLabs (Vozes por API)
 - /api/voz/google/vozes      vozes do Google Text-to-Speech em português do Brasil (Vozes por API)
-- /api/voz/gemini/vozes      as 30 vozes prontas do Gemini (chave grátis do Google AI Studio)
+- /api/voz/gemini/vozes      as 30 vozes prontas do Gemini e os sotaques do Brasil (aparecem mesmo sem a chave)
+- /api/voz/gemini/amostra[/<id>]   faz (ou acha guardada) a amostra de uma voz e devolve o áudio dela
 - /api/voz/api/narrar        tela Vozes, "Voz por API": narra o texto colado no Gemini ou no Google, sem a placa
 - /api/voz/api/<id>[/audio]  situação e áudio dessa narração
 - /api/voz/<projeto>/sessao   lista "Nesta sessão" guardada no projeto (o VozLab só guarda até fechar)
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from ...nucleo.config import cfg
 from ...nucleo.util import gravar_json, ler_json
-from ...nucleo.voz import voz_api
+from ...nucleo.voz import gemini_amostra, voz_api
 
 ALINHAMENTOS = ("roteiro", "transcricao")
 FONTES = ("omni", "importar", "original")
@@ -39,14 +40,21 @@ def _item(x: dict) -> dict | None:
             "roteiro": bool(x.get("roteiro")), "cfg": x.get("cfg") if isinstance(x.get("cfg"), dict) else None}
 
 
+def _entrada(h, projeto) -> dict:
+    return (ler_json(h._projeto(str(projeto)) / "projeto.json", {}) or {}).get("entrada") or {} if projeto else {}
+
+
 def GET(partes, dados, h):
     if partes[:2] != ["api", "voz"]:
         return None
-    if partes[2:] == ["gemini", "vozes"]:  # as vozes prontas; sem chave, o motivo vai para a tela
-        from ...nucleo.voz import gemini
-        if motivo := gemini.liberada():
-            raise ValueError(motivo.split(": ", 1)[-1])
-        return {"vozes": [{"id": v, "nome": v, "familia": "Gemini", "detalhes": ""} for v in gemini.VOZES]}
+    if partes[2:] == ["gemini", "vozes"]:  # as vozes prontas; sem chave, o motivo vai junto e a tela trava o uso
+        from ...nucleo.epidemic import idioma_da_voz
+        from ...nucleo.voz import gemini, gemini_vozes
+        idioma = idioma_da_voz(_entrada(h, dados["projeto"])) if dados.get("projeto") else None
+        return {**gemini_vozes.lista(), "idioma": idioma, "sem_chave": (gemini.liberada() or "").split(": ", 1)[-1]}
+    if len(partes) == 5 and partes[2:4] == ["gemini", "amostra"] and (arq := gemini_amostra.achar(partes[4])):
+        h._arquivo(arq.parent, arq.name)
+        return True
     if len(partes) in (4, 5) and partes[2] == "api" and (s := voz_api.situacao(partes[3])) is not None:
         if len(partes) == 5 and partes[4] == "audio":
             h._arquivo(voz_api.pasta(partes[3]), "narracao.wav")
@@ -57,9 +65,8 @@ def GET(partes, dados, h):
         return {"ids": list(vozes.favoritos().get("ids") or []), "online": True}
     if partes[2:] == ["epidemic", "vozes"]:
         from ...nucleo import epidemic
-        m = ler_json(h._projeto(str(dados["projeto"])) / "projeto.json", {}) if dados.get("projeto") else {}
         try:
-            return {"vozes": epidemic.vozes(idioma=epidemic.idioma_da_voz((m or {}).get("entrada")))}
+            return {"vozes": epidemic.vozes(idioma=epidemic.idioma_da_voz(_entrada(h, dados.get("projeto"))))}
         except epidemic.ErroEpidemic as e:
             raise ValueError(str(e))
     if partes[2:] == ["elevenlabs", "vozes"]:  # vozes da conta (a chave fica no servidor)
@@ -78,6 +85,13 @@ def POST(partes, dados, h):
         return None
     if partes[2:] == ["api", "narrar"]:
         return voz_api.pedir(dados)
+    if partes[2:] == ["gemini", "amostra"]:
+        idioma, texto = str(dados.get("idioma") or "pt")[:8], str(dados.get("texto") or "")
+        if dados.get("projeto"):  # a amostra fala o idioma em que a narração do projeto vai sair
+            from ...nucleo.epidemic import idioma_da_voz
+            idioma = idioma_da_voz(_entrada(h, dados["projeto"]))
+            texto = (ler_json(h._projeto(str(dados["projeto"])) / "roteiro.json", {}) or {}).get("texto") or ""
+        return gemini_amostra.gerar(dados.get("voz"), idioma, texto)
     if partes[2:] == ["favoritos"]:
         vid = str(dados.get("id") or "")
         if not _ID.fullmatch(vid):

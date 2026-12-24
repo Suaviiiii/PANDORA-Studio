@@ -39,8 +39,8 @@ export const PM_NOME = { ...Object.fromEntries(PM_TIPOS.map(x => [x[0], x[1]])),
 export const PM_COR = { ...Object.fromEntries(PM_TIPOS.map(x => [x[0], x[2]])), preto: "#000" };
 // storyboards antigos não trazem o material: vale o tipo planejado
 export const PM_DO_TIPO = { estoque: "video_real", ia: "imagem_gerada", motion: "motion_inteiro", preto: "preto" };
-export const PM_RITMOS = [["rapido", "Rápido", "takes de 3 a 6 s"], ["intercalado", "Intercalado", "alterna curto (4 a 6 s) e longo (8 a 12 s)"],
-  ["lento", "Lento (padrão)", "takes calmos de 9 a 15 s"]];
+export const PM_RITMOS = [["auto", "Automático (pelo público)", "o PANDORA lê o público do vídeo: mais velho, takes calmos; mais jovem, mais rápidos"], ["rapido", "Rápido", "takes de 3 a 6 s"],
+  ["intercalado", "Intercalado", "alterna curto (4 a 6 s) e longo (8 a 12 s)"], ["lento", "Lento", "takes calmos de 9 a 15 s"]];
 export const PM_INTENS = [["leve", "Leve", "cartão e moldura em 1 a cada 6 planos; o resto em tela cheia e limpa"], ["media", "Média", "cartão e moldura em 1 a cada 3 planos, cor inteira"],
   ["forte", "Forte", "cartão e moldura em 1 a cada 2 planos, cor inteira"], ["total", "Total", "todo plano real dentro da moldura do estilo"]];
 

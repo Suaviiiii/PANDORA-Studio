@@ -14,8 +14,8 @@ from . import youtube
 from ..config import cfg
 from .usados import reciclada
 from ..util import ler_json, log, sha
-from . import bancos, etiquetas, julgamento
-from .paises import PAISES_NA_FONTE, escritos as _paises_escritos  # a tabela do país escrito na etiqueta
+from . import bancos, etiquetas, julgamento, pais_do_video
+from .paises import PAISES_NA_FONTE, PARTES, sem_homonimos, varios_paises  # a tabela do país escrito na etiqueta
 
 ASSUNTO_MIN = 0.0001  # abaixo disso o juiz não viu o assunto (o mesmo valor do estudo de canal, mimico_dna)
 
@@ -164,9 +164,7 @@ def _paises(cena: dict) -> list[str]:
     """Os nomes do país do vídeo, pelo geocodificador (_regioes_dos_lugares). "Época e lugar" é texto livre da IA: em
     já veio "Cidade, Região, País, 2020" e o 1.º trecho, que valia como país, era a cidade. Sem a resposta do
     geocodificador vale esse 1.º trecho sem número (ex.: "País, década de 2020")."""
-    epoca = str(cena.get("epoca") or "")
-    primeiro = next((x.strip() for x in epoca.split(",") if x.strip() and not any(ch.isdigit() for ch in x)), "")
-    return _PAISES.get(epoca) or ([primeiro] if primeiro else [])
+    return pais_do_video.reconhecidos(cena) or pais_do_video.do_comeco(str(cena.get("epoca") or ""))
 
 
 def _pais(cena: dict) -> str:
@@ -177,7 +175,9 @@ def _pais(cena: dict) -> str:
 def _com_pais(nome: str, cena: dict) -> str:
     """O texto da busca do lugar. Nome em outra escrita vai sozinho: "<kanji> <país>" não acha nada na Wikimedia e "<kanji>"
     acha a foto do povoado (18/11); quem confere que é o lugar é a fonte (_nivel_do_lugar), não a palavra do país."""
-    pais = _pais(cena)
+    pais, nome = _pais(cena), pais_do_video.em_ingles(nome)
+    if pais_do_video.e_o_pais(nome, cena):
+        return pais
     return nome if not pais or not _palavras(nome) or julgamento._plano(pais) in julgamento._plano(nome) else f"{nome} {pais}"
 
 
@@ -273,9 +273,10 @@ def _de_outro_pais(c: dict, cena: dict) -> bool:
     if c.get("pais_coord") and meu:
         return str(c["pais_coord"]).lower() != meu
     fonte = c.get("titulo") if c.get("provedor") == "youtube" else f"{c.get('titulo')} {c.get('pagina')} {c.get('id')} {c.get('sobre')}"
-    nome = " ".join(re.findall(r"[a-z]+", julgamento._plano(cena.get("lugar"))))
-    ws = NAO_E_O_PAIS.sub("|", " ".join(re.findall(r"[a-z]+", julgamento._plano(fonte))))
-    ws = (re.sub(rf"\b{re.escape(nome)}\b", "|", ws) if nome else ws).split()
+    nomes = pais_do_video.nomes_do_lugar(str(cena.get("lugar") or ""), cena) if not meu else [cena.get("lugar")]  # "London", na cena de Londres
+    nome = "|".join(filter(None, (" ".join(re.findall(r"[a-z]+", julgamento._plano(x))) for x in nomes)))
+    ws = NAO_E_O_PAIS.sub("|", sem_homonimos(" ".join(re.findall(r"[a-z]+", julgamento._plano(fonte)))))
+    ws = (re.sub(rf"\b(?:{nome})\b", "|", ws) if nome else ws).split()
 
     def cita(nomes) -> bool:
         for alvo in (n.split() for n in nomes):
@@ -314,7 +315,7 @@ def _nivel_do_lugar(c: dict, cena: dict) -> int | None:
     regiao, fonte = _REGIOES.get(lugar), julgamento._texto_da_fonte(c)
     nativo = not _palavras(lugar)  # nome em outra escrita: a região é a do vídeo quando o geocodificador não conhece o lugar
     regioes = [r for r in dict.fromkeys([regiao, *([_REGIAO_DO_VIDEO[0]] if nativo else [])]) if r]
-    do_pais = not pais or any(julgamento._plano(n) in fonte for n in _paises(cena))
+    do_pais = not pais or pais_do_video.citado(cena, fonte)
     da_regiao = any(_cita_lugar(c, r) for x in regioes for r in (x, _LATINO.get(x)) if r)
 
     def liga(nome, ancora, divisao=False):  # a fonte liga a imagem a este nome?
@@ -329,7 +330,8 @@ def _nivel_do_lugar(c: dict, cena: dict) -> int | None:
         if len(_palavras(nome)) > 1:  # nome de duas palavras há em vários países (24/11): o país ou a região também
             return bool(ancora) or divisao
         return bool(ancora) and (c.get("categorias") is None or _categoria_do_lugar(c, nome, divisao))
-    if liga(lugar, do_pais or julgamento._plano(pais) in julgamento._plano(lugar) or da_regiao):
+    ancora = do_pais or julgamento._plano(pais) in julgamento._plano(lugar) or da_regiao
+    if any(liga(x, ancora) for x in pais_do_video.nomes_do_lugar(lugar, cena)):
         return 0
     if c.get("provedor") == "youtube" and not DIVISOES & set(_palavras(c.get("titulo"))):
         return None  # vídeo de outro lugar da região: "<Lugar> <Região> 4k" entrava em dois outros povoados
@@ -430,11 +432,13 @@ def herdar_lugar(cenas: list[dict], principais: list[str] | tuple = ()) -> int:
     acervo dela, de onde veio o vídeo com logo."""
     _LUGARES_DO_VIDEO.clear()
     regiao = lugar_do_video(cenas)
-    if not regiao:
+    if not regiao or varios_paises(cenas):  # notícia entre países (18/12): a cena sem lugar pode ser do outro país
         return 0
+    regiao = pais_do_video.regiao_do_video(regiao, cenas)  # "" = vídeo do mundo: cada lugar fica com o dele e só o trecho é herdado
 
     def pais(c):  # também pela forma latina: a direção escreve o país em kanji e ele vem em inglês (caso real, 18/11)
-        nomes = {julgamento._plano(x) for x in _paises(c)}
+        ps = [julgamento._plano(x) for x in _paises(c)] if regiao else []
+        nomes = set(ps) - PARTES | set(ps[-1:])  # o último é o que o vídeo escreveu: na "Inglaterra, 1066" ela é o vídeo inteiro
         return julgamento._plano(c["lugar"]) in nomes or _LATINO.get(str(c["lugar"])) in nomes
     de_lugar = [c for c in cenas if c.get("lugar") and not pais(c) and not _e_a_regiao(c["lugar"], regiao)]
     donos = {julgamento._plano(l) for l in principais if not _e_a_regiao(l, regiao)}
@@ -468,11 +472,11 @@ def herdar_lugar(cenas: list[dict], principais: list[str] | tuple = ()) -> int:
     de_passagem = {l for l, trechos in onde.items() if len(trechos) > 1 or None in trechos}
     atual, n = None, 0
     for c in cenas:
-        largo = c.get("lugar") and c["n"] not in abre and (pais(c) or _de_outra_regiao(c["lugar"]) or c["lugar"] in de_passagem
+        largo = regiao and c.get("lugar") and c["n"] not in abre and (pais(c) or _de_outra_regiao(c["lugar"]) or c["lugar"] in de_passagem
                                                            or _e_a_regiao(c["lugar"], regiao))
         if c.get("lugar") and not largo:
             atual = abre.get(c["n"], atual)
-        elif c.get("tipo") == "estoque":
+        elif c.get("tipo") == "estoque" and (atual or regiao):
             if c.get("lugar") and not atual and pais(c) and _REGIOES.get(c["lugar"]) == regiao:
                 # o país que é a própria região ("Inglaterra" -> "England" do geocodificador): a tarja do mapa fica com o
                 # nome do roteiro, no idioma do vídeo (10/12)
@@ -829,6 +833,8 @@ def _rotulo_do_lugar(cena: dict, p) -> str:
     regiao, nomes, cod = _REGIOES.get(cena["lugar"]) or _REGIAO_DO_VIDEO[0], _paises(cena), codigo(p.entrada)
     if regiao and julgamento._plano(regiao) != julgamento._plano(cena["lugar"]):
         return regiao
+    if cod != "en" and pais_do_video.so_do_lugar(cena):
+        return ""  # só há o nome em inglês: "Italy" não entra na tela de um vídeo em português
     return (nomes[0] if cod == "en" else nomes[-1]) if nomes and cod in ("en", "pt", "es") else ""
 
 
@@ -885,17 +891,14 @@ def _regioes_dos_lugares(cenas: list[dict]) -> None:
     from . import satelite
     for epoca in {str(c.get("epoca") or "") for c in cenas if c.get("lugar")}:
         if epoca and epoca not in _PAISES:
-            try:
-                _PAISES[epoca] = satelite.paises(epoca)
-            except Exception as e:
-                log(f"  país de '{epoca[:60]}' não conferido ({type(e).__name__}: {str(e)[:80]})")
-            if not _PAISES.get(epoca) and (escritos := _paises_escritos(julgamento._plano(epoca))):
-                _PAISES[epoca] = escritos  # sem resposta do geocodificador: vale o país escrito em "época e lugar"
+            if achados := pais_do_video.reconhecer(epoca):
+                _PAISES[epoca] = achados
+    pais_do_video.cada_lugar(cenas)
     for c in cenas:
         lugar = str(c.get("lugar") or "").strip()
         if lugar and c.get("tipo") == "estoque" and lugar not in _REGIOES:
             try:
-                _REGIOES[lugar] = satelite.regiao(lugar, _pais(c))
+                _REGIOES[lugar] = satelite.regiao(lugar, "" if pais_do_video.e_o_pais(lugar, c) else _pais(c))
             except Exception as e:  # rede fora, resposta estranha: a regra do lugar continua valendo só com o nome exato
                 _REGIOES[lugar] = None
                 if satelite.geo_fora():  # uma linha só, em vez de uma por lugar (auditoria 11/12)
@@ -905,9 +908,10 @@ def _regioes_dos_lugares(cenas: list[dict]) -> None:
     # O departamento que mais aparece no vídeo desempata o homônimo do mesmo país: "<Lugar>, <País>" é um povoado
     # de outro departamento; o do vídeo é "<Lugar>, <Departamento>". Lugar de outro departamento
     # (a capital) não acha cidade com o nome lá e fica com a região dele.
-    regs = Counter(_REGIOES.get(str(c.get("lugar") or "").strip()) for c in cenas if c.get("lugar"))
+    fora = pais_do_video.de_fora(cenas)
+    regs = Counter(_REGIOES.get(x) for c in cenas if (x := str(c.get("lugar") or "").strip()) and x not in fora)
     regs.pop(None, None)
-    dom = regs.most_common(1)[0][0] if regs and regs.most_common(1)[0][1] >= 2 else None
+    dom = regs.most_common(1)[0][0] if regs and regs.most_common(1)[0][1] >= 2 and not pais_do_video.do_mundo(cenas) else None
     _REGIAO_DO_VIDEO[0] = dom
     if dom and not _palavras(dom) and dom not in _LATINO:
         try:

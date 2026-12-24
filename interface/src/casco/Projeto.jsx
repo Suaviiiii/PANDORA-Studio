@@ -119,7 +119,7 @@ function AvisosProjeto({ p }) {
             {p.usa_navegador && (
               <div className="proj-aviso"><Info className="ico ico-p" />
                 {(p.entrada || {}).animado
-                  ? <p>O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo. Só a lógica das cenas usa um pouco do processador.</p>
+                  ? <p>O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo. No modo PC fraco, o processador pode ter de gravar no lugar dela, e demora bem mais.</p>
                   : <p>O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador (a codificação segue na placa). A Pandora avisa antes de produzir.</p>}
               </div>
             )}

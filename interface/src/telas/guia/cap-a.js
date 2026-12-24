@@ -138,8 +138,8 @@ export const CAP_A = [
       ], "roteiro"),
       h3("Voz do vídeo"),
       funcoes([
-        ["Quem narra", "Em **Motor**, escolha **Local · placa de vídeo**, **Gemini · grátis**, **Fish Audio · API**, **ElevenLabs · API** ou **Google · API**. As vozes por API pedem a chave em Conexões, e o PANDORA nunca troca de voz sozinho. Num PC no modo PC fraco a voz local não roda: use a voz do Gemini."],
-        ["Procurar voz", "Ouça e clique em Usar. As vozes do idioma do vídeo vêm primeiro. Na lista do Gemini e na do Google não há amostra para ouvir, porque cada amostra gastaria a cota."],
+        ["Quem narra", "Em **Motor**, escolha **Local · placa de vídeo**, **Gemini · grátis**, **Fish Audio · API**, **ElevenLabs · API** ou **Google · API**. As vozes por API pedem a chave em Conexões, e o PANDORA nunca troca de voz sozinho. Num PC no modo PC fraco a voz local não roda: use a voz do Gemini. Com ela você também escolhe o **Sotaque** do Brasil e o **Jeito de falar**; em **Ouvir amostra** dá para conferir antes de **Usar esta voz**."],
+        ["Procurar voz", "Ouça e clique em Usar. As vozes do idioma do vídeo vêm primeiro. Na lista do Google não há amostra para ouvir, porque cada amostra gastaria a cota."],
         ["Aviso do Gemini", "Ao escolher o Gemini, a tela mostra o aviso de privacidade: no plano grátis o Google usa o texto do roteiro e o áudio enviados para melhorar os produtos dele, e pessoas podem revisar. Não mande o que você não quer que o Google leia. A cota grátis é pequena: quando acaba, a produção para com um aviso e volta no dia seguinte."],
         ["Voz grátis da nuvem", "Uma opção grátis pela internet, com aviso.", { some: "voz_nuvem" }],
         ["Enviar áudio", "Narração pronta, gravada por você."],

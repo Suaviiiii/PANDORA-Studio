@@ -14,7 +14,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .. import ia_guia
+from .. import ia_aplicativos, ia_guia
 from ..config import cfg
 from ..util import PROGRAMA, RAIZ
 
@@ -73,7 +73,7 @@ def instalar(alvo: str, casa: Path = CASA) -> dict:
         return {"ok": True, "arquivo": str(f), "aviso": "Reinicie o Codex para ele ver o PANDORA."}
     if alvo == "claude":
         from ..llm import _exe
-        p = subprocess.run([_exe(), "mcp", "add", "pandora", "-s", "user", "--", exe, *args], capture_output=True,
+        p = subprocess.run([*ia_aplicativos.sem_atalho(_exe()), "mcp", "add", "pandora", "-s", "user", "--", exe, *args], capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=60)
         if p.returncode != 0 and "already exists" not in (p.stderr + p.stdout):
             raise ValueError(f"O Claude Code recusou: {(p.stderr or p.stdout)[-300:]}")

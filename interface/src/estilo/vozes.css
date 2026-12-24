@@ -21,7 +21,8 @@
 
 /* grade: texto à esquerda, ajustes à direita */
 .gerar-grade { display: grid; gap: var(--e3); grid-template-columns: minmax(0, 1fr) minmax(336px, 400px); align-items: start; min-width: 0; }
-@container (max-width: 820px) { .gerar-grade { grid-template-columns: minmax(0, 1fr); } }
+.gerar-grade.gerar-grade-api { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+@container (max-width: 820px) { .gerar-grade, .gerar-grade.gerar-grade-api { grid-template-columns: minmax(0, 1fr); } }
 
 /* menus suspensos */
 .menu-suspenso { position: relative; flex: none; }

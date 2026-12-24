@@ -70,9 +70,9 @@ export default function Voz({ params, fila, config, ir }) {
   useEffect(() => {
     if (!temP || !mostraGemini || gemini) return undefined;
     let vivo = true;
-    carregarGemini().then(r => { if (vivo) setGemini(r || {}); }).catch(er => { if (vivo) setGemini({ erro: er.message || String(er) }); });
+    carregarGemini(id).then(r => { if (vivo) setGemini(r || {}); }).catch(er => { if (vivo) setGemini({ erro: er.message || String(er) }); });
     return () => { vivo = false; };
-  }, [temP, mostraGemini, gemini]);
+  }, [temP, mostraGemini, gemini, id]);
 
   const lerFila = () => { if (fila && fila.recarregar) fila.recarregar(); };
   const executar = async (nome, fn) => {
@@ -105,7 +105,7 @@ export default function Voz({ params, fila, config, ir }) {
   const usarEl = v => executar("el:" + v.id, async () => { await usarEleven(id, v.id, v.nome); vaiNarrar(`${v.nome} (ElevenLabs) vai narrar.`); setVendo(""); await recarregar(); });
   const usarEp = v => executar("ep:" + v.id, async () => { await usarEpidemic(id, v.id, v.nome); vaiNarrar(`${v.nome} (Epidemic) vai narrar.`); setVendo(""); await recarregar(); });
   const usarGo = v => executar("go:" + v.id, async () => { await usarGoogle(id, v.id, v.nome); vaiNarrar(`${v.nome} (Google) vai narrar.`); setVendo(""); await recarregar(); });
-  const usarGe = v => executar("ge:" + v.id, async () => { await usarGemini(id, v.id); vaiNarrar(`${v.nome} (Gemini) vai narrar.`); setVendo(""); await recarregar(); });
+  const usarGe = (v, nome) => executar("gemini", async () => { await usarGemini(id, v); vaiNarrar(`${nome} (Gemini) vai narrar.`); setVendo(""); await recarregar(); });
   const escolherMotor = m => {
     // ElevenLabs, Epidemic, Google ou Gemini sem voz escolhida: mostra a lista antes de gravar
     if (m === "elevenlabs" && !(e.voz_eleven || {}).id) { setVendo("elevenlabs"); setEleven(null); return; }
@@ -180,7 +180,7 @@ export default function Voz({ params, fila, config, ir }) {
               ? <ListaEleven e={e} eleven={eleven} aoRecarregar={() => setEleven(null)} tocando={tocando} aoOuvir={ouvir} ocupado={trava} aoUsar={usarEl} />
               : mostraEpidemic ? <ListaEpidemic e={e} epidemic={epidemic} aoRecarregar={() => setEpidemic(null)} tocando={tocando} aoOuvir={ouvir} ocupado={trava} aoUsar={usarEp} />
               : mostraGoogle ? <><AvisoGoogle /><ListaGoogle e={e} google={google} aoRecarregar={() => setGoogle(null)} ocupado={trava} aoUsar={usarGo} /></>
-              : mostraGemini ? <><AvisoGemini /><ListaGemini e={e} gemini={gemini} aoRecarregar={() => setGemini(null)} ocupado={trava} aoUsar={usarGe} /></>
+              : mostraGemini ? <><AvisoGemini /><ListaGemini id={id} e={e} narra={s.motor === "gemini_tts"} gemini={gemini} aoRecarregar={() => setGemini(null)} ocupado={trava} aoUsar={usarGe} /></>
               : <ListaBiblioteca e={e} bib={bib} busca={busca} aoBusca={setBusca} aoRecarregar={lerVozes} tocando={tocando} aoOuvir={ouvir} ocupado={trava} aoUsar={usarBib} />}
           </VozQuem>
           <div className="pilha">

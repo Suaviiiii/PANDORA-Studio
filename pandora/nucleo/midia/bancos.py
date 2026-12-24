@@ -315,7 +315,7 @@ _CATEGORIAS: dict[str, str | None] = {}  # Wikidata do lugar -> a categoria exat
 
 
 def _consulta_geo(nome: str, cena: dict) -> str:
-    pais = geografia._pais(cena)
+    pais = "" if geografia.pais_do_video.e_o_pais(nome, cena) else geografia._pais(cena)
     if " " in nome.strip() and not geografia._palavras(nome):  # em kanji vem "maior menor"; o geocodificador quer "menor, maior"
         nome = ", ".join(reversed(nome.split()))
     return f"{nome}, {pais}" if pais and julgamento._plano(pais) not in julgamento._plano(nome) else nome

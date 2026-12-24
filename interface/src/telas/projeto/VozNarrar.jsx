@@ -46,7 +46,7 @@ export default function VozNarrar({ p, id, s, ocupado, aoPrevia, aoNarrar }) {
         </button>
       </div>
       {!s.pode && s.motivo && <p className="texto-p voz-motivo">{s.motivo}.</p>}
-      {s.pode && !p.voz && animado && <p className="texto-p voz-motivo">{s.motor === "vozlab" ? "A narração usa a placa de vídeo" : "A voz vai pela internet"}; depois a IA escreve as cenas e o vídeo é gravado na placa. Só roda depois de você confirmar.</p>}
+      {s.pode && !p.voz && animado && <p className="texto-p voz-motivo">{s.motor === "vozlab" ? "A narração usa a placa de vídeo" : "A voz vai pela internet"}; depois a IA escreve as cenas e o vídeo é gravado neste PC. Só roda depois de você confirmar.</p>}
       {s.pode && !p.voz && !animado && <p className="texto-p voz-motivo">A prévia faz o bloco 1 (cerca de 1 min) e para. {s.motor === "vozlab" ? "Os dois botões usam a placa de vídeo" : "A voz vai pela internet e o resto usa a placa de vídeo; os dois botões"} só rodam depois de você confirmar.</p>}
     </section>
   );

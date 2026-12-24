@@ -1,0 +1,47 @@
+/* PANDORA · voz-gemini.css: as vozes do Gemini, o sotaque e o jeito de falar (etapa Voz e tela Vozes) */
+.vg-painel { display: grid; gap: var(--e2); min-width: 0; container-type: inline-size; }
+.vg-bloco { display: grid; gap: var(--e1); min-width: 0; margin: 0; padding: 0; border: 0; }
+.vg-nome { padding: 0; font-size: 13px; font-weight: 600; color: var(--texto); }
+legend.vg-nome { margin-bottom: var(--e1); }
+.vg-nome small { margin-left: 6px; font-weight: 500; color: var(--texto-2); }
+.vg-dica { margin: 0; font-size: 12px; line-height: 1.45; color: var(--texto-2); }
+.vg-erro, .vg-resumo .vg-erro { margin: 0; font-size: 13px; line-height: 1.45; color: var(--coral); }
+
+.vg-filtros { display: flex; flex-wrap: wrap; gap: var(--e1); }
+.vg-busca { position: relative; flex: 1 1 200px; min-width: 0; }
+.vg-busca .ico { position: absolute; left: 12px; top: 12px; color: var(--texto-2); }
+.vg-busca .campo { padding-left: 36px; }
+.vg-generos { flex: 1 1 260px; width: auto; }
+
+.vg-vozes { display: grid; gap: var(--e2); max-height: 340px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; }
+.vg-grupo { display: grid; gap: var(--e1); grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); }
+.vg-grupo > .vg-dica { grid-column: 1 / -1; font-weight: 600; }
+.vg-voz {
+  position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px;
+  border: 1px solid var(--borda); border-radius: 12px; background: var(--vidro-escuro); cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.vg-voz:hover { border-color: var(--borda-forte); }
+.vg-voz:has(.vg-radio:focus-visible) { outline: 2px solid var(--lilas); outline-offset: 2px; }
+.vg-voz:has(.vg-radio:disabled) { opacity: .55; cursor: not-allowed; }
+.vg-radio { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.vg-marca { position: absolute; inset: -1px; border: 1px solid var(--borda-ativa); border-radius: 12px; background: var(--roxo-ativo); pointer-events: none; }
+.vg-orbe {
+  position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .55), transparent 42%), linear-gradient(135deg, var(--c1), var(--c2));
+}
+.vg-orbe .ico { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.vg-texto { position: relative; display: grid; min-width: 0; }
+.vg-texto b { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; color: var(--texto); }
+.vg-texto small { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; color: var(--texto-2); }
+
+.vg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.vg-regiao.aberta { color: var(--texto); border-color: var(--borda-ativa); }
+.vg-sotaques { padding: var(--e1); border: 1px solid var(--borda); border-radius: 12px; background: var(--vidro-escuro); }
+
+.vg-pe { display: flex; align-items: center; flex-wrap: wrap; gap: var(--e1); padding-top: var(--e2); border-top: 1px solid var(--borda); }
+.vg-ainda { flex: 1 0 100%; }
+.vg-resumo { flex: 1 1 200px; display: grid; min-width: 0; margin: 0; }
+.vg-resumo b { font-size: 14px; font-weight: 600; color: var(--texto); }
+.vg-resumo small { font-size: 12px; line-height: 1.45; color: var(--texto-2); }
+@container (max-width: 420px) { .vg-vozes { max-height: 300px; } .vg-grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

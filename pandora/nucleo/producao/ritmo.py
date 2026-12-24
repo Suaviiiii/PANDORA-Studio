@@ -11,10 +11,11 @@ import bisect
 import json
 import re
 import time
+import unicodedata
 from pathlib import Path
 
 from . import leitura
-from ..util import PASTA_GUIAS, RESPIRO_S, guia_pacote
+from ..util import PASTA_GUIAS, RESPIRO_S, guia_pacote, ler_json
 
 RITMOS = {  # nome: (mínimo, máximo) em segundos por cena
     "ultra_rapido": (1, 5), "rapido": (3, 8), "intercalado": (4, 12), "padrao": (5, 12), "suave": (7, 15),
@@ -191,10 +192,45 @@ def soma_100(d: dict) -> dict:
     return out
 
 
+def ritmo_do_publico(*publicos: str) -> str:
+    """O ritmo dos takes pelo público do vídeo (18/12): quanto mais velho, mais calmo. Vale o
+    1.º texto que diz a idade (o público escrito pela pessoa, depois o do plano do roteiro); sem nenhum, o do meio.
+    shortcut: só português e idade em números ou palavras comuns ("pais de adolescentes" conta como jovem); trocar por
+    um campo da IA no plano do roteiro se errar muito."""
+    for texto in publicos:
+        t = unicodedata.normalize("NFKD", str(texto or "").lower()).encode("ascii", "ignore").decode()
+        t = re.sub(r"(?<!\d )\b(anos|decada de) \d0\b|\b1\d ?\+", " ", t)  # "jogos dos anos 80" é década; "18+" é só maior de idade
+        idades = ([int(n) for n in re.findall(r"(?<!\d)([1-8]\d)(?!\d)", t)]
+                  if re.search(r"anos|idade|faixa|\+|\b\d\d ?(-|a|e|ate) ?\d\d\b", t) else [])
+        if idades:
+            media = sum(idades) / len(idades)
+            return "rapido" if media < 30 else "lento" if media >= 45 else "intercalado"
+        jovem = bool(re.search(r"\b(jove[mn]s?|adolescentes?|teens?|geracao z|gen z|gamers?|universitari|estudantes?|criancas?|infantil)", t))
+        velho = bool(re.search(r"\b(idos[oa]s?|aposentad[oa]s?|terceira idade|melhor idade|madur[oa]s?|senior(es)?|avos?)\b", t))
+        if jovem != velho:
+            return "rapido" if jovem else "lento"
+        if re.search(r"\b(adult|todas as idades|publico geral)", t):
+            return "intercalado"
+    return "intercalado"
+
+
+def ritmo_do_video(pasta: Path, e: dict) -> str:
+    """O ritmo que o "auto" usa neste vídeo: o público escrito pela pessoa e, sem ele, o do plano do roteiro (que fica na raiz
+    do projeto: o bloco não tem o dele). Vazio enquanto nenhum dos dois existe."""
+    raiz = pasta.parent.parent if pasta.parent.name == "blocos" else pasta
+    publicos = [str(x or "").strip() for x in (e.get("publico"), (ler_json(raiz / "roteiro" / "plano.json") or {}).get("publico"))]
+    return ritmo_do_publico(*publicos) if any(publicos) else ""
+
+
+def ritmo_efetivo(c: dict) -> str:
+    """O ritmo que vale nos takes: no "auto", o do público ('pelo_publico', de direcao.para_painel; sem ele, o do meio)."""
+    return (c.get("pelo_publico") if c.get("pelo_publico") in PASSOS else "intercalado") if c["ritmo"] == "auto" else c["ritmo"]
+
+
 def _validar_painel(c: dict) -> tuple[dict, list[str]]:
     c["tipos"] = soma_100(c["tipos"])
-    c["ritmo"] = c["ritmo"] if c["ritmo"] in PASSOS else "lento"
-    c["min_s"], c["max_s"] = map(float, RITMOS[c["ritmo"]])
+    c["ritmo"] = c["ritmo"] if c["ritmo"] in PASSOS or c["ritmo"] == "auto" else "auto"
+    c["min_s"], c["max_s"] = map(float, RITMOS[ritmo_efetivo(c)])
     c["sobre_min"] = max(0.0, min(6.0, float(c.get("sobre_min") or 0)))
     c["motion_max_s"] = max(1.0, min(30.0, float(c.get("motion_max_s") or 6)))
     c["freq_modo"] = "ciclos" if c.get("freq_modo") == "ciclos" else "segundos"
@@ -208,7 +244,7 @@ def _validar_painel(c: dict) -> tuple[dict, list[str]]:
     avisos = []
     if m:
         outros = len([k for k, v in c["tipos"].items() if v and k != "motion_inteiro"])
-        medio = sum(p[1] for p in PASSOS[c["ritmo"]]) / len(PASSOS[c["ritmo"]])
+        medio = sum(p[1] for p in PASSOS[ritmo_efetivo(c)]) / len(PASSOS[ritmo_efetivo(c)])
         passo = c["freq_n"] if c["freq_modo"] == "segundos" else c["motion_max_s"] + c["freq_n"] * outros * medio
         teto = round(100 * c["motion_max_s"] / max(passo, c["motion_max_s"]))
         if outros and teto < m - 5:
@@ -267,7 +303,7 @@ def plano(palavras: list[dict], duracao: float, c: dict) -> dict:
     cortes, total = _cortes(palavras), duracao + RESPIRO_S
     fala_fim = palavras[-1]["fim"] if palavras else duracao
     fim_img = max(fala_fim, min(fala_fim + CAUDA_S, total - PRETO_MIN_S), total - PRETO_MAX_S)
-    ab, passos = c["abertura_s"], PASSOS[c["ritmo"]]
+    ab, passos = c["abertura_s"], PASSOS[ritmo_efetivo(c)]
     usado = dict.fromkeys(alvo, 0.0)
     takes, t, ult_motion, sem_motion = [], 0.0, None, 10 ** 6
     while t < fim_img - 0.05:
@@ -373,7 +409,7 @@ def guias_plano(c: dict, entrada: dict | None = None) -> list[dict]:
     c = validar(c)[0]
     if not c["motion_pct"]:
         return []
-    ids = ["video-beats"] if c["modo"] == "sobre" else []
+    ids = ["video-beats"] if c["modo"] == "sobre" or c.get("sobre_min") else []  # os dois juntos, na receita do documentário
     if c["modo"] == "cena" or c["motion_pct"] >= 60 or int((entrada or {}).get("chars_alvo") or 0) >= 15000:
         ids.append("storytelling")  # explicação visual longa: um mundo que continua entre as cenas
     if c["formato"]:

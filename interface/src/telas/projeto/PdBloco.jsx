@@ -117,7 +117,7 @@ export default function PdBloco({ id, p, B, k, aoSel, player, ocupado, aoAprovar
     cab = <div><span className="rotulo">{rot}</span><h2 className="titulo-secao">{rod ? cap(ETAPA_NOME[p.etapa_atual] || "produzindo") + " em andamento" : anim ? "Vídeo 100% animado" : "Produção inteira"}</h2></div>;
     corpo = anim ? (
       <div className="pd-insp">
-        <p className="texto-p">A IA escreve as cenas em código, um trecho da narração por vez, e o programa confere cada trecho. Depois o vídeo inteiro é gravado na placa de vídeo. Aqui não há blocos nem cenas para aprovar.</p>
+        <p className="texto-p">A IA escreve as cenas em código, um trecho da narração por vez, e o programa confere cada trecho. Depois o vídeo inteiro é gravado neste PC. Aqui não há blocos nem cenas para aprovar.</p>
       </div>
     ) : (
       <div className="pd-insp">

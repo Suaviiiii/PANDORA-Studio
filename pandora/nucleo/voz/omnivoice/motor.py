@@ -158,7 +158,7 @@ def _abrir_servico() -> None:
         # cópias do PANDORA; aberto por um atalho que depois some, ele não abria mais o trabalhador da placa (11/11)
         subprocess.Popen([str(python_motor().resolve()), str(MOTOR_DIR / "omnivoice_service.py")], cwd=str(MOTOR_DIR), env=env,
                          stdin=subprocess.DEVNULL, stdout=saida, stderr=subprocess.STDOUT, close_fds=True,
-                         creationflags=(0x00000008 | 0x08000000) if os.name == "nt" else 0)  # separado e sem janela
+                         creationflags=0x08000000 if os.name == "nt" else 0)  # sem janela (sozinha: ver PANDORA.pyw)
     log("  ligando o motor OmniVoice do PANDORA")
 
 

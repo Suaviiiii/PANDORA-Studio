@@ -490,7 +490,7 @@ def _outros_canais(cena: dict, cands: list[dict] | None, pasta, p, usados: set, 
     if not yt:
         passos.append("outros canais: nenhum vídeo" + (f" que a fonte ligue a {cena['lugar']}" if cena.get("lugar") else ""))
         return False
-    avaliados = julgamento.julgar(cena, yt, pasta, p)
+    avaliados = [c for c in julgamento.julgar(cena, yt, pasta, p) if not (c.get("juiz") or {}).get("so_titulo")]  # o título não aprova sozinho
     if _baixar_a_melhor(_escolher_com_o_juiz(cena, yt, avaliados, pasta, p, usados), avaliados, cena, pasta, p, usados, res):
         log(f"  cena {cena['n']:03d}: sem material com reuso permitido; ficou o trecho de outro canal ({str((res.get('fonte') or {}).get('autor'))[:40]})")
         return True
@@ -591,7 +591,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
     res = {"n": cena["n"], "tipo_pedido": cena["tipo"]}
     tipo = cena["tipo"]
     cands = avaliados = None
-    generico = None  # material real que só era "genérico" numa frase de duas ideias: reserva se a imagem gerada não sair
+    generico = None  # material real "genérico" numa frase de duas ideias, ou visto só pelo título: reserva se a imagem gerada não sair
 
     if tipo == "obra":  # análise de pintura (pandora/mapa_obra.na_obra): a fala trata do próprio quadro, sem busca nem juiz
         res.update(tipo="obra", meio="foto", arquivo="obra/obra.jpg")
@@ -663,8 +663,9 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
                 esc = q
                 log(f"  cena {cena['n']:03d}: quadro reaproveitado ({q['titulo'][:60]}, cena {q['origem_cena']})")
         gravar_json(pasta / ("candidatos_2.json" if segunda else "candidatos.json"), cands)
-        if esc and _so_certo(cena) and esc["juiz"]["encaixe"] != "certo":
-            log(f"  cena {cena['n']:03d}: banco só trouxe material genérico para uma frase de duas ideias; vai para a imagem gerada")
+        if esc and (esc["juiz"].get("so_titulo") or _so_certo(cena) and esc["juiz"]["encaixe"] != "certo"):
+            log(f"  cena {cena['n']:03d}: " + ("nenhuma IA olhou a foto que o título confirma" if esc["juiz"].get("so_titulo") else
+                "banco só trouxe material genérico para uma frase de duas ideias") + "; vai para a imagem gerada")
             grave = any(g in pr.lower() for g in julgamento.GRAVES for pr in esc["juiz"].get("problemas") or [])
             generico, esc = (None if grave else esc), None
         if _baixar_a_melhor(esc, avaliados or [], cena, pasta, p, usados, res):
@@ -738,7 +739,7 @@ def _processar(cena: dict, p, est: dict, usados: set, segunda: bool = False) -> 
             livre = (generico["provedor"], generico["id"]) not in usados
             usados.add((generico["provedor"], generico["id"]))
         if livre and _baixar_escolhida(generico, cena, pasta, p, usados, res):
-            log(f"  cena {cena['n']:03d}: sem imagem gerada; ficou o material real genérico ({generico['provedor']})")
+            log(f"  cena {cena['n']:03d}: sem imagem gerada; ficou o material real de reserva ({generico['provedor']})")
             return res
 
     # Reserva de plano real com Mímico (decisão do Diretor, 13/11): primeiro foto ou filmagem real, depois motion, e o

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { api } from "../../api.js";
 import { U } from "../../projeto.js";
-import { fmt } from "./comum.js";
+import { fmt, vozGemini } from "./comum.js";
 
 // o roteiro é guardado como texto corrido; os blocos são os parágrafos (como blocosDe em longo.js)
 export const blocosDe = texto => String(texto || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
@@ -64,7 +64,7 @@ export function nomeVoz(e, padrao) {
   if (m === "elevenlabs") return (e.voz_eleven || {}).nome ? `${e.voz_eleven.nome} (ElevenLabs)` : "";
   if (m === "epidemic") return (e.voz_epidemic || {}).nome ? `${e.voz_epidemic.nome} (Epidemic)` : "Sua voz (Epidemic)";
   if (m === "google_tts") return (e.voz_google || {}).id ? `${e.voz_google.nome || e.voz_google.id} (Google)` : "";
-  if (m === "gemini_tts") return (e.voz_gemini || {}).id ? `${e.voz_gemini.id} (Gemini)` : "";
+  if (m === "gemini_tts") return vozGemini(e) && `${vozGemini(e)} (Gemini)`;
   const n = (e.voz_painel || {}).voz_nome || vozAtual(e) || "";
   return n && m === "fish" ? `${n} (Fish Audio)` : n;
 }

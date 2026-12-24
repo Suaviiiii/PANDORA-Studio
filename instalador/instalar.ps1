@@ -8,8 +8,22 @@ param([string]$Placa = "", [switch]$SoConferir)
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
+# os programas que ele chama falam em UTF-8. Pelo .bat o console já vem assim; chamado direto pela IA (INSTALAR-COM-IA.md) não vinha,
+# e uma pasta com acento chegava com as letras trocadas: a instalação parava no passo 8, depois de baixar tudo (visto em 23/12)
+$env:PYTHONIOENCODING = "utf-8"
+# o Python que a pessoa já tem no Windows fica de fora: as bibliotecas dele (%APPDATA%\Python) entravam nos ambientes do PANDORA,
+# e a conferência parava pedindo peça de programa que não é daqui (relato de 23/12); os ajustes do pip dela também não valem aqui
+$env:PYTHONNOUSERSITE = "1"
+foreach ($v in "PYTHONPATH", "PYTHONHOME", "PIP_TARGET", "PIP_PREFIX") { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
+$env:PIP_USER = "0"  # "0" em vez de apagar: vale também contra o pip.ini da pessoa
+$env:PIP_REQUIRE_VIRTUALENV = "0"
+$env:PIP_RETRIES = "10"  # internet que oscila: o pip insiste mais antes de desistir
+$env:PIP_DEFAULT_TIMEOUT = "60"
+$env:npm_config_fetch_retries = "5"
 $Raiz = Split-Path -Parent $PSScriptRoot
 if ($Raiz.StartsWith("\\")) { Write-Host "✗ O PANDORA não instala em pasta de rede ($Raiz). Copie a pasta para um disco do PC (por exemplo C: ou D:) e rode INSTALAR_PANDORA.bat de lá." -ForegroundColor Red; exit 1 }
+$codConsole = [Console]::OutputEncoding  # volta ao que era no fim do arquivo, também quando a instalação para no meio
+try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch {}  # sem console: fica como está
 $RT = Join-Path $Raiz "runtime"
 $Down = Join-Path $RT "_downloads"
 New-Item -ItemType Directory -Force $RT, $Down | Out-Null
@@ -59,6 +73,21 @@ function Rodar([string]$exe, [string[]]$argumentos) {
     & $exe @argumentos
     if ($LASTEXITCODE) { throw "falhou ($LASTEXITCODE): $exe $($argumentos -join ' ')" }
 }
+function Rodar-Rede([string]$exe, [string[]]$argumentos) {
+    # O que depende da internet: uma queda no meio não joga fora meia hora de instalação. A terceira falha para, com o erro.
+    foreach ($espera in 15, 45) {
+        & $exe @argumentos
+        if (-not $LASTEXITCODE) { return }
+        Write-Host "  não terminou (a internet pode ter oscilado): tentando de novo em $espera segundos…"
+        Start-Sleep -Seconds $espera
+    }
+    Rodar $exe $argumentos
+}
+function Baixar-Modelos([string[]]$opcoes) {
+    & $PyGpu (Join-Path $PSScriptRoot "baixar_modelos.py") @opcoes
+    if ($LASTEXITCODE -eq 7) { Parar "Faltou internet para os modelos de IA: o motivo e o que fazer estão logo acima. Rode o INSTALAR_PANDORA.bat de novo: ele continua daqui." }
+    if ($LASTEXITCODE) { throw "os modelos de IA não ficaram prontos (código $LASTEXITCODE): o motivo está logo acima" }
+}
 # B20 (Beta): resumo oficial de cada download grande (NuGet: SHA512 do pacote; Node: SHASUMS256.txt; PyTorch: o
 # sha256 do índice download.pytorch.org; ROCm: medido da fonte oficial em 10/11, o repo.radeon.com não publica)
 $Resumo = @{
@@ -86,16 +115,39 @@ function HashArquivo([string]$caminho, [string]$alg = "SHA256") {
     try { return ([BitConverter]::ToString($h.ComputeHash($fs)) -replace "-", "").ToLowerInvariant() }
     finally { $fs.Dispose(); $h.Dispose() }
 }
+function Motivo-Do-Curl([int]$codigo) {
+    switch ($codigo) {
+        { $_ -in 5, 6 } { return "o PC não achou o endereço do site: internet fora, VPN ou bloqueio na rede" }
+        7 { return "a conexão foi recusada: antivírus, firewall ou rede" }
+        { $_ -in 18, 52, 55, 56, 92 } { return "a conexão caiu no meio" }
+        22 { return "o site recusou o pedido ou está fora do ar agora" }
+        23 { return "o Windows não deixou gravar o arquivo: disco cheio ou antivírus" }
+        28 { return "o site não respondeu a tempo" }
+        33 { return "o site não continua um download do meio" }
+        { $_ -in 35, 51, 58, 60, 77 } { return "o antivírus ou a rede troca o certificado do site, e a conexão segura não fecha" }
+    }
+    return "erro $codigo do curl"
+}
 function Baixar([string]$url, [string]$nome) {
     $arq = Join-Path $Down $nome
     if (-not (Test-Path $arq)) {
-        Write-Host "  baixando $nome…"
-        & curl.exe -L --fail --retry 5 --retry-delay 5 -C - --progress-bar -o "$arq.parcial" $url  # -C -: continua download que caiu
-        if ($LASTEXITCODE) { throw "download falhou: $url" }
         $esperado = $Resumo[$nome]
         if (-not $esperado) { throw "sem resumo conferido para $nome (B20): atualize a lista `$Resumo do instalador" }
         $alg = if ($esperado.Length -eq 128) { "SHA512" } else { "SHA256" }
-        if ((HashArquivo "$arq.parcial" $alg) -ne $esperado.ToLowerInvariant()) {
+        # a luz caiu entre o fim do download e a conferência: o arquivo já está inteiro, e pedir "o resto" ao site daria erro
+        $inteiro = (Test-Path "$arq.parcial") -and (HashArquivo "$arq.parcial" $alg) -eq $esperado.ToLowerInvariant()
+        if (-not $inteiro) { Write-Host "  baixando $nome…" }
+        foreach ($espera in 5, 10, 20, 40, 60, 60, 0) {  # sem o --retry do curl, que pode jogar fora o que já veio
+            if ($inteiro) { break }
+            & curl.exe -L --fail --connect-timeout 30 --speed-limit 1000 --speed-time 60 -C - --progress-bar -o "$arq.parcial" $url  # -C -: continua download que caiu
+            $cod = $LASTEXITCODE
+            if (-not $cod) { break }
+            if (-not $espera -or $cod -eq 23) { throw "o download de $nome não terminou: $(Motivo-Do-Curl $cod). O que já veio fica guardado" }
+            if ($cod -eq 33) { Remove-Item "$arq.parcial" -Force -ErrorAction SilentlyContinue }  # recomeça do zero
+            Write-Host "  $(Motivo-Do-Curl $cod): continuando o download em $espera segundos…"
+            Start-Sleep -Seconds $espera
+        }
+        if (-not $inteiro -and (HashArquivo "$arq.parcial" $alg) -ne $esperado.ToLowerInvariant()) {
             Remove-Item "$arq.parcial" -Force
             throw "o arquivo baixado não é o original ($nome, $alg diferente): apagado; rode o instalador de novo"
         }
@@ -223,7 +275,7 @@ try {
             & $PyBase -m ensurepip --upgrade | Out-Null  # a saída do ensurepip só confunde; o erro continua parando
             if ($LASTEXITCODE) { throw "falhou ($LASTEXITCODE): ensurepip" }
         }
-        Rodar $PyBase @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--disable-pip-version-check", "--no-warn-script-location", "--upgrade", "pip")
+        Rodar-Rede $PyBase @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--disable-pip-version-check", "--no-warn-script-location", "--upgrade", "pip")
 
         # ------------------------------------------------------------ 3. PyTorch da placa, um só no Python base
         Passo 3 $(if ($Leve) { "PyTorch do processador (modo PC fraco, ~200 MB)" } else { "PyTorch para $Placa (o maior download: ~2,7 GB na NVIDIA, ~2 GB na AMD)" })
@@ -248,14 +300,14 @@ try {
             Write-Host "  ✓ o PyTorch desta placa já está instalado nesta pasta: nada a baixar"
         } else {
             $arqs = $rodas | ForEach-Object { Baixar "$base/$_" ($_ -replace "%2B", "+") }
-            Rodar $PyBase (@("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check") + $arqs)
+            Rodar-Rede $PyBase (@("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check") + $arqs)
         }
 
         # ------------------------------------------------------------ 4. ambientes do PANDORA
         Passo 4 "Ambientes do PANDORA (interface, placa e voz)"
         Write-Host "  instalando o ambiente principal (interface e ferramentas)…"
         $null = Garantir-Venv $PyBase (Join-Path $Raiz ".venv")  # F05: sem pip é consertado ou recriado
-        Rodar $PyMain @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "-r", (Join-Path $Raiz "requirements.txt"))
+        Rodar-Rede $PyMain @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "-r", (Join-Path $Raiz "requirements.txt"))
         if ($Leve) { Write-Host "  (modo PC fraco: o ambiente da voz local é pulado; ela só roda na placa)" }
         $Ambientes = @(@{py = $PyGpu; dir = "venv_gpu"; req = "requisitos_gpu.txt"; msg = $(if ($Leve) { "instalando o ambiente de cálculo (cenas, áudio e legenda no processador)…" } else { "instalando o ambiente da placa de vídeo (legenda, rostos e texto nas imagens)…" })})
         if (-not $Leve) { $Ambientes += @{py = $PyVoz; dir = "venv_omnivoice"; req = "requisitos_omnivoice.txt"; msg = "instalando o ambiente da voz (é o mais demorado: pode levar vários minutos e não está travado)…"} }
@@ -263,12 +315,12 @@ try {
             Write-Host "  $($v.msg)"
             # --system-site-packages: os dois enxergam o PyTorch do Python base (economiza ~5 GB)
             $null = Garantir-Venv $PyBase (Join-Path $RT $v.dir) -Sistema
-            Rodar $v.py @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "-r", (Join-Path $PSScriptRoot $v.req))
+            Rodar-Rede $v.py @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "-r", (Join-Path $PSScriptRoot $v.req))
         }
         Write-Host "  instalando o detector de rostos…"
-        Rodar $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "facenet-pytorch==2.6.0")
+        Rodar-Rede $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "facenet-pytorch==2.6.0")
         # detecção de cabeças na placa (DirectML: AMD e NVIDIA); pasta própria para não brigar com outro ONNX Runtime
-        Rodar $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "--upgrade", "--target", (Join-Path $RT "ort_dml"), "onnxruntime-directml==1.24.4")
+        Rodar-Rede $PyGpu @("-m", "pip", "install", "--quiet", "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--no-deps", "--upgrade", "--target", (Join-Path $RT "ort_dml"), "onnxruntime-directml==1.24.4")
 
         # ------------------------------------------------------------ 5. Node + motor HTML + navegador sem janela
         Passo 5 "Node, motor HTML e navegador sem janela"
@@ -283,9 +335,9 @@ try {
         $env:npm_config_update_notifier = "false"  # sem o aviso em inglês de "nova versão do npm"
         Push-Location (Join-Path $Raiz "motor_html")
         try {
-            Rodar (Join-Path $Node "npm.cmd") @("ci", "--no-audit", "--no-fund")
+            Rodar-Rede (Join-Path $Node "npm.cmd") @("ci", "--no-audit", "--no-fund")
             # o playwright-core que o npm ci acabou de pôr já sabe baixar o navegador (mesma versão do package.json)
-            Rodar (Join-Path $Node "node.exe") @("node_modules\playwright-core\cli.js", "install", "chromium-headless-shell")
+            Rodar-Rede (Join-Path $Node "node.exe") @("node_modules\playwright-core\cli.js", "install", "chromium-headless-shell")
         } finally { Pop-Location }
         # GSAP: os estilos de motion animam com ele (na gratuita, todos). Tem licença própria (licencas/GSAP.md) e por isso não vem no
         # repositório público: sai do pacote oficial do npm, na versão que os estilos usam; o npm confere a assinatura
@@ -297,18 +349,17 @@ try {
             $TmpGsap = Join-Path $Down "gsap"
             New-Item -ItemType Directory -Force $TmpGsap, $Vendor | Out-Null
             Push-Location $TmpGsap
-            try { Rodar (Join-Path $Node "npm.cmd") @("pack", "gsap@3.14.2", "--silent", "--no-audit", "--no-fund") } finally { Pop-Location }
+            try { Rodar-Rede (Join-Path $Node "npm.cmd") @("pack", "gsap@3.14.2", "--silent", "--no-audit", "--no-fund") } finally { Pop-Location }
             Rodar "tar.exe" @("-xzf", (Join-Path $TmpGsap "gsap-3.14.2.tgz"), "-C", $TmpGsap)
             foreach ($a in $Gsap) { Copy-Item (Join-Path $TmpGsap "package\dist\$a") (Join-Path $Vendor $a) -Force }
         }
 
         # ------------------------------------------------------------ 6. modelos
         Passo 6 "Modelos de IA (voz, legenda, juiz visual, rostos e texto nas imagens) — $(if ($Leve) { '~1 GB' } else { '~7 GB' })"
-        $env:PYTHONIOENCODING = "utf-8"
         if ($Leve) {
             Write-Host "  (modo PC fraco: só os detectores de cabeça, 4 MB, e o Whisper pequeno, ~1 GB, que faz a legenda quando não há chave do Gemini nem do Groq; a voz local e o juiz de imagens são da placa)"
-            Rodar $PyGpu @((Join-Path $PSScriptRoot "baixar_modelos.py"), "--leve")
-        } else { Rodar $PyGpu @((Join-Path $PSScriptRoot "baixar_modelos.py")) }
+            Baixar-Modelos @("--leve")
+        } else { Baixar-Modelos @() }
 
         # ------------------------------------------------------------ 7. configuração (sem chaves: cada amigo usa o login da própria IA)
         Passo 7 "Configuração"
@@ -375,8 +426,9 @@ try {
             Write-Host "  ⚠ o PyTorch não roda nesta placa: o PANDORA liga o modo PC fraco (grava sem a placa, bem mais devagar)." -ForegroundColor Yellow
         } else {
             $enc = if ($Placa -eq "nvidia") { "h264_nvenc" } else { "h264_amf" }
-            $ff = (& $PyMain -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())").Trim()
-            if (-not ((& $ff -hide_banner -encoders) -match $enc)) { throw "o FFmpeg não tem o codificador $enc" }
+            # o próprio Python abre o FFmpeg: o caminho dele, que pode ter acento, não passa pelo console
+            $temEnc = & $PyMain -c "import sys, subprocess, imageio_ffmpeg as f; print(sys.argv[1].encode() in subprocess.run([f.get_ffmpeg_exe(), '-hide_banner', '-encoders'], capture_output=True).stdout)" $enc
+            if ("$temEnc".Trim() -ne "True") { throw "o FFmpeg não tem o codificador $enc" }
             Write-Host "  ✓ FFmpeg com $enc"
         }
     }
@@ -435,11 +487,8 @@ try {
     # Sai com 3 quando há ajuste que não pede chave: o "Aplicar" pergunta antes. Falhar aqui não desfaz a instalação.
     Write-Host ""
     $RelPC = Join-Path $Raiz "RELATORIO_DO_PC.txt"
-    $env:PYTHONIOENCODING = "utf-8"
-    $codConsole = [Console]::OutputEncoding
     Push-Location $Raiz
     try {
-        [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false  # acentos certos mesmo fora do .bat (chcp 65001)
         & $PyMain -m pandora.nucleo.relatorio_pc --gravar $RelPC
         $cod = $LASTEXITCODE
         if ($cod -ne 0 -and $cod -ne 3) {
@@ -458,7 +507,6 @@ try {
     } catch {
         Write-Host "  ⚠ O relatório do PC não saiu ($($_.Exception.Message)); a instalação está completa." -ForegroundColor Yellow
     } finally {
-        try { [Console]::OutputEncoding = $codConsole } catch {}  # sem console a troca falha de novo: a instalação já está pronta
         Pop-Location
     }
     Stop-Transcript | Out-Null
@@ -469,4 +517,6 @@ try {
     Write-Host "  Rode o instalador de novo (ele continua de onde parou). Se repetir, guarde o arquivo runtime\instalar.log: ele mostra onde parou (use-o ao pedir ajuda)."
     Stop-Transcript | Out-Null
     exit 1
+} finally {
+    try { [Console]::OutputEncoding = $codConsole } catch {}
 }

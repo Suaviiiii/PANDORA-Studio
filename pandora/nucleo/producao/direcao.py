@@ -24,7 +24,8 @@ from . import diretor
 from ..config import cfg
 from ..llm import perguntar
 from .roteiro import _FONTE, _ORIGEM, _SITE
-from .ritmo import FIM_FRASE, RITMOS, TETO_PLANO_S, TIPOS, cobertura, plano, sobreposicoes, validar
+from .ritmo import FIM_FRASE, RITMOS, TETO_PLANO_S, TIPOS, cobertura, plano, ritmo_do_video, ritmo_efetivo, sobreposicoes, validar
+from ..midia import paises
 from ..util import PROGRAMA, RAIZ, REFS_REPOS, RESPIRO_S, gravar_json, guia_pacote, ler_json, log, sha
 
 # ---- Cérebro da direção (D01–D06): guias de guias/direcao (vão no pacote; a cópia de fora deixou de ser lida, 04/12), quando a escolha pede ----
@@ -160,7 +161,7 @@ S_CENAS = {
             "evidencia": {"type": "string", "description": "trecho LITERAL da fala que sustenta os dados"}},
             "required": ["modelo", "evidencia"]},
     }, "required": ["de", "ate", "tipo", "descricao", "busca", "frase_chave"]}},
-        "epoca_e_lugar": {"type": "string", "description": "época e lugar do vídeo, ex.: 'Escócia, 1900' (para o juiz visual)"}},
+        "epoca_e_lugar": {"type": "string", "description": "o país do vídeo, uma vírgula e a época, ex.: 'Escócia, 1900' ou 'Índia, atualidade' (é pelo país que as fotos são achadas e conferidas)"}},
     "required": ["cenas", "epoca_e_lugar"],
 }
 _CAMPOS_CENA = S_CENAS["properties"]["cenas"]["items"]["properties"]
@@ -252,10 +253,10 @@ def guia_diretor_motion(e: dict) -> tuple[str, list[dict]]:
             "biblioteca é escolhida depois, no render. Responda só no JSON pedido.\n\n" + "\n\n".join(partes)), reg
 
 
-def para_painel(r: dict, e: dict) -> dict:
-    """Vídeo longo ainda com o painel antigo: as escolhas antigas viram caixinhas (mesma mistura, mesmo motion)."""
+def para_painel(r: dict, e: dict, pelo_publico: str = "") -> dict:
+    """Vídeo longo ainda com o painel antigo: as escolhas antigas viram caixinhas. O ritmo "auto" leva o do público junto."""
     if r.get("tipos"):
-        return r
+        return {**r, "pelo_publico": pelo_publico} if r.get("ritmo") == "auto" else r
     b = e.get("busca") or {}
     real = 100 if b.get("origem") == "real" else 0 if b.get("origem") == "gerada" else int(b.get("real_pct", 40))
     cena = r.get("modo") == "cena"
@@ -724,18 +725,23 @@ def _herdar_evitar(cenas: list[dict], p) -> None:
     # não mostra o fato, e o lugar citado é detalhe da fala: num vídeo sobre 1066, 14 fotos saíram do pub, da praça e da
     # igreja de hoje da vila, e a busca de cada cena (tapeçaria, pintura da batalha) nem rodou (10/12)
     historia = bool(midia) and sum(c.get("assunto") == "antigo" for c in midia) * 2 >= len(midia)
-    if not historia and (com_lugar >= max(2, cheios / 4) or sum(bool(c.get("lugar")) for c in midia) >= max(2, len(midia) / 4)):
+    # notícia entre países (18/12): só a cena do país do vídeo continua presa ao lugar dela; na do outro país a foto de lá vale
+    fora = set() if historia else {id(c) for c in paises.varios_paises(midia)}
+    if historia or fora:
+        for c in (c for c in cenas if historia or id(c) in fora or not c.get("lugar")):
+            if c.get("lugar"):  # onde a fala se passa: a imagem que volta noutra cena vem do mesmo lugar da história
+                c["lugar_da_fala"], c["lugar"] = c["lugar"], None
+            if c.get("evitar"):  # sem a marca do lugar: o barco viking e a tapeçaria são de "outro país"
+                c["evitar"] = [x for x in c["evitar"] if LUGAR_EVITAR not in str(x).lower()]
+            if id(c) in fora:  # o juiz lê "época e lugar" e recusaria a foto certa
+                c["epoca"] = f"{c.get('epoca') or ''} (esta cena fala de outro país)".strip()
+    elif com_lugar >= max(2, cheios / 4) or sum(bool(c.get("lugar")) for c in midia) >= max(2, len(midia) / 4):
         for c in midia:
             if c.get("evitar") and not any(LUGAR_EVITAR in str(x).lower() for x in c["evitar"]):
                 c["evitar"] = [LUGAR_EVITAR] + list(c["evitar"])
     else:  # "material do lugar" (campo 'lugar') só vale em vídeo de lugar: fora dele o lugar citado é detalhe da fala
-        for c in cenas:
-            if c.get("lugar"):
-                if historia:  # onde a fala se passa: a imagem que volta noutra cena vem do mesmo lugar da história
-                    c["lugar_da_fala"] = c["lugar"]
-                c["lugar"] = None
-            if historia and c.get("evitar"):  # sem a marca do lugar: o barco viking e a tapeçaria são de "outro país"
-                c["evitar"] = [x for x in c["evitar"] if LUGAR_EVITAR not in str(x).lower()]
+        for c in (c for c in cenas if c.get("lugar")):
+            c["lugar"] = None
     if not vazios:
         return
     conta = Counter(str(x).strip().lower() for c in midia for x in (c.get("evitar") or []) if str(x).strip())
@@ -947,7 +953,9 @@ def etapa_direcao(p) -> str:
     longo = e.get("formato") != "9:16"  # vídeo longo: painel de montagem (decisão de 03/11); Shorts seguem o painel de ritmo
     if longo:
         from ..opcionais import ritmo_do_projeto  # Mímico em partes: "ritmo" marcado usa os números medidos no canal
-        rc, avisos = validar(para_painel(ritmo_do_projeto(e), e))
+        rc, avisos = validar(para_painel(ritmo_do_projeto(e), e, ritmo_do_video(p.pasta, e)))
+        if rc["ritmo"] == "auto":
+            log(f"  ritmo automático pelo público do vídeo: {ritmo_efetivo(rc)}")
         rp = None
     else:
         rc, avisos = validar(e["ritmo"]) if e.get("ritmo") else (None, [])  # sem painel: ritmo do estilo

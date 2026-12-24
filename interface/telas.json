@@ -488,6 +488,14 @@
     "atualizacao_zip_segura": "feito",
     "instalador_gravador_falho_pc_fraco": "feito",
     "instalador_leve_baixa_legenda": "feito",
+    "instalador_aguenta_queda_de_internet": "feito",
+    "instalador_python_de_fora": "feito",
+    "claude_do_terminal": "feito",
+    "abre_sem_janela_preta": "feito",
+    "abre_sem_fechar_sozinho": "feito",
+    "animado_conta_de_novo": "feito",
+    "instalador_pasta_com_acento": "feito",
+    "material_pais_reconhecido": "feito",
     "pr_bancos_com_prazo": "feito",
     "pr_bancos_tentam_de_novo": "feito",
     "pr_render_cena_ruim_nao_derruba": "feito",
@@ -505,6 +513,10 @@
     "pr_bloco_falhou_aparece_e_tenta_de_novo": "feito",
     "pr_midia_marcada_como_ia_nao_entra": "feito",
     "mi_nota_por_texto": "feito",
+    "mo_rodizio_camera": "feito",
+    "mo_cartao_ja_pousado": "feito",
+    "md_video_de_varios_paises": "feito",
+    "md_titulo_nao_aprova": "feito",
     "pr_registro_diz_o_processador": "feito",
     "pr_capa_que_falha_nao_segura_a_entrega": "feito",
     "prod_conferencia_automatica": "em_breve",
@@ -725,7 +737,8 @@
     "src/telas/projeto/NovoAnimado.jsx"
    ],
    "funcoes": {
-    "es_motor_historia_de_palito": "feito"
+    "es_motor_historia_de_palito": "feito",
+    "animado_pc_fraco": "feito"
    }
   },
   "oraculo": {
@@ -1084,7 +1097,9 @@
     "nv_cartao_figura": "feito",
     "nv_camera_25d": "em_breve",
     "nv_material": "feito",
-    "nv_ritmo": "feito"
+    "nv_ritmo": "feito",
+    "pr_receita_documentario": "feito",
+    "dv_ritmo_pelo_publico": "feito"
    }
   },
   "projeto_producao": {
@@ -1189,13 +1204,15 @@
   "projeto_voz": {
    "arquivos": [
     "src/estilo/projeto-voz.css",
+    "src/estilo/voz-gemini.css",
     "src/telas/projeto/Voz.jsx",
     "src/telas/projeto/VozImportar.jsx",
     "src/telas/projeto/VozLista.jsx",
     "src/telas/projeto/VozMixagem.jsx",
     "src/telas/projeto/VozNarrar.jsx",
     "src/telas/projeto/VozQuem.jsx",
-    "src/telas/projeto/dadosVoz.js"
+    "src/telas/projeto/dadosVoz.js",
+    "src/telas/vozes/PainelGemini.jsx"
    ],
    "funcoes": {
     "rv_narrar": "feito",
@@ -1203,7 +1220,10 @@
     "nv_voz_enviar_audio": "feito",
     "vz_voz_escolhida": "feito",
     "vz_clonar": "ponte",
-    "voz_projeto_ver_todas": "feito"
+    "voz_projeto_ver_todas": "feito",
+    "vz_gemini_catalogo": "feito",
+    "vz_gemini_sotaque": "feito",
+    "vz_gemini_amostra": "feito"
    }
   },
   "projetos": {
@@ -1297,6 +1317,7 @@
   },
   "vozes_gerar": {
    "arquivos": [
+    "src/estilo/voz-gemini.css",
     "src/estilo/vozes.css",
     "src/telas/vozes/Abas.jsx",
     "src/telas/vozes/Blocos.jsx",
@@ -1307,6 +1328,7 @@
     "src/telas/vozes/Guia.jsx",
     "src/telas/vozes/Historico.jsx",
     "src/telas/vozes/Motor.jsx",
+    "src/telas/vozes/PainelGemini.jsx",
     "src/telas/vozes/Player.jsx",
     "src/telas/vozes/Progresso.jsx",
     "src/telas/vozes/Sessao.jsx",
@@ -1339,7 +1361,10 @@
     "vz_guia": "feito",
     "vz_texto_exemplo": "feito",
     "vz_tres_escolhas_do_motor": "feito",
-    "vozes_modo_api": "feito"
+    "vozes_modo_api": "feito",
+    "vz_gemini_catalogo": "feito",
+    "vz_gemini_sotaque": "feito",
+    "vz_gemini_amostra": "feito"
    }
   }
  }

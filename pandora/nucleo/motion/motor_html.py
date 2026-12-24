@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 from ..config import cfg
-from ..util import PROGRAMA, RAIZ, RUNTIME, codificador, exe_valido, ffmpeg_exe, gravar_json, ler_json, log
+from ..util import PROGRAMA, RAIZ, RUNTIME, codificador, exe_valido, ffmpeg_exe, gravar_json, ler_json, log, sha
 
 
 def _valor(campos: dict, caminho: str):
@@ -170,12 +170,21 @@ def filas_padrao() -> int:
     return max(1, min(int(cfg().get("filas_html") or FILAS_HTML), vagas, por_ram))
 
 
+def _marca(c: dict) -> str:
+    """O que a cena mostra (dados, molde e o arquivo dele). O nome do arquivo vem do número da cena: com só o nome, o
+    cartão de um plano antigo voltava depois de refazer o vídeo (texto fantasma, fora de sincronia)."""
+    html = Path(str(c.get("html") or ""))
+    st = html.stat() if html.is_file() else None
+    return sha(json.dumps([{k: v for k, v in c.items() if k != "marca"}, st and [st.st_size, st.st_mtime_ns]], sort_keys=True, default=str))
+
+
 def _cena_pronta(c: dict) -> bool:
-    """Na retomada após cancelar, pula cenas HTML cujo arquivo final já existe íntegro (marca `.ok` gravada no fim)."""
+    """Na retomada após cancelar, pula a cena HTML já gravada íntegra COM O MESMO conteúdo (a marca vai no `.ok`)."""
     dest = Path(c["destino"])
-    if c.get("alpha"):
-        return (dest / ".ok").is_file() and any(dest.glob("f*.png"))
-    return dest.is_file() and dest.stat().st_size > 4096 and Path(f"{dest}.ok").is_file()
+    ok = dest / ".ok" if c.get("alpha") else Path(f"{dest}.ok")
+    video = dest / "rgba.mp4" if c.get("alpha") else dest  # a gravação rápida da cena transparente deixa o rgba.mp4 no lugar dos PNG
+    feito = video.is_file() and video.stat().st_size > 4096 or bool(c.get("alpha")) and any(dest.glob("f*.png"))
+    return feito and ok.is_file() and ok.read_text(encoding="utf-8", errors="replace").strip() == c.get("marca")
 
 
 def _falha(saida: str) -> str:
@@ -196,6 +205,8 @@ def renderizar(cenas: list[dict], trabalho: Path, filas: int | None = None, prob
     Divide as cenas em `filas` gravações paralelas com quase o mesmo número de quadros (o Chrome desenha no processador).
     `falhas` ({destino: erro}): a cena que falhou sozinha volta para quem chama pôr a reserva, em vez de derrubar todas."""
     from concurrent.futures import ThreadPoolExecutor
+    for c in cenas:
+        c["marca"] = _marca(c)
     pendentes = [c for c in cenas if not _cena_pronta(c)]
     puladas = len(cenas) - len(pendentes)
     if puladas:

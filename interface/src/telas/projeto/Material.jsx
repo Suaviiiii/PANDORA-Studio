@@ -47,7 +47,7 @@ function Miolo({ p, id, recarregar }) {
     if (JSON.stringify(vivo.current) === chave) return;
     salvar({ tipos: vivo.current }).then(ok => { if (!ok) { vivo.current = JSON.parse(chave); setAtual(JSON.parse(chave)); } });
   };
-  const ritmo = r.ritmo || "lento";
+  const ritmo = r.ritmo || "auto";
 
   return (
     <div className="pp-tela">
@@ -78,13 +78,16 @@ function Miolo({ p, id, recarregar }) {
             </span>
           ))}
         </div>
+        <small className="pp-dica" data-fn="pr_receita_documentario">Padrão para documentário: 40% vídeo real, 40% imagem gerada e 20% motion na tela inteira, mais 3 animações por cima da imagem a cada minuto.</small>
 
         <div className="pp-linhas">
           <div className="pp-linha">
             <span className="pp-linha-nome">Ritmo das trocas</span>
             <div className="pp-linha-valor" data-fn="nv_ritmo">
               <Seg nome="ritmo" rotulo="Ritmo das trocas" opcoes={RITMOS} valor={ritmo} desligado={!!ocupado} aoEscolher={v => salvar({ ritmo: v })} />
-              <small className="pp-dica">{(RITMOS.find(x => x[0] === ritmo) || [])[2]}</small>
+              <small className="pp-dica" data-fn="dv_ritmo_pelo_publico">{(RITMOS.find(x => x[0] === ritmo) || [])[2]}.
+                {p.ritmo_publico ? <> Recomendado para o público deste vídeo: <strong>{(RITMOS.find(x => x[0] === p.ritmo_publico) || [0, p.ritmo_publico])[1]}</strong>.</>
+                  : ritmo === "auto" ? <> Para acertar já, <a href={hrefDe("/p/" + U(id) + "/ideia")}>escreva o público na etapa Ideia</a>; sem ele, vale o público do roteiro.</> : ""}</small>
             </div>
           </div>
           <div className="pp-linha">

@@ -121,6 +121,36 @@ def claude_candidato(configurado: str | None) -> str | None:
     return None if c and "Claude-Data" in c else c
 
 
+# o programa que o atalho do npm (ou do pnpm) chama: "%dp0%\node_modules\...\claude.exe" %*  ou  ... "%dp0%\...\cli.js" %*
+# só dentro de node_modules: o atalho que a pessoa escreveu (com a conta ou o proxy dela) continua sendo chamado por inteiro
+_ALVO_DO_ATALHO = re.compile(r'"%~?dp0%?\\((?:[^"\r\n]*\\)?node_modules\\[^"\r\n]+?\.(?:exe|[cm]?js))"\s+%\*', re.I)
+
+
+def sem_atalho(exe: str) -> list[str]:
+    """O começo da linha de comando sem o atalho .cmd que o npm cria: o programa de verdade que está atrás dele.
+
+    Quem instala o Claude pelo terminal (npm) só tem o claude.cmd, e tudo o que passa por ele passa pelo cmd.exe: a quebra
+    de linha corta as regras do pedido na primeira linha, os sinais | < > & nem deixam abrir e, acima de 8 mil letras, sai
+    "Linha de comando muito longa". O teste de conexão é curto e passava; no vídeo de verdade o roteiro era escrito sem o
+    título e os fatos, e outros pedidos falhavam (relatos do Discord, 22/12). Atalho que não se reconhece fica como está."""
+    p = Path(exe if os.path.dirname(exe) else which_atualizado(exe) or exe)  # nome solto ("claude" no config)
+    if p.suffix.lower() not in (".cmd", ".bat"):
+        return [str(exe)]
+    try:
+        achado = _ALVO_DO_ATALHO.search(p.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        achado = None
+    alvo = Path(os.path.normpath(p.parent / achado[1])) if achado else None
+    if not alvo or not alvo.is_file():
+        return [str(exe)]
+    if alvo.suffix.lower() == ".exe":
+        return [str(alvo)]
+    # Claude Code de antes de virar programa: um .js que roda no Node ao lado do atalho ou no do PATH, como o atalho faz
+    ao_lado = p.parent / "node.exe"
+    node = str(ao_lado) if ao_lado.is_file() else which_atualizado("node")
+    return [node, str(alvo)] if node else [str(exe)]
+
+
 _OPENCODE_GUI_PASTAS = ("@opencodedesktop", "ai.opencode.desktop", "opencode")
 
 

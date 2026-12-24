@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-PANDORA-Gratuito
 import { api, enviarArquivo } from "../../api.js";
 import { U, configurar } from "../../projeto.js";
-import { roteiroLiberado } from "./comum.js";
+import { emPortugues, roteiroLiberado, vozGemini } from "./comum.js";
 import { IDIOMAS } from "../vozes/comum.js";
 
 // a voz escolhida: as escolhas da tela (voz_painel) valem antes da configuração da produção (voz_cfg)
@@ -30,7 +30,7 @@ export const NUVEM = {
   google_tts: ["ao Google", "cobrança na sua conta"],
   gemini_tts: ["ao Google (Gemini)", "grátis; no plano grátis o Google usa o texto"],
 };
-export const avisoNavegador = p => !p.usa_navegador ? "" : (p.entrada || {}).animado ? " O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo."
+export const avisoNavegador = p => !p.usa_navegador ? "" : (p.entrada || {}).animado ? " O vídeo animado é desenhado e gravado pelo navegador, neste PC."
   : " O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador.";
 const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const minutos = (c, p) => Math.max(1, Math.round((c || 0) / ((p && p.cpm) || 900)));
@@ -48,7 +48,7 @@ export async function carregarVozes() {
 export const carregarEleven = () => api("/api/voz/elevenlabs/vozes");
 export const carregarEpidemic = (id) => api("/api/voz/epidemic/vozes?projeto=" + encodeURIComponent(id));
 export const carregarGoogle = () => api("/api/voz/google/vozes");
-export const carregarGemini = () => api("/api/voz/gemini/vozes");
+export const carregarGemini = id => api("/api/voz/gemini/vozes?projeto=" + U(id));
 // vozes da conta (ElevenLabs, Epidemic) ou do serviço (Google, Gemini): o projeto guarda {id, nome}
 export const CONTA = { elevenlabs: ["voz_eleven", "ElevenLabs"], epidemic: ["voz_epidemic", "Epidemic"], google_tts: ["voz_google", "Google"], gemini_tts: ["voz_gemini", "Gemini"] };
 
@@ -56,7 +56,7 @@ export const CONTA = { elevenlabs: ["voz_eleven", "ElevenLabs"], epidemic: ["voz
 export function ordenarVozes(e, vozes, favs, busca, todas) {
   const q = semAcento(busca), escolhida = e.voz === "edge" ? null : vozAtual(e);
   // o nome da lista do projeto ("Inglês") vira o código das vozes ("en"); idioma digitado: as duas primeiras letras
-  const lingua = /portugu/i.test(e.idioma || "Português") ? "pt" : (IDIOMAS.find(([, n]) => n === e.idioma) || [semAcento(e.idioma).slice(0, 2)])[0];
+  const lingua = emPortugues(e) ? "pt" : (IDIOMAS.find(([, n]) => n === e.idioma) || [semAcento(e.idioma).slice(0, 2)])[0];
   const daLingua = v => semAcento(v.language).startsWith(lingua) || (/portugu/.test(semAcento(v.description)) && lingua === "pt");
   const palavras = q.split(/\s+/).filter(Boolean);
   const acha = v => { const t = semAcento(`${v.name} ${v.alias || ""} ${v.description || ""} ${v.language || ""}`); return palavras.every(w => t.includes(w)); };
@@ -72,7 +72,7 @@ export function situacao(p, bib, padrao) {
   const e = p.entrada || {}, motor = motorDe(e, padrao), rt = (p.roteiro && p.roteiro.texto) || "";
   const aprov = roteiroLiberado(p), rodando = p.estado === "rodando", edge = e.voz === "edge", conta = CONTA[motor];
   const atual = vozAtual(e), v = ((bib && bib.vozes) || []).find(x => x.id === atual), vc = conta ? e[conta[0]] || {} : {};
-  const nome = edge ? "a voz da nuvem (Edge TTS)" : conta ? (vc.id ? `${vc.nome || vc.id} (${conta[1]})` : motor === "epidemic" ? "a sua voz (Epidemic)" : "")
+  const nome = edge ? "a voz da nuvem (Edge TTS)" : conta ? (vc.id ? `${motor === "gemini_tts" ? vozGemini(e) : vc.nome || vc.id} (${conta[1]})` : motor === "epidemic" ? "a sua voz (Epidemic)" : "")
     : (v ? v.name : (e.voz_painel || {}).voz_nome || atual || "") + (motor === "fish" && atual ? " (Fish Audio)" : "");
   const escolhida = !!(edge || motor === "epidemic" || (conta ? vc.id : atual));
   const pode = escolhida && !!rt && aprov && !rodando, podeImportar = !!rt && aprov && !rodando;
@@ -93,7 +93,8 @@ export function usarVoz(id, e, v) {
 export const usarEleven = (id, vozId, nome) => configurar(id, { voz: "elevenlabs", voz_eleven: { id: vozId, nome } });
 export const usarEpidemic = (id, vozId, nome) => configurar(id, { voz: "epidemic", voz_epidemic: { id: vozId, nome } });
 export const usarGoogle = (id, vozId, nome) => configurar(id, { voz: "google_tts", voz_google: { id: vozId, nome } });
-export const usarGemini = (id, vozId) => configurar(id, { voz: "gemini_tts", voz_gemini: { id: vozId, nome: vozId } });
+// voz: { id, sotaque, jeito }; o servidor confere e põe o nome
+export const usarGemini = (id, voz) => configurar(id, { voz: "gemini_tts", voz_gemini: voz });
 export const usarNuvem = id => configurar(id, { voz: "edge" });
 // o servidor confere chave, crédito e prazo na escolha: o erro aparece aqui, nunca na produção calada
 export const mudarMotor = (id, m) => configurar(id, { voz: m });

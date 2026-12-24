@@ -70,8 +70,7 @@ O diagnóstico procura estas. Se achar, a IA pede o seu "sim" antes de mexer.
 | O que | Por que atrapalha |
 |---|---|
 | Variável de ambiente `HSA_OVERRIDE_GFX_VERSION` com valor errado para a placa AMD | Um valor diferente do que a placa espera atrapalha o PyTorch da AMD. |
-| Variável `PYTHONPATH` ligada | Atrapalha os ambientes do Python do PANDORA. |
-| Variável `PYTHONHOME` ligada | Atrapalha os ambientes do Python do PANDORA. |
+| Variável `PYTHONPATH` ou `PYTHONHOME` ligada por outro programa | Não atrapalha mais: o instalador, o atalho e os `.bat` do PANDORA ignoram as duas. Não precisa apagar. |
 | Pasta dentro do OneDrive | Veja a seção 3. |
 
 ## 5. O que ainda não foi conferido

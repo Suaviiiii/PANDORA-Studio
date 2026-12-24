@@ -84,7 +84,7 @@ export function andamento(p, B) {
 export const pendBloco = (p, k) => ((((p.revisao || []).find(x => x.pendencias) || {}).pendencias) || [])
   .filter(a => /^REVISOR_VISUAL/.test(a.codigo) && (/^bloco (\d+)[:,]/.exec(a.mensagem || "") || [])[1] === String(k + 1));
 
-export const navegador = p => (!(p && p.usa_navegador) ? "" : (p.entrada || {}).animado ? " O vídeo animado é desenhado e gravado pelo navegador, na placa de vídeo."
+export const navegador = p => (!(p && p.usa_navegador) ? "" : (p.entrada || {}).animado ? " O vídeo animado é desenhado e gravado pelo navegador, neste PC."
   : " O estilo de motion usa o navegador: a captura dos quadros usa um pouco do processador.");
 
 export function situacaoPrevia(p, B, b, pronta) {

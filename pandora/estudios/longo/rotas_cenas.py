@@ -143,7 +143,7 @@ def julgar(pasta: Path, n: int, d: dict) -> list[dict]:
         c["meio"] = "video" if c.get("meio") == "video" else "foto"
     p = Projeto(pasta)
     trab = p.caminho("midia", f"{n:03d}", "verificar", "x").parent
-    avaliados = midia.julgamento.julgar({**cena, "titulo": p.entrada.get("titulo", "")}, cands, trab, p)
+    avaliados = [c for c in midia.julgamento.julgar({**cena, "titulo": p.entrada.get("titulo", "")}, cands, trab, p) if not c["juiz"].get("so_titulo")]
     if not avaliados:
         raise ValueError("O juiz não respondeu (veja os avisos do projeto). Em Olhar imagens, escolha uma IA que veja imagens (o Claude, o Codex ou o Antigravity).")
     return [{"i": cands.index(c), **c["juiz"]} for c in avaliados]

@@ -16,19 +16,17 @@ import base64
 import time
 from pathlib import Path
 
+from .gemini_vozes import VOZES, estilo as estilo_de
+
 URL = "https://generativelanguage.googleapis.com/v1beta/"
 TRANSCRICAO = "gemini-transcribe-1"
 FALA = "gemini-3.8-flash-tts"
 LIMITE = 3000  # caracteres por pedido de voz, em parágrafos inteiros: o teto não é publicado e pedido menor falha sozinho
-VOZES = ("Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede", "Autonoe", "Callirrhoe", "Charon", "Despina",
-         "Enceladus", "Erinome", "Fenrir", "Gacrux", "Iapetus", "Kore", "Laomedeia", "Leda", "Orus", "Puck",
-         "Pulcherrima", "Rasalgethi", "Sadachbia", "Sadaltager", "Schedar", "Sulafat", "Umbriel", "Vindemiatrix",
-         "Zephyr", "Zubenelgenubi")  # as 30 vozes prontas da página; falam os idiomas pelo texto
 
 
 def chave() -> str:
     from ..config import cfg
-    return str(cfg().get("gemini_chave") or "").strip()
+    return "".join(str(cfg().get("gemini_chave") or "").split())  # espaço ou linha no meio: o erro do requests mostraria a chave
 
 
 def liberada() -> str | None:
@@ -120,19 +118,20 @@ def transcrever(wav, destino, idioma: str = "pt") -> list[dict]:
     return palavras
 
 
-def falar(texto: str, destino, voz: str, idioma: str = "pt") -> dict:
-    """Narra `texto` com uma das VOZES e grava `destino` em WAV de 16 bits. Falha = RuntimeError com o motivo."""
+def falar(texto: str, destino, voz: str, idioma: str = "pt", estilo: str | None = None, prazo: float = 900) -> dict:
+    """Narra `texto` com uma das VOZES e grava `destino` em WAV de 16 bits. Falha = RuntimeError com o motivo.
+    estilo: o texto de gemini_vozes.estilo (sotaque e jeito); sem ele vale o de fábrica do idioma."""
     from ..util import log, run_ffmpeg
     if motivo := liberada():
         raise RuntimeError(motivo)
     if voz not in VOZES:
         raise RuntimeError("GEMINI_SEM_VOZ: escolha uma voz do Gemini na etapa Voz do projeto.")
     item: dict = {"type": "text", "text": texto}
-    if (idioma or "pt").lower().startswith("pt"):  # o modelo detecta o idioma; o sotaque do Brasil vai pedido
-        item["annotations"] = [{"type": "speech_metadata", "style": "narração clara e natural, em português do Brasil"}]
+    if como := estilo or estilo_de({}, idioma):  # o modelo detecta o idioma; o sotaque do Brasil vai pedido
+        item["annotations"] = [{"type": "speech_metadata", "style": como}]
     t0 = time.time()
     conteudo = _pedir({"model": FALA, "input": [{"type": "user_input", "content": [item]}],
-                       "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voz}]}})
+                       "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voz}]}}, prazo)
     audio = base64.b64decode(next((c.get("data") or "" for c in conteudo if c.get("type") == "audio"), ""))  # um WAV inteiro
     if not audio:
         raise RuntimeError("GEMINI_VAZIO: o Gemini respondeu sem áudio. Tente narrar de novo ou escolha outra voz.")

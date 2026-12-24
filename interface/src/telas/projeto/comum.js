@@ -125,5 +125,9 @@ export const autoNovo = () => { try { return localStorage.getItem(CHAVE_AUTO) ==
 export const guardarAutoNovo = lig => { try { localStorage.setItem(CHAVE_AUTO, lig ? "1" : "0"); } catch (e) { /* sem armazenamento: vale só agora */ } };
 
 // entrada em cascata curta das listas
+// a voz do Gemini com o sotaque; em outro idioma o sotaque do Brasil não entra na narração, então nem no nome
+export const emPortugues = e => /^\s*pt\b|portugu/i.test(e.idioma || "Português");
+export const vozGemini = e => { const v = e.voz_gemini || {}; return (emPortugues(e) && v.nome) || v.id || ""; };
+
 export const CASCATA = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
 export const ITEM = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.2, 0.7, 0.2, 1] } } };

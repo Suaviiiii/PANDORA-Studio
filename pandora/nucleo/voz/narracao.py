@@ -693,12 +693,17 @@ def _voz_edge(e, fala, bruto) -> dict:
 
 
 def _voz_gemini(e, fala, bruto) -> dict:  # nuvem, chave grátis do AI Studio: chave ou cota viram pendência
-    from . import gemini
+    from . import gemini, gemini_vozes
     if motivo := gemini.liberada():
         raise RuntimeError(motivo)
-    voz, idioma = (e.get("voz_gemini") or {}).get("id") or "", e.get("idioma_voz") or "pt"
-    return narrar_em_partes(fala, bruto, lambda t, d: gemini.falar(t, d, voz, idioma), gemini.LIMITE,
-                             voz=repr(("gemini_tts", voz)))
+    vg, idioma = e.get("voz_gemini") or {}, e.get("idioma_voz") or "pt"
+    if idioma == "auto" and vg.get("sotaque"):  # a tela ofereceu o sotaque pelo idioma do projeto: a narração usa o mesmo
+        from ..epidemic import idioma_da_voz
+        idioma = idioma_da_voz(e)
+    estilo = gemini_vozes.estilo(vg, idioma)
+    info = narrar_em_partes(fala, bruto, lambda t, d: gemini.falar(t, d, vg.get("id") or "", idioma, estilo), gemini.LIMITE,
+                            voz=gemini_vozes.chave(vg, idioma))
+    return {**info, "voz_nome": gemini_vozes.rotulo(vg, idioma)}
 
 
 EPIDEMIC_LIMITE = 1000  # caracteres por pedido (em parágrafos inteiros): a parte que falhar é refeita sozinha

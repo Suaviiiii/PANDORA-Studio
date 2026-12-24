@@ -52,7 +52,7 @@ CAMPOS = {
                 "tom", "estrutura", "referencias", "cta", "instrucoes", "instrucao_modo", "skills",
                 "skills_versao", "molde", "modelos", "guias", "loop_seg", "referencia_uso"),
     # voz_google: trocar a voz do Google refaz a narração (voz_eleven fica de fora: entrar agora renarraria, e cobraria, os projetos antigos)
-    "voz": ("voz", "voz_perfil", "voz_cfg", "voz_google", "voz_epidemic", "audio_importado", "cortar_silencios"),
+    "voz": ("voz", "voz_perfil", "voz_cfg", "voz_google", "voz_epidemic", "voz_gemini", "audio_importado", "cortar_silencios"),
     "tempos": ("alinhamento",),
     "direcao": ("mix_midia", "tem_estoque", "ritmo", "motion_direcao", "camera", "personagens", "busca", "direcao_ref", "busca_perfil"),
     # shortcut: trocar só a câmera ou os estilos não refaz as cenas desta etapa (caras); refazer pela etapa, quando quiser
@@ -238,6 +238,8 @@ class Projeto:
         # só os campos das etapas até esta: trocar a voz não reescreve o roteiro
         ordem = ordem_de(self.entrada)
         campos = {k for e in ordem[: ordem.index(etapa) + 1] for k in CAMPOS.get(e, ())}
+        if "sotaque" not in (self.entrada.get("voz_gemini") or {}):  # voz do Gemini escolhida antes do sotaque existir: a
+            campos.discard("voz_gemini")  # assinatura fica como era, senão a narração e o vídeo prontos seriam refeitos
         partes = [sha(repr(sorted((k, v) for k, v in self.entrada.items() if k in campos)))]
         if etapa == "motor_pessoal":  # a versão do motor pessoal também: mudar o código dele refaz a etapa
             from .opcionais import versao_do_motor

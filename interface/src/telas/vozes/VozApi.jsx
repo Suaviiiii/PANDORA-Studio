@@ -6,6 +6,7 @@ import { api } from "../../api.js";
 import { hrefDe } from "../../rota.js";
 import AvisoGemini from "../conexoes/AvisoGemini.jsx";
 import AvisoGoogle from "../conexoes/AvisoGoogle.jsx";
+import PainelGemini, { arrumar } from "./PainelGemini.jsx";
 import Player from "./Player.jsx";
 import { grava, ler } from "./comum.js";
 
@@ -22,7 +23,7 @@ export default function VozApi({ texto, idioma, avisar }) {
   useEffect(() => {
     let vivo = true;
     setLista(null);
-    api(PROVEDORES.find(p => p[0] === prov)[2]).then(r => { if (vivo) setLista(r.vozes || []); })
+    api(PROVEDORES.find(p => p[0] === prov)[2]).then(r => { if (vivo) setLista({ de: prov, vozes: [], ...r }); })
       .catch(e => { if (vivo) setLista({ erro: e.message || String(e) }); });
     return () => { vivo = false; };
   }, [prov]);
@@ -34,10 +35,12 @@ export default function VozApi({ texto, idioma, avisar }) {
     return () => clearTimeout(t);
   }, [job, gerando]);
 
-  const opcoes = Array.isArray(lista) ? lista : [];
-  const escolhida = opcoes.find(v => v.id === (vozes[prov] || {}).id) || opcoes[0];
+  // ao trocar de serviço, a lista do outro ainda está na tela por um instante: só vale a do serviço escolhido
+  const dados = lista && (lista.erro || lista.de === prov) ? lista : null, opcoes = (dados && dados.vozes) || [];
+  const gemini = prov === "gemini_tts" && !!dados && !dados.erro ? arrumar(dados, vozes[prov]) : null;
+  const escolhida = gemini ? { ...gemini, id: gemini.id || (opcoes[0] || {}).id } : opcoes.find(v => v.id === (vozes[prov] || {}).id) || opcoes[0];
   const trocar = p => { setProv(p); grava("pandora_voz_api", p); };
-  const escolher = id => { const n = { ...vozes, [prov]: opcoes.find(v => v.id === id) }; setVozes(n); grava("pandora_voz_api_voz", n); };
+  const escolher = voz => { const n = { ...vozes, [prov]: voz }; setVozes(n); grava("pandora_voz_api_voz", n); };
   const gerar = async () => {
     if (!texto.trim()) { avisar("Cole o texto que a voz vai falar.", "erro"); return; }
     setOcupado(true);
@@ -61,17 +64,19 @@ export default function VozApi({ texto, idioma, avisar }) {
         ))}
       </div>
       {prov === "gemini_tts" ? <AvisoGemini /> : <AvisoGoogle />}
-      {lista === null ? <p className="texto-p" role="status">carregando as vozes…</p>
-        : lista.erro ? <p className="texto-p dica-erro" role="alert">{lista.erro} <a className="link-p" href={hrefDe("/conexoes")}>Abrir Conexões</a></p>
-        : (
+      {!dados ? <p className="texto-p" role="status">carregando as vozes…</p>
+        : dados.erro ? <p className="texto-p dica-erro" role="alert">{dados.erro} <a className="link-p" href={hrefDe("/conexoes")}>Abrir Conexões</a></p>
+        : gemini ? (
+          <PainelGemini dados={dados} valor={escolhida} aoMudar={escolher} alvo={{ idioma, texto: texto.slice(0, 400) }} portugues={/^pt/i.test(idioma || "pt")} ocupado={gerando} />
+        ) : (
           <span className="fila">
             <label className="texto-p" htmlFor="voz-api-voz">Voz</label>
-            <select className="campo campo-p" id="voz-api-voz" value={escolhida ? escolhida.id : ""} onChange={e => escolher(e.target.value)} disabled={gerando}>
-              {opcoes.map(v => <option key={v.id} value={v.id}>{v.nome}{v.familia && v.familia !== "Gemini" ? ` · ${v.familia}` : ""}</option>)}
+            <select className="campo campo-p" id="voz-api-voz" value={escolhida ? escolhida.id : ""} onChange={e => escolher(opcoes.find(v => v.id === e.target.value))} disabled={gerando}>
+              {opcoes.map(v => <option key={v.id} value={v.id}>{v.nome}{v.familia ? ` · ${v.familia}` : ""}</option>)}
             </select>
           </span>
         )}
-      <button type="button" className="bt bt-principal" onClick={gerar} disabled={!escolhida || ocupado || gerando}>
+      <button type="button" className="bt bt-principal" onClick={gerar} disabled={!(escolhida || {}).id || !!(dados || {}).sem_chave || ocupado || gerando}>
         {gerando ? "Narrando pela internet…" : "Gerar a narração"}
       </button>
       <p className="texto-p">O texto vai pela internet ao Google e volta narrado; não usa a placa de vídeo. Para narrar um vídeo, escolha a mesma voz na etapa Voz do projeto.</p>

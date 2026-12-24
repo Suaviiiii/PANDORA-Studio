@@ -1321,7 +1321,7 @@ class Edicao:
             z, cx, cy = 1 + 2.5 * I * e, fx * e, fy * e
             if self.foco_s and t > self.foco_s:  # depois de chegar, segue entrando até o fim: foto nunca fica parada (prova 10/11)
                 z += DERIVA_POS_FOCO * (t - self.foco_s)
-        elif tipo == "lateral":  # atravessa a imagem de um lado ao outro
+        elif tipo in ("lateral", "vertical"):  # atravessa de um lado ao outro; o "vertical" (18/12) troca os eixos no retorno
             z = 1 + 1.5 * I
             cx = sn * (2 * suave(k) - 1) * (1 - 1 / z)
         elif tipo == "soco":  # aproximações secas em degraus, rumo ao ponto de interesse
@@ -1355,7 +1355,7 @@ class Edicao:
             r = np.random.default_rng(n_cena * 100003 + q // 3).uniform(-1, 1, 3)
             z += self.tremor * 0.012
             cx, cy, rot = cx + self.tremor * 0.004 * r[0], cy + self.tremor * 0.004 * r[1], rot + self.tremor * 0.003 * r[2]
-        return z, cx, cy, rot, vel
+        return (z, cy, cx, rot, vel) if tipo == "vertical" else (z, cx, cy, rot, vel)
 
     def pose(self, n_cena: int, q: int, n: int, foco: tuple, foto: bool = True, caixa=None) -> tuple:
         """(z, cx, cy, rot, vel) da câmera no quadro q, já com a caixa das cabeças inteira no quadro."""

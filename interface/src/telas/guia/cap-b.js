@@ -75,9 +75,9 @@ export const CAP_B = [
       funcoes([
         ["Voz local", "O motor de voz do PANDORA narra na placa de vídeo do seu computador. Não precisa de internet nem tem limite de uso."],
         ["Voz por API", "O texto colado vai pela internet ao Google e volta narrado, sem usar a placa de vídeo."],
-        ["Gemini · grátis", "Usa a chave grátis do Google AI Studio (Conexões › Gemini) e 30 vozes prontas, que falam o idioma do texto. A tela mostra o aviso: no plano grátis o Google usa o texto e o áudio enviados para melhorar os produtos dele, e pessoas podem revisar. A cota grátis é pequena, e o limite da sua conta aparece em **Ver o limite da sua conta**; quando ela acaba, a narração para com um aviso e volta no dia seguinte. O Google exige 18 anos ou mais."],
+        ["Gemini · grátis", "Usa a chave grátis do Google AI Studio (Conexões › Gemini) e 30 vozes prontas, que falam o idioma do texto. Em português você pode escolher um **Sotaque** do Brasil (22, por região) e escrever o **Jeito de falar** (“calmo, como quem conta uma história à noite”). **Ouvir amostra** toca uma frase curta: cada amostra nova usa 1 pedido da cota, e ouvir a mesma de novo não gasta. O Gemini tenta imitar o sotaque, e o resultado muda de uma voz para outra. A tela mostra o aviso: no plano grátis o Google usa o texto e o áudio enviados para melhorar os produtos dele, e pessoas podem revisar. A cota grátis é pequena, e o limite da sua conta aparece em **Ver o limite da sua conta**; quando ela acaba, a narração para com um aviso e volta no dia seguinte. O Google exige 18 anos ou mais."],
         ["Google Cloud · avançado", "Vozes do Google Text-to-Speech, cobradas na sua conta do Google Cloud. A tela mostra o aviso de cobrança."],
-        ["Voz", "Lista para escolher a voz do serviço. Não há amostra para ouvir, porque cada amostra gastaria a cota."],
+        ["Voz", "Lista para escolher a voz do serviço. No Google Cloud não há amostra para ouvir, porque cada amostra seria cobrada."],
         ["Gerar a narração", "Na voz por API o botão diz “Narrando pela internet…” enquanto trabalha; no fim mostra a voz, o tempo do áudio e o player."],
       ]),
       h3("Biblioteca e vozes novas"),

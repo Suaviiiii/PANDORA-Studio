@@ -77,7 +77,7 @@ export function proximaVariacao(ac, campo, v) {
 }
 
 // ---------- Material ----------
-export const RITMOS = [["rapido", "rápido", "takes de 3 a 6 s"], ["intercalado", "intercalado", "curto e longo alternados"], ["lento", "lento", "takes calmos de 9 a 15 s"]];
+export const RITMOS = [["auto", "automático (pelo público)", "o PANDORA lê o público do vídeo: mais velho, takes calmos; mais jovem, mais rápidos"], ["rapido", "rápido", "takes de 3 a 6 s"], ["intercalado", "intercalado", "curto e longo alternados"], ["lento", "lento", "takes calmos de 9 a 15 s"]];
 export const tiposDe = p => Object.fromEntries(MAT.map(([k]) => [k, ((((p.entrada || {}).ritmo || {}).tipos) || {})[k] || 0]));
 // um controle muda; os outros dividem o resto na proporção que já tinham e tudo soma 100 (regra do painel de montagem)
 export function mover(tipos, k, v) {

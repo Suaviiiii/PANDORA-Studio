@@ -137,7 +137,7 @@ def _modulo(rel: str) -> str:
     return "/".join(pasta + [p[-1].split(".")[0]])
 
 
-def conferir_build(raiz: Path = RAIZ) -> dict:
+def conferir_build(raiz: Path = PROGRAMA) -> dict:
     """Versão na tela e "esta instalação mistura versões?". Uma vez por versão: o resultado fica em
     cache/conferencia_build.json (chave = versão + data do manifesto + VERSAO.txt), a abertura não refaz as contas."""
     man, ver = raiz / "MANIFESTO.json", raiz / "VERSAO.txt"
