@@ -61,7 +61,7 @@ Estes arquivos só mostram as funções da versão Pro. Não estão sob a licen�
 
 Os vídeos da página (`README.md`) ficam anexados a ela no GitHub, fora desta pasta.
 
-- Vídeo 19 dos motores (Animais educacionais 3D): trilha "Carefree", de Kevin MacLeod (incompetech.com), licença Creative Commons Atribuição 4.0.
+- "Como usar o Pandora?": trilha "Blip Stream", de Kevin MacLeod (incompetech.com), licença Creative Commons Atribuição 4.0.
 
 ## Vozes
 
